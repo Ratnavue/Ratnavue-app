@@ -77,20 +77,26 @@ export async function findCustomerByEmail(email: string): Promise<CustomerLookup
 }
 
 export async function createManualSaleOrderAction(formData: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const parsed = manualSaleSchema.safeParse({
-    customerUserId: formData.get("customerUserId"),
+    customerMode: formData.get("customerMode") ?? "registered",
+    customerUserId: formData.get("customerUserId") ?? "",
+    buyerName: formData.get("buyerName") ?? "",
+    buyerPhone: formData.get("buyerPhone") ?? "",
+    buyerEmail: formData.get("buyerEmail") ?? "",
     market: formData.get("market"),
     items: formData.get("items"),
     paymentMethod: formData.get("paymentMethod"),
     paymentReference: formData.get("paymentReference") ?? "",
+    amountPaid: formData.get("amountPaid") ?? "",
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form and try again." };
   const data = parsed.data;
 
   let receiptUrl: string | undefined;
-  if (data.paymentMethod === "WIRE_TRANSFER") {
+  const payingNow = data.amountPaid == null || data.amountPaid > 0;
+  if (data.paymentMethod === "WIRE_TRANSFER" && payingNow) {
     const receiptFile = formData.get("receipt") as File | null;
     if (!receiptFile || receiptFile.size === 0) return { ok: false, error: "Attach a receipt file for a bank-transfer sale." };
     try {
@@ -100,8 +106,12 @@ export async function createManualSaleOrderAction(formData: FormData): Promise<A
     }
   }
 
+  const walkIn = data.customerMode === "walk-in";
   const result = await createManualSaleOrder({
-    customerUserId: data.customerUserId,
+    customerUserId: walkIn ? undefined : data.customerUserId || undefined,
+    walkIn: walkIn ? { name: data.buyerName, phone: data.buyerPhone, email: data.buyerEmail } : undefined,
+    amountPaid: data.amountPaid,
+    recordedById: admin.id,
     market: data.market,
     items: data.items,
     paymentMethod: data.paymentMethod,

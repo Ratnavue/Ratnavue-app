@@ -171,6 +171,7 @@ model User {
   // Orders this user (a staff/admin account) reverted from PAID back to
   // unpaid — see Order.paymentReversedBy.
   ordersReverted       Order[]              @relation("OrderPaymentReversedBy")
+  paymentsRecorded     OrderPayment[]       @relation("OrderPaymentRecordedBy")
   // Feedback submitted through the site status banner while signed in —
   // see SiteFeedback.userId.
   siteFeedback         SiteFeedback[]
@@ -1844,14 +1845,55 @@ enum PaymentMethod {
   CASH
 }
 
+// One payment received against an order — see Order.payments and
+// lib/payments.ts. Amounts are in the order's own currency. Recorded by an
+// admin/staff member (cash, a bank transfer, a card taken in person), or
+// automatically when an order is marked paid by any other path (PayHere's
+// webhook, the "mark paid" button) for whatever balance was outstanding.
+model OrderPayment {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  amount     Float
+  method     PaymentMethod
+  // A bank/transfer reference, PayHere payment id, receipt number...
+  reference  String?
+  note       String?
+  receivedAt DateTime      @default(now())
+
+  // Who recorded it (null when the system did, e.g. PayHere). SetNull so
+  // the record survives the staff account being deleted.
+  recordedById String?
+  recordedBy   User?   @relation("OrderPaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  // Set when an admin moved this payment here from another order (it was
+  // paid against the wrong one) — the source order's number, kept as plain
+  // text so the trail survives that order being deleted.
+  movedFromOrderNumber String?
+  movedAt              DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
 model Order {
   id          String @id @default(cuid())
   // Sequential per calendar year, e.g. "ORD-2026-0007" — same convention
   // as Invoice.invoiceNumber/CartInvoice.invoiceNumber (see lib/invoicing.ts).
   orderNumber String @unique
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id])
+  // The buyer's account. Null only for a walk-in sale an admin recorded for
+  // someone who isn't registered (see createManualSaleOrder) — every
+  // customer-side step (points, notifications, account pages, emails to
+  // the account) is skipped for those; their optional name/phone are in
+  // shipName/shipPhone and email in buyerEmail.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+  // A walk-in buyer's email, if they gave one (receipt emails go here).
+  // Unused for an order with a userId — the account's own email is used.
+  buyerEmail String?
 
   items OrderItem[]
 
@@ -2052,6 +2094,13 @@ model Order {
   termsAcceptedAt DateTime?
 
   refundRequest RefundRequest?
+
+  // Money received against this order — one row per payment (a deposit, an
+  // instalment, the full amount). Paid = the sum of these; the order turns
+  // PAID once they cover its total (see lib/payments.ts). A payment can be
+  // moved to another order (movedFromOrderId keeps where it came from).
+  payments OrderPayment[]
+
   // The attributed-sale side of the sales referral program — see
   // referredByPromoterId above and lib/sales-referrals.ts. Null for any
   // order with no attribution, or one not yet settled PAID.

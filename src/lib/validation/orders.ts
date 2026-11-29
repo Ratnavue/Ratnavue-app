@@ -44,13 +44,31 @@ const orderItemsJson = z.preprocess((v) => {
   }
 }, z.array(orderLineItemSchema).min(1, "Add at least one item"));
 
-export const manualSaleSchema = z.object({
-  customerUserId: z.string().min(1, "Select a customer"),
-  market: z.enum(["intl", "lk"]),
-  items: orderItemsJson,
-  paymentMethod: z.enum(["CASH", "WIRE_TRANSFER"]),
-  paymentReference: z.string().max(200).optional().or(z.literal("")),
-});
+const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
+
+export const manualSaleSchema = z
+  .object({
+    // "registered": a customer with an account (customerUserId). "walk-in":
+    // anyone else — name, phone and email are all optional (some buyers
+    // don't give a name at all).
+    customerMode: z.enum(["registered", "walk-in"]).default("registered"),
+    customerUserId: optionalText(64),
+    buyerName: optionalText(120),
+    buyerPhone: optionalText(40),
+    buyerEmail: z.string().trim().max(200).email("Check the email address.").optional().or(z.literal("")),
+    market: z.enum(["intl", "lk"]),
+    items: orderItemsJson,
+    paymentMethod: z.enum(["CASH", "WIRE_TRANSFER"]),
+    paymentReference: optionalText(200),
+    // Paid at the time of sale; blank = the full total. Less than the total
+    // leaves the order open (items held) until the rest is recorded.
+    amountPaid: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().min(0, "The amount paid can't be negative.").optional()),
+  })
+  .superRefine((d, ctx) => {
+    if (d.customerMode === "registered" && !d.customerUserId) {
+      ctx.addIssue({ code: "custom", message: "Look up and select a customer, or choose walk-in.", path: ["customerUserId"] });
+    }
+  });
 
 export type ManualSaleInput = z.infer<typeof manualSaleSchema>;
 

@@ -17,6 +17,8 @@ import { ClearPointsApprovalButton } from "@/components/admin/ClearPointsApprova
 import { RefundResolutionPanel } from "@/components/admin/RefundResolutionPanel";
 import { RevertToUnpaidForm } from "@/components/admin/RevertToUnpaidForm";
 import { ChatPanel } from "@/components/chat/ChatPanel";
+import { OrderPaymentsPanel } from "@/components/admin/OrderPaymentsPanel";
+import { statusChangesFrom } from "@/lib/payments";
 import { formatPrice } from "@/lib/utils";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -50,6 +52,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
           },
         },
         refundRequest: true,
+        payments: { orderBy: { receivedAt: "asc" }, include: { recordedBy: { select: { name: true, email: true } } } },
       },
     }),
     auth(),
@@ -67,7 +70,9 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
     if (scope !== "both" && scope !== order.market) notFound();
   }
 
-  const initialMessages = await pollChatMessages("order", id);
+  // A walk-in sale has no account, so no chat thread either.
+  const initialMessages = order.userId ? await pollChatMessages("order", id) : [];
+  const walkInName = order.shipName.trim() || "Name not given";
   const currency = order.currency === "LKR" ? "LKR" : "USD";
 
   return (
@@ -77,10 +82,16 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
         <div>
           <h1 className="font-mono text-2xl text-charcoal">{order.orderNumber}</h1>
           <p className="mt-1 text-sm text-charcoal/60">
-            <Link href={`/admin/customers/${order.user.id}`} className="hover:text-gold-deep hover:underline">
-              {order.user.name ?? order.user.email}
-            </Link>{" "}
-            · {order.user.email}
+            {order.user ? (
+              <>
+                <Link href={`/admin/customers/${order.user.id}`} className="hover:text-gold-deep hover:underline">
+                  {order.user.name ?? order.user.email}
+                </Link>{" "}
+                · {order.user.email}
+              </>
+            ) : (
+              <>Walk-in customer · {walkInName}</>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -118,6 +129,27 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
             </div>
           </div>
 
+          <OrderPaymentsPanel
+            orderId={order.id}
+            orderNumber={order.orderNumber}
+            currency={currency}
+            total={order.total}
+            status={order.status}
+            defaultMethod={order.paymentMethod}
+            isAdmin={!isStaff}
+            statusTargets={statusChangesFrom(order.status)}
+            payments={order.payments.map((pay) => ({
+              id: pay.id,
+              amount: pay.amount,
+              method: pay.method,
+              reference: pay.reference,
+              note: pay.note,
+              receivedAt: pay.receivedAt.toISOString(),
+              recordedByName: pay.recordedBy ? (pay.recordedBy.name ?? pay.recordedBy.email) : null,
+              movedFromOrderNumber: pay.movedFromOrderNumber,
+            }))}
+          />
+
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Shipping Address</p>
             {order.needsShippingDetails ? (
@@ -144,7 +176,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
             )}
           </div>
 
-          {session?.user && (
+          {session?.user && order.userId && (
             <ChatPanel requestType="order" requestId={order.id} currentUserId={session.user.id} initialMessages={initialMessages} hasOpenCart={false} />
           )}
         </div>
@@ -225,15 +257,26 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
 
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Customer</p>
-            <p className="mt-2 text-sm text-charcoal">{order.user.name ?? order.user.email}</p>
-            <p className="text-xs text-charcoal/60">{order.user.email}</p>
-            <p className="mt-2 text-sm text-charcoal/70">
-              Rewards balance: <span className="font-medium text-charcoal">{order.user.pointsBalance.toLocaleString()}</span> points
-            </p>
-            {!isStaff && (
-              <Link href={`/admin/customers/${order.user.id}`} className="mt-1 inline-block text-xs text-gold underline">
-                View customer history
-              </Link>
+            {order.user ? (
+              <>
+                <p className="mt-2 text-sm text-charcoal">{order.user.name ?? order.user.email}</p>
+                <p className="text-xs text-charcoal/60">{order.user.email}</p>
+                <p className="mt-2 text-sm text-charcoal/70">
+                  Rewards balance: <span className="font-medium text-charcoal">{order.user.pointsBalance.toLocaleString()}</span> points
+                </p>
+                {!isStaff && (
+                  <Link href={`/admin/customers/${order.user.id}`} className="mt-1 inline-block text-xs text-gold underline">
+                    View customer history
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-sm text-charcoal">{walkInName}</p>
+                {order.shipPhone && <p className="text-xs text-charcoal/60">{order.shipPhone}</p>}
+                {order.buyerEmail && <p className="text-xs text-charcoal/60">{order.buyerEmail}</p>}
+                <p className="mt-2 text-xs text-charcoal/55">Walk-in sale — no account, so no points or messages.</p>
+              </>
             )}
           </div>
 
@@ -266,7 +309,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                 order.status === "PAID"
                 || (order.paymentMethod === "COD" && order.status === "PENDING_PAYMENT" && (!order.codDepositRequired || order.codDepositPaidAt != null))
               ) && <ShipOrderForm orderId={order.id} orderNumber={order.orderNumber} />}
-              {order.status === "PAID" && order.paymentMethod !== "COD" && <RevertToUnpaidForm orderId={order.id} orderNumber={order.orderNumber} />}
+              {isStaff && order.status === "PAID" && order.paymentMethod !== "COD" && <RevertToUnpaidForm orderId={order.id} orderNumber={order.orderNumber} />}
               {!isStaff && order.status === "SHIPPED" && order.paymentMethod !== "COD" && <MarkDeliveredButton orderId={order.id} orderNumber={order.orderNumber} />}
               {order.paymentMethod === "COD" && (order.status === "SHIPPED" || order.status === "PAID") && (
                 <MarkCodCollectedButton orderId={order.id} orderNumber={order.orderNumber} />

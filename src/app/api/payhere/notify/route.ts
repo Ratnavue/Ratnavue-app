@@ -61,7 +61,8 @@ export async function POST(req: Request) {
     // notification a second time.
     if (order.status !== "PAYMENT_FAILED") {
       await prisma.order.update({ where: { id: order.id }, data: { status: "PAYMENT_FAILED" } });
-      await createNotification({
+      // A PayHere order always belongs to an account (checkout needs one).
+      if (order.userId) await createNotification({
         userId: order.userId,
         type: "STATUS_CHANGE",
         message: `Order ${order.orderNumber} couldn't be charged. No further action was taken — your items are still in your cart.`,

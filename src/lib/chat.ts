@@ -39,7 +39,8 @@ export async function getChatContext(requestType: ChatRequestType, requestId: st
   }
   if (requestType === "order") {
     const order = await prisma.order.findUnique({ where: { id: requestId }, select: { userId: true, chatThread: { select: { id: true } } } });
-    if (!order) return null;
+    // A walk-in sale (no account) has no customer to chat with.
+    if (!order || !order.userId) return null;
     return { threadId: order.chatThread?.id ?? null, customerId: order.userId };
   }
   // "general": requestId is the customer's own userId, and always resolves

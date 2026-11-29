@@ -22,7 +22,8 @@ interface GemDigItem {
 
 export interface GemDigOrder {
   id: string;
-  userId: string;
+  /** Null for a walk-in sale — no account to award points to, so never eligible. */
+  userId: string | null;
   status: string;
   currency: string;
   gemDigPlayedAt: Date | null;
@@ -45,6 +46,7 @@ function orderProfit(order: { items: GemDigItem[] }): number {
 }
 
 export function isGemDigEligible(order: GemDigOrder): boolean {
+  if (!order.userId) return false;
   if (!DIG_ELIGIBLE_STATUSES.has(order.status)) return false;
   if (order.gemDigPlayedAt) return false;
   return orderProfit(order) > 0;

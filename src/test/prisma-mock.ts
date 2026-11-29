@@ -24,6 +24,10 @@ export function resetPrismaMock(): void {
   // array form as Promise.all, and the interactive-callback form by handing
   // the callback this same mock as its `tx` — so most tests never need to
   // configure $transaction at all, only the calls made through it.
+  // An order with no recorded payments yet (lib/payment-ledger.ts sums
+  // them whenever an order is marked paid) — tests about payments set
+  // their own value.
+  prismaMock.orderPayment.aggregate.mockResolvedValue({ _sum: { amount: null } } as never);
   prismaMock.$transaction.mockImplementation((((arg: unknown) => {
     if (Array.isArray(arg)) return Promise.all(arg);
     if (typeof arg === "function") return (arg as (tx: typeof prismaMock) => unknown)(prismaMock);

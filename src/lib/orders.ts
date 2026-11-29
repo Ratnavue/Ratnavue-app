@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { PAYMENT_EPSILON, recordOutstandingBalance, roundMoney } from "@/lib/payment-ledger";
 import { finalizeDiscountRedemption } from "@/lib/discount-codes";
 import { createNotification } from "@/lib/notifications";
 import { settlePointsForPaidOrder, settleReferralForPaidOrder } from "@/lib/rewards";
@@ -61,13 +62,53 @@ export async function nextOrderNumber(): Promise<string> {
  * flipping it to SOLD is what closes the loop the checkout-time availability
  * re-check (buildCheckoutBreakdown) depends on.
  */
-export async function finalizePaidOrder(orderId: string, payment: { gatewayPaymentId?: string } = {}): Promise<{ alreadyPaid: boolean }> {
+/** Where this order's emails go: the account's address, or a walk-in buyer's own (if they gave one). */
+function orderEmailTo(order: { user: { email: string } | null; buyerEmail: string | null }): string | null {
+  return order.user?.email ?? order.buyerEmail ?? null;
+}
+
+/**
+ * The link an order email points at: the customer's own order page, or —
+ * for a walk-in sale, which has no account to sign in to — the store's home
+ * page.
+ */
+function orderLinkFor(order: { id: string; userId: string | null; market: string }): string {
+  const base = process.env.AUTH_URL ?? "http://localhost:3000";
+  return order.userId ? `${base}${withMarket(`/account/orders/${order.id}`, order.market as Market)}` : `${base}${withMarket("/", order.market as Market)}`;
+}
+
+/** An in-app notification to the order's account holder — none for a walk-in sale (no account). */
+async function notifyOrderCustomer(order: { id: string; userId: string | null }, message: string): Promise<void> {
+  if (!order.userId) return;
+  await createNotification({ userId: order.userId, type: "STATUS_CHANGE", message, requestType: "order", requestId: order.id });
+}
+
+export async function finalizePaidOrder(
+  orderId: string,
+  payment: { gatewayPaymentId?: string; recordedById?: string } = {},
+): Promise<{ alreadyPaid: boolean }> {
   const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, user: { select: { email: true } } } });
-  if (order.status === "PAID") return { alreadyPaid: true };
+  // Settled exactly once: paidAt is only ever set here, so an order that
+  // was paid before (and since reverted, or moved on to shipped/delivered)
+  // never runs this again — that would re-sell stock and re-award points.
+  if (order.status === "PAID" || order.paidAt != null) return { alreadyPaid: true };
 
   await prisma.order.update({
     where: { id: order.id },
-    data: { status: "PAID", paidAt: new Date(), gatewayPaymentId: payment.gatewayPaymentId },
+    // A cash-on-delivery order can ship before its money is in; when the
+    // cash is then recorded it stays SHIPPED rather than stepping back.
+    data: { status: order.status === "SHIPPED" ? "SHIPPED" : "PAID", paidAt: new Date(), gatewayPaymentId: payment.gatewayPaymentId },
+  });
+
+  // Payments ledger (see lib/payments.ts): whatever wasn't already recorded
+  // as a payment — all of it for PayHere, a confirmed bank transfer or the
+  // "mark paid" button; the rest after a deposit or instalments — is
+  // recorded now, so a paid order's payments always add up to its total.
+  await recordOutstandingBalance(order, {
+    method: order.paymentMethod,
+    reference: payment.gatewayPaymentId ?? order.manualPaymentReference ?? null,
+    note: "Balance recorded when the order was marked paid.",
+    recordedById: payment.recordedById ?? null,
   });
 
   const gemstoneIds = order.items.map((i) => i.gemstoneId).filter((id): id is string => id != null);
@@ -88,6 +129,52 @@ export async function finalizePaidOrder(orderId: string, payment: { gatewayPayme
     await recomputeJewelryAvailability(prisma, variantJewelryItems.map((i) => i.jewelryId!));
   }
 
+  // A walk-in sale (no account) has nothing customer-side to settle:
+  // no discount code, points, referral, cart or account notifications.
+  // Its items are sold above; a receipt email still goes to the buyer's
+  // own address if they gave one (end of this function).
+  if (order.userId) {
+    await settleCustomerSideOfPaidOrder({ ...order, userId: order.userId });
+  }
+
+  const orderUrl = orderLinkFor(order);
+  const { subject, html, text } = orderConfirmationEmail({
+    orderNumber: order.orderNumber,
+    currency: order.currency === "LKR" ? "LKR" : "USD",
+    total: order.total,
+    items: order.items.map((item) => ({ label: item.label, quantity: item.quantity, lineTotal: item.lineTotal })),
+    orderUrl,
+  });
+  const to = orderEmailTo(order);
+  if (to) {
+    const emailResult = await sendEmail({ to, subject, html, text, replyTo: SUPPORT_EMAIL });
+    if (!emailResult.ok) console.warn(`Order confirmation email not sent for order ${order.orderNumber}: ${emailResult.error}`);
+  }
+
+  return { alreadyPaid: false };
+}
+
+/**
+ * Everything finalizePaidOrder settles for the account behind the order —
+ * discount redemption, birthday flag, points, referral bonus, sales
+ * commission, emptying the cart, and the in-app notifications. Split out
+ * so a walk-in sale (no account) can skip it as a whole.
+ */
+async function settleCustomerSideOfPaidOrder(order: {
+  id: string;
+  orderNumber: string;
+  userId: string;
+  market: string;
+  currency: string;
+  subtotal: number;
+  total: number;
+  taxAmount: number;
+  handlingFeeAmount: number;
+  pointsRedeemed: number;
+  birthdayDiscountAmount: number;
+  discountCodeId: string | null;
+  referredByPromoterId: string | null;
+}): Promise<void> {
   if (order.discountCodeId) {
     // Best-effort — a code going bad between checkout and payment
     // (expired, disabled, hit its limit via a race with another
@@ -189,22 +276,9 @@ export async function finalizePaidOrder(orderId: string, payment: { gatewayPayme
   // silently skipped rather than prompting for an empty list.
   await notifyReviewPromptAvailable({ id: order.id, userId: order.userId });
 
-  // Best-effort, same as every other email send in this app — a customer
-  // who isn't currently signed in and checking the bell still learns their
-  // payment went through, but a misconfigured/down email provider must
-  // never fail an already-successful payment.
-  const orderUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}${withMarket(`/account/orders/${order.id}`, order.market as Market)}`;
-  const { subject, html, text } = orderConfirmationEmail({
-    orderNumber: order.orderNumber,
-    currency: order.currency === "LKR" ? "LKR" : "USD",
-    total: order.total,
-    items: order.items.map((item) => ({ label: item.label, quantity: item.quantity, lineTotal: item.lineTotal })),
-    orderUrl,
-  });
-  const emailResult = await sendEmail({ to: order.user.email, subject, html, text, replyTo: SUPPORT_EMAIL });
-  if (!emailResult.ok) console.warn(`Order confirmation email not sent for order ${order.orderNumber}: ${emailResult.error}`);
-
-  return { alreadyPaid: false };
+  // (The confirmation email — best-effort, never failing an
+  // already-successful payment — is sent by finalizePaidOrder itself, to
+  // the account or a walk-in buyer alike.)
 }
 
 /**
@@ -240,13 +314,7 @@ export async function cancelPendingOrder(orderId: string, options: { notifyCusto
   }
 
   if (options.notifyCustomer ?? true) {
-    await createNotification({
-      userId: order.userId,
-      type: "STATUS_CHANGE",
-      message: `Order ${order.orderNumber} has been cancelled and its items released.`,
-      requestType: "order",
-      requestId: order.id,
-    });
+    await notifyOrderCustomer(order, `Order ${order.orderNumber} has been cancelled and its items released.`);
   }
 
   return { cancelled: true };
@@ -291,19 +359,16 @@ export async function markOrderShipped(
   const registerResult = await registerTracking(input.trackingNumber);
   if (!registerResult.ok) console.warn(`Order ${order.orderNumber}: tracking number not registered with 17track: ${registerResult.error}`);
 
-  const orderUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}${withMarket(`/account/orders/${order.id}`, order.market as Market)}`;
-  await createNotification({
-    userId: order.userId,
-    type: "STATUS_CHANGE",
-    message: `Order ${order.orderNumber} has shipped${input.carrier ? ` via ${input.carrier}` : ""}.`,
-    requestType: "order",
-    requestId: order.id,
-  });
+  const orderUrl = orderLinkFor(order);
+  await notifyOrderCustomer(order, `Order ${order.orderNumber} has shipped${input.carrier ? ` via ${input.carrier}` : ""}.`);
   const { subject, html, text } = shipmentStatusEmail({
     orderNumber: order.orderNumber, status: "SHIPPED", carrier: input.carrier, trackingNumber: input.trackingNumber, orderUrl,
   });
-  const emailResult = await sendEmail({ to: order.user.email, subject, html, text, replyTo: SUPPORT_EMAIL });
-  if (!emailResult.ok) console.warn(`Shipment email not sent for order ${order.orderNumber}: ${emailResult.error}`);
+  const to = orderEmailTo(order);
+  if (to) {
+    const emailResult = await sendEmail({ to, subject, html, text, replyTo: SUPPORT_EMAIL });
+    if (!emailResult.ok) console.warn(`Shipment email not sent for order ${order.orderNumber}: ${emailResult.error}`);
+  }
 
   return { ok: true };
 }
@@ -328,17 +393,14 @@ export async function markOrderDelivered(orderId: string, options: { source: "ad
   const deliveredAt = new Date();
   await prisma.order.update({ where: { id: order.id }, data: { status: "DELIVERED", deliveredAt } });
 
-  const orderUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}${withMarket(`/account/orders/${order.id}`, order.market as Market)}`;
-  await createNotification({
-    userId: order.userId,
-    type: "STATUS_CHANGE",
-    message: `Order ${order.orderNumber} has been delivered.`,
-    requestType: "order",
-    requestId: order.id,
-  });
+  const orderUrl = orderLinkFor(order);
+  await notifyOrderCustomer(order, `Order ${order.orderNumber} has been delivered.`);
   const { subject, html, text } = shipmentStatusEmail({ orderNumber: order.orderNumber, status: "DELIVERED", orderUrl });
-  const emailResult = await sendEmail({ to: order.user.email, subject, html, text, replyTo: SUPPORT_EMAIL });
-  if (!emailResult.ok) console.warn(`Delivery email not sent for order ${order.orderNumber} (source: ${options.source}): ${emailResult.error}`);
+  const to = orderEmailTo(order);
+  if (to) {
+    const emailResult = await sendEmail({ to, subject, html, text, replyTo: SUPPORT_EMAIL });
+    if (!emailResult.ok) console.warn(`Delivery email not sent for order ${order.orderNumber} (source: ${options.source}): ${emailResult.error}`);
+  }
 
   return { ok: true };
 }
@@ -351,21 +413,24 @@ export async function markOrderDelivered(orderId: string, options: { source: "ad
  * is). Required before markOrderShipped will let a deposit-required COD
  * order ship. Idempotent: confirming twice is a no-op the second time.
  */
-export async function confirmCodDepositReceived(orderId: string): Promise<{ ok: boolean; error?: string }> {
+export async function confirmCodDepositReceived(orderId: string, byUserId?: string): Promise<{ ok: boolean; error?: string }> {
   const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
   if (order.paymentMethod !== "COD") return { ok: false, error: "Only a cash-on-delivery order can have a deposit confirmed." };
   if (!order.codDepositRequired) return { ok: false, error: "This order doesn't require a deposit." };
   if (order.codDepositPaidAt) return { ok: true };
 
-  await prisma.order.update({ where: { id: order.id }, data: { codDepositPaidAt: new Date() } });
+  const receivedAt = new Date();
+  await prisma.order.update({ where: { id: order.id }, data: { codDepositPaidAt: receivedAt } });
+  // The deposit is the order's first payment (paid by bank transfer); the
+  // cash collected at the door is recorded as the balance when the order
+  // is finalized (see finalizePaidOrder).
+  if (order.codDepositAmount && order.codDepositAmount > 0) {
+    await prisma.orderPayment.create({
+      data: { orderId: order.id, amount: order.codDepositAmount, method: "WIRE_TRANSFER", note: "COD deposit.", receivedAt, recordedById: byUserId ?? null },
+    });
+  }
 
-  await createNotification({
-    userId: order.userId,
-    type: "STATUS_CHANGE",
-    message: `We've received your deposit for order ${order.orderNumber} — we're preparing it for delivery.`,
-    requestType: "order",
-    requestId: order.id,
-  });
+  await notifyOrderCustomer(order, `We've received your deposit for order ${order.orderNumber} — we're preparing it for delivery.`);
 
   return { ok: true };
 }
@@ -463,18 +528,15 @@ export async function revertOrderToUnpaid(
     },
   });
 
-  const threadId = await getOrCreateChatThread("order", order.id);
-  await prisma.chatMessage.create({
-    data: { threadId, senderId: input.byUserId, senderRole: input.byUserRole, body: reason },
-  });
-
-  await createNotification({
-    userId: order.userId,
-    type: "STATUS_CHANGE",
-    message: `Order ${order.orderNumber} needs your attention — please check your order for details.`,
-    requestType: "order",
-    requestId: order.id,
-  });
+  // A walk-in sale has no account to message or notify — the reason is
+  // kept on the order itself (paymentReversedReason) either way.
+  if (order.userId) {
+    const threadId = await getOrCreateChatThread("order", order.id);
+    await prisma.chatMessage.create({
+      data: { threadId, senderId: input.byUserId, senderRole: input.byUserRole, body: reason },
+    });
+    await notifyOrderCustomer(order, `Order ${order.orderNumber} needs your attention — please check your order for details.`);
+  }
 
   return { ok: true };
 }
@@ -903,23 +965,27 @@ export interface ManualSaleItemInput {
 export type CreateManualSaleResult = { ok: true; orderId: string } | { ok: false; error: string };
 
 export async function createManualSaleOrder(input: {
-  customerUserId: string;
+  /** A registered customer — or leave it out for a walk-in sale (walkIn). */
+  customerUserId?: string;
+  /** A buyer without an account: every field optional. */
+  walkIn?: { name?: string; phone?: string; email?: string };
   market: Market;
   items: ManualSaleItemInput[];
   paymentMethod: "CASH" | "WIRE_TRANSFER";
   paymentReference?: string;
   receiptUrl?: string;
+  /** Paid now; defaults to the full total. Less leaves the order open, its items held. */
+  amountPaid?: number;
+  /** The admin recording the sale (shown on the payment). */
+  recordedById?: string;
 }): Promise<CreateManualSaleResult> {
   if (input.items.length === 0) return { ok: false, error: "Add at least one item." };
-  if (input.paymentMethod === "WIRE_TRANSFER" && (!input.paymentReference || !input.receiptUrl)) {
-    return { ok: false, error: "A bank-transfer sale needs both a payment reference and a receipt file." };
-  }
   if (input.items.some((i) => !(i.unitPrice >= 0))) {
     return { ok: false, error: "Check the price on every item." };
   }
 
-  const customer = await prisma.user.findUnique({ where: { id: input.customerUserId } });
-  if (!customer) return { ok: false, error: "Customer not found." };
+  const customer = input.customerUserId ? await prisma.user.findUnique({ where: { id: input.customerUserId } }) : null;
+  if (input.customerUserId && !customer) return { ok: false, error: "Customer not found." };
 
   // Resolve each line against the real catalog record server-side — the
   // label (and whether it exists, belongs to this market, and is still
@@ -950,7 +1016,14 @@ export async function createManualSaleOrder(input: {
   }
 
   const currency = input.market === "lk" ? "LKR" : "USD";
-  const subtotal = resolved.reduce((sum, { item }) => sum + item.unitPrice, 0);
+  const subtotal = roundMoney(resolved.reduce((sum, { item }) => sum + item.unitPrice, 0));
+  const amountPaid = roundMoney(input.amountPaid ?? subtotal);
+  if (amountPaid < 0 || amountPaid > subtotal + PAYMENT_EPSILON) {
+    return { ok: false, error: "The amount paid can't be more than the total." };
+  }
+  if (amountPaid > PAYMENT_EPSILON && input.paymentMethod === "WIRE_TRANSFER" && (!input.paymentReference || !input.receiptUrl)) {
+    return { ok: false, error: "A bank-transfer payment needs both a payment reference and a receipt file." };
+  }
   const orderNumber = await nextOrderNumber();
 
   const gemstoneIds = resolved.map(({ item }) => item.gemstoneId).filter((id): id is string => id != null);
@@ -964,13 +1037,16 @@ export async function createManualSaleOrder(input: {
       const order = await tx.order.create({
         data: {
           orderNumber,
-          userId: input.customerUserId,
+          userId: customer?.id ?? null,
+          buyerEmail: customer ? null : input.walkIn?.email?.trim() || null,
           market: input.market,
           currency,
           subtotal,
           total: subtotal,
-          shipName: customer.name || customer.email,
-          shipPhone: customer.phone ?? "",
+          // A walk-in buyer's name/phone, if given, sit where a registered
+          // customer's would; blank when they didn't give one.
+          shipName: customer ? customer.name || customer.email : input.walkIn?.name?.trim() ?? "",
+          shipPhone: customer ? (customer.phone ?? "") : input.walkIn?.phone?.trim() ?? "",
           shipCountry: input.market === "lk" ? "Sri Lanka" : "",
           shipCity: "",
           shipAddressLine1: "Recorded as an in-person/offline sale.",
@@ -1020,10 +1096,26 @@ export async function createManualSaleOrder(input: {
     throw err;
   }
 
-  // Runs the exact same paid-order pipeline every other payment path
-  // does (stock -> SOLD, rewards points earned, customer notification +
-  // confirmation email) — see finalizePaidOrder's own doc comment.
-  await finalizePaidOrder(orderId);
+  // What was paid at the sale goes on the payments ledger. Paid in full ->
+  // the same paid-order pipeline every other payment path runs (stock ->
+  // SOLD, points and notifications for a registered customer, a receipt
+  // email when there's an address). Part-paid -> the order stays open,
+  // items held, until the rest is recorded on it.
+  if (amountPaid > PAYMENT_EPSILON) {
+    await prisma.orderPayment.create({
+      data: {
+        orderId,
+        amount: amountPaid,
+        method: input.paymentMethod,
+        reference: input.paymentReference || null,
+        note: amountPaid + PAYMENT_EPSILON < subtotal ? "Part-payment at the time of sale." : "Paid at the time of sale.",
+        recordedById: input.recordedById ?? null,
+      },
+    });
+  }
+  if (amountPaid + PAYMENT_EPSILON >= subtotal) {
+    await finalizePaidOrder(orderId, { recordedById: input.recordedById });
+  }
 
   return { ok: true, orderId };
 }

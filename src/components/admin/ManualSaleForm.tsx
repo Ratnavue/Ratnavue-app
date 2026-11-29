@@ -24,6 +24,14 @@ export function ManualSaleForm() {
   const [market, setMarket] = useState<Market>("intl");
   const currency = market === "lk" ? "LKR" : "USD";
 
+  // A registered customer (looked up by email) or a walk-in buyer whose
+  // name, phone and email are all optional.
+  const [customerMode, setCustomerMode] = useState<"registered" | "walk-in">("registered");
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerPhone, setBuyerPhone] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  // Blank = paid in full.
+  const [amountPaid, setAmountPaid] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customer, setCustomer] = useState<{ id: string; name: string | null; email: string } | null>(null);
   const [customerChecked, setCustomerChecked] = useState(false);
@@ -100,15 +108,20 @@ export function ManualSaleForm() {
 
   async function handleSubmit(formData: FormData) {
     setError(null);
-    if (!customer) {
-      setError("Look up and select a customer first.");
+    if (customerMode === "registered" && !customer) {
+      setError("Look up and select a customer first, or choose walk-in.");
       return;
     }
     if (lines.length === 0) {
       setError("Add at least one item.");
       return;
     }
-    formData.set("customerUserId", customer.id);
+    formData.set("customerMode", customerMode);
+    formData.set("customerUserId", customerMode === "registered" && customer ? customer.id : "");
+    formData.set("buyerName", buyerName);
+    formData.set("buyerPhone", buyerPhone);
+    formData.set("buyerEmail", buyerEmail);
+    formData.set("amountPaid", amountPaid);
     formData.set("market", market);
     formData.set(
       "items",
@@ -127,6 +140,9 @@ export function ManualSaleForm() {
   }
 
   const total = lines.reduce((sum, l) => sum + l.unitPrice, 0);
+  const paidNow = amountPaid.trim() === "" ? total : Number(amountPaid);
+  const payingNow = !(paidNow <= 0);
+  const leftOwing = Math.max(0, Math.round((total - (Number.isFinite(paidNow) ? paidNow : 0)) * 100) / 100);
 
   return (
     <form ref={formRef} action={handleSubmit} className="max-w-2xl space-y-8">
@@ -139,6 +155,36 @@ export function ManualSaleForm() {
       </section>
 
       <section>
+        <p className="mb-2 text-sm font-medium text-charcoal">Customer</p>
+        <div className="mb-3 flex flex-wrap gap-4">
+          <label className="flex items-center gap-2 text-sm text-charcoal/75">
+            <input type="radio" name="customerModeChoice" checked={customerMode === "registered"} onChange={() => setCustomerMode("registered")} className="accent-gold" />
+            Registered customer
+          </label>
+          <label className="flex items-center gap-2 text-sm text-charcoal/75">
+            <input type="radio" name="customerModeChoice" checked={customerMode === "walk-in"} onChange={() => setCustomerMode("walk-in")} className="accent-gold" />
+            Walk-in / not registered
+          </label>
+        </div>
+
+        {customerMode === "walk-in" ? (
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <Label htmlFor="ms-buyer-name">Name (optional)</Label>
+              <Input id="ms-buyer-name" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} placeholder="Leave blank if not given" />
+            </div>
+            <div>
+              <Label htmlFor="ms-buyer-phone">Phone (optional)</Label>
+              <Input id="ms-buyer-phone" type="tel" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="ms-buyer-email">Email (optional)</Label>
+              <Input id="ms-buyer-email" type="email" value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} placeholder="Receipt is emailed here" />
+            </div>
+            <p className="text-xs text-charcoal/55 sm:col-span-3">No account is created. With an email, the buyer gets the receipt.</p>
+          </div>
+        ) : (
+        <>
         <Label htmlFor="ms-customer-email">Customer email</Label>
         <div className="flex gap-2">
           <Input
@@ -160,7 +206,9 @@ export function ManualSaleForm() {
           <p className="mt-1.5 text-xs text-emerald-700">Found: {customer.name ?? customer.email} ({customer.email})</p>
         )}
         {customerChecked && !customer && (
-          <p className="mt-1.5 text-xs text-red-700">No account found with that email — the customer needs an account first.</p>
+          <p className="mt-1.5 text-xs text-red-700">No account found with that email — record it as a walk-in sale instead.</p>
+        )}
+        </>
         )}
       </section>
 
@@ -249,7 +297,25 @@ export function ManualSaleForm() {
         </div>
         <input type="hidden" name="paymentMethod" value={paymentMethod} />
 
-        {paymentMethod === "WIRE_TRANSFER" && (
+        <div className="mt-3 max-w-xs">
+          <Label htmlFor="ms-amount-paid">Amount paid now ({currency})</Label>
+          <Input
+            id="ms-amount-paid"
+            type="number"
+            step="0.01"
+            min="0"
+            value={amountPaid}
+            onChange={(e) => setAmountPaid(e.target.value)}
+            placeholder={lines.length > 0 ? `${total} (paid in full)` : "Paid in full"}
+          />
+          {lines.length > 0 && leftOwing > 0 && (
+            <p className="mt-1 text-xs text-amber-800">
+              {formatPrice(leftOwing, currency)} left owing — the items stay held until the rest is recorded on the order.
+            </p>
+          )}
+        </div>
+
+        {paymentMethod === "WIRE_TRANSFER" && payingNow && (
           <div className="mt-3 space-y-3">
             <div>
               <Label htmlFor="ms-reference">Payment reference</Label>

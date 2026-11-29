@@ -167,7 +167,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                     </span>
                   )}
                 </td>
-                <td data-label="Customer" className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{o.user.email}</td>
+                <td data-label="Customer" className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{o.user ? o.user.email : <span className="text-charcoal/60">Walk-in · {o.shipName.trim() || "name not given"}</span>}</td>
                 <td data-label="Store" className={`${CARD_TD} text-charcoal/70`}>{o.market === "lk" ? "Sri Lanka" : "International"}</td>
                 <td data-label="Payment" className={`${CARD_TD} text-charcoal/70`}>{METHOD_LABELS[o.paymentMethod] ?? o.paymentMethod}</td>
                 <td data-label="Total" className={`${CARD_TD} text-charcoal/70`}>{formatPrice(o.total, o.currency === "LKR" ? "LKR" : "USD")}{o.currency === "LKR" ? "" : ` ${o.currency}`}</td>

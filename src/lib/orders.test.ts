@@ -60,6 +60,48 @@ describe("finalizePaidOrder", () => {
     expect(prismaMock.notification.create).not.toHaveBeenCalled();
   });
 
+  it("never settles an order twice — one paid before (e.g. since reverted) is a no-op", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, status: "PAYMENT_REVERSED", paidAt: new Date("2026-11-01") } as never);
+
+    expect(await finalizePaidOrder("order-1")).toEqual({ alreadyPaid: true });
+    expect(prismaMock.order.update).not.toHaveBeenCalled();
+  });
+
+  it("records whatever balance wasn't yet a payment, so the ledger adds up", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, paymentMethod: "WIRE_TRANSFER", manualPaymentReference: null } as never);
+    prismaMock.orderPayment.aggregate.mockResolvedValue({ _sum: { amount: 30 } } as never);
+
+    await finalizePaidOrder("order-1", { recordedById: "admin-1" });
+
+    expect(prismaMock.orderPayment.create).toHaveBeenCalledWith({
+      data: { orderId: "order-1", amount: 70, method: "WIRE_TRANSFER", reference: null, note: "Balance recorded when the order was marked paid.", recordedById: "admin-1" },
+    });
+  });
+
+  it("settles a walk-in sale: items sold and a receipt to the buyer's email, but no account steps", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({
+      ...baseOrder, userId: null, user: null, buyerEmail: "walkin@example.com", paymentMethod: "CASH", manualPaymentReference: null,
+      items: [{ gemstoneId: "gem-1", jewelryId: null, label: "Blue Sapphire", quantity: 1, lineTotal: 100 }],
+    } as never);
+    vi.mocked(sendEmail).mockResolvedValue({ ok: true } as never);
+
+    await finalizePaidOrder("order-1");
+
+    expect(prismaMock.gemstone.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["gem-1"] } }, data: { stockStatus: "SOLD" } });
+    expect(prismaMock.notification.create).not.toHaveBeenCalled();
+    expect(prismaMock.pointsTransaction.create).not.toHaveBeenCalled();
+    expect(prismaMock.retailCart.findUnique).not.toHaveBeenCalled();
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com" }));
+  });
+
+  it("sends no email for a walk-in sale with no email address", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, userId: null, user: null, buyerEmail: null, paymentMethod: "CASH", manualPaymentReference: null } as never);
+
+    await finalizePaidOrder("order-1");
+
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
   it("marks the order PAID with a paidAt timestamp and the gateway payment id", async () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder } as never);
 
@@ -643,7 +685,8 @@ describe("collectCodPaymentAndDeliver", () => {
     const result = await collectCodPaymentAndDeliver("order-1");
 
     expect(result).toEqual({ ok: true });
-    expect(prismaMock.order.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PAID" }) }));
+    // Paid (paidAt set) without stepping back from SHIPPED, then delivered.
+    expect(prismaMock.order.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "SHIPPED", paidAt: expect.any(Date) }) }));
     expect(prismaMock.order.update).toHaveBeenCalledWith({ where: { id: "order-1" }, data: { status: "DELIVERED", deliveredAt: expect.any(Date) } });
   });
 
@@ -1019,6 +1062,51 @@ describe("createManualSaleOrder", () => {
     });
     expect(result.ok).toBe(false);
     expect(prismaMock.order.create).not.toHaveBeenCalled();
+  });
+
+  it("records a walk-in sale with no account, keeping whatever the buyer gave", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "gem-1", name: "Blue Sapphire", market: "lk", stockStatus: "AVAILABLE" } as never);
+    prismaMock.gemstone.updateMany.mockResolvedValue({ count: 1 });
+
+    const result = await createManualSaleOrder({
+      walkIn: { name: "", phone: "0771234567" },
+      market: "lk",
+      items: [{ gemstoneId: "gem-1", unitPrice: 50000 }],
+      paymentMethod: "CASH",
+    });
+
+    expect(result).toEqual({ ok: true, orderId: "order-1" });
+    expect(prismaMock.user.findUnique).not.toHaveBeenCalled();
+    expect(prismaMock.order.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ userId: null, buyerEmail: null, shipName: "", shipPhone: "0771234567", currency: "LKR" }) }),
+    );
+  });
+
+  it("leaves a part-paid sale open, its item held, with the part-payment on the ledger", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "gem-1", name: "Blue Sapphire", market: "lk", stockStatus: "AVAILABLE" } as never);
+    prismaMock.gemstone.updateMany.mockResolvedValue({ count: 1 });
+
+    const result = await createManualSaleOrder({
+      walkIn: {},
+      market: "lk",
+      items: [{ gemstoneId: "gem-1", unitPrice: 50000 }],
+      paymentMethod: "CASH",
+      amountPaid: 20000,
+      recordedById: "admin-1",
+    });
+
+    expect(result.ok).toBe(true);
+    expect(prismaMock.orderPayment.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ orderId: "order-1", amount: 20000, method: "CASH", note: "Part-payment at the time of sale.", recordedById: "admin-1" }),
+    });
+    expect(prismaMock.gemstone.updateMany).toHaveBeenCalledTimes(1); // RESERVED only, never SOLD
+    expect(prismaMock.order.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses an amount paid above the total", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "gem-1", name: "Blue Sapphire", market: "lk", stockStatus: "AVAILABLE" } as never);
+    const result = await createManualSaleOrder({ walkIn: {}, market: "lk", items: [{ gemstoneId: "gem-1", unitPrice: 100 }], paymentMethod: "CASH", amountPaid: 150 });
+    expect(result).toEqual({ ok: false, error: "The amount paid can't be more than the total." });
   });
 
   it("refuses when the customer doesn't exist", async () => {
