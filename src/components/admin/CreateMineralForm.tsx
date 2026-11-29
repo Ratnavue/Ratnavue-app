@@ -6,6 +6,7 @@ import { createMineral } from "@/actions/master-data";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { HueRangePicker } from "@/components/admin/HueRangePicker";
 
 export function CreateMineralForm() {
   const router = useRouter();
@@ -35,13 +36,9 @@ export function CreateMineralForm() {
             <Label htmlFor="new-name">Name</Label>
             <Input id="new-name" name="name" required placeholder="E.g. Iolite" />
           </div>
-          <div>
-            <Label htmlFor="new-hueMin">Hue Min</Label>
-            <Input id="new-hueMin" name="hueMin" type="number" min={0} max={360} required />
-          </div>
-          <div>
-            <Label htmlFor="new-hueMax">Hue Max</Label>
-            <Input id="new-hueMax" name="hueMax" type="number" min={0} max={360} required />
+          <div className="sm:col-span-2">
+            <Label>Stone colour</Label>
+            <HueRangePicker idPrefix="new" />
           </div>
           <div className="flex justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>

@@ -7,6 +7,7 @@ import { getExportOverview } from "@/lib/export-intel/overview";
 import { failingJobs, JOB_LABELS } from "@/lib/export-intel/runner";
 import { freshness } from "@/lib/export-intel/rates";
 import { ExportTrendChart } from "@/components/admin/export/ExportTrendChart";
+import { OpportunityMap } from "@/components/admin/export/OpportunityMap";
 import { AsOf, RateSource } from "@/components/admin/export/Badges";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST } from "@/components/admin/responsive-table";
 import { formatPrice } from "@/lib/utils";
@@ -76,6 +77,10 @@ export default async function ExportOverviewPage() {
           <p className="mt-1 font-serif text-2xl text-charcoal">{rows.filter((r) => r.enabled).length}</p>
           <p className="text-[11px] text-charcoal/60">Add more under Data &amp; sources</p>
         </div>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
+        <OpportunityMap rows={rows} />
       </div>
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">

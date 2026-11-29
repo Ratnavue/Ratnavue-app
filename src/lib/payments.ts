@@ -64,7 +64,7 @@ async function soldElsewhere(order: LoadedOrder): Promise<string | null> {
  * the status for an order that was paid before and reverted. Returns a
  * human note about what happened (or why it didn't).
  */
-async function settleIfFullyPaid(orderId: string, actor: Actor): Promise<string | undefined> {
+export async function settleIfFullyPaid(orderId: string, actor: Actor): Promise<string | undefined> {
   const order = await loadOrder(orderId);
   if (!order || !isFullyPaid(order.total, order.payments)) return undefined;
 

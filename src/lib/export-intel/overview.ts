@@ -10,6 +10,7 @@ export interface DestinationRow {
   iso2: string;
   name: string;
   iso3: string;
+  isoNumeric: string;
   hubIata: string | null;
   currency: string;
   dutyBase: string;
@@ -96,7 +97,7 @@ export async function getExportOverview() {
     const s = stones.get(d.iso2) ?? empty;
     const dutyPct = s.duty || s.extraDuty ? (s.duty?.ratePct ?? 0) + (s.extraDuty?.ratePct ?? 0) : null;
     return {
-      iso2: d.iso2, name: d.name, iso3: d.iso3, hubIata: d.hubIata, currency: d.currency, dutyBase: d.dutyBase, enabled: d.enabled,
+      iso2: d.iso2, name: d.name, iso3: d.iso3, isoNumeric: d.isoNumeric, hubIata: d.hubIata, currency: d.currency, dutyBase: d.dutyBase, enabled: d.enabled,
       lkExportsUsd: latestValue,
       lkExportsYear: latest,
       lkExportsChangePct: latestValue != null && priorValue ? Math.round(((latestValue - priorValue) / priorValue) * 100) : null,

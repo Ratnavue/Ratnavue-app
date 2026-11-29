@@ -6,6 +6,7 @@ import { updateMineral, deleteMineral, toggleMineralActive } from "@/actions/mas
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { HueBand, HueRangePicker } from "@/components/admin/HueRangePicker";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 
 interface Mineral {
@@ -33,7 +34,7 @@ export function MineralRow({ mineral }: { mineral: Mineral }) {
     return (
       <tr className={CARD_TR}>
         <td className={`${CARD_FIRST} text-charcoal`}>{mineral.name}</td>
-        <td data-label="Hue range" className={`${CARD_TD} text-charcoal/70`}>{mineral.hueMin}° – {mineral.hueMax}°</td>
+        <td data-label="Colour" className={`${CARD_TD} text-charcoal/70`}><HueBand min={mineral.hueMin} max={mineral.hueMax} className="mr-2" />{mineral.hueMin}° – {mineral.hueMax}°</td>
         <td data-label="Status" className={`${CARD_SECOND} text-charcoal/70`}>{mineral.active ? "Active" : "Inactive"}</td>
         <td className={`${CARD_TD_ACTIONS} space-x-3`}>
           <button className="text-xs text-gold underline" onClick={() => setEditing(true)}>Edit</button>
@@ -65,15 +66,12 @@ export function MineralRow({ mineral }: { mineral: Mineral }) {
           <div className="sm:col-span-2">
             <Input name="name" defaultValue={mineral.name} required />
           </div>
-          <div>
-            <Input name="hueMin" type="number" min={0} max={360} defaultValue={mineral.hueMin} required />
-          </div>
-          <div>
-            <Input name="hueMax" type="number" min={0} max={360} defaultValue={mineral.hueMax} required />
-          </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 sm:col-span-3 sm:justify-end">
             <Button type="submit" size="sm" variant="gold">Save</Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+          </div>
+          <div className="sm:col-span-5">
+            <HueRangePicker idPrefix={`edit-${mineral.id}`} defaultMin={mineral.hueMin} defaultMax={mineral.hueMax} />
           </div>
           <div className="sm:col-span-5">
             <Textarea name="description" defaultValue={mineral.description ?? ""} placeholder="Description" />

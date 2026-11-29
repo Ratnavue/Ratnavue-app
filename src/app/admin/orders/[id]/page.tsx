@@ -94,7 +94,14 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
             )}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Changing the customer, prices or deleting lives on the Sales page
+              (password-protected) — same rule as lib/sales.ts's SALE_WHERE. */}
+          {!isStaff && (["PAID", "SHIPPED", "DELIVERED"].includes(order.status) || (order.manualSale && order.status !== "CANCELLED")) && (
+            <Link href={`/admin/sales/${order.id}`} className="mr-1 rounded-full border border-charcoal/30 px-3 py-1 text-xs text-charcoal hover:border-charcoal">
+              Edit sale / customer
+            </Link>
+          )}
           {order.manualSale && (
             <Badge className="border-sapphire-soft/30 bg-sapphire-soft/15 text-sapphire">Manual Sale</Badge>
           )}
