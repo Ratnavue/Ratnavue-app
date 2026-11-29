@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
-import { staffNavLinks } from "@/lib/staff-permissions";
+import { EXPORT_LINKS, staffNavLinks } from "@/lib/staff-permissions";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", exact: true },
@@ -102,6 +102,9 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions }: { pathname: 
   return (
     <>
       <div className="space-y-1">{section(NAV)}</div>
+
+      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">Export</p>
+      <div className="mt-2 space-y-1">{section(EXPORT_LINKS)}</div>
 
       <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">Master Data</p>
       <div className="mt-2 space-y-1">{section(MASTER_DATA)}</div>

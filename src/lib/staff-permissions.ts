@@ -1,6 +1,6 @@
 // Edge-safe (no Prisma/auth imports) — proxy.ts uses this too.
 
-export const STAFF_AREAS = ["dashboard", "orders", "catalog", "content", "requests", "reviews"] as const;
+export const STAFF_AREAS = ["dashboard", "orders", "catalog", "content", "requests", "reviews", "export"] as const;
 export type StaffArea = (typeof STAFF_AREAS)[number];
 
 export const STAFF_AREA_LABELS: Record<StaffArea, { label: string; short: string; description: string }> = {
@@ -10,6 +10,7 @@ export const STAFF_AREA_LABELS: Record<StaffArea, { label: string; short: string
   content: { label: "Home & About pages", short: "Home & About", description: "Edit the text, images and slideshow on the home page (limited to their store) and the About page. Not promotions, payment instructions, page visibility or pricing." },
   requests: { label: "Messages, quotes & sourcing", short: "Messages & requests", description: "Reply to chats and work quote and sourcing requests. These have no store, so they aren't limited by market." },
   reviews: { label: "Review moderation", short: "Reviews", description: "Approve or reject customer reviews." },
+  export: { label: "Export intelligence", short: "Export", description: "Use the export dashboard and profit check, and keep its duty, VAT, price and fare data up to date. Shows item cost prices for the profit check." },
 };
 
 const AREA_PATHS: Record<StaffArea, string[]> = {
@@ -21,6 +22,7 @@ const AREA_PATHS: Record<StaffArea, string[]> = {
   content: ["/admin/content"],
   requests: ["/admin/messages", "/admin/quotes", "/admin/sourcing", "/admin/support", "/admin/design-studio"],
   reviews: ["/admin/reviews"],
+  export: ["/admin/export"],
 };
 
 // Sub-pages of an allowed prefix that stay admin-only regardless.
@@ -53,6 +55,13 @@ export function firstStaffPath(permissions: readonly string[]): string | null {
   return null;
 }
 
+/** The export dashboard's pages — the admin sidebar's Export section, and a STAFF member's with the export area. */
+export const EXPORT_LINKS = [
+  { href: "/admin/export", label: "Export Overview", exact: true },
+  { href: "/admin/export/profit", label: "Profit Check" },
+  { href: "/admin/export/data", label: "Export Data" },
+];
+
 export function staffNavLinks(permissions: readonly string[]): { href: string; label: string; exact?: boolean }[] {
   const links: { href: string; label: string; exact?: boolean }[] = [];
   if (permissions.includes("dashboard")) {
@@ -74,5 +83,6 @@ export function staffNavLinks(permissions: readonly string[]): { href: string; l
     );
   }
   if (permissions.includes("reviews")) links.push({ href: "/admin/reviews", label: "Reviews" });
+  if (permissions.includes("export")) links.push(...EXPORT_LINKS);
   return links;
 }

@@ -2457,3 +2457,168 @@ model RateLimitBucket {
   windowStart DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// ---------- Export intelligence (admin /admin/export) ----------
+//
+// Phase 1 of the export plan: where to sell, what it costs to get there,
+// and whether a given item makes money. Outside data is fetched on a daily
+// schedule (lib/export-intel/*, app/api/cron/[job]) into these tables and
+// the dashboard only ever reads them — never an outside service while a
+// page renders. Every value keeps its source and date; hand-entered values
+// carry who entered them and when they were last verified.
+
+// One scheduled fetch of one source (fx, comtrade, wits, fares) — the data
+// health screen and the "3 failures in a row" alert read these.
+model IngestRun {
+  id          String    @id @default(cuid())
+  job         String
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  // "SUCCESS" | "FAILED" | "SKIPPED" (e.g. no API key configured)
+  status      String?
+  rowsWritten Int       @default(0)
+  message     String?   @db.Text
+  // Where a slow, chunked job (WITS) got to, so the next run carries on.
+  cursor      String?
+
+  @@index([job, startedAt])
+}
+
+// A country Ratnavue may sell to.
+model ExportDestination {
+  iso2       String  @id
+  name       String
+  iso3       String  @unique
+  // ISO numeric — WITS identifies countries by it.
+  isoNumeric String
+  // Main airport for fares from Colombo, e.g. "JFK".
+  hubIata    String?
+  // The local currency a sale there would be priced in, e.g. "AED".
+  currency   String
+  enabled    Boolean @default(true)
+  // Most countries charge import duty on the CIF value (goods + freight +
+  // insurance); a few (US, Canada, Australia) on FOB.
+  dutyBase   String  @default("CIF")
+  notes      String? @db.Text
+  updatedAt  DateTime @updatedAt
+}
+
+// A duty, extra duty (e.g. a country-specific surcharge) or VAT/GST rate
+// for a destination and an HS heading ("7103" loose coloured stones,
+// "7113" jewellery; WITS rows carry the 6-digit line). The newest row per
+// (destination, heading, kind) wins; source "manual" rows beat fetched ones.
+model TariffRate {
+  id          String    @id @default(cuid())
+  destIso2    String
+  hsCode      String
+  // "DUTY" | "EXTRA_DUTY" | "VAT"
+  kind        String
+  ratePct     Float
+  note        String?
+  // "WITS" | "manual" | "research" (seeded from the plan's desk research, unverified)
+  source      String
+  sourceUrl   String?
+  // The tariff year a fetched rate applies to.
+  year        Int?
+  // When staff last confirmed it (manual rows) — null = not yet verified.
+  verifiedAt  DateTime?
+  enteredById String?
+  fetchedAt   DateTime  @default(now())
+
+  @@index([destIso2, hsCode, kind])
+}
+
+// An exchange rate, 1 base = rate quote, on its own date.
+model FxRate {
+  id        String   @id @default(cuid())
+  base      String
+  quote     String
+  rate      Float
+  asOf      DateTime
+  source    String
+  fetchedAt DateTime @default(now())
+
+  @@unique([base, quote, asOf, source])
+  @@index([base, quote, asOf])
+}
+
+// Sri Lanka's exports of one HS heading to one partner in one period
+// (UN Comtrade). partnerIso3 "WLD" = the world total.
+model ExportStat {
+  id          String   @id @default(cuid())
+  partnerIso3 String
+  partnerName String
+  hsCode      String
+  // "2025" (annual) or "202503" (monthly)
+  period      String
+  freq        String
+  valueUsd    Float
+  netWeightKg Float?
+  // A partner's own import figures (used where Sri Lanka's are missing).
+  isMirror    Boolean  @default(false)
+  source      String
+  fetchedAt   DateTime @default(now())
+
+  @@unique([source, partnerIso3, hsCode, period, isMirror])
+  @@index([hsCode, period])
+}
+
+// A fare from Colombo, fetched (indicative, from cached searches) or
+// entered by hand.
+model FareQuote {
+  id          String    @id @default(cuid())
+  origin      String    @default("CMB")
+  destination String
+  departDate  DateTime
+  returnDate  DateTime?
+  priceUsd    Float
+  airline     String?
+  stops       Int?
+  // "travelpayouts" | "manual"
+  source      String
+  link        String?
+  enteredById String?
+  fetchedAt   DateTime  @default(now())
+
+  @@index([destination, fetchedAt])
+}
+
+// A reference buying price — from a trade fair, a buyer's quote, a price
+// guide, or Ratnavue's own sales. No data feed exists for these.
+model MarketPrice {
+  id                String   @id @default(cuid())
+  // Null = an international reference, not tied to one country.
+  destIso2          String?
+  stone             String
+  quality           String?
+  caratFrom         Float?
+  caratTo           Float?
+  priceUsdPerCtLow  Float
+  priceUsdPerCtHigh Float
+  // "WHOLESALE" | "RETAIL" | "OWN_SALE"
+  basis             String
+  source            String
+  sourceUrl         String?
+  observedAt        DateTime
+  enteredById       String?
+  createdAt         DateTime @default(now())
+
+  @@index([stone, destIso2])
+}
+
+// A saved profit check: one item (or a hand-described one) to one
+// destination, with every input and the rates used, so it can be compared
+// later with what the item actually sold for.
+model ExportCostSheet {
+  id          String   @id @default(cuid())
+  name        String
+  destIso2    String
+  itemNumber  String?
+  inputs      Json
+  result      Json
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([destIso2])
+  @@index([createdAt])
+}
