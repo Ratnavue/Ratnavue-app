@@ -99,12 +99,27 @@ export function MediaGallery({ media, fallbackLabel }: { media: MediaItem[]; fal
               )}
             >
               {item.type === "VIDEO" ? (
-                // A play tile rather than a <video>: a thumbnail <video> paints
-                // nothing on iPhone, and on desktop it starts downloading the
-                // whole clip (tens of MB) alongside the main player.
-                <span className="flex h-full w-full items-center justify-center bg-night/80 text-cream">
-                  <Play size={20} fill="currentColor" />
-                </span>
+                // The clip's own first frame as the thumbnail. preload="metadata"
+                // + #t: fetch only the index and the frame at 0.1s (cheap now
+                // that videos are fast-start, see lib/mp4-faststart.ts) rather
+                // than the whole clip; the #t is also what makes iPhone Safari
+                // paint a frame at all instead of an empty box.
+                <>
+                  <video
+                    src={`${item.url}#t=0.1`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="pointer-events-none h-full w-full bg-ivory-soft object-cover"
+                  />
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-night/60 text-cream">
+                      <Play size={11} fill="currentColor" className="ml-px" />
+                    </span>
+                  </span>
+                </>
               ) : (
                 <Image src={item.url} alt="" fill className="object-cover" sizes="64px" />
               )}
