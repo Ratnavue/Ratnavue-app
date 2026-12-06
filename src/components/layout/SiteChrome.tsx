@@ -11,6 +11,7 @@ import { SiteStatusBanner } from "./SiteStatusBanner";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import type { AppLocale } from "@/i18n/request";
 import type { FooterMessages } from "@/lib/i18n-messages";
+import type { PublicSocialProfile } from "@/lib/social-shared";
 import type { CustomLocale } from "@/lib/locales";
 
 interface SiteChromeUser {
@@ -37,6 +38,7 @@ export function SiteChrome({
   customLocales,
   lkPaymentMethodsLive,
   siteBannerMessage,
+  socialProfiles,
   children,
 }: {
   user: SiteChromeUser | null;
@@ -81,6 +83,8 @@ export function SiteChrome({
    * whether an admin has it enabled (null = don't render one) — see
    * SiteBannerSettings. */
   siteBannerMessage: string | null;
+  /** This store's social profiles, for the Footer — read (cached) in RootLayout. */
+  socialProfiles: PublicSocialProfile[];
   children: React.ReactNode;
 }) {
   const pathname = useAppPathname();
@@ -114,7 +118,7 @@ export function SiteChrome({
       <ViewTransition key={pathname} enter="page-enter" exit="page-exit" update="none" default="none">
         <div className="flex flex-1 flex-col">
           {children}
-          <Footer messages={footerMessages} paymentMethodsLive={lkPaymentMethodsLive} />
+          <Footer messages={footerMessages} paymentMethodsLive={lkPaymentMethodsLive} socialProfiles={socialProfiles} />
         </div>
       </ViewTransition>
       <BackToTop />

@@ -3,6 +3,8 @@ import { useTranslations } from "next-intl";
 import { MarketSwitcherInline } from "@/components/layout/MarketSwitcher";
 import { useMarket } from "@/components/providers/MarketProvider";
 import type { FooterMessages } from "@/lib/i18n-messages";
+import { SocialProfileChips } from "@/components/social/SocialLinks";
+import type { PublicSocialProfile } from "@/lib/social-shared";
 
 // The message bundle comes in as a plain prop, pre-resolved server-side in
 // RootLayout — see src/lib/i18n-messages.ts for why Footer (rendered from
@@ -17,12 +19,15 @@ import type { FooterMessages } from "@/lib/i18n-messages";
 export function Footer({
   messages,
   paymentMethodsLive,
+  socialProfiles,
 }: {
   messages: FooterMessages;
   /** Real resolved live/coming-soon status for card and COD on the Sri
    * Lanka store, from RootLayout — so this blurb can't say "Coming soon"
    * for a method an admin has already turned live on /checkout. */
   paymentMethodsLive: { card: boolean; cod: boolean };
+  /** This store's social profiles (/admin/content/social), from RootLayout. */
+  socialProfiles: PublicSocialProfile[];
 }) {
   const market = useMarket();
   const t = useTranslations("lk.footer");
@@ -36,6 +41,12 @@ export function Footer({
           <div>
             <p className="font-serif text-3xl text-charcoal">Ratnavue</p>
             <p className="mt-4 max-w-sm leading-relaxed text-charcoal/85">{messages.tagline}</p>
+            {socialProfiles.length > 0 && (
+              <div className="mt-6">
+                <p className="font-semibold text-charcoal">{messages.followUs}</p>
+                <SocialProfileChips profiles={socialProfiles} className="mt-3" />
+              </div>
+            )}
           </div>
           <div>
             <p className="font-semibold text-charcoal">{messages.explore}</p>

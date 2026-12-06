@@ -59,6 +59,7 @@ export interface FooterMessages {
    * runs this once per request, so it can never disagree with itself the
    * way computing it during client hydration could). */
   rights: string;
+  followUs: string;
 }
 
 export async function getFooterMessages(year: number): Promise<FooterMessages> {
@@ -77,5 +78,6 @@ export async function getFooterMessages(year: number): Promise<FooterMessages> {
     pricingNoteTitle: t("pricingNoteTitle"),
     pricingNoteBody: t("pricingNoteBody"),
     rights: t("rights", { year }),
+    followUs: t("followUs"),
   };
 }

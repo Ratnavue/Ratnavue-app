@@ -33,6 +33,8 @@ import { formatPrice } from "@/lib/utils";
 import { getMarket } from "@/lib/market";
 import { getTranslations } from "next-intl/server";
 import { MARKETS } from "@/lib/market-shared";
+import { ProductSocialSection } from "@/components/social/ProductSocialSection";
+import { getCachedSocialProfiles, getProductSocialLinks } from "@/lib/social";
 
 const METAL_LABELS: Record<string, string> = {
   GOLD: "Gold",
@@ -60,7 +62,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
 
   if (!piece || !piece.isPublished) notFound();
 
-  const [promotion, relatedJewelry, { jewelryPrices }, trustBarMessages, wishlistedIds, bundles, reviewSummary] = await Promise.all([
+  const [promotion, relatedJewelry, { jewelryPrices }, trustBarMessages, wishlistedIds, bundles, reviewSummary, socialLinks, socialProfiles] = await Promise.all([
     getActivePromotion({ jewelryId: piece.id }, market),
     getRelatedJewelry(piece, 4, market),
     getActivePromotionMaps(market),
@@ -68,6 +70,8 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
     getWishlistedIds(session?.user?.id),
     getBundlesForItem(piece.id, market),
     getApprovedReviewsForItem({ jewelryId: piece.id }),
+    getProductSocialLinks({ jewelryId: piece.id }),
+    getCachedSocialProfiles(market),
   ]);
 
   const pieceTypeLabel = pieceTypeText(piece.pieceType);
@@ -195,6 +199,8 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
           {bundles.map((bundle) => (
             <CompleteTheLookPanel key={bundle.id} bundle={bundle} currency={MARKETS[market].currency} isAuthenticated={!!session?.user} />
           ))}
+
+          <ProductSocialSection links={socialLinks} profiles={socialProfiles} />
 
           <ReviewsSection summary={reviewSummary} />
 

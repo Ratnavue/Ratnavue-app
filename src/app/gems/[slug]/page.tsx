@@ -33,6 +33,8 @@ import { getMarket } from "@/lib/market";
 import { getTranslations } from "next-intl/server";
 import { MARKETS } from "@/lib/market-shared";
 import { SpecialtyBadges } from "@/components/catalog/SpecialtyBadges";
+import { ProductSocialSection } from "@/components/social/ProductSocialSection";
+import { getCachedSocialProfiles, getProductSocialLinks } from "@/lib/social";
 import { breadcrumbJsonLd, currentCanonicalUrl, jsonLdScript, metaDescription, pageMetadata, productJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/gems/[slug]">): Promise<Metadata> {
@@ -53,7 +55,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
 
   if (!gem || !gem.isPublished) notFound();
 
-  const [promotion, relatedGems, { gemstonePrices }, trustBarMessages, wishlistedIds, originContent, bundles, reviewSummary] = await Promise.all([
+  const [promotion, relatedGems, { gemstonePrices }, trustBarMessages, wishlistedIds, originContent, bundles, reviewSummary, socialLinks, socialProfiles] = await Promise.all([
     getActivePromotion({ gemstoneId: gem.id }, market),
     getRelatedGemstones(gem, 4, market),
     getActivePromotionMaps(market),
@@ -62,6 +64,8 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
     getOriginContent(gem.originId),
     getBundlesForItem(gem.id, market),
     getApprovedReviewsForItem({ gemstoneId: gem.id }),
+    getProductSocialLinks({ gemstoneId: gem.id }),
+    getCachedSocialProfiles(market),
   ]);
 
   const dimensions = [gem.lengthMm, gem.widthMm, gem.depthMm].filter(Boolean).join(" x ");
@@ -208,6 +212,8 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
           {bundles.map((bundle) => (
             <CompleteTheLookPanel key={bundle.id} bundle={bundle} currency={MARKETS[market].currency} isAuthenticated={!!session?.user} />
           ))}
+
+          <ProductSocialSection links={socialLinks} profiles={socialProfiles} />
 
           <ReviewsSection summary={reviewSummary} />
 

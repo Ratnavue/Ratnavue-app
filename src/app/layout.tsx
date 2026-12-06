@@ -15,6 +15,7 @@ import { SEASONAL_THEMES } from "@/lib/seasonal-themes";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { MainWrapper } from "@/components/layout/MainWrapper";
 import { getFooterMessages } from "@/lib/i18n-messages";
+import { getCachedSocialProfiles } from "@/lib/social";
 import { getMarket } from "@/lib/market";
 import { hasAdminPortalAccess } from "@/lib/admin-access";
 import { APP_PATH_HEADER, withMarket } from "@/lib/market-shared";
@@ -111,7 +112,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   });
   const seasonalKey = marketVisibilityKey("seasonal", market);
   const auctionKey = marketVisibilityKey("auction", market);
-  const [session, visibilities, seasonalContent, locale, customLocales, paymentMethodOverrides, siteBanner] = await Promise.all([
+  const [session, visibilities, seasonalContent, locale, customLocales, paymentMethodOverrides, siteBanner, socialProfiles] = await Promise.all([
     auth(),
     getCachedPageVisibilities([seasonalKey, auctionKey, "design-studio"]),
     getCachedSeasonalContent(market),
@@ -119,6 +120,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     getActiveCustomLocales(),
     getPaymentMethodOverrides(),
     getCachedSiteBanner(market),
+    getCachedSocialProfiles(market),
   ]);
   // The Sri Lanka footer's own "Payment Options" blurb (Footer.tsx) used to
   // hardcode every non-wire method as "Coming soon" — stale the moment an
@@ -181,6 +183,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               customLocales={customLocales}
               lkPaymentMethodsLive={lkPaymentMethodsLive}
               siteBannerMessage={siteBanner.enabled ? siteBanner.message : null}
+              socialProfiles={socialProfiles}
             >
               <MainWrapper>{children}</MainWrapper>
             </SiteChrome>

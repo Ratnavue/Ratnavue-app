@@ -10,6 +10,7 @@ import { CertificateManager } from "@/components/admin/CertificateManager";
 import { BackLink } from "@/components/admin/BackLink";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
+import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
 
 export default async function EditGemstonePage({ params }: PageProps<"/admin/gems/[id]">) {
   const { id } = await params;
@@ -61,6 +62,8 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
           <MediaManager media={gem.media} gemstoneId={gem.id} canDelete={!staff} />
         </div>
       </div>
+
+      <ProductSocialLinksSection owner={{ gemstoneId: gem.id }} market={gem.market} canDelete={!staff} />
 
       <div className="mt-10 border-t border-border-subtle pt-8">
         <p className="font-serif text-xl text-charcoal">Certificate File</p>

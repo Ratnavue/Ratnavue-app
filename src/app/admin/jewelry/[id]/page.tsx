@@ -11,6 +11,7 @@ import { getActiveShippingWeightTiers } from "@/lib/shipping";
 import { BackLink } from "@/components/admin/BackLink";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
+import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
 
 export default async function EditJewelryPage({ params }: PageProps<"/admin/jewelry/[id]">) {
   const { id } = await params;
@@ -61,6 +62,8 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
           <MediaManager media={piece.media} jewelryId={piece.id} canDelete={!staff} />
         </div>
       </div>
+
+      <ProductSocialLinksSection owner={{ jewelryId: piece.id }} market={piece.market} canDelete={!staff} />
 
       {(piece.pieceType === "NECKLACE" || piece.pieceType === "PENDANT") && (
         <div className="mt-10 max-w-2xl border-t border-border-subtle pt-8">

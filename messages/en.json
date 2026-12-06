@@ -27,7 +27,8 @@
     "contact": "Contact",
     "pricingNoteTitle": "A note on pricing",
     "pricingNoteBody": "Every piece is individually assessed by our gemologists. Where a price is shown, it's listed directly — otherwise, browse freely and request a quote.",
-    "rights": "© {year} Ratnavue. All rights reserved."
+    "rights": "© {year} Ratnavue. All rights reserved.",
+    "followUs": "Follow us"
   },
   "trustBar": {
     "certifiedTitle": "Certified & Independently Graded",
@@ -289,7 +290,18 @@
     "viewOptions": "View Options",
     "chooseOption": "Choose an option above to add it to your cart.",
     "variantSold": "Sold",
-    "variantReserved": "Reserved"
+    "variantReserved": "Reserved",
+    "social": {
+      "title": "See it on social",
+      "follow": "Follow us",
+      "kind": {
+        "POST": "Post",
+        "REEL": "Reel",
+        "VIDEO": "Video",
+        "LISTING": "Marketplace listing",
+        "OTHER": "Link"
+      }
+    }
   },
   "cart": {
     "kicker": "Your Cart",

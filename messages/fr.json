@@ -27,7 +27,8 @@
     "contact": "Contact",
     "pricingNoteTitle": "Une note sur les prix",
     "pricingNoteBody": "Chaque pièce est évaluée individuellement par nos gemmologues. Lorsqu'un prix est affiché, il est indiqué directement — sinon, parcourez librement et demandez un devis.",
-    "rights": "© {year} Ratnavue. Tous droits réservés."
+    "rights": "© {year} Ratnavue. Tous droits réservés.",
+    "followUs": "Suivez-nous"
   },
   "trustBar": {
     "certifiedTitle": "Certifié et Évalué de Façon Indépendante",
@@ -289,7 +290,18 @@
     "viewOptions": "Voir les Options",
     "chooseOption": "Choisissez une option ci-dessus pour l'ajouter à votre panier.",
     "variantSold": "Vendu",
-    "variantReserved": "Réservé"
+    "variantReserved": "Réservé",
+    "social": {
+      "title": "À voir sur les réseaux",
+      "follow": "Suivez-nous",
+      "kind": {
+        "POST": "Publication",
+        "REEL": "Reel",
+        "VIDEO": "Vidéo",
+        "LISTING": "Annonce Marketplace",
+        "OTHER": "Lien"
+      }
+    }
   },
   "cart": {
     "kicker": "Votre Panier",

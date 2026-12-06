@@ -482,7 +482,8 @@ model Gemstone {
   // GemSpecialty enum).
   specialties GemSpecialty[] @default([])
 
-  media MediaAsset[]
+  media       MediaAsset[]
+  socialLinks SocialPostLink[]
 
   quoteRequests        QuoteRequest[]
   jewelryGemstoneLink  JewelryGemstoneLink[]
@@ -601,8 +602,9 @@ model JewelryPiece {
   shippingWeightTier   ShippingWeightTier? @relation(fields: [shippingWeightTierId], references: [id], onDelete: SetNull)
   quoteShipping         Boolean             @default(false)
 
-  media     MediaAsset[]
-  gemstones JewelryGemstoneLink[]
+  media       MediaAsset[]
+  socialLinks SocialPostLink[]
+  gemstones   JewelryGemstoneLink[]
 
   // Opt-in — a piece with none behaves exactly as before (one buy button,
   // stockStatus on the piece itself). Once a piece has variants, its own
@@ -704,6 +706,65 @@ model MediaAsset {
 
   @@index([gemstoneId])
   @@index([jewelryId])
+}
+
+// ---------- Social media ----------
+
+// A social media account of one storefront ("intl" or "lk"), shown in that
+// store's footer, contact page and product pages. Deliberately not a fixed
+// list of platforms: any site works, identified by its own uploaded logo
+// and/or name (both optional — with neither, the link's hostname is shown).
+model SocialProfile {
+  id        String  @id @default(cuid())
+  market    String  @default("intl")
+  name      String?
+  url       String
+  logoUrl   String?
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  links SocialPostLink[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([market, sortOrder])
+}
+
+enum SocialLinkKind {
+  POST
+  REEL
+  VIDEO
+  LISTING
+  OTHER
+}
+
+// A link from one gem or jewelry piece to where it appears on social media:
+// a post, a reel, a marketplace listing... Usually tied to one of the
+// store's SocialProfiles (for its logo and name); if that profile is
+// deleted the link stays, shown with its own hostname instead.
+model SocialPostLink {
+  id        String         @id @default(cuid())
+  kind      SocialLinkKind @default(POST)
+  // Overrides the kind's own label ("Post", "Reel", ...) when set.
+  label     String?
+  url       String
+  sortOrder Int            @default(0)
+
+  profileId String?
+  profile   SocialProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  gemstoneId String?
+  gemstone   Gemstone? @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+
+  jewelryId String?
+  jewelry   JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([gemstoneId])
+  @@index([jewelryId])
+  @@index([profileId])
 }
 
 // ---------- Site content (admin-editable marketing copy) ----------

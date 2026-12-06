@@ -7,7 +7,7 @@ export const STAFF_AREA_LABELS: Record<StaffArea, { label: string; short: string
   dashboard: { label: "Dashboard & analytics", short: "Dashboard", description: "See the dashboard and the revenue and order analytics for their store(s). Profit, cost prices, points, referrals and other business-wide figures stay admin-only." },
   orders: { label: "Orders", short: "Orders", description: "Mark bank transfers paid, add tracking, revert a payment, chat on an order." },
   catalog: { label: "Gems & Jewelry", short: "Gems & Jewelry", description: "Add and edit listings, photos, stock and visibility. No deleting, featuring, cost price, or price changes on existing items." },
-  content: { label: "Home & About pages", short: "Home & About", description: "Edit the text, images and slideshow on the home page (limited to their store) and the About page. Not promotions, payment instructions, page visibility or pricing." },
+  content: { label: "Home & About pages, social profiles", short: "Home, About & Social", description: "Edit the text, images and slideshow on the home page (limited to their store) and the About page, and add, edit or hide their store's social profiles (not delete). Not promotions, payment instructions, page visibility or pricing." },
   requests: { label: "Messages, quotes & sourcing", short: "Messages & requests", description: "Reply to chats and work quote and sourcing requests. These have no store, so they aren't limited by market." },
   reviews: { label: "Review moderation", short: "Reviews", description: "Approve or reject customer reviews." },
   export: { label: "Export intelligence", short: "Export", description: "Use the export dashboard and profit check, and keep its duty, VAT, price and fare data up to date. Shows item cost prices for the profit check." },
@@ -72,7 +72,7 @@ export function staffNavLinks(permissions: readonly string[]): { href: string; l
     links.push({ href: "/admin/gems", label: "Gemstones" }, { href: "/admin/jewelry", label: "Jewelry" });
   }
   if (permissions.includes("content")) {
-    links.push({ href: "/admin/content/home", label: "Home Page" }, { href: "/admin/content/about", label: "About Page" });
+    links.push({ href: "/admin/content/home", label: "Home Page" }, { href: "/admin/content/about", label: "About Page" }, { href: "/admin/content/social", label: "Social Profiles" });
   }
   if (permissions.includes("requests")) {
     links.push(
