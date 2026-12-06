@@ -11,12 +11,11 @@ import type { Market } from "@/lib/market-shared";
 import { getTranslations } from "next-intl/server";
 import { GemFilterBar } from "@/components/catalog/GemFilterBar";
 import { GemResults } from "@/components/catalog/GemResults";
-import { CategoryTile, CategoryGrid, CategoryLandingHeader, CategoryLandingBanner } from "@/components/catalog/CategoryTile";
+import { CategoryTile, CategoryGrid, CategoryLandingHeader, CategoryLandingBanner, GEM_TILE_SHAPES } from "@/components/catalog/CategoryTile";
 import { ProductGridSkeleton } from "@/components/catalog/ProductGridSkeleton";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Pagination } from "@/components/ui/Pagination";
 import { gemColorFor } from "@/lib/gem-palette";
-import type { StylizedGemShape } from "@/components/gem-visualizer/StylizedGem";
 
 export async function generateMetadata({ searchParams }: PageProps<"/gems">): Promise<Metadata> {
   const sp = await searchParams;
@@ -119,17 +118,6 @@ async function GemsLanding({ market }: { market: Market }) {
     </div>
   );
 }
-
-// The fallback art's silhouette for a category with no photo yet — a little
-// variety across the grid, the way a tray of real stones reads.
-const GEM_TILE_SHAPES: Record<string, StylizedGemShape> = {
-  "white-sapphire": "round",
-  "pink-sapphire": "round",
-  spinel: "cushion",
-  garnet: "round",
-  topaz: "cushion",
-  ruby: "cushion",
-};
 
 async function GemsListing({ sp, market }: { sp: SearchParams; market: Market }) {
   const [t, tb, masterData] = await Promise.all([getTranslations("catalog.gems"), getTranslations("breadcrumb"), getMasterData()]);

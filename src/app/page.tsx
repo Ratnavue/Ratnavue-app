@@ -3,7 +3,8 @@ import Image from "next/image";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCachedHomeContent } from "@/lib/site-config-cache";
-import { getMasterData } from "@/lib/catalog";
+import { getGemCategories, getMasterData } from "@/lib/catalog";
+import { GEM_TILE_SHAPES } from "@/components/catalog/CategoryTile";
 import { getActivePromotionMaps } from "@/lib/promotion-items";
 import { getWishlistedIds } from "@/lib/wishlist";
 import { auth } from "@/lib/auth";
@@ -73,10 +74,10 @@ const getFeaturedJewelryForMarket = unstable_cache(
 
 export default async function HomePage() {
   const market = await getMarket();
-  const [session, t] = await Promise.all([auth(), getTranslations("home")]);
+  const [session, t, tl] = await Promise.all([auth(), getTranslations("home"), getTranslations("catalog.landing")]);
   // Each storefront features its own listings only (a listing belongs to one
   // storefront) and has its own home copy (see getHomeContent).
-  const [rawFeaturedGems, rawFeaturedJewelry, content, { gemstonePrices, jewelryPrices }, trustBarMessages, wishlistedIds, { minerals }] = await Promise.all([
+  const [rawFeaturedGems, rawFeaturedJewelry, content, { gemstonePrices, jewelryPrices }, trustBarMessages, wishlistedIds, { minerals }, stoneCategories] = await Promise.all([
     getFeaturedGemsForMarket(market),
     getFeaturedJewelryForMarket(market),
     getCachedHomeContent(market),
@@ -84,7 +85,10 @@ export default async function HomePage() {
     getTrustBarMessages(),
     getWishlistedIds(session?.user?.id),
     getMasterData(),
+    getGemCategories(market),
   ]);
+  // Each mineral's hue range, for the colour of stones with no named palette entry.
+  const hueRangeBySlug = new Map(minerals.map((m) => [m.slug, m]));
   const featuredGems = pricesForMarket(rawFeaturedGems, market);
   const featuredJewelry = pricesForMarket(rawFeaturedJewelry, market);
 
@@ -137,22 +141,40 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- Explore by stone ---------- */}
-      {minerals.length > 0 && (
-        <section className="mx-auto max-w-[120rem] px-5 sm:px-8 lg:px-12 xl:px-16">
-          <p className="text-sm text-charcoal/65">{t("exploreByStone")}</p>
-          <ul className="mt-4 flex flex-wrap gap-2.5">
-            {minerals.map((m) => (
-              <li key={m.id}>
-                <Link
-                  href={`/gems?mineral=${m.slug}`}
-                  className="flex items-center gap-2.5 rounded-full border border-border-subtle bg-surface px-4 py-2 text-sm text-charcoal transition-colors hover:border-gold/60"
-                >
-                  <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: gemColorFor(m.slug, m) }} />
-                  {m.name}
+      {/* Only stones this store actually has in stock — a tap never lands on
+          an empty listing. Each tile is the newest piece's own photo (see
+          getGemCategories), or the stone's stylised gem until it has one. */}
+      {stoneCategories.tiles.length > 0 && (
+        <section id="explore-stones" className="mx-auto max-w-[120rem] px-5 sm:px-8 lg:px-12 xl:px-16">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{t("exploreByStone")}</p>
+            <Link href="/gems" className="flex items-center gap-1.5 text-sm font-medium text-charcoal/80 transition-colors hover:text-gold-deep">
+              {t("viewAll")} <ArrowRight size={15} />
+            </Link>
+          </div>
+          <CardSlider>
+            {stoneCategories.tiles.map((tile) => {
+              const color = gemColorFor(tile.key, hueRangeBySlug.get(tile.key));
+              return (
+                <Link key={tile.key} href={tile.href} className="group w-28 shrink-0 snap-start text-center sm:w-32 lg:w-36">
+                  <span className="relative block aspect-square overflow-hidden rounded-full border border-border-subtle bg-ivory-soft transition-colors duration-300 group-hover:border-gold group-focus-visible:border-gold">
+                    {tile.image ? (
+                      <Image src={tile.image} alt="" fill sizes="(min-width: 1024px) 144px, 128px" className="object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+                    ) : (
+                      <GemStage color={color} className="absolute inset-0 flex items-center justify-center">
+                        <StylizedGem color={color} shape={GEM_TILE_SHAPES[tile.key] ?? "oval"} className="w-[52%] transition-transform duration-500 group-hover:scale-110" />
+                      </GemStage>
+                    )}
+                  </span>
+                  <span className="mt-3 flex items-center justify-center gap-1.5 text-sm font-medium text-charcoal">
+                    <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                    <span className="truncate">{tile.label}</span>
+                  </span>
+                  <span className="mt-0.5 block text-xs text-charcoal/60">{tl("pieces", { count: tile.count })}</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
+              );
+            })}
+          </CardSlider>
         </section>
       )}
 

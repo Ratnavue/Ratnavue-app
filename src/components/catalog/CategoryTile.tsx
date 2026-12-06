@@ -8,6 +8,17 @@ import { cn } from "@/lib/utils";
 // Fallback art for a category with no photo yet (a fresh catalog, a new type).
 const FALLBACK_GEM_COLOR = "#5b7cc9";
 
+// The fallback art's silhouette per stone, for a category with no photo yet —
+// a little variety across a grid, the way a tray of real stones reads.
+export const GEM_TILE_SHAPES: Record<string, StylizedGemShape> = {
+  "white-sapphire": "round",
+  "pink-sapphire": "round",
+  spinel: "cushion",
+  garnet: "round",
+  topaz: "cushion",
+  ruby: "cushion",
+};
+
 /**
  * One card in a "browse by category" grid (gems and jewelry alike): the
  * category's real cover photo on top, then its name, how many pieces are in
