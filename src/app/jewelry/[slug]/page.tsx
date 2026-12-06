@@ -105,10 +105,10 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
   const breadcrumbLd = breadcrumbJsonLd(crumbs, market, canonicalUrl);
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative overflow-x-clip">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([productLd, breadcrumbLd]) }} />
-      <HeritageSideArt side="left" className="absolute left-0 top-0 h-full w-48" />
-      <HeritageSideArt side="right" className="absolute right-0 top-0 h-full w-48" />
+      <HeritageSideArt side="left" />
+      <HeritageSideArt side="right" />
       <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8">
       <Breadcrumbs items={crumbs} />
       <div className="grid gap-12 lg:grid-cols-2">

@@ -99,14 +99,14 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
   const breadcrumbLd = breadcrumbJsonLd(crumbs, market, canonicalUrl);
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative overflow-x-clip">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([productLd, breadcrumbLd]) }} />
       {/* On a wide desktop viewport, the max-w-6xl content column leaves a
           lot of bare ivory in the side gutters — filled with Sri Lankan
           heritage linework rather than a plain colour wash (see
           HeritageSideArt's own comment for the motif). */}
-      <HeritageSideArt side="left" className="absolute left-0 top-0 h-full w-48" />
-      <HeritageSideArt side="right" className="absolute right-0 top-0 h-full w-48" />
+      <HeritageSideArt side="left" />
+      <HeritageSideArt side="right" />
       <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8">
       <Breadcrumbs items={crumbs} />
       <div className="grid gap-12 lg:grid-cols-2">

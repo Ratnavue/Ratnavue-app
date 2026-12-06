@@ -489,6 +489,32 @@ html[lang="ta"] body {
   animation: heart-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+/* Product pages' side art (HeritageSideArt): the linework draws itself in
+   once when the page opens, each motif after the vine (--draw-delay), and a
+   few sparkles glint on a slow loop. Every stroked element carries
+   pathLength="1", so a dash of 1 is exactly the whole line. Only the
+   animation hides the line, never a resting style — with motion reduced,
+   the art simply shows complete. */
+@keyframes heritage-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.animate-heritage-draw :is(path, circle):not(.animate-heritage-twinkle) {
+  stroke-dasharray: 1;
+  animation: heritage-draw 2.4s cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation-delay: var(--draw-delay, 0s);
+}
+@keyframes heritage-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+.animate-heritage-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heritage-twinkle 5s ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
 /* A count badge (cart, notifications) whenever its number changes — the
    badge is keyed on the count, so each change remounts and replays it. */
 @keyframes badge-bump {
@@ -769,7 +795,9 @@ html[lang="ta"] body {
   .animate-dialog-in,
   .animate-menu-down,
   .animate-heart-pop,
-  .animate-badge-bump {
+  .animate-badge-bump,
+  .animate-heritage-draw :is(path, circle):not(.animate-heritage-twinkle),
+  .animate-heritage-twinkle {
     animation: none;
   }
 
