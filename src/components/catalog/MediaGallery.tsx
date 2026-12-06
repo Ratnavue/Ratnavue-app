@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Gem, ZoomIn, X } from "lucide-react";
+import { Gem, Play, ZoomIn, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MediaItem {
@@ -54,7 +54,19 @@ export function MediaGallery({ media, fallbackLabel }: { media: MediaItem[]; fal
         onClick={active.type !== "VIDEO" ? () => setLightboxOpen(true) : undefined}
       >
         {active.type === "VIDEO" ? (
-          <video src={active.url} controls className="h-full w-full object-cover" />
+          // playsInline: without it iPhone Safari only plays fullscreen.
+          // preload="metadata" + the #t fragment: iOS Safari otherwise
+          // fetches nothing until tapped and paints an empty box; this makes
+          // it load just enough to show the first frame. key: a new element
+          // per clip, so switching thumbnails never shows the previous video.
+          <video
+            key={active.id}
+            src={`${active.url}#t=0.1`}
+            controls
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover"
+          />
         ) : (
           <>
             <Image
@@ -87,7 +99,12 @@ export function MediaGallery({ media, fallbackLabel }: { media: MediaItem[]; fal
               )}
             >
               {item.type === "VIDEO" ? (
-                <video src={item.url} className="h-full w-full object-cover" />
+                // A play tile rather than a <video>: a thumbnail <video> paints
+                // nothing on iPhone, and on desktop it starts downloading the
+                // whole clip (tens of MB) alongside the main player.
+                <span className="flex h-full w-full items-center justify-center bg-night/80 text-cream">
+                  <Play size={20} fill="currentColor" />
+                </span>
               ) : (
                 <Image src={item.url} alt="" fill className="object-cover" sizes="64px" />
               )}

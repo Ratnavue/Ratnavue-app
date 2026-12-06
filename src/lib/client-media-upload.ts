@@ -1,5 +1,6 @@
 import { requestProductMediaUpload } from "@/actions/media";
 import { compressImage, putWithProgress } from "@/lib/client-image";
+import { fastStartMp4 } from "@/lib/mp4-faststart";
 
 export const MEDIA_ACCEPT = "image/*,video/mp4,video/webm,video/quicktime";
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
@@ -16,7 +17,11 @@ export async function uploadProductFile(file: File, onStatus: (message: string) 
   }
 
   onStatus(`${label} Preparing ${file.name}...`.trim());
-  const prepared = isVideo ? { blob: file as Blob, contentType: file.type } : await compressImage(file);
+  // MP4/MOV get their index moved to the front so playback can start
+  // before the whole file arrives (see lib/mp4-faststart.ts).
+  const prepared = isVideo
+    ? { blob: file.type === "video/webm" ? (file as Blob) : await fastStartMp4(file), contentType: file.type }
+    : await compressImage(file);
 
   const signed = await requestProductMediaUpload({ contentType: prepared.contentType, size: prepared.blob.size });
   if (!signed.ok) throw new Error(`${file.name}: ${signed.error}`);
