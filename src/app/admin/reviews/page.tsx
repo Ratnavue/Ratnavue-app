@@ -63,7 +63,7 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
         show on the item&apos;s own product page.
       </p>
 
-      <div className="mt-6 flex gap-2 border-b border-border-subtle">
+      <div className="mt-6 flex flex-wrap gap-x-2 border-b border-border-subtle">
         {TABS.map((t) => (
           <Link
             key={t.value}

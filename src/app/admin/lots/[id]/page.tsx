@@ -10,7 +10,7 @@ import { CostRecovered, Panel, Stat } from "@/components/admin/ledger/Panel";
 import { SALE_ROW, SalesTable } from "@/components/admin/ledger/SalesTable";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { LinkButton } from "@/components/ui/Button";
-import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
+import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_TD_ACTIONS, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { getStockBook } from "@/lib/stock";
 import { formatQuantities, formatQuantity } from "@/lib/stock-shared";
 import { getExpenseTypes } from "@/lib/trade";
@@ -74,7 +74,7 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
         {items.length === 0 ? (
           <p className="text-sm text-charcoal/65">Nothing added yet. Add each kind of stone with its pieces or carats.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className={CARD_TABLE}>
               <thead className={CARD_THEAD}>
                 <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
@@ -91,13 +91,13 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
                   return (
                     <tr key={item.id} className={CARD_TR}>
                       <td className={`${CARD_FIRST} text-charcoal`}>{item.name}</td>
-                      <td data-label="Left" className={`${CARD_TD} text-charcoal`}>{formatQuantity(item.left, item.unit)} <span className="text-xs text-charcoal/65">of {formatQuantity(item.quantity, item.unit)}</span></td>
-                      <td data-label="Actual cost" className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>{item.unitCost === null ? <span className="text-charcoal/65">Add item costs</span> : `${money(item.unitCost)} ${per}`}</td>
-                      <td data-label="Best price" className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>
+                      <td data-label="Left" className={`${CARD_TD} whitespace-nowrap text-charcoal`}><span>{formatQuantity(item.left, item.unit)} <span className="text-xs text-charcoal/65">of {formatQuantity(item.quantity, item.unit)}</span></span></td>
+                      <td data-label="Actual cost" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>{item.unitCost === null ? <span className="text-charcoal/65">Add item costs</span> : `${money(item.unitCost)} ${per}`}</td>
+                      <td data-label="Best price" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>
                         {item.topPrice === null ? <span className="text-charcoal/65">Not sold yet</span> : `${money(item.topPrice)} ${per}`}
                         {item.topFrom === "estimate" && <span className="text-xs text-charcoal/65"> (estimate)</span>}
                       </td>
-                      <td className={CARD_TD}>
+                      <td className={CARD_TD_ACTIONS}>
                         <span className="flex flex-wrap gap-x-3 gap-y-1 lg:justify-end">
                           {item.left > 0 && (
                             <>

@@ -40,12 +40,12 @@ export function AuctionCard({ name, href, imageUrl, state, startingPrice, highBi
       </div>
       <div className="p-4">
         <p className="truncate font-serif text-lg text-charcoal">{name}</p>
-        <div className="mt-2 flex items-center justify-between text-sm">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
           <div>
             <p className="text-xs uppercase tracking-wide text-charcoal/65">{highBid != null ? "Current Bid" : "Starting At"}</p>
             <p className="text-charcoal">{formatPrice(highBid ?? startingPrice)}</p>
           </div>
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="text-xs uppercase tracking-wide text-charcoal/65">{state === "SCHEDULED" ? "Starts" : "Ends"}</p>
             <p className="text-charcoal/70">{dateToShow.toLocaleDateString()}</p>
           </div>

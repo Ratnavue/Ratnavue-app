@@ -68,7 +68,7 @@ export default async function AdminSalePage({ params }: PageProps<"/admin/sales/
         />
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <section className="rounded-xl border border-border-subtle bg-surface p-5">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-charcoal/65">Customer</h2>
           {sale.user ? (
@@ -98,7 +98,7 @@ export default async function AdminSalePage({ params }: PageProps<"/admin/sales/
             <ul className="mt-2 space-y-1.5 text-sm">
               {sale.payments.map((p) => (
                 <li key={p.id} className="flex justify-between gap-3">
-                  <span className="text-charcoal/70">
+                  <span className="min-w-0 text-charcoal/70 [overflow-wrap:anywhere]">
                     {p.receivedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {PAYMENT_METHOD_LABELS[p.method] ?? p.method}
                     {p.reference && <span className="text-charcoal/55"> · {p.reference}</span>}
                   </span>

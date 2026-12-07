@@ -91,7 +91,7 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
 
       <CatalogBulkSelectionProvider>
         <CatalogBulkToolbar kind="jewelry" />
-        <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+        <div className="mt-4 relative overflow-x-auto rounded-xl border border-border-subtle bg-surface">
           <table className={CARD_TABLE}>
             <thead className={CARD_THEAD}>
               <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">

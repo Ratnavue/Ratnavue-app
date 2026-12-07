@@ -34,7 +34,7 @@ export default async function AdminAuctionDetailPage({ params }: PageProps<"/adm
         <AuctionStateBadge state={state} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div>
           <MediaGallery media={media} fallbackLabel={label} />
         </div>
@@ -68,8 +68,8 @@ export default async function AdminAuctionDetailPage({ params }: PageProps<"/adm
         <p className="font-serif text-lg text-charcoal">Bid History</p>
         <div className="mt-3 divide-y divide-border-subtle">
           {auction.bids.map((bid, i) => (
-            <div key={bid.id} className="flex items-center justify-between py-2 text-sm">
-              <div>
+            <div key={bid.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm">
+              <div className="min-w-0 [overflow-wrap:anywhere]">
                 <span className={i === 0 ? "font-medium text-charcoal" : "text-charcoal/70"}>{bid.user.email}</span>
                 {i === 0 && <span className="ml-2 text-xs text-gold">Highest</span>}
               </div>

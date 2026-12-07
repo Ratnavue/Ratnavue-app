@@ -131,9 +131,10 @@ export function Navbar({
   // It used to wait for 2xl (1536px), so a 1440px laptop got the phone menu.
   // Measured in English only — other languages' labels run longer, so they
   // keep the 2xl threshold.
-  const navBreak: "lg" | "1400" | "2xl" = !wide ? "lg" : locale === "en" ? "1400" : "2xl";
-  const showDesktop = { lg: "hidden lg:flex", "1400": "hidden min-[1400px]:flex", "2xl": "hidden 2xl:flex" }[navBreak];
-  const hideDesktop = { lg: "lg:hidden", "1400": "min-[1400px]:hidden", "2xl": "2xl:hidden" }[navBreak];
+  // With all three extra links a signed-in row needs ~1,700px.
+  const navBreak: "lg" | "1400" | "2xl" | "1800" = !wide ? "lg" : showAuction && showPromotions && showDesignStudio ? "1800" : locale === "en" ? "1400" : "2xl";
+  const showDesktop = { lg: "hidden lg:flex", "1400": "hidden min-[1400px]:flex", "2xl": "hidden 2xl:flex", "1800": "hidden min-[1800px]:flex" }[navBreak];
+  const hideDesktop = { lg: "lg:hidden", "1400": "min-[1400px]:hidden", "2xl": "2xl:hidden", "1800": "min-[1800px]:hidden" }[navBreak];
   const tight = navBreak === "1400";
   const isHome = pathname === "/";
   const isTransparentRoute =
@@ -212,17 +213,20 @@ export function Navbar({
         <Link
           href="/"
           className={cn(
-            "font-serif text-2xl tracking-wide transition-colors duration-300",
+            "whitespace-nowrap font-serif text-2xl tracking-wide transition-colors duration-300",
             transparent ? "text-cream" : "text-charcoal"
           )}
         >
           Ratnavue
           {/* The badge is redundant in Sinhala/Tamil (the store switcher already
-              names the store) and their longer nav labels leave no room for it. */}
+              names the store) and their longer nav labels leave no room for it.
+              Nor is there room beside the extra links until 1700px. */}
           {market === "lk" && locale !== "si" && locale !== "ta" && (
             <span
               className={cn(
-                "ml-2.5 hidden font-sans sm:inline lg:hidden xl:inline text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300",
+                "ml-2.5 hidden font-sans sm:inline text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300",
+                // 87.5rem = the 1400px above; in rem so Tailwind orders them.
+                tight ? "min-[87.5rem]:hidden min-[106.25rem]:inline" : "lg:hidden xl:inline",
                 transparent ? "text-gold-soft" : "text-gold-deep",
               )}
             >

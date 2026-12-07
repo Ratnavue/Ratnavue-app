@@ -96,7 +96,7 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
 
       <CatalogBulkSelectionProvider>
         <CatalogBulkToolbar kind="gemstone" />
-        <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+        <div className="mt-4 relative overflow-x-auto rounded-xl border border-border-subtle bg-surface">
           <table className={CARD_TABLE}>
             <thead className={CARD_THEAD}>
               <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">

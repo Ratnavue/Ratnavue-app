@@ -194,7 +194,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
       <div>
         <div className="rounded-xl border border-border-subtle bg-gradient-to-b from-ivory-soft to-ivory p-6">
           {cut && (

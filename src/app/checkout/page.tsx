@@ -58,8 +58,8 @@ export default async function CheckoutPage() {
         <p className="text-xs uppercase tracking-wide text-charcoal/65">{t("summary.title")}</p>
         <div className="mt-2 space-y-1">
           {lines.map(({ item, unitPrice }) => (
-            <div key={item.id} className="flex justify-between text-sm text-charcoal/75">
-              <span>{(item.gemstone?.name ?? item.jewelry?.name ?? "Item")} × {item.quantity}</span>
+            <div key={item.id} className="flex justify-between gap-4 text-sm text-charcoal/75">
+              <span className="min-w-0">{(item.gemstone?.name ?? item.jewelry?.name ?? "Item")} × {item.quantity}</span>
               <span>{formatPrice(unitPrice * item.quantity, currency)}</span>
             </div>
           ))}

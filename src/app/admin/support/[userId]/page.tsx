@@ -22,7 +22,7 @@ export default async function AdminSupportDetailPage({ params }: PageProps<"/adm
       <BackLink href="/admin/messages" label="Back to Messages" />
       <h1 className="font-serif text-3xl text-charcoal">Chat with Support</h1>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           {session?.user && (
             <ChatPanel

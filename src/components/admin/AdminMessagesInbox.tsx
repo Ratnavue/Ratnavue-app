@@ -66,7 +66,7 @@ export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>

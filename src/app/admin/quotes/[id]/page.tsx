@@ -53,7 +53,7 @@ export default async function AdminQuoteDetailPage({ params }: PageProps<"/admin
           wider main column for the item/gem/note detail, instead of both
           squeezed into a max-w-3xl centre column with the rest of the
           page left bare. */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
             <p className="text-xs uppercase tracking-wide text-charcoal/45">Item</p>

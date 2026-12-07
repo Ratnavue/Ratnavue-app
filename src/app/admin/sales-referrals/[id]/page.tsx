@@ -29,7 +29,7 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
         {promoter.commissions.length === 0 ? (
           <p className="mt-2 text-sm text-charcoal/55">No attributed sales yet.</p>
         ) : (
-          <table className="mt-3 w-full text-sm">
+          <div className="mt-3 overflow-x-auto"><table className="w-full whitespace-nowrap text-sm">
             <thead>
               <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/55">
                 <th className="py-2 pr-3">Order</th>
@@ -52,7 +52,7 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 

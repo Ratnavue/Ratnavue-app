@@ -69,7 +69,7 @@ export function RetailCartItemRow({ item }: { item: Item }) {
         {item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-cover" />}
       </Link>
       <div className="min-w-0 flex-1">
-        <Link href={item.href} className="truncate text-sm font-medium text-charcoal hover:text-gold">
+        <Link href={item.href} className="block truncate text-sm font-medium text-charcoal hover:text-gold">
           {item.label}
         </Link>
         {item.unavailable ? (

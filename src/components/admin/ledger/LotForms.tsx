@@ -75,7 +75,7 @@ export function LotDialog({ today, initial, saleId, buttonLabel }: { today: stri
           {!initial && (
             <div className="sm:col-span-2">
               <p className="text-xs font-medium uppercase tracking-wide text-charcoal/70">What&apos;s in it</p>
-              <FieldHint>One line for each kind of stone, in pieces or carats. Cost and estimate are for the whole line. Leave the cost blank to share the lot&apos;s amount between the lines.</FieldHint>
+              <FieldHint>One line for each kind of stone, in pieces or carats. Cost and estimate are optional and for the whole line. Leave the cost blank to share the lot&apos;s amount between the lines.</FieldHint>
               <div className="mt-3 space-y-4">
                 {items.map((row, i) => {
                   const set = (patch: Partial<typeof blankItem>) => setItems(items.map((r, j) => (j === i ? { ...r, ...patch } : r)));
@@ -87,8 +87,8 @@ export function LotDialog({ today, initial, saleId, buttonLabel }: { today: stri
                       </div>
                       <Input aria-label={`Quantity ${i + 1}`} type="number" min="0" step={row.unit === "CT" ? "any" : "1"} required={!!row.name.trim()} value={row.quantity} onChange={(e) => set({ quantity: e.target.value })} placeholder="Quantity" />
                       <UnitSelect value={row.unit} onChange={(unit) => set({ unit })} />
-                      <Input aria-label={`Cost ${i + 1}`} type="number" min="0" step="0.01" value={row.cost} onChange={(e) => set({ cost: e.target.value })} placeholder="Cost (optional)" />
-                      <Input aria-label={`Estimate ${i + 1}`} type="number" min="0" step="0.01" value={row.estimatedValue} onChange={(e) => set({ estimatedValue: e.target.value })} placeholder="Estimate (optional)" />
+                      <Input aria-label={`Cost ${i + 1}`} type="number" min="0" step="0.01" value={row.cost} onChange={(e) => set({ cost: e.target.value })} placeholder="Cost" />
+                      <Input aria-label={`Estimate ${i + 1}`} type="number" min="0" step="0.01" value={row.estimatedValue} onChange={(e) => set({ estimatedValue: e.target.value })} placeholder="Estimate" />
                     </div>
                   );
                 })}

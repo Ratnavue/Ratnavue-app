@@ -205,6 +205,15 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* A file picker has a fixed natural width, wider than a small phone's form. */
+@layer base {
+  @media (width < 30rem) {
+    input[type="file"] {
+      width: 100%;
+    }
+  }
+}
+
 /* No page-level scroll-snap: the browser used to pull the page to the nearest
    full-height home section as you scrolled (an "auto scroll" you couldn't
    opt out of, and one that fought touch and trackpad momentum). Scrolling is

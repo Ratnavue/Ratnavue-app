@@ -199,7 +199,7 @@ export function ProfitCheckForm({ destinations, fx, defaultDest }: { destination
   const VerdictIcon = { PROFIT: CheckCircle2, THIN: CircleAlert, LOSS: XCircle }[result.verdict];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
         <section className="rounded-xl border border-border-subtle bg-surface p-5">
           <p className="text-sm font-medium text-charcoal">Item &amp; destination</p>
@@ -316,7 +316,7 @@ export function ProfitCheckForm({ destinations, fx, defaultDest }: { destination
         </section>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+      <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
         <div className="rounded-xl border border-border-subtle bg-surface p-5">
           {!ready ? (
             <p className="text-sm text-charcoal/60">Enter a sale price to see the result.</p>

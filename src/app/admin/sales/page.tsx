@@ -100,7 +100,7 @@ export default async function AdminSalesPage({ searchParams }: PageProps<"/admin
         <Link href={filterHref({ source: "store" })} className={chip(source === "store")}>Recorded in store</Link>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+      <div className="mt-6 relative overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">

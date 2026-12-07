@@ -211,7 +211,7 @@ function ChatBubble({ message, isMine }: { message: ChatMessageView; isMine: boo
         <p className="text-[10px] uppercase tracking-wide text-charcoal/65">
           {isMine ? "You" : message.senderName} · {time}
         </p>
-        {message.body && <p className="mt-1 whitespace-pre-wrap text-charcoal">{message.body}</p>}
+        {message.body && <p className="mt-1 whitespace-pre-wrap text-charcoal [overflow-wrap:anywhere]">{message.body}</p>}
         {message.isVideoCallRequest && (
           <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-gold/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-gold-deep">
             <Video size={13} /> Video call requested
