@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { X, MessageSquarePlus } from "lucide-react";
+import Link from "@/components/ui/MarketLink";
 import { submitSiteFeedback } from "@/actions/site-banner";
 
 const DISMISS_KEY = "site-status-banner-dismissed";
@@ -33,8 +34,11 @@ const DISMISS_KEY = "site-status-banner-dismissed";
  * the banner sits in normal document flow ahead of the page, so the first
  * paint already reserves its exact height — the page content never moves;
  * only the fixed Navbar settles under the banner once the variable is set.
+ *
+ * A seasonal greeting (lib/site-looks-shared.ts) is a one-line strip above the
+ * message in the same fixed block, with or without a status to announce.
  */
-export function SiteStatusBanner({ message }: { message: string }) {
+export function SiteStatusBanner({ message, greeting }: { message: string | null; greeting?: { text: string; href: string | null } | null }) {
   // Starts false so server and client render the same thing on hydration;
   // the real (session-local) dismissed state, if any, is applied right
   // after mount — same "match SSR, then correct from a browser-only API"
@@ -55,6 +59,7 @@ export function SiteStatusBanner({ message }: { message: string }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
+  const showMessage = !!message && !dismissed;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -70,9 +75,9 @@ export function SiteStatusBanner({ message }: { message: string }) {
       observer.disconnect();
       document.documentElement.style.setProperty("--site-banner-h", "0px");
     };
-  }, [dismissed]);
+  }, [showMessage, greeting?.text]);
 
-  if (dismissed) return null;
+  if (!showMessage && !greeting) return null;
 
   function dismiss() {
     try {
@@ -119,14 +124,28 @@ export function SiteStatusBanner({ message }: { message: string }) {
     </div>
   );
 
+  const greetingClass = "block px-4 py-1.5 text-center text-sm font-medium";
+
   return (
     <>
     {/* Reserves the banner's collapsed height in the first paint (see the
         doc comment). The feedback form opening only grows the real banner. */}
-    <div aria-hidden inert className="invisible px-4 py-2.5">
-      {messageRow(true)}
+    <div aria-hidden inert className="invisible">
+      {greeting && <p className={greetingClass}>{greeting.text}</p>}
+      {showMessage && <div className="px-4 py-2.5">{messageRow(true)}</div>}
     </div>
-    <div ref={containerRef} className="fixed inset-x-0 top-0 z-[51] bg-night px-4 py-2.5 text-cream">
+    <div ref={containerRef} className="fixed inset-x-0 top-0 z-[51]">
+      {greeting && (
+        <div className="bg-action text-action-ink">
+          {greeting.href ? (
+            <Link href={greeting.href} className={`${greetingClass} underline-offset-4 hover:underline`}>{greeting.text}</Link>
+          ) : (
+            <p className={greetingClass}>{greeting.text}</p>
+          )}
+        </div>
+      )}
+      {showMessage && (
+      <div className="relative bg-night px-4 py-2.5 text-cream">
       {messageRow(false)}
 
       {feedbackOpen && !sent && (
@@ -163,6 +182,8 @@ export function SiteStatusBanner({ message }: { message: string }) {
       <button type="button" onClick={dismiss} aria-label="Dismiss" className="absolute right-3 top-2.5 text-cream/70 hover:text-cream">
         <X size={16} />
       </button>
+      </div>
+      )}
     </div>
     </>
   );

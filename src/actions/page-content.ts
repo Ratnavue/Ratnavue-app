@@ -236,7 +236,7 @@ const seasonalThemeCopySchema = z.object({
 // Each theme is saved independently — an admin editing Winter's copy
 // shouldn't need to also resubmit Spring's, and a stale form for one
 // theme can't clobber another's already-saved edits the way one big
-// "all 5 themes" form would if two admins (or two tabs) saved at once.
+// "every theme" form would if two admins (or two tabs) saved at once.
 export async function updateSeasonalThemeCopy(theme: SeasonalThemeKey, formData: FormData, market: Market = "intl"): Promise<ActionResult> {
   await requireAdmin();
   if (!SEASONAL_THEME_KEYS.includes(theme)) return { ok: false, error: "Unknown theme." };
@@ -252,7 +252,7 @@ export async function updateSeasonalThemeCopy(theme: SeasonalThemeKey, formData:
   return { ok: true };
 }
 
-// Which of the 5 predefined themes is currently showing on the live
+// Which of the predefined themes is currently showing on the live
 // page — distinct from editing a theme's copy above, same as picking
 // which slide is active versus editing a slide.
 export async function setActiveSeasonalTheme(theme: SeasonalThemeKey, market: Market = "intl"): Promise<ActionResult> {

@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import * as m from "motion/react-m";
 import { useTranslations } from "next-intl";
 import { Menu, X, User, ShoppingBag, Search } from "lucide-react";
+import { HeaderDecoration } from "@/components/seasonal/SiteEffects";
+import type { DecorationKey } from "@/lib/site-effects";
 import { cn } from "@/lib/utils";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { NotificationBell } from "@/components/layout/NotificationBell";
@@ -71,6 +73,7 @@ export function Navbar({
   showDesignStudio,
   cartItemCount,
   promotionsThemeIsDark,
+  decoration,
   locale,
   customLocales,
 }: {
@@ -96,6 +99,8 @@ export function Navbar({
    * legible over /promotions and /promotions/collection. Halloween is
    * dark; Spring/Summer/Autumn/Winter are light. */
   promotionsThemeIsDark: boolean;
+  /** Hangs from the bottom edge while this store has a seasonal look on. */
+  decoration: DecorationKey | null;
   /** The active UI language — see SiteChrome's own comment. */
   locale: AppLocale;
   /** Admin-added languages — see SiteChrome's own comment. */
@@ -209,6 +214,7 @@ export function Navbar({
         open && "flex max-h-dvh flex-col overflow-hidden bg-ivory",
       )}
     >
+      {decoration && !open && <HeaderDecoration decoration={decoration} />}
       <div className="mx-auto flex w-full max-w-[120rem] shrink-0 items-center justify-between px-5 py-4 sm:px-8 lg:px-12 xl:px-16">
         <Link
           href="/"

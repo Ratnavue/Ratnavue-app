@@ -7,10 +7,8 @@ import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import { getMarket } from "@/lib/market";
 import { getSeasonalContent } from "@/lib/page-content";
 import { countPromotionItems } from "@/lib/promotion-items";
-import { SEASONAL_THEMES } from "@/lib/seasonal-themes";
-import { FallingParticles } from "@/components/seasonal/FallingParticles";
-import { WindBlownLeaves } from "@/components/seasonal/WindBlownLeaves";
-import { SantaFlyby } from "@/components/seasonal/SantaFlyby";
+import { SEASONAL_THEMES, themeLook } from "@/lib/seasonal-themes";
+import { PromotionBackdrop } from "@/components/seasonal/PromotionBackdrop";
 import { LinkButton } from "@/components/ui/Button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +30,8 @@ export default async function PromotionsPage() {
 
   const content = await getSeasonalContent(market);
   const copy = content.themes[content.activeTheme];
-  const theme = SEASONAL_THEMES[content.activeTheme] ?? SEASONAL_THEMES.autumn;
+  const theme = SEASONAL_THEMES[content.activeTheme];
+  const look = themeLook(theme);
   const isComingSoon = visibility === "COMING_SOON";
   // Scoped to whichever theme is currently active — the same item can
   // sit in more than one theme's collection at once (see PromotionItem),
@@ -47,34 +46,17 @@ export default async function PromotionsPage() {
     // same full-bleed treatment as the homepage hero, but grows instead
     // of clipping if an admin's own copy ever runs long on a short
     // viewport.
-    <div className={`relative flex min-h-dvh items-center justify-center overflow-hidden ${theme.backgroundClass}`}>
-      {/* Autumn's leaves get their own bespoke blow-then-drop motion
-          instead of the generic straight fall every other season uses —
-          see WindBlownLeaves' own comment. */}
-      {theme.key === "autumn" ? <WindBlownLeaves seed={theme.key.length} /> : <FallingParticles theme={theme} seed={theme.key.length} />}
-      {theme.key === "winter" && <SantaFlyby />}
-
-      {/* Halloween's "other stuff" — a static row of jack-o'-lanterns
-          anchored along the bottom, distinct from the falling bats above:
-          pumpkins don't fall, they sit and grin. */}
-      {theme.key === "halloween" && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-6 pb-4 text-4xl sm:gap-10 sm:text-6xl" aria-hidden>
-          <span className="rotate-[-6deg]">🎃</span>
-          <span className="translate-y-2">🎃</span>
-          <span className="rotate-[8deg]">🎃</span>
-          <span className="translate-y-1">🎃</span>
-          <span className="rotate-[-4deg]">🎃</span>
-        </div>
-      )}
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden" style={look.background}>
+      <PromotionBackdrop theme={content.activeTheme} />
 
       <div className="relative z-10 mx-auto max-w-xl px-5 py-24 text-center sm:px-8">
-        <p className={`text-xs uppercase tracking-[0.35em] ${theme.kickerClass}`}>
+        <p className="text-xs uppercase tracking-[0.35em]" style={look.kicker}>
           {isComingSoon ? "Coming Soon" : copy.kicker}
         </p>
-        <h1 className={`mt-4 font-serif text-4xl leading-tight sm:text-5xl ${theme.headingClass}`}>
+        <h1 className={`mt-4 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>
           {isComingSoon ? "Something seasonal is on its way." : copy.heading}
         </h1>
-        <p className={`mt-5 ${theme.bodyClass}`}>
+        <p className={`mt-5 ${look.body}`}>
           {isComingSoon ? "Check back soon for a limited-time collection." : copy.body}
         </p>
         {/* Its own dedicated, still-animated page — never a link an
@@ -90,7 +72,7 @@ export default async function PromotionsPage() {
         )}
         {isComingSoon && (
           <div className="mt-8">
-            <Link href="/" className={`text-sm underline underline-offset-4 ${theme.bodyClass}`}>
+            <Link href="/" className={`text-sm underline underline-offset-4 ${look.body}`}>
               Back to Ratnavue
             </Link>
           </div>

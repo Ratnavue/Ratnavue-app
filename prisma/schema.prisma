@@ -2945,3 +2945,26 @@ model ExportCostSheet {
   @@index([destIso2])
   @@index([createdAt])
 }
+
+// The business's own papers: registration, gem dealer's licence, tax numbers.
+// ADMIN only. Only the kind is required. The file sits in its own private
+// bucket (lib/business-documents.ts), out of reach of the public /media route.
+model BusinessDocument {
+  id String @id @default(cuid())
+
+  // A key of DOCUMENT_KINDS (lib/business-documents-shared.ts).
+  kind      String
+  title     String?
+  holder    String?
+  number    String?
+  issuedBy  String?
+  issuedOn  DateTime?
+  expiresOn DateTime?
+  note      String?   @db.Text
+
+  fileKey  String? @unique
+  fileName String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

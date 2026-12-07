@@ -113,7 +113,7 @@ export function PromotionItemsManager({
         <div>
           <Label htmlFor="promoItem">Item</Label>
           <Select id="promoItem" value={itemId} onChange={(e) => setItemId(e.target.value)} className="w-64">
-            <option value="">Select {itemType === "gemstone" ? "a gemstone" : "a jewelry piece"}...</option>
+            <option value="">{`Select ${itemType === "gemstone" ? "a gemstone" : "a jewelry piece"}...`}</option>
             {options.map((o) => (
               <option key={o.id} value={o.id}>{o.name}</option>
             ))}

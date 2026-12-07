@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { SubcultureDef } from "@/lib/subculture-collections";
 
-// Same technique as src/components/seasonal/FallingParticles.tsx (seeded
+// Same technique as src/components/seasonal/EffectField.tsx (seeded
 // PRNG, pure CSS drift) but decoupled from that feature's theme shape and
 // deliberately restricted to plain glyphs (✦ ·), never emoji — see
 // SubcultureDef.particles' own doc comment for why: emoji read as a

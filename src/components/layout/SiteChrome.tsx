@@ -8,6 +8,8 @@ import { NavigationOverlay } from "./NavigationOverlay";
 import { FloatingChatButton } from "./FloatingChatButton";
 import { BackToTop } from "./BackToTop";
 import { SiteStatusBanner } from "./SiteStatusBanner";
+import { SiteEffects } from "@/components/seasonal/SiteEffects";
+import type { SiteLook } from "@/lib/site-looks-shared";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import type { AppLocale } from "@/i18n/request";
 import type { FooterMessages } from "@/lib/i18n-messages";
@@ -38,6 +40,7 @@ export function SiteChrome({
   customLocales,
   lkPaymentMethodsLive,
   siteBannerMessage,
+  siteLook,
   socialProfiles,
   children,
 }: {
@@ -83,6 +86,8 @@ export function SiteChrome({
    * whether an admin has it enabled (null = don't render one) — see
    * SiteBannerSettings. */
   siteBannerMessage: string | null;
+  /** What this store is wearing for the season, if anything (see /admin/site-looks). */
+  siteLook: SiteLook | null;
   /** This store's social profiles, for the Footer — read (cached) in RootLayout. */
   socialProfiles: PublicSocialProfile[];
   children: React.ReactNode;
@@ -95,7 +100,12 @@ export function SiteChrome({
   return (
     <MotionProvider>
       <NavigationOverlay />
-      {siteBannerMessage && <SiteStatusBanner message={siteBannerMessage} />}
+      {(siteBannerMessage || siteLook?.greeting) && (
+        <SiteStatusBanner
+          message={siteBannerMessage}
+          greeting={siteLook?.greeting ? { text: siteLook.greeting, href: siteLook.greetingLink && showPromotions ? "/promotions" : null } : null}
+        />
+      )}
       <Navbar
         user={user}
         showPromotions={showPromotions}
@@ -103,6 +113,7 @@ export function SiteChrome({
         showDesignStudio={showDesignStudio}
         cartItemCount={cartItemCount}
         promotionsThemeIsDark={promotionsThemeIsDark}
+        decoration={siteLook?.decoration ?? null}
         locale={locale}
         customLocales={customLocales}
       />
@@ -121,6 +132,7 @@ export function SiteChrome({
           <Footer messages={footerMessages} paymentMethodsLive={lkPaymentMethodsLive} socialProfiles={socialProfiles} />
         </div>
       </ViewTransition>
+      {siteLook && <SiteEffects look={siteLook} path={pathname} />}
       <BackToTop />
       {user && <FloatingChatButton />}
     </MotionProvider>

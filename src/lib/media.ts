@@ -64,19 +64,20 @@ export function looksLikeVideo(buffer: Buffer, mimeType: string): boolean {
 // nothing needs it public, since every read goes through our own
 // /media/[filename] route (app/media/[filename]/route.ts) using this same
 // S3 client, never a direct Supabase Storage URL.
-let bucketReady: Promise<void> | null = null;
-function ensureBucket(): Promise<void> {
-  if (!bucketReady) {
-    bucketReady = (async () => {
+const bucketsReady = new Map<string, Promise<void>>();
+export function ensureBucket(bucket = MEDIA_BUCKET): Promise<void> {
+  let ready = bucketsReady.get(bucket);
+  if (!ready) {
+    ready = (async () => {
       const client = storageClient();
       try {
-        await client.send(new HeadBucketCommand({ Bucket: MEDIA_BUCKET }));
+        await client.send(new HeadBucketCommand({ Bucket: bucket }));
         return;
       } catch {
         // Not found (or a transient error) — fall through and try to create it.
       }
       try {
-        await client.send(new CreateBucketCommand({ Bucket: MEDIA_BUCKET }));
+        await client.send(new CreateBucketCommand({ Bucket: bucket }));
       } catch (err) {
         // Supabase Storage's S3-compatible gateway doesn't reliably return a
         // clean, parseable "BucketAlreadyExists"/"BucketAlreadyOwnedByYou"
@@ -89,7 +90,7 @@ function ensureBucket(): Promise<void> {
         // — whether this call made it, or it was already there and the
         // error above was just a malformed response — that's success.
         try {
-          await client.send(new HeadBucketCommand({ Bucket: MEDIA_BUCKET }));
+          await client.send(new HeadBucketCommand({ Bucket: bucket }));
           return;
         } catch {
           // Genuinely still not there even after trying to create it —
@@ -100,14 +101,15 @@ function ensureBucket(): Promise<void> {
     })().catch((err) => {
       // Don't memoize a rejection — a transient failure would otherwise
       // poison every upload for the rest of this server instance's warm
-      // lifetime, since bucketReady is only ever set once. Reset it so the
+      // lifetime, since bucketsReady is only ever set once. Reset it so the
       // next call gets a fresh attempt instead of re-awaiting this same
       // permanently-rejected promise.
-      bucketReady = null;
+      bucketsReady.delete(bucket);
       throw err;
     });
+    bucketsReady.set(bucket, ready);
   }
-  return bucketReady;
+  return ready;
 }
 
 async function upload(filename: string, buffer: Buffer, contentType: string): Promise<string> {

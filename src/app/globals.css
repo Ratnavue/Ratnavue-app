@@ -742,42 +742,112 @@ html[lang="ta"] body {
    crests near the top, and exits the opposite corner — a gentle parabola
    (the mid-keyframe's lift) rather than a flat crossing, so it reads as
    "flying over" the scene instead of sliding past it. */
-@keyframes santa-flyby {
-  0% { transform: translate(-20vw, 8vh) rotate(-4deg); opacity: 0; }
-  12% { opacity: 1; }
-  50% { transform: translate(50vw, -14vh) rotate(2deg); }
-  88% { opacity: 1; }
-  100% { transform: translate(120vw, 6vh) rotate(-4deg); opacity: 0; }
+/* Seasonal effects (components/seasonal/EffectField.tsx): one set of rules per
+   way of moving, with each particle's size, time and path set inline. The
+   distances are the area's own size, so the admin preview is a small version
+   of the real thing. Timing is linear where it loops, or the seam would show. */
+:root,
+[data-theme="light"] {
+  --fx-snow: #8fb0d1;
+  --fx-petal: #d9c49e;
+  --fx-bat: #3b2c52;
+  --fx-ghost: #a9a5bd;
 }
-.animate-santa-flyby {
-  animation: santa-flyby 22s ease-in-out infinite;
+[data-theme="dark"],
+.fx-on-dark {
+  --fx-snow: #f2f7fd;
+  --fx-petal: #fbf3e4;
+  --fx-bat: #a08cc8;
+  --fx-ghost: #e4e2ee;
 }
+.fx-field {
+  --fx-from: calc(var(--fx-h, 100vh) * -0.12);
+  --fx-to: calc(var(--fx-h, 100vh) * 1.1);
+}
+.fx-particle {
+  position: absolute;
+  display: block;
+  width: var(--fx-size);
+  height: var(--fx-size);
+  opacity: 0;
+  animation: 10s linear infinite;
+  animation-duration: var(--fx-time);
+  animation-delay: var(--fx-delay);
+}
+.fx-particle > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fx-emoji { font-size: var(--fx-size); line-height: 1; white-space: nowrap; }
+.fx-glow { display: block; width: 100%; height: 100%; background: radial-gradient(closest-side, currentColor, transparent); }
+.fx-rock { animation: fx-rock calc(var(--fx-time) / 4) ease-in-out infinite alternate; }
+@keyframes fx-rock { from { transform: rotate(-9deg) translateX(-25%); } to { transform: rotate(9deg) translateX(25%); } }
 
-/* Autumn promotions page: a gust-blown leaf — mostly horizontal drift for
-   the first half (the "wind blows" phase, with only a slight downward
-   give), then a steep fall for the second half once the gust passes (the
-   "start dropping" phase). Distinct from the generic particle-fall other
-   seasons use, which is a constant-rate straight drop from the top —
-   autumn's brief asked for the two-phase blow-then-drop motion
-   specifically. */
-@keyframes leaf-blow-drop {
-  0% { transform: translate(-10vw, -8vh) rotate(0deg); opacity: 0; }
-  12% { opacity: var(--particle-opacity, 0.85); }
-  45% { transform: translate(55vw, 6vh) rotate(140deg); }
-  100% {
-    transform: translate(var(--particle-drift, 85vw), 110vh) rotate(var(--particle-spin, 520deg));
-    opacity: 0;
-  }
+.fx-fall { top: 0; animation-name: fx-fall; }
+@keyframes fx-fall {
+  0% { transform: translate(0, var(--fx-from)); opacity: 0; }
+  12%, 88% { opacity: var(--fx-opacity); }
+  100% { transform: translate(var(--fx-drift), var(--fx-to)) rotate(var(--fx-turn)); opacity: 0; }
 }
-.animate-leaf-blow-drop {
-  animation-name: leaf-blow-drop;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
-  animation-iteration-count: infinite;
-  animation-duration: var(--particle-duration, 9s);
-  animation-delay: var(--particle-delay, 0s);
+.fx-rise { bottom: 0; animation-name: fx-rise; }
+@keyframes fx-rise {
+  0% { transform: translate(0, 100%); opacity: 0; }
+  12%, 85% { opacity: var(--fx-opacity); }
+  100% { transform: translate(var(--fx-drift), calc(var(--fx-to) * -1)) rotate(var(--fx-turn)); opacity: 0; }
+}
+/* A gust carries it across, then it drops. */
+.fx-blow { animation-name: fx-blow; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1); }
+@keyframes fx-blow {
+  0% { transform: translate(calc(var(--fx-w, 100vw) * -0.1), calc(var(--fx-h, 100vh) * -0.08)); opacity: 0; }
+  12% { opacity: var(--fx-opacity); }
+  45% { transform: translate(calc(var(--fx-w, 100vw) * 0.55), calc(var(--fx-h, 100vh) * 0.06)) rotate(calc(var(--fx-turn) / 3)); }
+  100% { transform: translate(calc(var(--fx-w, 100vw) * 0.85 + var(--fx-drift)), var(--fx-to)) rotate(var(--fx-turn)); opacity: 0; }
+}
+.fx-fly { animation-name: fx-fly; }
+@keyframes fx-fly {
+  0% { transform: translate(-110%, 0); opacity: 0; }
+  8% { opacity: var(--fx-opacity); }
+  25% { transform: translate(calc(var(--fx-w, 100vw) * 0.25), -40px); }
+  50% { transform: translate(calc(var(--fx-w, 100vw) * 0.5), 10px); }
+  75% { transform: translate(calc(var(--fx-w, 100vw) * 0.75), -30px); }
+  92% { opacity: var(--fx-opacity); }
+  100% { transform: translate(var(--fx-w, 100vw), 20px); opacity: 0; }
+}
+/* Along the bottom, right to left (the way the emoji faces). */
+.fx-walk { bottom: 4px; animation-name: fx-walk; }
+@keyframes fx-walk {
+  0% { transform: translateX(var(--fx-w, 100vw)); opacity: var(--fx-opacity); }
+  100% { transform: translateX(-150%); opacity: var(--fx-opacity); }
+}
+.fx-arc { top: 20%; animation-name: fx-arc; animation-timing-function: ease-in-out; }
+@keyframes fx-arc {
+  0% { transform: translate(calc(var(--fx-w, 100vw) * -0.2), calc(var(--fx-h, 100vh) * 0.08)) rotate(-4deg); opacity: 0; }
+  12%, 88% { opacity: 1; }
+  50% { transform: translate(calc(var(--fx-w, 100vw) * 0.5), calc(var(--fx-h, 100vh) * -0.14)) rotate(2deg); }
+  100% { transform: translate(calc(var(--fx-w, 100vw) * 1.2), calc(var(--fx-h, 100vh) * 0.06)) rotate(-4deg); opacity: 0; }
+}
+.fx-twinkle { animation-name: fx-twinkle; animation-timing-function: ease-in-out; }
+@keyframes fx-twinkle {
+  0%, 100% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1) translateX(calc(var(--fx-drift) / 8)); opacity: var(--fx-opacity); }
+}
+.fx-bloom { animation-name: fx-bloom; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+@keyframes fx-bloom {
+  0% { transform: scale(0) rotate(-70deg); opacity: 0; }
+  35%, 70% { transform: scale(1) rotate(0deg); opacity: var(--fx-opacity); }
+  100% { transform: scale(1.08) rotate(6deg); opacity: 0; }
+}
+.fx-burst { animation-name: fx-burst; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+@keyframes fx-burst {
+  0%, 30% { transform: scale(0.02); opacity: 0; }
+  34% { opacity: var(--fx-opacity); }
+  70% { transform: scale(1); opacity: var(--fx-opacity); }
+  100% { transform: scale(1.05) translateY(8%); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fx-field,
+  .fx-site {
+    display: none;
+  }
+
   .animate-marquee,
   .animate-scroll-cue,
   .animate-loader-in,
@@ -797,8 +867,6 @@ html[lang="ta"] body {
   .animate-nav-progress,
   .animate-theme-flyby,
   .animate-flyby-bob,
-  .animate-santa-flyby,
-  .animate-leaf-blow-drop,
   .animate-pop-in,
   .animate-fade-in,
   .animate-dialog-in,

@@ -6,8 +6,8 @@ import { updateSeasonalThemeCopy, setActiveSeasonalTheme } from "@/actions/page-
 import { Input, Textarea, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { PromotionItemsManager } from "@/components/admin/PromotionItemsManager";
-import { SEASONAL_THEMES, SEASONAL_THEME_KEYS, type SeasonalThemeKey } from "@/lib/seasonal-themes";
-import type { SeasonalContent, SeasonalThemeCopy } from "@/lib/page-content";
+import { SEASONAL_THEMES, SEASONAL_THEME_KEYS, THEME_GROUPS, type SeasonalThemeCopy, type SeasonalThemeKey } from "@/lib/seasonal-themes";
+import type { SeasonalContent } from "@/lib/page-content";
 import { cn } from "@/lib/utils";
 import type { Market } from "@/lib/market-shared";
 
@@ -67,23 +67,34 @@ export function SeasonalContentForm({
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        {SEASONAL_THEME_KEYS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={cn(
-              "rounded-full border px-4 py-2 text-sm transition-colors",
-              tab === key ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70 hover:border-charcoal/40",
-            )}
-          >
-            {SEASONAL_THEMES[key].label}
-            {activeTheme === key && <span className="ml-1.5 text-gold">●</span>}
-          </button>
+      <div className="space-y-4">
+        {THEME_GROUPS.map((group) => (
+          <div key={group}>
+            <p className="text-sm font-medium text-charcoal/75">{group}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SEASONAL_THEME_KEYS.filter((key) => SEASONAL_THEMES[key].group === group).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={tab === key}
+                  onClick={() => setTab(key)}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors",
+                    tab === key ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/75 hover:border-charcoal/40",
+                  )}
+                >
+                  <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: SEASONAL_THEMES[key].tint }} />
+                  {SEASONAL_THEMES[key].label}
+                  {activeTheme === key && <span className={cn("text-xs", tab === key ? "text-gold" : "text-gold-deep")}>Active</span>}
+                  {activeTheme !== key && itemsByTheme[key].length > 0 && <span className="text-xs opacity-75">{itemsByTheme[key].length}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-charcoal/50">
+      <p className="mt-6 font-serif text-2xl text-charcoal">{SEASONAL_THEMES[tab].label}</p>
+      <p className="mt-1 text-sm text-charcoal/65">
         {activeTheme === tab
           ? `This theme is currently live on ${livePath}.`
           : "Not the live theme right now — edits below are saved but won't show until it's made active."}

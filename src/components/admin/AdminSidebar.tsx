@@ -42,6 +42,7 @@ const BUSINESS = [
   { href: "/admin/lots", label: "Lots" },
   { href: "/admin/customers/manual", label: "Manual Customers" },
   { href: "/admin/expense-types", label: "Expense Types" },
+  { href: "/admin/documents", label: "Business Documents" },
 ];
 
 const MASTER_DATA = [
@@ -59,6 +60,7 @@ const PAGE_CONTENT = [
   { href: "/admin/content/about", label: "About Page" },
   { href: "/admin/content/social", label: "Social Profiles" },
   { href: "/admin/promotions", label: "Seasonal Promotions" },
+  { href: "/admin/site-looks", label: "Seasonal Looks & Effects" },
   { href: "/admin/alt-collections", label: "Alternative Collections" },
 ];
 

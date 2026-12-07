@@ -8,10 +8,8 @@ import { ArrowLeft } from "lucide-react";
 import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import { getSeasonalContent } from "@/lib/page-content";
 import { getPromotionItems, promotionItemLabel } from "@/lib/promotion-items";
-import { SEASONAL_THEMES } from "@/lib/seasonal-themes";
-import { FallingParticles } from "@/components/seasonal/FallingParticles";
-import { WindBlownLeaves } from "@/components/seasonal/WindBlownLeaves";
-import { SantaFlyby } from "@/components/seasonal/SantaFlyby";
+import { SEASONAL_THEMES, themeLook, themeName } from "@/lib/seasonal-themes";
+import { PromotionBackdrop } from "@/components/seasonal/PromotionBackdrop";
 import { PromotionItemCard } from "@/components/promotions/PromotionItemCard";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // because the page streams, that redirect happens client-side after a 200.
   // Keep it out of the index so the empty URL never ranks on its own.
   if ((await getPromotionItems(content.activeTheme, market)).length === 0) return { robots: { index: false, follow: true } };
-  const label = SEASONAL_THEMES[content.activeTheme]?.label ?? "Promotional";
+  const label = themeName(SEASONAL_THEMES[content.activeTheme]);
   return pageMetadata({
     title: fill(PAGE_SEO.promotionsCollection.title, { label }),
     description: fill(PAGE_SEO.promotionsCollection.description, { label }),
@@ -41,7 +39,8 @@ export default async function PromotionsCollectionPage() {
   if (visibility === "COMING_SOON") await redirectInMarket("/promotions");
 
   const content = await getSeasonalContent(market);
-  const theme = SEASONAL_THEMES[content.activeTheme] ?? SEASONAL_THEMES.autumn;
+  const theme = SEASONAL_THEMES[content.activeTheme];
+  const look = themeLook(theme);
   const items = await getPromotionItems(content.activeTheme, market);
   // Reachable directly (a bookmarked link, back-button after an admin
   // clears the collection) even when /promotions' own button wouldn't
@@ -54,35 +53,20 @@ export default async function PromotionsCollectionPage() {
     // cards left the animated background stretching across a mostly
     // empty screen, which read as broken rather than intentional). The
     // background still covers however tall that content turns out to be.
-    <div className={`relative overflow-hidden ${theme.backgroundClass}`}>
-      {theme.key === "autumn" ? <WindBlownLeaves seed={theme.key.length} /> : <FallingParticles theme={theme} seed={theme.key.length} />}
-      {theme.key === "winter" && <SantaFlyby />}
-
-      {/* Anchored to the bottom of the actual content (not a fixed pixel
-          offset from the top) — same placement /promotions' own hero
-          uses, so it can't end up crowding the heading on a short
-          collection the way a `top-*` offset did. */}
-      {theme.key === "halloween" && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-6 pb-6 text-4xl sm:gap-10 sm:text-6xl" aria-hidden>
-          <span className="rotate-[-6deg]">🎃</span>
-          <span className="translate-y-2">🎃</span>
-          <span className="rotate-[8deg]">🎃</span>
-          <span className="translate-y-1">🎃</span>
-          <span className="rotate-[-4deg]">🎃</span>
-        </div>
-      )}
+    <div className="relative overflow-hidden" style={look.background}>
+      <PromotionBackdrop theme={content.activeTheme} />
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 pb-28 pt-28 sm:px-8 sm:pt-32">
         <Link
           href="/promotions"
-          className={`inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline ${theme.bodyClass}`}
+          className={`inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline ${look.body}`}
         >
           <ArrowLeft size={14} /> Back
         </Link>
 
         <div className="mt-6 text-center">
-          <p className={`text-xs uppercase tracking-[0.35em] ${theme.kickerClass}`}>{theme.label} Collection</p>
-          <h1 className={`mt-3 font-serif text-4xl leading-tight sm:text-5xl ${theme.headingClass}`}>
+          <p className="text-xs uppercase tracking-[0.35em]" style={look.kicker}>{themeName(theme)} Collection</p>
+          <h1 className={`mt-3 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>
             Featured at a Special Price
           </h1>
         </div>

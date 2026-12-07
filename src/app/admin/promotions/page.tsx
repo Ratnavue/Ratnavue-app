@@ -46,7 +46,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
       select: { id: true, name: true, price: true, lkrPrice: true, showPrice: true, pieceType: true, metalType: true, metalPurity: true },
       orderBy: { name: "asc" },
     }),
-    // Every theme at once — 5 small collections are cheaper to fetch
+    // Every theme at once — small collections are cheaper to fetch
     // together and slice per tab client-side than round-trip on every
     // tab switch, same reasoning the per-theme copy already follows.
     getPromotionItems(undefined, market),
@@ -100,7 +100,8 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
         A single themed page at /promotions — each theme has its own predefined kicker, heading, body, button, and
         promotional item collection, all editable. The same item can headline more than one theme&apos;s collection
         at once, each at its own price. Pick which theme is active, then switch the page Hidden, Coming Soon, or
-        Live.
+        Live. For snow, leaves and colours across the whole store, use{" "}
+        <Link href={lk ? "/admin/site-looks?market=lk" : "/admin/site-looks"} className="text-gold-deep underline">Seasonal Looks &amp; Effects</Link>.
       </p>
 
       <MarketTabs basePath="/admin/promotions" current={market} />

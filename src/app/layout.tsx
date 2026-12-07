@@ -8,6 +8,10 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { marketVisibilityKey } from "@/lib/page-visibility";
 import { getCachedPageVisibilities, getCachedSeasonalContent, getCachedSiteBanner } from "@/lib/site-config-cache";
+import { getCachedSiteLooks } from "@/lib/site-looks";
+import { activeLook } from "@/lib/site-looks-shared";
+import { accentCss } from "@/lib/site-effects";
+import { todayInColombo } from "@/lib/trade-shared";
 import { getActiveCustomLocales } from "@/lib/locales";
 import { resolvePaymentMethods, paymentMethodsFor } from "@/lib/payment-methods";
 import { getPaymentMethodOverrides } from "@/lib/payment-method-settings";
@@ -112,7 +116,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   });
   const seasonalKey = marketVisibilityKey("seasonal", market);
   const auctionKey = marketVisibilityKey("auction", market);
-  const [session, visibilities, seasonalContent, locale, customLocales, paymentMethodOverrides, siteBanner, socialProfiles] = await Promise.all([
+  const [session, visibilities, seasonalContent, locale, customLocales, paymentMethodOverrides, siteBanner, socialProfiles, siteLooks] = await Promise.all([
     auth(),
     getCachedPageVisibilities([seasonalKey, auctionKey, "design-studio"]),
     getCachedSeasonalContent(market),
@@ -121,7 +125,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     getPaymentMethodOverrides(),
     getCachedSiteBanner(market),
     getCachedSocialProfiles(market),
+    getCachedSiteLooks(market),
   ]);
+  const siteLook = activeLook(siteLooks, todayInColombo());
   // The Sri Lanka footer's own "Payment Options" blurb (Footer.tsx) used to
   // hardcode every non-wire method as "Coming soon" — stale the moment an
   // admin actually turns one on via /admin/commerce-settings. Resolved here
@@ -133,8 +139,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     cod: lkMethods.find((m) => m.key === "COD")?.status === "live",
   };
   // Navbar's transparent-over-hero treatment on /promotions is only safe
-  // when that season's hero is actually dark (Halloween) — Spring/Summer/
-  // Autumn/Winter's are light, where transparent ivory nav text would go
+  // when that season's hero is actually dark (Halloween, Christmas) — others
+  // are light, where transparent ivory nav text would go
   // illegible. Computed here (cheap, and this already fetches session/
   // visibility fresh on every navigation) rather than Navbar querying it
   // itself, same "compute where it's cheap" reasoning as cartItemCount.
@@ -167,6 +173,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </head>
       )}
       <body className="min-h-full flex flex-col bg-ivory text-charcoal">
+        {/* The season's accent colour, over the store's gold. The admin panel
+            sets its own data-theme further in, so it keeps the gold. */}
+        {siteLook?.accent && <style>{accentCss(siteLook.accent)}</style>}
         <MarketProvider market={market}>
         <NextIntlClientProvider>
           <ConfirmProvider>
@@ -183,6 +192,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               customLocales={customLocales}
               lkPaymentMethodsLive={lkPaymentMethodsLive}
               siteBannerMessage={siteBanner.enabled ? siteBanner.message : null}
+              siteLook={siteLook}
               socialProfiles={socialProfiles}
             >
               <MainWrapper>{children}</MainWrapper>

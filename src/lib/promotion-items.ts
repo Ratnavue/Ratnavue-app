@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import type { Market } from "@/lib/market-shared";
 import { getSeasonalContent } from "@/lib/page-content";
-import { SEASONAL_THEMES, type SeasonalThemeKey } from "@/lib/seasonal-themes";
+import { SEASONAL_THEMES, themeName, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import { SITE_CONFIG_TAG } from "@/lib/site-config-cache";
 
 // Shared between the public /promotions page and the admin manager so
@@ -84,7 +84,7 @@ const getActivePromotionRaw = unstable_cache(
       where: { theme: content.activeTheme, market },
       select: { gemstoneId: true, jewelryId: true, promoPrice: true },
     });
-    return { themeLabel: SEASONAL_THEMES[content.activeTheme]?.label ?? null, items };
+    return { themeLabel: themeName(SEASONAL_THEMES[content.activeTheme]), items };
   },
   ["active-promotion-raw"],
   { revalidate: 60, tags: [SITE_CONFIG_TAG] },
