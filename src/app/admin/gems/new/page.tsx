@@ -5,6 +5,7 @@ import { getMasterData } from "@/lib/catalog";
 import { getActiveShippingWeightTiers } from "@/lib/shipping";
 import { GemstoneForm } from "@/components/admin/GemstoneForm";
 import { BackLink } from "@/components/admin/BackLink";
+import { getListingLedger } from "@/lib/trade";
 
 export default async function NewGemstonePage({ searchParams }: PageProps<"/admin/gems/new">) {
   const user = (await auth())?.user;
@@ -14,7 +15,10 @@ export default async function NewGemstonePage({ searchParams }: PageProps<"/admi
     getMasterData(),
     getActiveShippingWeightTiers(),
   ]);
-  const defaultMarket = scopedMarket ?? ((await searchParams).market === "lk" ? "lk" : "intl");
+  const sp = await searchParams;
+  const defaultMarket = scopedMarket ?? (sp.market === "lk" ? "lk" : "intl");
+  // ?lot= comes from a lot's "Register a gem" button.
+  const ledger = user.role === "ADMIN" ? { ...(await getListingLedger()), lotId: typeof sp.lot === "string" ? sp.lot : "" } : undefined;
 
   return (
     <div>
@@ -33,6 +37,7 @@ export default async function NewGemstonePage({ searchParams }: PageProps<"/admi
           defaultMarket={defaultMarket}
           staff={user.role === "STAFF"}
           lockMarket={!!scopedMarket}
+          ledger={ledger}
         />
       </div>
       <p className="mt-4 text-xs text-charcoal/50">

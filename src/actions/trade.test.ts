@@ -1,0 +1,199 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { prismaMock } from "@/test/prisma-mock";
+import * as trade from "@/actions/trade";
+import { createGemstone, updateGemstone } from "@/actions/catalog-admin";
+import { auth } from "@/lib/auth";
+import { staffCanAccessPath, STAFF_AREAS } from "@/lib/staff-permissions";
+
+// The real rbac module on purpose: who may touch the ledger is part of what's
+// being tested, so only the session is faked.
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("@/lib/media", () => ({ saveCertificateFile: vi.fn(), deleteUploadedFile: vi.fn(), createDirectUpload: vi.fn(), inspectDirectUpload: vi.fn() }));
+
+const signIn = (role: string) =>
+  vi.mocked(auth).mockResolvedValue({ user: { id: "u1", role, staffMarketScope: role === "STAFF" ? "both" : null, staffPermissions: role === "STAFF" ? [...STAFF_AREAS] : [] } } as never);
+
+beforeEach(() => {
+  signIn("ADMIN");
+});
+
+const sale = {
+  kind: "COMMISSION",
+  soldAt: "2026-12-06",
+  description: "Commission sale",
+  note: "",
+  customerId: null,
+  amount: "8000",
+  costAmount: 0,
+  lotId: null,
+  quantity: "",
+  currency: "LKR",
+  newCustomer: { name: "Anushka", email: "", phone: "" },
+  stones: [{ name: "Blue sapphires", quantity: "6", amount: 0, note: "" }],
+  expenses: [{ category: "Travel", amount: "500", note: "" }],
+};
+
+describe("who can use the ledger", () => {
+  it.each(["STAFF", "CUSTOMER"])("refuses every action to a %s", async (role) => {
+    signIn(role);
+    for (const action of Object.values(trade) as ((...args: unknown[]) => Promise<unknown>)[]) {
+      await expect(action("x", "y", "z"), action.name).rejects.toThrow("FORBIDDEN");
+    }
+  });
+
+  it("keeps the pages closed to staff with every area switched on", () => {
+    for (const path of ["/admin/ledger", "/admin/ledger/new", "/admin/lots", "/admin/lots/x", "/admin/expense-types", "/admin/customers/manual", "/admin/customers/x"]) {
+      expect(staffCanAccessPath([...STAFF_AREAS], path), path).toBe(false);
+    }
+  });
+});
+
+describe("createTradeSaleAction", () => {
+  beforeEach(() => {
+    prismaMock.manualCustomer.create.mockResolvedValue({ id: "c1" } as never);
+    prismaMock.tradeSale.create.mockResolvedValue({ id: "s1" } as never);
+  });
+
+  it("records the customer (name only), money, stones and expenses together", async () => {
+    expect(await trade.createTradeSaleAction(sale)).toEqual({ ok: true, redirectTo: "/admin/ledger/s1" });
+    expect(prismaMock.manualCustomer.create).toHaveBeenCalledWith({ data: { name: "Anushka", email: null, phone: null, note: null, userId: null, linkedAt: null } });
+    const { data } = prismaMock.tradeSale.create.mock.calls[0][0];
+    const soldAt = new Date("2026-12-06T00:00:00Z");
+    expect(data).toMatchObject({ kind: "COMMISSION", customerId: "c1", amount: 8000, costAmount: 0, lotId: null, soldAt });
+    expect(data.receivedLots).toEqual({ create: [{ name: "Blue sapphires", quantity: 6, amount: 0, note: null, currency: "LKR", acquiredAt: soldAt }] });
+    expect(data.expenses).toEqual({ create: [{ category: "Travel", amount: 500, note: null, currency: "LKR", spentAt: soldAt }] });
+  });
+
+  it("creates no store order, so nothing can show on the customer's side", async () => {
+    await trade.createTradeSaleAction(sale);
+    expect(prismaMock.order.create).not.toHaveBeenCalled();
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
+  });
+
+  it("drops the cost of goods that come from a lot", async () => {
+    prismaMock.stockLot.findUnique.mockResolvedValue({ id: "lot1" } as never);
+    await trade.createTradeSaleAction({ ...sale, kind: "DIRECT", lotId: "lot1", costAmount: 900 });
+    expect(prismaMock.tradeSale.create.mock.calls[0][0].data).toMatchObject({ lotId: "lot1", costAmount: 0 });
+  });
+
+  it.each([
+    ["no description", { description: " " }],
+    ["a bad date", { soldAt: "yesterday" }],
+    ["a negative amount", { amount: "-5" }],
+    ["neither money nor stones", { amount: 0, stones: [] }],
+    ["a nameless new customer", { newCustomer: { name: "" } }],
+    ["an unnamed expense", { expenses: [{ category: "", amount: 5 }] }],
+    ["a customer that's gone", { newCustomer: null, customerId: "gone" }],
+  ])("refuses %s", async (_what, patch) => {
+    prismaMock.manualCustomer.findUnique.mockResolvedValue(null);
+    expect((await trade.createTradeSaleAction({ ...sale, ...patch })).ok).toBe(false);
+    expect(prismaMock.tradeSale.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleting", () => {
+  it("won't delete a sale whose stones are already in use", async () => {
+    prismaMock.tradeSale.findUnique.mockResolvedValue({ receivedLots: [{ id: "lot1", name: "Blue sapphires" }] } as never);
+    prismaMock.stockLot.findUnique.mockResolvedValue({ _count: { items: 1, sales: 0, expenses: 0 } } as never);
+    expect((await trade.deleteTradeSaleAction("s1")).ok).toBe(false);
+    expect(prismaMock.tradeSale.delete).not.toHaveBeenCalled();
+  });
+
+  it("won't delete a lot that's in use, or a customer with sales", async () => {
+    prismaMock.stockLot.findUnique.mockResolvedValue({ _count: { items: 0, sales: 1, expenses: 0 } } as never);
+    prismaMock.manualCustomer.findUnique.mockResolvedValue({ _count: { sales: 1 } } as never);
+    expect((await trade.deleteLotAction("lot1")).ok).toBe(false);
+    expect((await trade.deleteManualCustomerAction("c1")).ok).toBe(false);
+    expect(prismaMock.stockLot.delete).not.toHaveBeenCalled();
+    expect(prismaMock.manualCustomer.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("expenses", () => {
+  const expense = { category: "Marketing", amount: "1500", currency: "LKR", spentAt: "2026-12-07", note: "" };
+
+  it("records a general one, under any name", async () => {
+    expect(await trade.createExpenseAction({ ...expense, category: "Shop rent" })).toEqual({ ok: true });
+    expect(prismaMock.tradeExpense.create.mock.calls[0][0].data).toMatchObject({ category: "Shop rent", amount: 1500, saleId: null, lotId: null });
+  });
+
+  it("uses the lot's currency whatever was sent", async () => {
+    prismaMock.stockLot.findUnique.mockResolvedValue({ currency: "USD" } as never);
+    await trade.createExpenseAction({ ...expense, lotId: "lot1" });
+    expect(prismaMock.tradeExpense.create.mock.calls[0][0].data).toMatchObject({ currency: "USD", lotId: "lot1" });
+  });
+
+  it("doesn't add the same type twice", async () => {
+    prismaMock.expenseType.findFirst.mockResolvedValue({ id: "t1" } as never);
+    expect((await trade.createExpenseTypeAction("travel")).ok).toBe(false);
+    expect(prismaMock.expenseType.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("merging a manual customer", () => {
+  it("links to a customer account, never to an admin's or staff's", async () => {
+    // By id: requireAdmin looks up the signed-in admin ("u1") here as well.
+    prismaMock.user.findUnique.mockImplementation((({ where }: { where: { id: string } }) =>
+      Promise.resolve({ role: where.id === "customer-1" ? "CUSTOMER" : where.id === "staff-1" ? "STAFF" : "ADMIN" })) as never);
+    expect((await trade.linkManualCustomerAction("c1", "customer-1")).ok).toBe(true);
+    expect((await trade.linkManualCustomerAction("c1", "staff-1")).ok).toBe(false);
+    expect((await trade.linkManualCustomerAction("c1", "u1")).ok).toBe(false);
+    expect(prismaMock.manualCustomer.update).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't redo an undone merge when only the note is edited", async () => {
+    prismaMock.manualCustomer.findUnique.mockResolvedValue({ userId: null, name: "Anushka", email: "a@example.com" } as never);
+    await trade.updateManualCustomerAction("c1", { name: "Anushka", email: "a@example.com", note: "Met in Ratnapura" });
+    expect(prismaMock.user.findMany).not.toHaveBeenCalled();
+    expect(prismaMock.manualCustomer.update.mock.calls[0][0].data).not.toHaveProperty("userId");
+  });
+});
+
+describe("lot and cost breakdown on the gem form", () => {
+  const fields = { name: "Blue Sapphire", mineralId: "m1", cutId: "c1", caratWeight: "2.1", colorHue: "220", clarityGradeId: "cl1", treatmentId: "t1", originId: "o1", market: "intl", retailPrice: "900" };
+  const lines = [{ label: "Rough", amount: "300" }, { label: "Cutting", amount: "50.5" }];
+  function form(extra: Record<string, string>) {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ ...fields, ...extra })) fd.set(k, v);
+    return fd;
+  }
+
+  beforeEach(() => {
+    prismaMock.gemstone.create.mockResolvedValue({ id: "g1" } as never);
+    prismaMock.stockLot.findUnique.mockResolvedValue({ id: "lot1" } as never);
+    prismaMock.lotItem.findFirst.mockResolvedValue(null);
+  });
+
+  it("saves the breakdown, its sum as the cost price, and the lot", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue(null);
+    const result = await createGemstone(form({ costPrice: "1", costLines: JSON.stringify(lines), lotId: "lot1" }));
+    expect(result.ok).toBe(true);
+    expect(prismaMock.gemstone.create.mock.calls[0][0].data.costPrice).toBe(350.5);
+    expect(prismaMock.itemCostLine.createMany).toHaveBeenCalledWith({ data: [{ gemstoneId: "g1", label: "Rough", amount: 300, sortOrder: 0 }, { gemstoneId: "g1", label: "Cutting", amount: 50.5, sortOrder: 1 }] });
+    expect(prismaMock.lotItem.create).toHaveBeenCalledWith({ data: { gemstoneId: "g1", lotId: "lot1" } });
+  });
+
+  it("goes back to one total, clearing the breakdown", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue({ market: "intl", showPrice: false, isFeatured: false } as never);
+    await updateGemstone("g1", form({ costPrice: "400", costLines: "[]", lotId: "" }));
+    expect(prismaMock.gemstone.update.mock.calls[0][0].data.costPrice).toBe(400);
+    expect(prismaMock.itemCostLine.deleteMany).toHaveBeenCalledWith({ where: { gemstoneId: "g1" } });
+    expect(prismaMock.itemCostLine.createMany).not.toHaveBeenCalled();
+  });
+
+  it("saves nothing when a line is incomplete", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue(null);
+    expect((await createGemstone(form({ costLines: '[{"label":"Cutting","amount":""}]' }))).ok).toBe(false);
+    expect(prismaMock.gemstone.create).not.toHaveBeenCalled();
+  });
+
+  it("ignores both from a STAFF member", async () => {
+    signIn("STAFF");
+    prismaMock.gemstone.findUnique.mockResolvedValue(null);
+    expect((await createGemstone(form({ costLines: JSON.stringify(lines), lotId: "lot1" }))).ok).toBe(true);
+    expect(prismaMock.gemstone.create.mock.calls[0][0].data.costPrice).toBeUndefined();
+    expect(prismaMock.itemCostLine.deleteMany).not.toHaveBeenCalled();
+    expect(prismaMock.lotItem.create).not.toHaveBeenCalled();
+  });
+});

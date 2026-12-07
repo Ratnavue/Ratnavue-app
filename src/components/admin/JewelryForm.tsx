@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { StoreField, type ListingMarket } from "@/components/admin/StoreField";
 import { ListingStatusField } from "@/components/admin/ListingStatusField";
 import { LkPricingFields } from "@/components/admin/LkPricingFields";
+import { CostPriceField, LotField, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { PIECE_TYPES, METAL_TYPES } from "@/lib/gem-constants";
 import { JEWELRY_AUDIENCES, AUDIENCE_LABELS, pieceTypeLabel } from "@/lib/jewelry-categories";
@@ -45,11 +46,13 @@ interface JewelryFormProps {
   /** A STAFF member: no cost price, no featuring, no deleting, and an existing
    * item's prices are read-only (the server enforces all of this too). */
   staff?: boolean;
+  /** Lots and cost breakdown. ADMIN only: never passed for STAFF. */
+  ledger?: ListingLedger;
   /** Fixes the store picker (a STAFF member scoped to one store). */
   lockMarket?: boolean;
 }
 
-export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false }: JewelryFormProps) {
+export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger }: JewelryFormProps) {
   const lockPricing = staff && !!initial;
   const router = useRouter();
   const [market, setMarket] = useState<ListingMarket>((initial?.market as ListingMarket | undefined) ?? defaultMarket ?? "intl");
@@ -195,19 +198,16 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
           </p>
         </div>
         {!staff && (
-        <div>
-          <Label htmlFor="costPrice">Cost Price (USD)</Label>
-          <Input id="costPrice" name="costPrice" type="number" step="0.01" min="0" defaultValue={initial?.costPrice ?? ""} placeholder="E.g. 4200" />
-          <p className="mt-1 text-xs text-charcoal/45">
-            Internal only, never shown to customers. Used to compute the birthday promotion&apos;s 10%-off-profit
-            discount (Retail Price − Cost Price) — left blank, this piece simply never gets that discount.
-          </p>
-        </div>
+        <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger}>
+          Internal only, never shown to customers. Used to compute the birthday promotion&apos;s 10%-off-profit
+          discount (Retail Price − Cost Price) — left blank, this piece simply never gets that discount.
+        </CostPriceField>
         )}
       </section>
       )}
 
-      {lk && !lockPricing && <LkPricingFields initial={initial} noun="piece" hideCost={staff} />}
+      {lk && !lockPricing && <LkPricingFields initial={initial} noun="piece" hideCost={staff} ledger={ledger} />}
+      {ledger && !staff && <LotField ledger={ledger} />}
       {lockPricing && (
         <p className="rounded-lg border border-border-subtle bg-ivory-soft p-3 text-xs text-charcoal/60">
           Prices can only be changed by an admin.

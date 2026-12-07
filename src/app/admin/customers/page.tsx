@@ -51,6 +51,7 @@ export default async function AdminCustomersPage({ searchParams }: PageProps<"/a
             {label}
           </Link>
         ))}
+        <Link href="/admin/customers/manual" className="rounded-full border border-border-subtle px-3 py-1 text-xs text-charcoal/70">Manual</Link>
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">

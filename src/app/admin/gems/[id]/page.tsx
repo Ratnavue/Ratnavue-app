@@ -8,6 +8,7 @@ import { GemstoneForm } from "@/components/admin/GemstoneForm";
 import { MediaManager } from "@/components/admin/MediaManager";
 import { CertificateManager } from "@/components/admin/CertificateManager";
 import { BackLink } from "@/components/admin/BackLink";
+import { getListingLedger } from "@/lib/trade";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
@@ -25,6 +26,7 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
   const staff = user.role === "STAFF";
   // Cost price never reaches a STAFF member's browser, not even hidden.
   const initial = staff ? { ...gem, costPrice: null } : gem;
+  const ledger = user.role === "ADMIN" ? await getListingLedger({ gemstoneId: id }) : undefined;
 
   return (
     <div>
@@ -53,6 +55,7 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
           shippingWeightTiers={shippingWeightTiers}
           initial={initial}
           staff={staff}
+          ledger={ledger}
         />
       </div>
 

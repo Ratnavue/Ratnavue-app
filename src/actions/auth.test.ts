@@ -47,6 +47,17 @@ describe("registerCustomer rate limiting", () => {
     expect(checkRateLimit).toHaveBeenCalledWith("register:203.0.113.4", { limit: 5, windowSeconds: 60 * 60 });
   });
 
+  it("links the new account to a hand-registered customer with the same name and email", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
+    prismaMock.user.findUnique.mockResolvedValue(null);
+    prismaMock.user.create.mockResolvedValue({ id: "user-1", name: "Jane Doe", email: "jane@example.com" } as never);
+    prismaMock.manualCustomer.findMany.mockResolvedValue([{ id: "manual-1", name: "jane doe", email: "jane@example.com" }] as never);
+
+    expect((await registerCustomer(registerFormData())).ok).toBe(true);
+
+    expect(prismaMock.manualCustomer.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["manual-1"] }, userId: null }, data: { userId: "user-1", linkedAt: expect.any(Date) } });
+  });
+
   it("proceeds to create the account when the request is under the limit", async () => {
     vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
     prismaMock.user.findUnique.mockResolvedValue(null);

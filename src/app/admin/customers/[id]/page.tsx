@@ -6,6 +6,7 @@ import { BackLink } from "@/components/admin/BackLink";
 import { DisableUserControl } from "@/components/admin/DisableUserControl";
 import { describeDisabled } from "@/lib/user-status";
 import { formatPrice } from "@/lib/utils";
+import { ledgerDate, ledgerMoney, saleCode } from "@/lib/trade-shared";
 
 const ORDER_STATUS_STYLES: Record<string, string> = {
   PENDING_PAYMENT: "bg-amber-50 text-amber-800 border-amber-200",
@@ -23,6 +24,7 @@ export default async function AdminCustomerDetailPage({ params }: PageProps<"/ad
     include: {
       quoteRequests: { orderBy: { createdAt: "desc" }, include: { gemstone: true, jewelry: true } },
       sourcingRequest: { orderBy: { createdAt: "desc" } },
+      manualCustomers: { select: { id: true, name: true, sales: { orderBy: { soldAt: "desc" }, select: { id: true, number: true, description: true, soldAt: true, amount: true, currency: true } } } },
       pointsTransactions: { orderBy: { createdAt: "desc" }, take: 10 },
       orders: {
         orderBy: { createdAt: "desc" },
@@ -96,6 +98,24 @@ export default async function AdminCustomerDetailPage({ params }: PageProps<"/ad
           {customer.orders.length === 0 && <p className="text-sm text-charcoal/50">No orders yet.</p>}
         </div>
       </div>
+
+      {customer.manualCustomers.map((m) => (
+        <div key={m.id} className="mt-8">
+          <p className="font-serif text-xl text-charcoal">Private sales</p>
+          <p className="mt-1 text-xs text-charcoal/60">
+            Merged with <Link href={`/admin/customers/manual/${m.id}`} className="text-gold-deep underline">{m.name}</Link>, registered by hand. The customer never sees these.
+          </p>
+          <div className="mt-3 space-y-2">
+            {m.sales.map((s) => (
+              <Link key={s.id} href={`/admin/ledger/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm text-charcoal hover:border-gold">
+                <span>{saleCode(s.number)} · {s.description} <span className="text-xs text-charcoal/60">{ledgerDate(s.soldAt)}</span></span>
+                <span>{ledgerMoney(s.amount, s.currency)}</span>
+              </Link>
+            ))}
+            {m.sales.length === 0 && <p className="text-sm text-charcoal/60">No private sales.</p>}
+          </div>
+        </div>
+      ))}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <div>

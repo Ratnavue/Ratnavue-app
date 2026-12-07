@@ -175,6 +175,9 @@ model User {
   // Feedback submitted through the site status banner while signed in —
   // see SiteFeedback.userId.
   siteFeedback         SiteFeedback[]
+  // Private-ledger customers an admin registered by hand who turned out to
+  // be this account — see ManualCustomer. Never shown to the customer.
+  manualCustomers      ManualCustomer[]
 
   @@index([businessAccountId])
 }
@@ -484,6 +487,8 @@ model Gemstone {
 
   media       MediaAsset[]
   socialLinks SocialPostLink[]
+  lotItem     LotItem?
+  costLines   ItemCostLine[]
 
   quoteRequests        QuoteRequest[]
   jewelryGemstoneLink  JewelryGemstoneLink[]
@@ -604,6 +609,8 @@ model JewelryPiece {
 
   media       MediaAsset[]
   socialLinks SocialPostLink[]
+  lotItem     LotItem?
+  costLines   ItemCostLine[]
   gemstones   JewelryGemstoneLink[]
 
   // Opt-in — a piece with none behaves exactly as before (one buy button,
@@ -703,6 +710,174 @@ model MediaAsset {
   jewelry   JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+
+  @@index([gemstoneId])
+  @@index([jewelryId])
+}
+
+// ---------- Private ledger (admin only) ----------
+//
+// Deals done outside the store: direct and commission sales, what was earned
+// on them (money and/or stones), expenses, and the lots stock was bought in.
+// Deliberately separate from Order: nothing here is ever read by a customer-
+// facing page, earns points, or notifies anyone.
+
+// Someone an admin registered by hand; only a name is needed. Linked to a
+// real account automatically when that account's email AND name both match
+// (lib/manual-customers.ts), or by an admin merging them.
+model ManualCustomer {
+  id    String  @id @default(cuid())
+  name  String
+  email String?
+  phone String?
+  note  String? @db.Text
+
+  userId   String?
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  linkedAt DateTime?
+
+  sales TradeSale[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([email])
+}
+
+// A parcel of stock, bought or received as part-payment for a sale.
+model StockLot {
+  id         String   @id @default(cuid())
+  // Shown as "LOT-0001".
+  number     Int      @unique @default(autoincrement())
+  name       String
+  note       String?  @db.Text
+  // What it cost — or, for stones received on a sale, the value agreed for
+  // them (0 when none was: whatever they sell for is then all profit).
+  amount     Float    @default(0)
+  currency   String   @default("LKR")
+  quantity   Int?
+  acquiredAt DateTime
+
+  receivedFromSaleId String?
+  receivedFromSale   TradeSale? @relation("StonesReceived", fields: [receivedFromSaleId], references: [id], onDelete: SetNull)
+
+  items    LotItem[]
+  sales    TradeSale[]    @relation("SoldFromLot")
+  expenses TradeExpense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([receivedFromSaleId])
+}
+
+// Which lot a listed gem or jewelry piece came from (at most one). Its own
+// table rather than a column on the listing, so nothing about lots can reach
+// the storefront with the listing's data.
+model LotItem {
+  id    String   @id @default(cuid())
+  lotId String
+  lot   StockLot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  // Exactly one of these two.
+  gemstoneId String?       @unique
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+  jewelryId  String?       @unique
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([lotId])
+}
+
+enum TradeSaleKind {
+  // Sold my own goods.
+  DIRECT
+  // Sold someone else's; amount is what I earned for it.
+  COMMISSION
+}
+
+model TradeSale {
+  id          String        @id @default(cuid())
+  // Shown as "PS-0001".
+  number      Int           @unique @default(autoincrement())
+  kind        TradeSaleKind @default(DIRECT)
+  soldAt      DateTime
+  description String
+  note        String?       @db.Text
+
+  customerId String?
+  customer   ManualCustomer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  // Money that came to me: the price (DIRECT) or my earnings (COMMISSION).
+  amount     Float
+  currency   String @default("LKR")
+  // What the goods cost me, when they aren't from a lot (a lot carries its
+  // own cost). Always 0 for COMMISSION.
+  costAmount Float  @default(0)
+
+  lotId    String?
+  lot      StockLot? @relation("SoldFromLot", fields: [lotId], references: [id], onDelete: SetNull)
+  quantity Int?
+
+  receivedLots StockLot[]     @relation("StonesReceived")
+  expenses     TradeExpense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([lotId])
+  @@index([soldAt])
+}
+
+// Travel, commission paid out, cutting... On a sale, on a lot, or neither
+// (general). Always in the currency of the sale/lot it belongs to.
+model TradeExpense {
+  id       String   @id @default(cuid())
+  category String
+  amount   Float
+  currency String   @default("LKR")
+  spentAt  DateTime
+  note     String?
+
+  saleId String?
+  sale   TradeSale? @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  lotId  String?
+  lot    StockLot?  @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([saleId])
+  @@index([lotId])
+  @@index([spentAt])
+}
+
+// The admin's own list of cost/expense names ("Travel", "Marketing"...),
+// offered when recording an expense or breaking down a stone's cost. Those
+// store the name itself, so renaming or removing one never alters history.
+model ExpenseType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// Optional breakdown of one listing's cost price ("Rough: 5000, Cutting:
+// 800"). When there are lines, the listing's costPrice is their sum, so
+// everything that reads costPrice keeps working. In the listing's currency.
+model ItemCostLine {
+  id        String @id @default(cuid())
+  label     String
+  amount    Float
+  sortOrder Int    @default(0)
+
+  // Exactly one of these two.
+  gemstoneId String?
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+  jewelryId  String?
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
 
   @@index([gemstoneId])
   @@index([jewelryId])

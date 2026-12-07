@@ -110,10 +110,8 @@ function LinkFields({ idPrefix, profiles, initial }: { idPrefix: string; profile
         <Select id={`${idPrefix}-profile`} name="profileId" defaultValue={initial?.profileId ?? profiles.find((p) => p.active)?.id ?? ""}>
           <option value="">None (show the site&apos;s address)</option>
           {profiles.map((p) => (
-            <option key={p.id} value={p.id}>
-              {socialProfileLabel(p)}
-              {p.active ? "" : " (hidden)"}
-            </option>
+            // One string: Select reads an option's label with String(children).
+            <option key={p.id} value={p.id}>{`${socialProfileLabel(p)}${p.active ? "" : " (hidden)"}`}</option>
           ))}
         </Select>
       </div>

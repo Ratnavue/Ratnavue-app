@@ -1,4 +1,5 @@
 import { Input, Label } from "@/components/ui/Field";
+import { CostPriceField, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
 
 interface LkPricingFieldsProps {
   initial?: {
@@ -10,13 +11,14 @@ interface LkPricingFieldsProps {
   noun: string;
   /** Leaves out the cost price (STAFF never sees or sets it). */
   hideCost?: boolean;
+  ledger?: ListingLedger;
 }
 
 // Pricing for a Sri Lanka listing: everything in rupees, entered by hand.
 // Replaces the dollar price fields, which a Sri Lanka listing doesn't use. The
 // retail price is mandatory — every Sri Lanka listing is buyable at a shown
 // price (the server enforces this too, see validation/catalog.ts).
-export function LkPricingFields({ initial, noun, hideCost = false }: LkPricingFieldsProps) {
+export function LkPricingFields({ initial, noun, hideCost = false, ledger }: LkPricingFieldsProps) {
   return (
     <section className="space-y-5 rounded-xl border border-gold/40 bg-gold/5 p-5">
       <div>
@@ -46,14 +48,10 @@ export function LkPricingFields({ initial, noun, hideCost = false }: LkPricingFi
           <p className="mt-1 text-xs text-charcoal/45">Internal quoting reference; not shown to customers.</p>
         </div>
         {!hideCost && (
-        <div>
-          <Label htmlFor="costPrice">Cost Price (LKR) — optional</Label>
-          <Input id="costPrice" name="costPrice" type="number" step="1" min="0" defaultValue={initial?.costPrice ?? ""} placeholder="E.g. 900000" />
-          <p className="mt-1 text-xs text-charcoal/45">
-            Internal only. Used for the birthday promotion&apos;s 10%-off-profit discount (Retail Price − Cost Price) —
-            left blank, this {noun} never gets that discount.
-          </p>
-        </div>
+        <CostPriceField currency="LKR" initialTotal={initial?.costPrice ?? null} ledger={ledger}>
+          Optional, internal only. Used for the birthday promotion&apos;s 10%-off-profit discount (Retail Price − Cost
+          Price) — left blank, this {noun} never gets that discount.
+        </CostPriceField>
         )}
       </div>
     </section>

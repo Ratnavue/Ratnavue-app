@@ -5,6 +5,7 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { linkManualCustomersToAccount } from "@/lib/manual-customers";
 import { signIn, signOut } from "@/lib/auth";
 import { registerSchema } from "@/lib/validation/auth";
 import { safeCallbackPath } from "@/lib/utils";
@@ -74,6 +75,8 @@ export async function registerCustomer(formData: FormData): Promise<ActionResult
       termsAcceptedAt: new Date(),
     },
   });
+
+  await linkManualCustomersToAccount(user);
 
   // Best-effort — a missing/stale/garbled cookie should never block
   // account creation. See captureReferral/captureBusinessInvite's own

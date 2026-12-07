@@ -1,0 +1,224 @@
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { BackLink } from "@/components/admin/BackLink";
+import { BarChart } from "@/components/admin/charts/BarChart";
+import { MonthlyMoneyChart } from "@/components/admin/charts/MonthlyMoneyChart";
+import { ExpenseForm, ExpenseList } from "@/components/admin/ledger/Expenses";
+import { CostRecovered, Panel, Stat } from "@/components/admin/ledger/Panel";
+import { SALE_ROW, SalesTable } from "@/components/admin/ledger/SalesTable";
+import { Button, LinkButton } from "@/components/ui/Button";
+import { Input, Label } from "@/components/ui/Field";
+import { Pagination } from "@/components/ui/Pagination";
+import { LOT_INCLUDE, getExpenseTypes, getLedgerEntries, resultOfLot } from "@/lib/trade";
+import { asCurrency, expensesByType, ledgerDate, ledgerMoney, lotCode, monthlyTotals, parsePeriod, periodPresets, saleCode, sumEntries, todayInColombo, type LedgerEntry } from "@/lib/trade-shared";
+import { cn } from "@/lib/utils";
+
+const PAGE_SIZE = 20;
+const EXPENSES_SHOWN = 50;
+const CURRENCY_NAMES = { LKR: "Rupees", USD: "Dollars" } as const;
+
+export default async function LedgerPage({ searchParams }: PageProps<"/admin/ledger">) {
+  const sp = await searchParams;
+  const today = todayInColombo();
+  const period = parsePeriod(sp, today);
+  const range = { gte: period.fromDate, lte: period.toDate };
+  const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
+
+  const [{ entries, uncosted }, sales, saleCount, stonesReceived, expenses, expenseCount, lots, expenseTypes] = await Promise.all([
+    getLedgerEntries(period.fromDate, period.toDate),
+    prisma.tradeSale.findMany({ where: { soldAt: range }, orderBy: [{ soldAt: "desc" }, { number: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: SALE_ROW }),
+    prisma.tradeSale.count({ where: { soldAt: range } }),
+    prisma.stockLot.findMany({ where: { acquiredAt: range, receivedFromSaleId: { not: null } }, select: { amount: true, currency: true, quantity: true } }),
+    prisma.tradeExpense.findMany({
+      where: { spentAt: range },
+      orderBy: [{ spentAt: "desc" }, { createdAt: "desc" }],
+      take: EXPENSES_SHOWN,
+      include: { sale: { select: { number: true } }, lot: { select: { number: true } } },
+    }),
+    prisma.tradeExpense.count({ where: { spentAt: range } }),
+    prisma.stockLot.findMany({ include: LOT_INCLUDE }),
+    getExpenseTypes(),
+  ]);
+
+  // Currencies are never added together: each gets its own section. Rupees
+  // always show, so an empty period still looks like a page.
+  const currencies = (["LKR", "USD"] as const).filter((c) => c === "LKR" || [...entries, ...stonesReceived].some((e) => asCurrency(e.currency) === c));
+  const topLots = lots
+    .map((lot) => ({ lot, result: resultOfLot(lot) }))
+    .filter(({ result }) => result.earned > 0 || result.otherEarned)
+    // Profits in different currencies can't be ranked against each other.
+    .sort((a, b) => a.lot.currency.localeCompare(b.lot.currency) || b.result.profit - a.result.profit)
+    .slice(0, 8);
+
+  return (
+    <div>
+      <BackLink href="/admin" label="Back to Dashboard" />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-3xl text-charcoal">Performance &amp; Ledger</h1>
+          <p className="mt-1 text-sm text-charcoal/65">Store and private sales, stock and expenses together. Only admins see this.</p>
+        </div>
+        <LinkButton href="/admin/ledger/new" variant="gold" size="sm">Record a sale</LinkButton>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-3">
+        <div className="flex flex-wrap gap-2">
+          {periodPresets(today).map((p) => (
+            <Link
+              key={p.label}
+              href={`/admin/ledger?from=${p.from}&to=${p.to}`}
+              className={cn("rounded-full border px-3 py-1 text-xs", p.from === period.from && p.to === period.to ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/75")}
+            >
+              {p.label}
+            </Link>
+          ))}
+        </div>
+        <form className="flex flex-wrap items-end gap-2">
+          <div>
+            <Label htmlFor="from">From</Label>
+            <Input key={period.from} id="from" name="from" type="date" defaultValue={period.from} />
+          </div>
+          <div>
+            <Label htmlFor="to">To</Label>
+            <Input key={period.to} id="to" name="to" type="date" defaultValue={period.to} />
+          </div>
+          <Button type="submit" size="sm" variant="outline">Show</Button>
+        </form>
+      </div>
+
+      {currencies.map((currency) => (
+        <CurrencySection
+          key={currency}
+          currency={currency}
+          showName={currencies.length > 1}
+          entries={entries.filter((e) => asCurrency(e.currency) === currency)}
+          stones={stonesReceived.filter((s) => asCurrency(s.currency) === currency)}
+          from={period.fromDate}
+          to={period.toDate}
+        />
+      ))}
+      {uncosted > 0 && (
+        <p className="mt-4 text-xs text-charcoal/65">
+          Store items sold in this period without a cost price or a lot: {uncosted}. Their full price counts as profit until you add a cost on the listing.
+        </p>
+      )}
+
+      <Panel className="mt-6" title="How lots performed" hint="All time, best first." action={<LinkButton href="/admin/lots" variant="outline" size="sm">All lots</LinkButton>}>
+        {topLots.length === 0 ? (
+          <p className="text-sm text-charcoal/65">Nothing sold from a lot yet.</p>
+        ) : (
+          <ul className="divide-y divide-border-subtle">
+            {topLots.map(({ lot, result }) => (
+              <li key={lot.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
+                <Link href={`/admin/lots/${lot.id}`} className="min-w-0 flex-1 basis-48 text-charcoal hover:text-gold-deep">
+                  {lot.name} <span className="text-xs text-charcoal/65">{lotCode(lot.number)}</span>
+                </Link>
+                <CostRecovered cost={result.cost} earned={result.earned} />
+                <span className={cn("w-32 text-right tabular-nums", result.profit < 0 ? "text-red-700" : "text-charcoal")}>{ledgerMoney(result.profit, lot.currency)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <Panel className="mt-6" title="Private sales" hint="Direct and commission sales in this period. Customers never see these.">
+        <SalesTable sales={sales} empty="No private sales in this period." />
+        <Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(saleCount / PAGE_SIZE))} searchParams={sp} />
+      </Panel>
+
+      <Panel className="mt-6" title="Add a general expense" hint="Marketing, rent and anything else that isn't for one sale or lot." action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link>}>
+        <ExpenseForm types={expenseTypes} today={today} />
+      </Panel>
+
+      <Panel className="mt-6" title="All expenses" hint={expenseCount > EXPENSES_SHOWN ? `The latest ${EXPENSES_SHOWN} of ${expenseCount} in this period.` : "In this period, including those on sales and lots."}>
+        <ExpenseList
+          empty="No expenses in this period."
+          expenses={expenses.map((e) => ({
+            id: e.id,
+            category: e.category,
+            amount: e.amount,
+            currency: e.currency,
+            date: ledgerDate(e.spentAt),
+            note: e.note,
+            owner: e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : "General",
+          }))}
+        />
+      </Panel>
+    </div>
+  );
+}
+
+function CurrencySection({ currency, showName, entries, stones, from, to }: {
+  currency: "LKR" | "USD";
+  showName: boolean;
+  entries: LedgerEntry[];
+  stones: { amount: number; quantity: number | null }[];
+  from: Date;
+  to: Date;
+}) {
+  const totals = sumEntries(entries);
+  const months = monthlyTotals(entries, from, to);
+  const money = (v: number) => ledgerMoney(v, currency);
+  const pieces = stones.reduce((n, s) => n + (s.quantity ?? 0), 0);
+  const stoneValue = stones.reduce((n, s) => n + s.amount, 0);
+  const sources = [
+    { label: "Online store", value: totals.store },
+    { label: "Own goods", value: totals.direct },
+    { label: "Commission", value: totals.commission },
+  ].filter((s) => s.value > 0);
+  const costs = [
+    { label: "Lots bought", value: totals.stock },
+    { label: "Cost of goods", value: totals.goods },
+    ...expensesByType(entries.filter((e) => e.kind === "expense")),
+  ].filter((s) => s.value > 0);
+
+  return (
+    <section className="mt-6" aria-label={CURRENCY_NAMES[currency]}>
+      {showName && <h2 className="mb-3 font-serif text-2xl text-charcoal">{CURRENCY_NAMES[currency]}</h2>}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Net result" value={money(totals.net)} hint="Money in less money out" loss={totals.net < 0} />
+        <Stat label="Money in" value={money(totals.moneyIn)} hint="Sales, after discounts" />
+        <Stat label="Money out" value={money(totals.moneyOut)} hint={`Stock ${money(totals.stock + totals.goods)} · expenses ${money(totals.expense)}`} />
+        <Stat
+          label="Stones received"
+          value={pieces > 0 ? `${pieces} pcs` : stones.length > 0 ? `${stones.length} lots` : "None"}
+          hint={stoneValue > 0 ? `Valued at ${money(stoneValue)}, not in the net result` : "Not in the net result"}
+        />
+      </div>
+
+      <Panel className="mt-4" title="Month by month">
+        <MonthlyMoneyChart months={months} currency={currency} />
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer text-xs text-gold-deep underline">Show as a table</summary>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm tabular-nums">
+              <thead>
+                <tr className="border-b border-border-subtle text-right text-xs uppercase tracking-wide text-charcoal/65">
+                  <th className="py-2 pr-4 text-left">Month</th>
+                  <th className="px-4 py-2">In</th>
+                  <th className="px-4 py-2">Out</th>
+                  <th className="py-2 pl-4">Net</th>
+                </tr>
+              </thead>
+              <tbody>
+                {months.map((m) => (
+                  <tr key={m.month} className="whitespace-nowrap border-b border-border-subtle text-right text-charcoal last:border-0">
+                    <td className="py-2 pr-4 text-left">{m.label}</td>
+                    <td className="px-4 py-2">{money(m.moneyIn)}</td>
+                    <td className="px-4 py-2">{money(m.moneyOut)}</td>
+                    <td className={cn("py-2 pl-4", m.net < 0 && "text-red-700")}>{money(m.net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </Panel>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Panel title="Where money came from"><BarChart wide data={sources} valueLabel={money} /></Panel>
+        <Panel title="Where money went"><BarChart wide data={costs} valueLabel={money} /></Panel>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,258 @@
+// The private ledger's arithmetic and labels — pure, safe for client
+// components. Database work is in lib/trade.ts.
+//
+// How money is counted, everywhere in the ledger:
+//  - Currencies are never added together (same rule as the rest of the app).
+//  - A lot carries the cost of its stones. So a sale from a lot, or a store
+//    sale of a listing mapped to a lot, never also counts a cost of its own.
+//  - Stones received on a sale count at the value agreed for them: earnings
+//    on that sale, and the cost of the lot they became. With no value (0)
+//    whatever they later sell for is all profit.
+
+export type Currency = "LKR" | "USD";
+
+export function asCurrency(value: string): Currency {
+  return value === "USD" ? "USD" : "LKR";
+}
+
+export const saleCode = (number: number) => `PS-${String(number).padStart(4, "0")}`;
+export const lotCode = (number: number) => `LOT-${String(number).padStart(4, "0")}`;
+
+export const SALE_KIND_LABELS = { DIRECT: "Own goods", COMMISSION: "Commission" } as const;
+
+const cents = (value: number) => Math.round(value * 100) / 100;
+const total = (rows: readonly { amount: number }[]) => cents(rows.reduce((sum, r) => sum + r.amount, 0));
+
+/** "-Rs 1,200" rather than "Rs -1,200". */
+export function ledgerMoney(amount: number, currency: string): string {
+  const abs = Math.abs(amount);
+  const text = currency === "USD" ? `$${abs.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : `Rs ${Math.round(abs).toLocaleString("en-US")}`;
+  return amount < 0 && text !== "Rs 0" ? `-${text}` : text;
+}
+
+// Ledger dates are calendar days, stored as midnight UTC.
+export function ledgerDate(d: Date): string {
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+export const toDateInput = (d: Date) => d.toISOString().slice(0, 10);
+export const todayInColombo = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+
+// ---------- Cost breakdown ----------
+
+export interface CostLine {
+  label: string;
+  amount: number;
+}
+
+export function costLinesTotal(lines: readonly CostLine[]): number {
+  return total(lines);
+}
+
+/** Reads the cost form field. Null when the field wasn't sent at all (leave
+ * what's saved alone); blank rows are dropped; bad ones are an error. */
+export function parseCostLines(raw: unknown): { ok: true; lines: CostLine[] | null } | { ok: false; error: string } {
+  if (typeof raw !== "string") return { ok: true, lines: null };
+  const bad = { ok: false as const, error: "Check the cost breakdown: every line needs a name and an amount." };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw || "[]");
+  } catch {
+    return bad;
+  }
+  if (!Array.isArray(parsed) || parsed.length > 50) return bad;
+  const lines: CostLine[] = [];
+  for (const row of parsed) {
+    const label = String(row?.label ?? "").trim().slice(0, 80);
+    const amountText = String(row?.amount ?? "").trim();
+    if (!label && !amountText) continue;
+    const amount = Number(amountText);
+    if (!label || !amountText || !Number.isFinite(amount) || amount < 0) return bad;
+    lines.push({ label, amount: cents(amount) });
+  }
+  return { ok: true, lines };
+}
+
+// ---------- One sale ----------
+
+export interface SaleFigures {
+  amount: number;
+  costAmount: number;
+  receivedLots: readonly { amount: number }[];
+  expenses: readonly { amount: number }[];
+}
+
+export function saleResult(sale: SaleFigures) {
+  const stones = total(sale.receivedLots);
+  const expenses = total(sale.expenses);
+  return { stones, expenses, profit: cents(sale.amount + stones - sale.costAmount - expenses) };
+}
+
+// ---------- One lot ----------
+
+export interface LotFigures {
+  amount: number;
+  currency: string;
+  quantity: number | null;
+  expenses: readonly { amount: number }[];
+  sales: readonly (SaleFigures & { currency: string; quantity: number | null })[];
+  /** Listings mapped to the lot. */
+  listed: number;
+  /** Paid store sales of those listings, after discounts. */
+  storeSales: readonly { amount: number; currency: string }[];
+}
+
+export interface LotResult {
+  purchase: number;
+  expenses: number;
+  cost: number;
+  earned: number;
+  profit: number;
+  /** Earnings in the other currency, not part of `earned`/`profit`. */
+  otherEarned: { currency: string; amount: number } | null;
+  costPerPiece: number | null;
+  soldPrivately: number;
+  /** Pieces neither listed nor sold privately; null when the lot has no count. */
+  unlisted: number | null;
+}
+
+export function lotResult(lot: LotFigures): LotResult {
+  let earned = 0;
+  let other = 0;
+  let saleExpenses = 0;
+  let soldPrivately = 0;
+  for (const sale of lot.sales) {
+    const r = saleResult(sale);
+    soldPrivately += sale.quantity ?? 0;
+    if (sale.currency === lot.currency) {
+      earned += sale.amount + r.stones;
+      saleExpenses += r.expenses;
+    } else {
+      // The whole sale is in the other currency, its expenses included.
+      other += sale.amount + r.stones - r.expenses;
+    }
+  }
+  for (const s of lot.storeSales) {
+    if (s.currency === lot.currency) earned += s.amount;
+    else other += s.amount;
+  }
+  const expenses = cents(total(lot.expenses) + saleExpenses);
+  const cost = cents(lot.amount + expenses);
+  earned = cents(earned);
+  return {
+    purchase: lot.amount,
+    expenses,
+    cost,
+    earned,
+    profit: cents(earned - cost),
+    otherEarned: other !== 0 ? { currency: lot.currency === "LKR" ? "USD" : "LKR", amount: cents(other) } : null,
+    costPerPiece: lot.quantity ? cents(cost / lot.quantity) : null,
+    soldPrivately,
+    unlisted: lot.quantity == null ? null : Math.max(0, lot.quantity - lot.listed - soldPrivately),
+  };
+}
+
+/** What a line of a store order really brought in: its share of the goods
+ * total after the order's discounts. Shipping, tax and fees aren't earnings. */
+export function netLineTotal(
+  lineTotal: number,
+  order: { subtotal: number; discountAmount: number; birthdayDiscountAmount: number; bundleDiscountAmount: number; pointsDiscountAmount: number },
+): number {
+  if (order.subtotal <= 0) return 0;
+  const discounts = order.discountAmount + order.birthdayDiscountAmount + order.bundleDiscountAmount + order.pointsDiscountAmount;
+  return cents(lineTotal * Math.max(0, 1 - discounts / order.subtotal));
+}
+
+// ---------- The whole business ----------
+
+export type EntryKind = "store" | "direct" | "commission" | "stock" | "goods" | "expense";
+
+/** One movement of money. `label` is the expense type, for "expense". */
+export interface LedgerEntry {
+  at: Date;
+  kind: EntryKind;
+  amount: number;
+  currency: string;
+  label?: string;
+}
+
+const MONEY_IN: readonly EntryKind[] = ["store", "direct", "commission"];
+
+export interface Totals {
+  store: number;
+  direct: number;
+  commission: number;
+  stock: number;
+  goods: number;
+  expense: number;
+  moneyIn: number;
+  moneyOut: number;
+  net: number;
+}
+
+export function sumEntries(entries: readonly LedgerEntry[]): Totals {
+  const t: Totals = { store: 0, direct: 0, commission: 0, stock: 0, goods: 0, expense: 0, moneyIn: 0, moneyOut: 0, net: 0 };
+  for (const e of entries) {
+    t[e.kind] += e.amount;
+    if (MONEY_IN.includes(e.kind)) t.moneyIn += e.amount;
+    else t.moneyOut += e.amount;
+  }
+  t.net = t.moneyIn - t.moneyOut;
+  for (const key of Object.keys(t) as (keyof Totals)[]) t[key] = cents(t[key]);
+  return t;
+}
+
+/** Totals per calendar month ("2026-12"), one per month of the range, empty months included. */
+export function monthlyTotals(entries: readonly LedgerEntry[], from: Date, to: Date): (Totals & { month: string; label: string })[] {
+  const out: (Totals & { month: string; label: string })[] = [];
+  const cursor = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), 1));
+  while (cursor <= to) {
+    const month = cursor.toISOString().slice(0, 7);
+    out.push({
+      month,
+      label: cursor.toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" }),
+      ...sumEntries(entries.filter((e) => e.at.toISOString().slice(0, 7) === month)),
+    });
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+  return out;
+}
+
+/** Expenses by type, largest first. */
+export function expensesByType(entries: readonly { label?: string; amount: number }[]): { label: string; value: number }[] {
+  const byLabel = new Map<string, number>();
+  for (const e of entries) byLabel.set(e.label ?? "Other", (byLabel.get(e.label ?? "Other") ?? 0) + e.amount);
+  return [...byLabel].map(([label, value]) => ({ label, value: cents(value) })).sort((a, b) => b.value - a.value);
+}
+
+// ---------- Choosing a period ----------
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+// Limits that keep a mistyped year from producing centuries of months.
+const EARLIEST = "2015-01-01";
+const LATEST = "2100-01-01";
+
+/** First day of the month `n` months before the one `day` is in. */
+function monthStart(day: string, n: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  return toDateInput(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - n, 1)));
+}
+
+export const periodPresets = (today: string) => [
+  { label: "This month", from: monthStart(today, 0), to: today },
+  { label: "Last 3 months", from: monthStart(today, 2), to: today },
+  { label: "Last 6 months", from: monthStart(today, 5), to: today },
+  { label: "Last 12 months", from: monthStart(today, 11), to: today },
+  { label: "This year", from: `${today.slice(0, 4)}-01-01`, to: today },
+];
+
+/** The ?from=&to= days (last 6 months by default), whole days inclusive. */
+export function parsePeriod(sp: { from?: string | string[]; to?: string | string[] }, today: string) {
+  const read = (v: string | string[] | undefined) => {
+    if (typeof v !== "string" || !DAY.test(v) || Number.isNaN(Date.parse(v))) return null;
+    return v < EARLIEST ? EARLIEST : v > LATEST ? LATEST : v;
+  };
+  let from = read(sp.from) ?? monthStart(today, 5);
+  let to = read(sp.to) ?? today;
+  if (from > to) [from, to] = [to, from];
+  return { from, to, fromDate: new Date(`${from}T00:00:00Z`), toDate: new Date(`${to}T23:59:59.999Z`) };
+}

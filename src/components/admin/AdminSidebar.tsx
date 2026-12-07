@@ -36,6 +36,14 @@ const NAV = [
   { href: "/admin/sales-referrals", label: "Sales Referrals" },
 ];
 
+// The private ledger: the business's own books, never shown to customers.
+const BUSINESS = [
+  { href: "/admin/ledger", label: "Performance & Ledger" },
+  { href: "/admin/lots", label: "Lots" },
+  { href: "/admin/customers/manual", label: "Manual Customers" },
+  { href: "/admin/expense-types", label: "Expense Types" },
+];
+
 const MASTER_DATA = [
   { href: "/admin/master-data/minerals", label: "Minerals" },
   { href: "/admin/master-data/cuts", label: "Cuts" },
@@ -104,6 +112,9 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions }: { pathname: 
   return (
     <>
       <div className="space-y-1">{section(NAV)}</div>
+
+      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">My Business</p>
+      <div className="mt-2 space-y-1">{section(BUSINESS)}</div>
 
       <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">Export</p>
       <div className="mt-2 space-y-1">{section(EXPORT_LINKS)}</div>

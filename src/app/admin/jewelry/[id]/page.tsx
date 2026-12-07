@@ -9,6 +9,7 @@ import { GemstoneLinkManager } from "@/components/admin/GemstoneLinkManager";
 import { VariantManager } from "@/components/admin/VariantManager";
 import { getActiveShippingWeightTiers } from "@/lib/shipping";
 import { BackLink } from "@/components/admin/BackLink";
+import { getListingLedger } from "@/lib/trade";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
@@ -34,6 +35,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
   // Cost prices (the piece's, its variants', and any linked gemstone's)
   // never reach a STAFF member's browser, not even hidden.
   const initial = staff ? { ...piece, costPrice: null } : piece;
+  const ledger = user.role === "ADMIN" ? await getListingLedger({ jewelryId: id }) : undefined;
   const variants = staff ? piece.variants.map((v) => ({ ...v, costPrice: null })) : piece.variants;
   const links = staff ? piece.gemstones.map((l) => ({ ...l, gemstone: l.gemstone && { ...l.gemstone, costPrice: null } })) : piece.gemstones;
 
@@ -53,7 +55,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
       </section>
 
       <div className="mt-6">
-        <JewelryForm initial={initial} shippingWeightTiers={shippingWeightTiers} staff={staff} />
+        <JewelryForm initial={initial} shippingWeightTiers={shippingWeightTiers} staff={staff} ledger={ledger} />
       </div>
 
       <div className="mt-10 max-w-2xl border-t border-border-subtle pt-8">

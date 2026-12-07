@@ -8,6 +8,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { linkManualCustomersToAccount } from "@/lib/manual-customers";
 import authConfig from "@/lib/auth.config";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { captureBusinessInvite, BIZ_INVITE_COOKIE } from "@/lib/business";
@@ -121,6 +122,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // still readable here.
     async createUser({ user }) {
       if (!user.id) return;
+      await linkManualCustomersToAccount({ id: user.id, name: user.name, email: user.email });
       const cookieStore = await cookies();
       const refCode = cookieStore.get(REF_COOKIE)?.value;
       if (refCode) await captureReferral(user.id, refCode);
