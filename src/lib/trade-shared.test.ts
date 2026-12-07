@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { expensesByType, foreignNote, ledgerMoney, lotResult, moneyReceived, monthlyTotals, netLineTotal, parseCostLines, parsePeriod, periodPresets, saleResult, sumEntries, todayInColombo, type LedgerEntry } from "./trade-shared";
+import { expensesByType, foreignNote, ledgerMoney, lotResult, resolveMoney, monthlyTotals, netLineTotal, parseCostLines, parsePeriod, periodPresets, saleResult, sumEntries, todayInColombo, type LedgerEntry } from "./trade-shared";
 
 const noDiscounts = { discountAmount: 0, birthdayDiscountAmount: 0, bundleDiscountAmount: 0, pointsDiscountAmount: 0 };
 
@@ -15,13 +15,13 @@ describe("saleResult", () => {
 
 describe("money in a foreign currency", () => {
   it("counts as the rupees it came to that day, and keeps what was paid", () => {
-    const money = moneyReceived({ amount: 1000, currency: "EUR", exchangeRate: 350.5 });
+    const money = resolveMoney({ amount: 1000, currency: "EUR", exchangeRate: 350.5 });
     expect(money).toEqual({ amount: 350500, currency: "LKR", foreignAmount: 1000, foreignCurrency: "EUR", exchangeRate: 350.5 });
     expect(foreignNote(money)).toBe("EUR 1,000 at Rs 350.5");
   });
 
   it("has no rate on a rupee sale, whatever was sent", () => {
-    const money = moneyReceived({ amount: 5000, currency: "LKR", exchangeRate: 332 });
+    const money = resolveMoney({ amount: 5000, currency: "LKR", exchangeRate: 332 });
     expect(money).toMatchObject({ amount: 5000, exchangeRate: null });
     expect(foreignNote(money)).toBeNull();
   });

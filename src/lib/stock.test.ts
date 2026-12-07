@@ -4,7 +4,7 @@ import { buildStockBook, stockChoices, syncListingCosts } from "@/lib/stock";
 import { convertMoney, formatQuantities, itemCosts, parseSources, quantityProblem, sourcesCost } from "@/lib/stock-shared";
 
 const item = (id: string, over: object = {}) => ({ id, lotId: "lot1", name: id, unit: "PCS", quantity: 10, cost: null, estimatedValue: null, createdAt: new Date(0), uses: [] as object[], ...over });
-const lot = (id: string, over: object = {}) => ({ id, number: 1, name: id, amount: 1000, currency: "LKR", estimatedValue: null, expenses: [], receivedFromSale: null, stockItems: [], ...over });
+const lot = (id: string, over: object = {}) => ({ id, number: 1, name: id, amount: 1000, currency: "LKR", foreignCurrency: null, exchangeRate: null, estimatedValue: null, expenses: [], receivedFromSale: null, stockItems: [], ...over });
 const taken = (id: string, quantity: number, over: object) => ({ id, quantity, gemstoneId: null, jewelryId: null, saleId: null, gemstone: null, jewelry: null, sale: null, ...over });
 const sale = (id: string, amount: number, over: object = {}) => ({ saleId: id, sale: { id, amount, costAmount: 0, currency: "LKR", foreignCurrency: null, exchangeRate: null, expenses: [], receivedLots: [], ...over } });
 const listing = (id: string, over: object = {}) => ({ id, name: id, itemNumber: id, listingStatus: "PUBLISHED", market: "lk", costPrice: null, costLines: [], orderItems: [], ...over });
@@ -111,6 +111,14 @@ describe("syncListingCosts", () => {
   it("saves stones from every lot plus other costs", async () => {
     await sync([lot("lot1", { stockItems: [item("a", { uses: [taken("u1", 2, ring)] })] }), lot("lot2", { amount: 3000, stockItems: [item("b", { uses: [taken("u2", 1, ring)] })] })], { lotId: "lot2" });
     expect(prismaMock.jewelryPiece.update.mock.calls).toEqual([[{ where: { id: "j1" }, data: { costPrice: 1000 } }]]);
+  });
+
+  it("costs a dollar listing at the rate its lot was bought at, on the form too", async () => {
+    const lots = [lot("lot1", { amount: 33000, foreignCurrency: "USD", exchangeRate: 330, stockItems: [item("a", { uses: [taken("u1", 1, { gemstoneId: "g1", gemstone: listing("g1", { market: "intl" }) })] })] })];
+    await sync(lots, { gemstoneId: "g1" });
+    expect(prismaMock.gemstone.update).toHaveBeenCalledWith({ where: { id: "g1" }, data: { costPrice: 10 } });
+    const { stock, sources } = stockChoices(book(lots), { gemstoneId: "g1" });
+    expect(sourcesCost(sources, stock, "USD", 300).actual).toBe(10);
   });
 
   it("leaves the cost empty when it can't be told, and other listings alone", async () => {

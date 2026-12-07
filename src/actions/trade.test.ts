@@ -158,6 +158,19 @@ describe("what's in a lot", () => {
     expect((await trade.createLotAction({ ...lot, amount: "500" })).ok).toBe(false);
   });
 
+  it("turns a lot bought in dollars into rupees at that day's rate", async () => {
+    prismaMock.stockLot.create.mockResolvedValue({ id: "lot1" } as never);
+    prismaMock.stockItem.findMany.mockResolvedValue([{ cost: 300000 }] as never);
+    const lot = { name: "Bangkok", note: "", amount: "1000", estimatedValue: "", acquiredAt: "2026-12-06", currency: "USD", exchangeRate: "330" };
+    const paid = { amount: 330000, currency: "LKR", foreignAmount: 1000, foreignCurrency: "USD", exchangeRate: 330 };
+    // Item costs are in rupees, so they're checked against the rupees paid.
+    expect((await trade.createLotAction({ ...lot, items: [{ ...item, cost: "300000" }] })).ok).toBe(true);
+    expect(prismaMock.stockLot.create.mock.calls[0][0].data).toMatchObject(paid);
+    expect((await trade.updateLotAction("lot1", lot)).ok).toBe(true);
+    expect(prismaMock.stockLot.update.mock.calls[0][0].data).toMatchObject(paid);
+    for (const save of [trade.createLotAction, (input: unknown) => trade.updateLotAction("lot1", input)]) expect(await save({ ...lot, exchangeRate: "" })).toEqual({ ok: false, error: "Enter that day's exchange rate." });
+  });
+
   it("can't drop below what's used, change unit once used, or cost more than the lot", async () => {
     inLot([{ quantity: 30 }]);
     expect((await trade.saveStockItemAction("lot1", "garnet", { ...item, quantity: "29" })).ok).toBe(false);
@@ -211,7 +224,7 @@ describe("a lot's estimated value", () => {
     prismaMock.stockLot.findMany.mockResolvedValue([]);
     prismaMock.fxRate.findMany.mockResolvedValue([]);
   });
-  const lot = { name: "Blue sapphires", note: "", amount: 0, acquiredAt: "2026-12-06" };
+  const lot = { name: "Blue sapphires", note: "", amount: 0, currency: "LKR", acquiredAt: "2026-12-06" };
 
   it("is saved apart from the cost, and blank clears it rather than meaning 0", async () => {
     await trade.updateLotAction("lot1", { ...lot, estimatedValue: "30000" });

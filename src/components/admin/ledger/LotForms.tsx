@@ -5,6 +5,7 @@ import { addListingStonesAction, createLotAction, deleteStockItemAction, removeL
 import { Input, Label, Select, Textarea, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { CurrencyFields } from "@/components/admin/ledger/CurrencyFields";
 import { AddRow, DeleteButton, RemoveRow, UnitSelect, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { formatQuantity, type StockUnit } from "@/lib/stock-shared";
 
@@ -12,9 +13,11 @@ export interface LotInitial {
   id: string;
   name: string;
   note: string | null;
+  /** As it was paid, in `currency`. */
   amount: number;
-  estimatedValue: number | null;
   currency: string;
+  exchangeRate: number | null;
+  estimatedValue: number | null;
   acquiredAt: string;
   received: boolean;
 }
@@ -23,7 +26,10 @@ const blankItem = { name: "", unit: "PCS", quantity: "", cost: "", estimatedValu
 
 /** Opens the lot form: a new lot, stones received on a sale (`saleId`), or
  * an existing lot (`initial`). */
-export function LotDialog({ today, initial, saleId, buttonLabel }: { today: string; initial?: LotInitial; saleId?: string; buttonLabel: string }) {
+export function LotDialog({ today, initial, saleId, buttonLabel, latestRates = {} }: { today: string; initial?: LotInitial; saleId?: string; buttonLabel: string; latestRates?: Record<string, number> }) {
+  const unpaid = { currency: initial?.currency ?? "LKR", rate: String(initial?.exchangeRate ?? "") };
+  const [amount, setAmount] = useState(String(initial?.amount || ""));
+  const [paid, setPaid] = useState(unpaid);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([blankItem]);
   const { run, error, pending } = useLedgerAction();
@@ -32,12 +38,16 @@ export function LotDialog({ today, initial, saleId, buttonLabel }: { today: stri
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const v = formValues(e.currentTarget);
-    const data = { ...v, amount: v.amount || 0 };
+    const data = { ...v, amount: amount || 0, currency: paid.currency, exchangeRate: paid.rate };
     // A lot of one kind of stone needn't be named twice.
     const filled = items.filter((i) => i.name.trim() || i.quantity).map((i) => ({ ...i, name: i.name.trim() || v.name }));
-    run(() => (initial ? updateLotAction(initial.id, data) : createLotAction({ currency: "LKR", ...data, saleId, items: filled })), () => {
+    run(() => (initial ? updateLotAction(initial.id, data) : createLotAction({ ...data, saleId, items: filled })), () => {
       setOpen(false);
       setItems([blankItem]);
+      if (!initial) {
+        setAmount("");
+        setPaid(unpaid);
+      }
     });
   }
 
@@ -52,17 +62,9 @@ export function LotDialog({ today, initial, saleId, buttonLabel }: { today: stri
           </div>
           <div>
             <Label htmlFor="lot-amount">{received ? "Agreed value (optional)" : "Amount paid"}</Label>
-            <Input id="lot-amount" name="amount" type="number" min="0" step="0.01" defaultValue={initial?.amount || ""} placeholder="0" />
+            <Input id="lot-amount" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
           </div>
-          {!initial && !saleId && (
-            <div>
-              <Label htmlFor="lot-currency">Currency</Label>
-              <Select id="lot-currency" name="currency" defaultValue="LKR">
-                <option value="LKR">Rupees (LKR)</option>
-                <option value="USD">Dollars (USD)</option>
-              </Select>
-            </div>
-          )}
+          {!received && <CurrencyFields id="lot" amount={amount} value={paid} onChange={setPaid} latestRates={latestRates} hint="Estimates, item costs and expenses on this lot are in rupees." />}
           <div>
             <Label htmlFor="lot-estimate">Estimated value (optional)</Label>
             <Input id="lot-estimate" name="estimatedValue" type="number" min="0" step="0.01" defaultValue={initial?.estimatedValue ?? ""} />

@@ -3,7 +3,7 @@ import { latestFxRates } from "@/lib/export-intel/rates";
 import { findMatchingAccount } from "@/lib/manual-customers";
 import { ORDER_MONEY, SOLD_ORDER, getStockBook, replaceStockUses, stockChoices, type ListingRef } from "@/lib/stock";
 import type { StockSource, StockUnit } from "@/lib/stock-shared";
-import { FOREIGN_CURRENCIES, costLinesTotal, moneyReceived, netLineTotal, type CostLine, type LedgerEntry } from "@/lib/trade-shared";
+import { FOREIGN_CURRENCIES, costLinesTotal, resolveMoney, netLineTotal, type CostLine, type LedgerEntry } from "@/lib/trade-shared";
 
 // The private ledger's database side (see "Private ledger" in
 // prisma/schema.prisma). Admin only: every caller checks that first.
@@ -93,7 +93,7 @@ export interface TradeSaleInput {
 /** Records a sale with everything that came with it, all or nothing: the
  * customer (if new), the stones received (each becomes a lot) and expenses. */
 export async function createTradeSale(input: TradeSaleInput): Promise<string> {
-  const money = moneyReceived(input);
+  const money = resolveMoney(input);
   const customer = input.newCustomer ? await manualCustomerData(input.newCustomer) : null;
   return prisma.$transaction(async (tx) => {
     const customerId = customer ? (await tx.manualCustomer.create({ data: customer })).id : input.customerId;

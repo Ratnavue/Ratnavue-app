@@ -70,7 +70,8 @@ interface Earning {
    * the admin attached it. */
   rate: number | null;
 }
-const saleRate = (sale: { foreignCurrency: string | null; exchangeRate: number | null }) => (sale.foreignCurrency === "USD" ? sale.exchangeRate : null);
+/** Rupees for a dollar on a sale or lot paid in dollars. */
+const dollarRate = (deal: { foreignCurrency: string | null; exchangeRate: number | null }) => (deal.foreignCurrency === "USD" ? deal.exchangeRate : null);
 
 /** Everything about every lot, worked out together: a deal can use stones
  * from several lots, so no lot can be understood on its own. */
@@ -108,7 +109,7 @@ export function buildStockBook(rows: readonly LotRow[], lkrPerUsd: number | null
       for (const use of item.uses) {
         const share = shareOf.get(use.id)! / use.quantity;
         const sold = use.sale
-          ? [{ amount: (use.sale.amount + saleResult(use.sale).stones) * share, currency: use.sale.currency, rate: saleRate(use.sale) }]
+          ? [{ amount: (use.sale.amount + saleResult(use.sale).stones) * share, currency: use.sale.currency, rate: dollarRate(use.sale) }]
           : (use.gemstone?.orderItems ?? []).map((line) => ({ amount: netLineTotal(line.lineTotal, line.order) * share, currency: line.order.currency, rate: line.order.exchangeRate }));
         prices.set(sameStone(item), [...(prices.get(sameStone(item)) ?? []), ...sold]);
       }
@@ -146,7 +147,7 @@ function inLotCurrency(e: Earning, currency: string): { amount: number; currency
 function earningsOf(use: UseRow, share: number): Earning[] {
   if (use.sale) {
     const r = saleResult(use.sale);
-    return [{ amount: (use.sale.amount + r.stones - r.expenses) * share, currency: use.sale.currency, rate: saleRate(use.sale) }];
+    return [{ amount: (use.sale.amount + r.stones - r.expenses) * share, currency: use.sale.currency, rate: dollarRate(use.sale) }];
   }
   const listing = use.gemstone ?? use.jewelry;
   const otherCosts = costLinesTotal(listing?.costLines ?? []);
@@ -184,6 +185,7 @@ export function stockChoices(book: StockBook, owner?: StockOwner): { stock: Stoc
         available: item.left + held,
         currency: lot.currency,
         unitCost: item.unitCost,
+        costRate: dollarRate(lot),
         topPrice: item.topPrice,
         topFrom: item.topFrom,
       });
@@ -241,7 +243,7 @@ export async function syncListingCosts(target: ListingRef | { lotId: string }): 
         const row = use.gemstone ?? use.jewelry;
         if (!row) continue;
         const entry = listings.get(row.id) ?? { type: use.gemstone ? ("gemstone" as const) : ("jewelry" as const), row, stones: 0, wanted: false };
-        const cost = item.unitCost === null ? null : convertMoney(item.unitCost * use.quantity, lot.currency, row.market === "lk" ? "LKR" : "USD", book.lkrPerUsd);
+        const cost = item.unitCost === null ? null : convertMoney(item.unitCost * use.quantity, lot.currency, row.market === "lk" ? "LKR" : "USD", dollarRate(lot) ?? book.lkrPerUsd);
         entry.stones = entry.stones === null || cost === null ? null : entry.stones + cost;
         entry.wanted ||= "lotId" in target ? lot.id === target.lotId : ownedBy(target)(use);
         listings.set(row.id, entry);

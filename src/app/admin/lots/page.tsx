@@ -7,7 +7,8 @@ import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from
 import { Pagination } from "@/components/ui/Pagination";
 import { getStockBook } from "@/lib/stock";
 import { formatQuantities } from "@/lib/stock-shared";
-import { ledgerDate, ledgerMoney, lotCode, todayInColombo } from "@/lib/trade-shared";
+import { getLatestRates } from "@/lib/trade";
+import { foreignNote, ledgerDate, ledgerMoney, lotCode, todayInColombo } from "@/lib/trade-shared";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
@@ -18,7 +19,8 @@ export default async function LotsPage({ searchParams }: PageProps<"/admin/lots"
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   // A lot's figures depend on the others (a deal can use several), so they're
   // all worked out and then searched.
-  const matches = (await getStockBook()).lots.filter((lot) => [lot.name, lot.note, lotCode(lot.number), ...lot.stockItems.map((i) => i.name)].some((text) => text?.toLowerCase().includes(q.toLowerCase())));
+  const [book, latestRates] = await Promise.all([getStockBook(), getLatestRates()]);
+  const matches = book.lots.filter((lot) => [lot.name, lot.note, lotCode(lot.number), ...lot.stockItems.map((i) => i.name)].some((text) => text?.toLowerCase().includes(q.toLowerCase())));
   const lots = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
@@ -29,7 +31,7 @@ export default async function LotsPage({ searchParams }: PageProps<"/admin/lots"
           <h1 className="font-serif text-3xl text-charcoal">Lots</h1>
           <p className="mt-1 text-sm text-charcoal/65">Stock you bought or received, what it cost and what it has brought in.</p>
         </div>
-        <LotDialog today={todayInColombo()} buttonLabel="Add a lot" />
+        <LotDialog today={todayInColombo()} latestRates={latestRates} buttonLabel="Add a lot" />
       </div>
       <div className="mt-4"><AdminSearchBox placeholder="Search by lot, stone or note..." /></div>
 
@@ -53,7 +55,7 @@ export default async function LotsPage({ searchParams }: PageProps<"/admin/lots"
                 <tr key={lot.id} className={CARD_TR}>
                   <td className={CARD_FIRST}>
                     <Link href={`/admin/lots/${lot.id}`} className="text-charcoal hover:text-gold-deep">{lot.name}</Link>
-                    <span className="block text-xs text-charcoal/65">{lotCode(lot.number)} · {ledgerDate(lot.acquiredAt)}{lot.receivedFromSale && " · received on a sale"}</span>
+                    <span className="block text-xs text-charcoal/65">{lotCode(lot.number)} · {ledgerDate(lot.acquiredAt)}{lot.receivedFromSale && " · received on a sale"}{foreignNote(lot) && ` · ${foreignNote(lot)}`}</span>
                   </td>
                   <td data-label="Left" className={`${CARD_TD} text-charcoal/75`}>{lot.stockItems.length === 0 ? "Nothing added" : formatQuantities(lot.stockItems.map((i) => ({ quantity: i.left, unit: i.unit })))}</td>
                   <td data-label="Est. value" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal/75 lg:text-right`}>{lot.estimatedValue === null ? "Not set" : ledgerMoney(lot.estimatedValue, lot.currency)}</td>

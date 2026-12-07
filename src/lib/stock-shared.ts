@@ -92,6 +92,8 @@ export interface StockOption {
   currency: string;
   /** Per piece or carat, in `currency`. */
   unitCost: number | null;
+  /** Rupees for a dollar when the lot was bought, if it was bought in dollars. */
+  costRate: number | null;
   topPrice: number | null;
   topFrom: "sale" | "estimate" | null;
 }
@@ -119,12 +121,12 @@ export function sourcesCost(rows: readonly SourceRow[], stock: readonly StockOpt
     const item = stock.find((s) => s.id === row.itemId);
     const quantity = Number(row.quantity) || 0;
     if (!item || quantity <= 0) continue;
-    const add = (total: number | null, unit: number | null) => {
-      const value = unit === null ? null : convertMoney(unit * quantity, item.currency, currency, lkrPerUsd);
+    const add = (total: number | null, unit: number | null, rate: number | null) => {
+      const value = unit === null ? null : convertMoney(unit * quantity, item.currency, currency, rate);
       return total === null || value === null ? null : total + value;
     };
-    actual = add(actual, item.unitCost);
-    predicted = add(predicted, item.topPrice);
+    actual = add(actual, item.unitCost, item.costRate ?? lkrPerUsd);
+    predicted = add(predicted, item.topPrice, lkrPerUsd);
   }
   return { actual: actual === null ? null : cents(actual), predicted: predicted === null ? null : cents(predicted) };
 }

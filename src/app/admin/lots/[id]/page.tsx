@@ -13,14 +13,15 @@ import { LinkButton } from "@/components/ui/Button";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_TD_ACTIONS, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { getStockBook } from "@/lib/stock";
 import { formatQuantities, formatQuantity } from "@/lib/stock-shared";
-import { getExpenseTypes } from "@/lib/trade";
-import { expensesByType, ledgerDate, ledgerMoney, lotCode, netLineTotal, saleCode, toDateInput, todayInColombo } from "@/lib/trade-shared";
+import { getExpenseTypes, getLatestRates } from "@/lib/trade";
+import { expensesByType, foreignNote, ledgerDate, ledgerMoney, lotCode, netLineTotal, saleCode, toDateInput, todayInColombo } from "@/lib/trade-shared";
 
 export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">) {
   const { id } = await params;
-  const [book, expenseTypes, sales] = await Promise.all([
+  const [book, expenseTypes, latestRates, sales] = await Promise.all([
     getStockBook(),
     getExpenseTypes(),
+    getLatestRates(),
     prisma.tradeSale.findMany({ where: { stockUses: { some: { item: { lotId: id } } } }, orderBy: { soldAt: "desc" }, include: SALE_ROW }),
   ]);
   const lot = book.lots.find((l) => l.id === id);
@@ -47,8 +48,9 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
         <LotDialog
           key={lot.updatedAt.getTime()}
           today={today}
+          latestRates={latestRates}
           buttonLabel="Edit lot"
-          initial={{ id: lot.id, name: lot.name, note: lot.note, amount: lot.amount, estimatedValue: lot.estimatedValue, currency: lot.currency, acquiredAt: toDateInput(lot.acquiredAt), received: !!lot.receivedFromSale }}
+          initial={{ id: lot.id, name: lot.name, note: lot.note, amount: lot.foreignAmount ?? lot.amount, currency: lot.foreignCurrency ?? lot.currency, exchangeRate: lot.exchangeRate, estimatedValue: lot.estimatedValue, acquiredAt: toDateInput(lot.acquiredAt), received: !!lot.receivedFromSale }}
         />
       </div>
       <p className="mt-2 text-sm text-charcoal/75">
@@ -61,7 +63,7 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat label="Profit so far" value={money(r.profit)} loss={r.profit < 0} hint={r.otherEarned ? `Plus ${ledgerMoney(r.otherEarned.amount, r.otherEarned.currency)} earned in the other currency` : undefined} />
         <Stat label="Earned" value={money(r.earned)} hint="Store and private sales, after their own costs" />
-        <Stat label="Total cost" value={money(r.cost)} />
+        <Stat label="Total cost" value={money(r.cost)} hint={foreignNote(lot) ? `Paid ${foreignNote(lot)}` : undefined} />
         <Stat label="Estimated value" value={lot.estimatedValue === null ? "Not set" : money(lot.estimatedValue)} hint={lot.estimatedValue === null ? "Add it with Edit lot" : "Reference only"} />
         <Stat
           label="Still to list or sell"

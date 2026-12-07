@@ -4,7 +4,7 @@
 // How money is counted, everywhere in the ledger:
 //  - Currencies are never added together. A foreign sale is turned into
 //    rupees at the rate the admin attached for that day, never a guessed one;
-//    a store order without one stays in dollars.
+//    a store order without one stays in dollars. So is a lot bought abroad.
 //  - A lot carries the cost of its stones. So selling stones from a lot, on
 //    their own or in a store listing, never counts that cost again: only the
 //    listing's other costs (setting, cutting...).
@@ -18,13 +18,13 @@ export function asCurrency(value: string): Currency {
   return value === "USD" ? "USD" : "LKR";
 }
 
-/** What a private sale can be paid in besides rupees. */
+/** What a private sale or a lot can be paid in besides rupees. */
 export const FOREIGN_CURRENCIES = ["USD", "EUR", "GBP", "AUD", "CAD", "CHF", "SGD", "AED", "INR", "THB", "JPY", "CNY", "HKD"] as const;
 export type ForeignCurrency = (typeof FOREIGN_CURRENCIES)[number];
 
-/** The money fields of a sale: foreign money is kept as it was paid, and
+/** The money fields of a sale or lot: foreign money is kept as it was paid, and
  * counted as the rupees it came to. */
-export function moneyReceived(input: { amount: number; currency: string; exchangeRate: number | null }) {
+export function resolveMoney(input: { amount: number; currency: string; exchangeRate: number | null }) {
   if (input.currency === "LKR") return { amount: input.amount, currency: "LKR" as const, foreignAmount: null, foreignCurrency: null, exchangeRate: null };
   return { amount: cents(input.amount * (input.exchangeRate ?? 0)), currency: "LKR" as const, foreignAmount: input.amount, foreignCurrency: input.currency, exchangeRate: input.exchangeRate };
 }

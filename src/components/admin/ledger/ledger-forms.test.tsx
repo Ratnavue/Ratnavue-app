@@ -4,17 +4,18 @@ import { SaleForm } from "./SaleForm";
 import { CostPriceField, StonesField, stoneCosts } from "./ListingLedgerFields";
 import type { SourceRow, StockOption } from "@/lib/stock-shared";
 import { useState } from "react";
-import { createTradeSaleAction } from "@/actions/trade";
+import { LotDialog } from "./LotForms";
+import { createLotAction, createTradeSaleAction } from "@/actions/trade";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
-vi.mock("@/actions/trade", () => ({ createTradeSaleAction: vi.fn(), updateTradeSaleAction: vi.fn() }));
+vi.mock("@/actions/trade", () => ({ createTradeSaleAction: vi.fn(), updateTradeSaleAction: vi.fn(), createLotAction: vi.fn() }));
 vi.mock("@/components/providers/ConfirmProvider", () => ({ useConfirm: () => vi.fn() }));
 vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn() }));
 
 const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } });
 
-const sapphire: StockOption = { id: "sapphire", lotId: "lot1", lotLabel: "LOT-0001 · Mixed", name: "Blue sapphire", unit: "PCS", available: 6, currency: "LKR", unitCost: 1000, topPrice: 2500, topFrom: "sale" };
+const sapphire: StockOption = { id: "sapphire", lotId: "lot1", lotLabel: "LOT-0001 · Mixed", name: "Blue sapphire", unit: "PCS", available: 6, currency: "LKR", unitCost: 1000, costRate: null, topPrice: 2500, topFrom: "sale" };
 const noStock = { stock: [], lkrPerUsd: 300, latestRates: { USD: 332.1 } };
 
 describe("SaleForm", () => {
@@ -77,6 +78,25 @@ describe("SaleForm", () => {
     fireEvent.submit(container.querySelector("form")!);
     expect(await screen.findByText("Enter the money or the stones you received.")).toBeInTheDocument();
     expect(screen.getByLabelText("What was sold")).toHaveValue("Yellow sapphire");
+  });
+});
+
+describe("LotDialog", () => {
+  it("asks for that day's rate on a lot bought in dollars", async () => {
+    vi.mocked(createLotAction).mockResolvedValue({ ok: true });
+    render(<LotDialog today="2026-12-07" latestRates={{ USD: 332.1 }} buttonLabel="Add a lot" />);
+    fireEvent.click(screen.getByText("Add a lot"));
+    type(screen.getByLabelText("Name"), "Bangkok parcel");
+    type(screen.getByLabelText("Amount paid"), "1000");
+    expect(screen.queryByLabelText(/Exchange rate/)).not.toBeInTheDocument();
+    fireEvent.focus(screen.getByLabelText("Currency"));
+    fireEvent.click(screen.getByLabelText("Currency"));
+    fireEvent.mouseDown(await screen.findByRole("option", { name: "USD" }));
+    fireEvent.click(screen.queryByRole("option", { name: "USD" }) ?? document.body);
+    type(await screen.findByLabelText(/Exchange rate that day/), "330");
+    expect(screen.getByText(/Comes to Rs 330,000/)).toBeInTheDocument();
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form")!);
+    await waitFor(() => expect(createLotAction).toHaveBeenCalledWith(expect.objectContaining({ name: "Bangkok parcel", amount: "1000", currency: "USD", exchangeRate: "330" })));
   });
 });
 

@@ -5,9 +5,10 @@ import { createTradeSaleAction, updateTradeSaleAction } from "@/actions/trade";
 import { Input, Label, Select, Textarea, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { AddRow, ExpenseTypeInput, ExpenseTypeOptions, RemoveRow, UnitSelect, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import { CurrencyFields, inRupees } from "@/components/admin/ledger/CurrencyFields";
 import { StockSourceRows } from "@/components/admin/ledger/StockSourceRows";
 import type { SourceRow, StockOption } from "@/lib/stock-shared";
-import { FOREIGN_CURRENCIES, ledgerMoney, moneyReceived, saleResult } from "@/lib/trade-shared";
+import { ledgerMoney, saleResult } from "@/lib/trade-shared";
 
 interface Option {
   id: string;
@@ -53,8 +54,7 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
 }) {
   const { run, error, pending } = useLedgerAction();
   const [kind, setKind] = useState(initial?.kind ?? "DIRECT");
-  const [currency, setCurrency] = useState(initial?.currency ?? "LKR");
-  const [rate, setRate] = useState(String(initial?.exchangeRate ?? ""));
+  const [paid, setPaid] = useState({ currency: initial?.currency ?? "LKR", rate: String(initial?.exchangeRate ?? "") });
   const [amount, setAmount] = useState(String(initial?.amount ?? ""));
   const [cost, setCost] = useState(initial?.costAmount ? String(initial.costAmount) : "");
   const [sources, setSources] = useState(initialSources);
@@ -63,11 +63,9 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
   const [expenses, setExpenses] = useState<(typeof blankExpense)[]>([]);
 
   const commission = kind === "COMMISSION";
-  const foreign = currency !== "LKR";
-  const rupees = moneyReceived({ amount: Number(amount) || 0, currency, exchangeRate: Number(rate) || null }).amount;
   const fromStock = !commission && sources.some((s) => s.itemId);
   const ownCost = !commission && !fromStock;
-  const result = saleResult({ amount: rupees, costAmount: ownCost ? Number(cost) || 0 : 0, receivedLots: toAmounts(stones), expenses: toAmounts(expenses) });
+  const result = saleResult({ amount: inRupees(amount, paid), costAmount: ownCost ? Number(cost) || 0 : 0, receivedLots: toAmounts(stones), expenses: toAmounts(expenses) });
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -79,8 +77,8 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
       note: v.note,
       customerId: customerId === NEW_CUSTOMER ? null : customerId,
       amount: amount || 0,
-      currency,
-      exchangeRate: foreign ? rate : null,
+      currency: paid.currency,
+      exchangeRate: paid.rate,
       costAmount: ownCost ? cost || 0 : 0,
       sources: commission ? [] : sources.map(({ itemId, quantity }) => ({ itemId, quantity })),
       quantity: v.quantity,
@@ -148,30 +146,7 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
           <Label htmlFor="amount">{commission ? "Money I earned" : "Money received"}</Label>
           <Input id="amount" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
         </div>
-        <div>
-          <Label htmlFor="currency">Currency</Label>
-          <Select
-            id="currency"
-            value={currency}
-            onChange={(e) => {
-              setCurrency(e.target.value);
-              setRate("");
-            }}
-          >
-            <option value="LKR">Rupees (LKR)</option>
-            {FOREIGN_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </Select>
-        </div>
-        {foreign && (
-          <div className="sm:col-span-2">
-            <Label htmlFor="exchangeRate">{`Exchange rate that day (rupees for 1 ${currency})`}</Label>
-            <Input id="exchangeRate" type="number" min="0" step="any" required value={rate} onChange={(e) => setRate(e.target.value)} />
-            {latestRates[currency] && (
-              <button type="button" onClick={() => setRate(String(latestRates[currency]))} className="mt-1.5 text-xs text-gold-deep underline">{`Use the latest rate, ${latestRates[currency]}`}</button>
-            )}
-            <FieldHint>{`${Number(rate) > 0 ? `Comes to ${ledgerMoney(rupees, "LKR")}. ` : ""}Costs, stone values and expenses on this sale are in rupees.`}</FieldHint>
-          </div>
-        )}
+        <CurrencyFields id="sale" amount={amount} value={paid} onChange={setPaid} latestRates={latestRates} hint="Costs, stone values and expenses on this sale are in rupees." />
         {!commission && (
           <div className="sm:col-span-2">
             <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-charcoal/70">Sold from my lots (optional)</p>

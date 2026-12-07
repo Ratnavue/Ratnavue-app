@@ -767,6 +767,11 @@ model StockLot {
   // them (0 when none was: whatever they sell for is then all profit).
   amount     Float    @default(0)
   currency   String   @default("LKR")
+  // Bought in a foreign currency: what was paid, and that day's rate (rupees
+  // for one unit). amount is then the rupees it came to, as on TradeSale.
+  foreignAmount   Float?
+  foreignCurrency String?
+  exchangeRate    Float?
   // LEGACY — replaced by stockItems, which say what's in the lot. No longer
   // read or written; drop in a follow-up migration (with LotItem and
   // TradeSale.lotId).

@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/rbac";
 import { createTradeSale, goodsFields, lotInUse, manualCustomerData } from "@/lib/trade";
 import { StockError, replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
 import { formatQuantity, parseSources, type StockSource } from "@/lib/stock-shared";
-import { FOREIGN_CURRENCIES, costLinesTotal, moneyReceived } from "@/lib/trade-shared";
+import { FOREIGN_CURRENCIES, costLinesTotal, resolveMoney } from "@/lib/trade-shared";
 import { findMatchingAccount } from "@/lib/manual-customers";
 import type { ActionResult } from "./auth";
 
@@ -28,6 +28,7 @@ const day = z
   .transform((v) => new Date(`${v}T00:00:00Z`))
   .refine((d) => !Number.isNaN(d.getTime()), "Pick a date.");
 const currency = z.enum(["LKR", "USD"]);
+const paidCurrency = z.enum(["LKR", ...FOREIGN_CURRENCIES]);
 const exchangeRate = z.preprocess(blankToNull, z.coerce.number({ error: "Check the exchange rate." }).positive("Check the exchange rate.").max(100_000, "Check the exchange rate.").nullable());
 const RATE_NEEDED = { message: "Enter that day's exchange rate.", path: ["exchangeRate"] };
 const hasRate = (v: { currency: string; exchangeRate: number | null }) => v.currency === "LKR" || v.exchangeRate !== null;
@@ -62,7 +63,7 @@ const saleFields = {
   note: optionalText(5000),
   customerId: optionalId,
   amount: money("amount"),
-  currency: z.enum(["LKR", ...FOREIGN_CURRENCIES]),
+  currency: paidCurrency,
   exchangeRate,
   costAmount: money("cost").default(0),
   sources,
@@ -80,6 +81,8 @@ const lotSchema = z.object({
   name: z.string().trim().min(1, "Give the lot a name.").max(200),
   note: optionalText(5000),
   amount: money("amount"),
+  currency: paidCurrency,
+  exchangeRate,
   estimatedValue: estimate,
   acquiredAt: day,
 });
@@ -143,7 +146,7 @@ export async function updateTradeSaleAction(id: string, input: unknown): Promise
   const { sources, ...data } = parsed.data;
   const saved = await takingStock(() =>
     prisma.$transaction(async (tx) => {
-      await tx.tradeSale.update({ where: { id }, data: { ...data, ...moneyReceived(data), ...goodsFields(parsed.data) } });
+      await tx.tradeSale.update({ where: { id }, data: { ...data, ...resolveMoney(data), ...goodsFields(parsed.data) } });
       await replaceStockUses(tx, { saleId: id }, data.kind === "DIRECT" ? sources : []);
     }),
   );
@@ -190,15 +193,12 @@ const costsFit = (items: readonly { cost: number | null }[], amount: number) => 
 /** A lot that was bought, or (with saleId) stones received on a sale. */
 export async function createLotAction(input: unknown): Promise<ActionResult> {
   await requireAdmin();
-  const parsed = lotSchema.extend({ currency, saleId: optionalId, items: z.array(stockItemSchema).max(100).default([]) }).safeParse(input);
+  const parsed = lotSchema.extend({ saleId: optionalId, items: z.array(stockItemSchema).max(100).default([]) }).refine(hasRate, RATE_NEEDED).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { saleId, items, ...data } = parsed.data;
+  const { saleId, items, ...fields } = parsed.data;
+  const data = { ...fields, ...resolveMoney(fields) };
   if (!costsFit(items, data.amount)) return COSTS_TOO_HIGH;
-  if (saleId) {
-    const sale = await prisma.tradeSale.findUnique({ where: { id: saleId }, select: { currency: true } });
-    if (!sale) return { ok: false, error: "Sale not found." };
-    data.currency = sale.currency === "USD" ? "USD" : "LKR";
-  }
+  if (saleId && !(await prisma.tradeSale.findUnique({ where: { id: saleId }, select: { id: true } }))) return { ok: false, error: "Sale not found." };
   const lot = await prisma.stockLot.create({ data: { ...data, receivedFromSaleId: saleId, stockItems: { create: items } } });
   refresh();
   return { ok: true, redirectTo: saleId ? undefined : `/admin/lots/${lot.id}` };
@@ -206,11 +206,12 @@ export async function createLotAction(input: unknown): Promise<ActionResult> {
 
 export async function updateLotAction(id: string, input: unknown): Promise<ActionResult> {
   await requireAdmin();
-  const parsed = lotSchema.safeParse(input);
+  const parsed = lotSchema.refine(hasRate, RATE_NEEDED).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
+  const data = { ...parsed.data, ...resolveMoney(parsed.data) };
   const items = await prisma.stockItem.findMany({ where: { lotId: id }, select: { cost: true } });
-  if (!costsFit(items, parsed.data.amount)) return COSTS_TOO_HIGH;
-  await prisma.stockLot.update({ where: { id }, data: parsed.data });
+  if (!costsFit(items, data.amount)) return COSTS_TOO_HIGH;
+  await prisma.stockLot.update({ where: { id }, data });
   await syncListingCosts({ lotId: id });
   refresh();
   return { ok: true };
