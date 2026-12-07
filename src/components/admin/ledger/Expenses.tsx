@@ -4,11 +4,14 @@ import { useState } from "react";
 import { createExpenseAction, createExpenseTypeAction, deleteExpenseAction, deleteExpenseTypeAction, renameExpenseTypeAction } from "@/actions/trade";
 import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
 import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
-import { ledgerMoney } from "@/lib/trade-shared";
+import { ledgerMoney, type ExpenseRow } from "@/lib/trade-shared";
 
-/** Adds an expense to a sale, to a lot, or (neither) a general one. */
-export function ExpenseForm({ types, today, saleId, lotId }: { types: string[]; today: string; saleId?: string; lotId?: string }) {
+/** Adds an expense to a sale, to a lot, or (neither) a general one. `tax`
+ * asks which period it's for, which is what makes it a tax payment. */
+export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { types: string[]; today: string; saleId?: string; lotId?: string; tax?: boolean }) {
+  const { setFile, progress, saveWithFile } = useFileSave();
   const { run, error, pending } = useLedgerAction();
   const [formKey, setFormKey] = useState(0);
   const general = !saleId && !lotId;
@@ -20,14 +23,23 @@ export function ExpenseForm({ types, today, saleId, lotId }: { types: string[]; 
       onSubmit={(e) => {
         e.preventDefault();
         const v = formValues(e.currentTarget);
-        run(() => createExpenseAction({ currency: "LKR", ...v, saleId, lotId }), () => setFormKey((k) => k + 1));
+        run(() => saveWithFile((file) => createExpenseAction({ currency: "LKR", ...v, saleId, lotId, file })), () => {
+          setFile(null);
+          setFormKey((k) => k + 1);
+        });
       }}
     >
       <ExpenseTypeOptions types={types} />
       <div>
         <Label htmlFor="expense-category">Type</Label>
-        <ExpenseTypeInput id="expense-category" name="category" required placeholder={general ? "E.g. Marketing" : "E.g. Travel"} />
+        <ExpenseTypeInput id="expense-category" name="category" required placeholder={tax ? "E.g. Income tax" : general ? "E.g. Marketing" : "E.g. Travel"} />
       </div>
+      {tax && (
+        <div>
+          <Label htmlFor="expense-period">For the period</Label>
+          <Input id="expense-period" name="taxPeriod" required maxLength={100} placeholder="E.g. 2026/27, 1st quarter" />
+        </div>
+      )}
       <div>
         <Label htmlFor="expense-amount">Amount</Label>
         <Input id="expense-amount" name="amount" type="number" min="0.01" step="0.01" required />
@@ -49,23 +61,13 @@ export function ExpenseForm({ types, today, saleId, lotId }: { types: string[]; 
         <Label htmlFor="expense-note">Note (optional)</Label>
         <Input id="expense-note" name="note" maxLength={500} />
       </div>
-      <div className={general ? "" : "col-span-2 sm:col-span-4"}>
-        <Button type="submit" size="sm" variant="gold" disabled={pending}>{pending ? "Adding..." : "Add expense"}</Button>
+      <div className="col-span-2"><FileInput id="expense-file" label="Photo of the receipt (optional)" onChange={setFile} /></div>
+      <div className="col-span-2">
+        <Button type="submit" size="sm" variant="gold" disabled={pending}>{progress ?? (pending ? "Adding..." : tax ? "Add tax payment" : "Add expense")}</Button>
       </div>
       <FieldError className="col-span-2 sm:col-span-4">{error ?? undefined}</FieldError>
     </form>
   );
-}
-
-export interface ExpenseRow {
-  id: string;
-  category: string;
-  amount: number;
-  currency: string;
-  date: string;
-  note: string | null;
-  /** What it was for, when the list mixes several. */
-  owner?: string;
 }
 
 export function ExpenseList({ expenses, empty = "No expenses yet." }: { expenses: ExpenseRow[]; empty?: string }) {
@@ -77,7 +79,8 @@ export function ExpenseList({ expenses, empty = "No expenses yet." }: { expenses
           <span className="text-charcoal">{x.category}</span>
           <span className="min-w-0 flex-1 basis-24 text-xs text-charcoal/60">{[x.date, x.owner, x.note].filter(Boolean).join(" · ")}</span>
           <span className="tabular-nums text-charcoal">{ledgerMoney(x.amount, x.currency)}</span>
-          <DeleteButton action={() => deleteExpenseAction(x.id)} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}?`} />
+          <AttachedFile kind="expense" id={x.id} hasFile={x.hasFile} />
+          <DeleteButton action={() => deleteExpenseAction(x.id)} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}? You can restore it from the recycle bin for 30 days.`} />
         </li>
       ))}
     </ul>

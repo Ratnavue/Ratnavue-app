@@ -5,7 +5,11 @@ const noDiscounts = { discountAmount: 0, birthdayDiscountAmount: 0, bundleDiscou
 
 describe("saleResult", () => {
   it("counts money and stones received, less cost and expenses", () => {
-    expect(saleResult({ amount: 50000, costAmount: 30000, receivedLots: [{ amount: 5000 }], expenses: [{ amount: 1500 }, { amount: 500 }] })).toEqual({ stones: 5000, expenses: 2000, profit: 23000 });
+    expect(saleResult({ amount: 50000, costAmount: 30000, receivedLots: [{ amount: 5000 }], expenses: [{ amount: 1500 }, { amount: 500 }] })).toEqual({ money: 50000, cost: 30000, stones: 5000, expenses: 2000, profit: 23000 });
+  });
+
+  it("takes off what was returned, and the cost that came back with it", () => {
+    expect(saleResult({ amount: 50000, costAmount: 30000, returnedAmount: 20000, returnedCost: 12000, receivedLots: [], expenses: [] })).toMatchObject({ money: 30000, cost: 18000, profit: 12000 });
   });
 
   it("a commission sale with unvalued stones is worth its money", () => {

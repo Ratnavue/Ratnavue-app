@@ -10,6 +10,8 @@ import { createLotAction, createTradeSaleAction } from "@/actions/trade";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
 vi.mock("@/actions/trade", () => ({ createTradeSaleAction: vi.fn(), updateTradeSaleAction: vi.fn(), createLotAction: vi.fn() }));
+vi.mock("@/actions/trade-payments", () => ({}));
+vi.mock("@/actions/business-documents", () => ({}));
 vi.mock("@/components/providers/ConfirmProvider", () => ({ useConfirm: () => vi.fn() }));
 vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn() }));
 

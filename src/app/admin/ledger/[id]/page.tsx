@@ -7,11 +7,15 @@ import { ExpenseForm, ExpenseList } from "@/components/admin/ledger/Expenses";
 import { LotDialog } from "@/components/admin/ledger/LotForms";
 import { Panel, Stat } from "@/components/admin/ledger/Panel";
 import { SaleForm } from "@/components/admin/ledger/SaleForm";
+import { PaymentsPanel } from "@/components/admin/ledger/PaymentsPanel";
+import { ReturnDialog, UndoReturn } from "@/components/admin/ledger/Returns";
 import { Badge } from "@/components/ui/Badge";
+import { LinkButton } from "@/components/ui/Button";
+import { creditNoteCode, dealBalance, dealMoney, type ReturnedStone } from "@/lib/payments-shared";
 import { getStockBook, stockChoices } from "@/lib/stock";
 import { formatQuantities, formatQuantity } from "@/lib/stock-shared";
 import { getCustomerOptions, getExpenseTypes, getLatestRates } from "@/lib/trade";
-import { SALE_KIND_LABELS, foreignNote, ledgerDate, ledgerMoney, lotCode, saleCode, saleResult, toDateInput, todayInColombo } from "@/lib/trade-shared";
+import { SALE_KIND_LABELS, expenseRow, foreignNote, ledgerDate, ledgerMoney, lotCode, saleCode, saleResult, toDateInput, todayInColombo } from "@/lib/trade-shared";
 
 export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]">) {
   const { id } = await params;
@@ -23,6 +27,8 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
         stockUses: { orderBy: { createdAt: "asc" }, include: { item: { include: { lot: { select: { id: true, number: true } } } } } },
         receivedLots: { orderBy: { number: "asc" }, include: { stockItems: true } },
         expenses: { orderBy: { spentAt: "desc" } },
+        payments: { orderBy: [{ paidOn: "desc" }, { createdAt: "desc" }] },
+        returns: { orderBy: { number: "desc" } },
       },
     }),
     getCustomerOptions(),
@@ -36,13 +42,21 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
   const { stock, sources } = stockChoices(book, { saleId: sale.id });
   const estimated = sale.receivedLots.reduce((sum, l) => sum + (l.estimatedValue ?? 0), 0);
   const money = (v: number) => ledgerMoney(v, sale.currency);
+  const today = todayInColombo();
+  const balance = dealBalance(sale);
+  const worth = balance.total - balance.returned;
+  const held = sale.stockUses.map((u) => ({ itemId: u.itemId, name: u.item.name, unit: u.item.unit, quantity: u.quantity }));
+  const costLeft = sale.costAmount - sale.returnedCost;
 
   return (
     <div className="max-w-4xl">
       <BackLink href="/admin/ledger" label="Back to Ledger" />
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{sale.description}</h1>
-        <Badge className="border-gold/40 bg-gold/15 text-charcoal">{SALE_KIND_LABELS[sale.kind]}</Badge>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{sale.description}</h1>
+          <Badge className="border-gold/40 bg-gold/15 text-charcoal">{SALE_KIND_LABELS[sale.kind]}</Badge>
+        </div>
+        <LinkButton href={`/admin/ledger/${sale.id}/receipt`} variant="outline" size="sm">{balance.owed > 0 ? "Print invoice" : "Print receipt"}</LinkButton>
       </div>
       <p className="mt-2 text-sm text-charcoal/75">
         {saleCode(sale.number)} · {ledgerDate(sale.soldAt)}
@@ -56,10 +70,37 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label={fromStock ? "Before lot cost" : "Profit"} value={money(result.profit)} hint={fromStock ? "The lot carries the stones' cost" : undefined} loss={result.profit < 0} />
-        <Stat label={sale.kind === "COMMISSION" ? "Money earned" : "Money received"} value={money(sale.amount)} hint={foreignNote(sale) ?? undefined} />
+        <Stat label={sale.kind === "COMMISSION" ? "Money earned" : balance.owed > 0 ? "Price" : "Money received"} value={money(result.money)} hint={[foreignNote(sale), sale.returnedAmount > 0 && `after ${money(sale.returnedAmount)} returned`, balance.owed > 0 && `${dealMoney(balance.owed, balance.currency)} of it still owed`].filter(Boolean).join(" · ") || undefined} />
         <Stat label="Stones received" value={sale.receivedLots.length === 0 ? "None" : result.stones > 0 ? money(result.stones) : "No agreed value"} hint={estimated > 0 ? `Estimated ${money(estimated)}, not in profit` : undefined} />
-        <Stat label="Costs" value={money(sale.costAmount + result.expenses)} hint={sale.costAmount > 0 ? `Goods ${money(sale.costAmount)} · expenses ${money(result.expenses)}` : "Expenses"} />
+        <Stat label="Costs" value={money(result.cost + result.expenses)} hint={result.cost > 0 ? `Goods ${money(result.cost)} · expenses ${money(result.expenses)}` : "Expenses"} />
       </div>
+
+      <PaymentsPanel kind="sale" deal={sale} today={today} />
+
+      <Panel
+        className="mt-6"
+        title="Returns"
+        hint="If the customer brings something back. Stones from a lot go back into it."
+        action={(worth > 0.005 || held.length > 0) && <ReturnDialog key={[worth, balance.owed, held.length, sale.returns.length].join()} today={today} sale={{ id: sale.id, currency: balance.currency, worth: Math.round(worth * 100) / 100, owed: Math.max(0, balance.owed), cost: costLeft, stones: held }} />}
+      >
+        {sale.returns.length === 0 ? (
+          <p className="text-sm text-charcoal/65">None.</p>
+        ) : (
+          <ul className="divide-y divide-border-subtle">
+            {sale.returns.map((r) => {
+              const stones = (r.stones as unknown as ReturnedStone[]).map((s) => `${formatQuantity(s.quantity, s.unit)} ${s.name} back in stock`);
+              return (
+                <li key={r.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 text-sm">
+                  <span className="text-charcoal">{dealMoney(r.amount, balance.currency)} off</span>
+                  <span className="min-w-0 flex-1 basis-40 text-xs text-charcoal/65">{[creditNoteCode(r.number), ledgerDate(r.returnedOn), ...stones, r.reason].filter(Boolean).join(" · ")}</span>
+                  <Link href={`/admin/ledger/${sale.id}/credit-note/${r.id}`} className="text-xs text-gold-deep underline">Print credit note</Link>
+                  <UndoReturn id={r.id} code={creditNoteCode(r.number)} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
 
       <Panel
         className="mt-6"
@@ -82,9 +123,9 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
       </Panel>
 
       <Panel className="mt-6" title="Expenses on this sale">
-        <ExpenseForm types={expenseTypes} today={todayInColombo()} saleId={sale.id} />
+        <ExpenseForm types={expenseTypes} today={today} saleId={sale.id} />
         <div className="mt-5">
-          <ExpenseList expenses={sale.expenses.map((e) => ({ id: e.id, category: e.category, amount: e.amount, currency: e.currency, date: ledgerDate(e.spentAt), note: e.note }))} />
+          <ExpenseList expenses={sale.expenses.map((e) => expenseRow(e))} />
         </div>
       </Panel>
 
@@ -100,7 +141,7 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
             latestRates={latestRates}
             sources={sources}
             expenseTypes={expenseTypes}
-            today={todayInColombo()}
+            today={today}
             initial={{
               id: sale.id,
               kind: sale.kind,

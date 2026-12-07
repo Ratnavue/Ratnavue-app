@@ -5,7 +5,7 @@ import { ensureBucket } from "@/lib/media";
 import { storageClient } from "@/lib/supabase";
 import { DOCUMENT_FILE_TYPES, MAX_DOCUMENT_BYTES } from "@/lib/business-documents-shared";
 
-// Legal papers get a bucket of their own: the public /media/[filename] route
+// Legal papers, receipts and payment slips get a bucket of their own: the public /media/[filename] route
 // serves anything in the media bucket to anyone who has the name, and it can't
 // reach this one. Every caller must have checked for an ADMIN first.
 const BUCKET = "business-documents";
@@ -35,6 +35,11 @@ export async function checkDocumentUpload(key: string): Promise<void> {
 
 export async function deleteDocumentFile(key: string): Promise<void> {
   await storageClient().send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
+}
+
+export async function readDocumentFile(key: string): Promise<Uint8Array> {
+  const object = await storageClient().send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+  return object.Body!.transformToByteArray();
 }
 
 /** A link to the file that works for one minute. */

@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
 import { getAuctionDisplayState } from "@/lib/auctions";
+import { moneyByCurrency } from "@/lib/payments-shared";
+import { getOwedRows } from "@/lib/trade-payments";
+import { todayInColombo } from "@/lib/trade-shared";
 
 // One page for two audiences. An ADMIN sees everything. A STAFF member with
 // the "dashboard" area sees only the figures for their own store(s), and
@@ -21,7 +24,7 @@ export default async function AdminDashboardPage() {
   const scopeLabel = scoped === "lk" ? "Sri Lanka store" : scoped === "intl" ? "International store" : "both stores";
 
   const showRequests = can("requests");
-  const [gemCount, jewelryCount, soldGems, pendingOrders, newQuotes, newSourcing, customerCount, recentQuotes, recentSourcing, closedActiveAuctions] = await Promise.all([
+  const [gemCount, jewelryCount, soldGems, pendingOrders, newQuotes, newSourcing, customerCount, recentQuotes, recentSourcing, closedActiveAuctions, owed, stonesOut] = await Promise.all([
     prisma.gemstone.count({ where: inMarket }),
     prisma.jewelryPiece.count({ where: inMarket }),
     prisma.gemstone.count({ where: { stockStatus: "SOLD", ...inMarket } }),
@@ -36,8 +39,13 @@ export default async function AdminDashboardPage() {
     // closed-but-still-Active auction and count in JS. Cheap at this
     // site's expected auction volume.
     isAdmin ? prisma.auction.findMany({ where: { status: "ACTIVE", endsAt: { lt: new Date() } }, include: { bids: true } }) : Promise.resolve([]),
+    isAdmin ? getOwedRows() : null,
+    isAdmin ? prisma.stoneOut.findMany({ where: { backOn: null }, select: { dueOn: true } }) : [],
   ]);
   const awaitingConfirmation = closedActiveAuctions.filter((a) => getAuctionDisplayState(a) === "AWAITING_CONFIRMATION").length;
+  const startOfToday = Date.parse(`${todayInColombo()}T00:00:00Z`);
+  const late = (rows: { dueOn: Date | null }[]) => rows.filter((r) => r.dueOn && r.dueOn.getTime() < startOfToday).length;
+  const sum = (rows: { deal: { owed: number; currency: string } }[]) => moneyByCurrency(rows.map((r) => ({ amount: Math.abs(r.deal.owed), currency: r.deal.currency })));
 
   return (
     <div>
@@ -54,6 +62,14 @@ export default async function AdminDashboardPage() {
         <StatCard label="Sold Gemstones (cleanup)" value={soldGems} href={can("catalog") ? "/admin/gems?stockStatus=SOLD" : undefined} />
         {isAdmin && <StatCard label="Registered Customers" value={customerCount} href="/admin/customers" />}
       </div>
+
+      {owed && (
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <MoneyCard label="Owed to you" value={sum(owed.toMe)} late={late(owed.toMe)} href="/admin/owed" />
+          <MoneyCard label="You owe" value={sum([...owed.toSuppliers, ...owed.toGiveBack])} late={late(owed.toSuppliers)} href="/admin/owed" />
+          <MoneyCard label="Stones out" value={String(stonesOut.length)} late={late(stonesOut)} href="/admin/stones-out" />
+        </div>
+      )}
 
       {showRequests && (
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -95,6 +111,16 @@ export default async function AdminDashboardPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function MoneyCard({ label, value, late, href }: { label: string; value: string; late: number; href: string }) {
+  return (
+    <Link href={href} className="min-w-0 rounded-xl border border-border-subtle bg-surface p-5 transition-shadow hover:shadow-md">
+      <p className="font-serif text-2xl text-charcoal [overflow-wrap:anywhere]">{value}</p>
+      <p className="mt-1 text-xs uppercase tracking-wide text-charcoal/65">{label}</p>
+      {late > 0 && <p className="mt-1 text-xs text-red-700">{`${late} late`}</p>}
+    </Link>
   );
 }
 

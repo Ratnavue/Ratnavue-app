@@ -9,6 +9,7 @@ import { GemstoneLinkManager } from "@/components/admin/GemstoneLinkManager";
 import { VariantManager } from "@/components/admin/VariantManager";
 import { getActiveShippingWeightTiers } from "@/lib/shipping";
 import { BackLink } from "@/components/admin/BackLink";
+import { ListingRecords } from "@/components/admin/ledger/ItemRecords";
 import { getListingLedger } from "@/lib/trade";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
@@ -97,6 +98,8 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
           <VariantManager jewelryId={piece.id} variants={variants} lk={piece.market === "lk"} staff={staff} />
         </div>
       </div>
+
+      {user.role === "ADMIN" && <ListingRecords listing={{ jewelryId: piece.id }} />}
     </div>
   );
 }

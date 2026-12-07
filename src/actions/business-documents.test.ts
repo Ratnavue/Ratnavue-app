@@ -95,10 +95,12 @@ describe("requestDocumentUpload", () => {
   });
 });
 
-it("deletes the file with the document", async () => {
-  prismaMock.businessDocument.findUnique.mockResolvedValue({ fileKey: KEY } as never);
+it("moves a deleted document to the recycle bin, keeping its file for a restore", async () => {
+  prismaMock.businessDocument.findUnique.mockResolvedValue({ id: "d1", kind: "tin", title: null, fileKey: KEY } as never);
   expect(await actions.deleteBusinessDocument("d1")).toEqual({ ok: true });
-  expect(deleted()).toEqual([{ Bucket: "business-documents", Key: KEY }]);
+  expect(prismaMock.deletedRecord.create.mock.calls[0][0].data).toMatchObject({ kind: "document", label: "Tax registration (TIN)", fileKeys: [KEY] });
+  expect(prismaMock.businessDocument.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ["d1"] } } });
+  expect(deleted()).toEqual([]);
 });
 
 it("names a document and says when it runs out", () => {

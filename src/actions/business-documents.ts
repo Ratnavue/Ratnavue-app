@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/rbac";
+import { logActivity } from "@/lib/activity";
+import { moveToBin } from "@/lib/recycle-bin";
 import { checkDocumentUpload, createDocumentUpload, deleteDocumentFile } from "@/lib/business-documents";
-import { DOCUMENT_KIND_KEYS } from "@/lib/business-documents-shared";
+import { DOCUMENT_KIND_KEYS, documentName } from "@/lib/business-documents-shared";
 import type { ActionResult } from "./auth";
 
 // The business's registration, licences and other papers. ADMIN only
@@ -46,7 +48,7 @@ export async function requestDocumentUpload(input: { contentType: string; size: 
 
 /** Adds a document, or (with `id`) changes one. */
 export async function saveBusinessDocument(id: string | null, input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const { file, ...fields } = parsed.data;
@@ -66,16 +68,17 @@ export async function saveBusinessDocument(id: string | null, input: unknown): P
   else await prisma.businessDocument.create({ data });
 
   if (file !== undefined && existing?.fileKey && existing.fileKey !== file?.key) await removeFile(existing.fileKey);
+  await logActivity(user, `${id ? "Edited" : "Added"} a business document: ${documentName(fields)}`, "/admin/documents");
   revalidatePath("/admin/documents");
   return { ok: true };
 }
 
 export async function deleteBusinessDocument(id: string): Promise<ActionResult> {
-  await requireAdmin();
-  const doc = await prisma.businessDocument.findUnique({ where: { id }, select: { fileKey: true } });
+  const user = await requireAdmin();
+  const doc = await prisma.businessDocument.findUnique({ where: { id }, select: { kind: true, title: true } });
   if (!doc) return { ok: false, error: "That document was already deleted." };
-  await prisma.businessDocument.delete({ where: { id } });
-  if (doc.fileKey) await removeFile(doc.fileKey);
+  await moveToBin(user, "document", id, documentName(doc));
+  await logActivity(user, `Deleted a business document: ${documentName(doc)}`, "/admin/recycle-bin");
   revalidatePath("/admin/documents");
   return { ok: true };
 }

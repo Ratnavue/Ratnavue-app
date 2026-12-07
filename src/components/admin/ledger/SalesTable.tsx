@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
+import { dealBalance, dealMoney } from "@/lib/payments-shared";
 import { SALE_KIND_LABELS, foreignNote, ledgerDate, ledgerMoney, saleCode, saleResult } from "@/lib/trade-shared";
 
 /** What a sale needs loaded to be a row here. */
@@ -8,6 +9,8 @@ export const SALE_ROW = {
   expenses: { select: { amount: true } },
   receivedLots: { select: { amount: true } },
   stockUses: { select: { id: true } },
+  payments: { select: { amount: true } },
+  returns: { select: { amount: true } },
   customer: { select: { id: true, name: true } },
 } satisfies Prisma.TradeSaleInclude;
 
@@ -29,7 +32,9 @@ export function SalesTable({ sales, empty }: { sales: SaleRow[]; empty: string }
           </tr>
         </thead>
         <tbody className={CARD_TBODY}>
-          {sales.map((s) => (
+          {sales.map((s) => {
+            const { owed, currency } = dealBalance(s);
+            return (
             <tr key={s.id} className={CARD_TR}>
               <td className={CARD_FIRST}>
                 <Link href={`/admin/ledger/${s.id}`} className="text-charcoal hover:text-gold-deep">{s.description}</Link>
@@ -40,13 +45,21 @@ export function SalesTable({ sales, empty }: { sales: SaleRow[]; empty: string }
               </td>
               <td data-label="Type" className={`${CARD_TD} text-charcoal/75`}>{SALE_KIND_LABELS[s.kind]}</td>
               <td data-label="Date" className={`${CARD_TD} whitespace-nowrap text-charcoal/75`}>{ledgerDate(s.soldAt)}</td>
-              <td data-label="Money" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>{ledgerMoney(s.amount, s.currency)}{foreignNote(s) && <span className="block text-xs text-charcoal/65">{foreignNote(s)}</span>}</td>
+              <td data-label="Money" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>
+                <span>
+                  {ledgerMoney(saleResult(s).money, s.currency)}
+                  {foreignNote(s) && <span className="block text-xs text-charcoal/65">{foreignNote(s)}</span>}
+                  {s.returnedAmount > 0 && <span className="block text-xs text-charcoal/65">{`After ${ledgerMoney(s.returnedAmount, s.currency)} returned`}</span>}
+                  {owed !== 0 && <span className="block text-xs text-red-700">{`${dealMoney(Math.abs(owed), currency)} ${owed > 0 ? "owed" : "to give back"}`}</span>}
+                </span>
+              </td>
               <td data-label="Profit" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>
                 {/* Goods from a lot have their cost on the lot, not here. */}
                 {s.stockUses.length > 0 ? <span className="text-charcoal/65">On the lot</span> : ledgerMoney(saleResult(s).profit, s.currency)}
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

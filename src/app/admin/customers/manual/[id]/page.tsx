@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { DeleteManualCustomer, ManualCustomerDialog, MergeWithAccount, UnlinkAccount } from "@/components/admin/ledger/ManualCustomerForms";
-import { Panel } from "@/components/admin/ledger/Panel";
+import { Panel, Stat } from "@/components/admin/ledger/Panel";
 import { SALE_ROW, SalesTable } from "@/components/admin/ledger/SalesTable";
+import { dealBalance, moneyByCurrency } from "@/lib/payments-shared";
+import { saleResult } from "@/lib/trade-shared";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 
@@ -15,6 +17,8 @@ export default async function ManualCustomerPage({ params }: PageProps<"/admin/c
     include: { user: { select: { id: true, name: true, email: true } }, sales: { orderBy: { soldAt: "desc" }, include: SALE_ROW } },
   });
   if (!customer) notFound();
+  const balances = customer.sales.map(dealBalance);
+  const owed = balances.filter((b) => b.owed !== 0);
 
   return (
     <div className="max-w-4xl">
@@ -28,6 +32,11 @@ export default async function ManualCustomerPage({ params }: PageProps<"/admin/c
       </div>
       <p className="mt-2 text-sm text-charcoal/75">{[customer.email, customer.phone].filter(Boolean).join(" · ") || "No contact details"}</p>
       {customer.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{customer.note}</p>}
+
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Stat label="They owe you" value={moneyByCurrency(owed.map((b) => ({ amount: b.owed, currency: b.currency })))} loss={owed.length > 0} />
+        <Stat label="Sales so far" value={moneyByCurrency(customer.sales.map((s) => ({ amount: saleResult(s).money, currency: s.currency })))} hint={`${customer.sales.length} private ${customer.sales.length === 1 ? "sale" : "sales"}`} />
+      </div>
 
       <Panel className="mt-6" title="Registered account" hint={customer.user ? undefined : "Merges by itself if they sign up with the same name and email. If they used different details, find the account here."}>
         {customer.user ? (

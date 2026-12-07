@@ -8,6 +8,9 @@
 //  - A lot carries the cost of its stones. So selling stones from a lot, on
 //    their own or in a store listing, never counts that cost again: only the
 //    listing's other costs (setting, cutting...).
+//  - A sale counts in full on its own day, whether or not it's been paid yet;
+//    what's still owed is kept apart (lib/payments-shared.ts). Goods brought
+//    back come off on the day they did.
 //  - Stones received on a sale count at the value agreed for them: earnings
 //    on that sale, and the cost of the lot they became. With no value (0)
 //    whatever they later sell for is all profit.
@@ -57,6 +60,25 @@ export function ledgerDate(d: Date): string {
 export const toDateInput = (d: Date) => d.toISOString().slice(0, 10);
 export const todayInColombo = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
 
+// ---------- Lists of expenses ----------
+
+export interface ExpenseRow {
+  id: string;
+  category: string;
+  amount: number;
+  currency: string;
+  date: string;
+  note: string | null;
+  /** What it was for, when the list mixes several. */
+  owner?: string;
+  hasFile: boolean;
+}
+
+/** An expense from the database as a row here. */
+export function expenseRow(e: { id: string; category: string; amount: number; currency: string; spentAt: Date; note: string | null; taxPeriod: string | null; fileKey: string | null }, owner?: string): ExpenseRow {
+  return { id: e.id, category: e.category, amount: e.amount, currency: e.currency, date: ledgerDate(e.spentAt), note: [e.taxPeriod, e.note].filter(Boolean).join(" · ") || null, hasFile: !!e.fileKey, owner };
+}
+
 // ---------- Cost breakdown ----------
 
 export interface CostLine {
@@ -97,6 +119,9 @@ export function parseCostLines(raw: unknown): { ok: true; lines: CostLine[] | nu
 export interface SaleFigures {
   amount: number;
   costAmount: number;
+  /** Taken off for goods brought back, and what of their cost came with them. */
+  returnedAmount?: number;
+  returnedCost?: number;
   receivedLots: readonly { amount: number }[];
   expenses: readonly { amount: number }[];
 }
@@ -104,7 +129,9 @@ export interface SaleFigures {
 export function saleResult(sale: SaleFigures) {
   const stones = total(sale.receivedLots);
   const expenses = total(sale.expenses);
-  return { stones, expenses, profit: cents(sale.amount + stones - sale.costAmount - expenses) };
+  const money = cents(sale.amount - (sale.returnedAmount ?? 0));
+  const cost = cents(sale.costAmount - (sale.returnedCost ?? 0));
+  return { money, cost, stones, expenses, profit: cents(money + stones - cost - expenses) };
 }
 
 // ---------- One lot ----------

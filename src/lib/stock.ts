@@ -33,15 +33,18 @@ const LISTING = {
 const STOCK_INCLUDE = {
   expenses: { orderBy: { spentAt: "desc" } },
   receivedFromSale: { select: { id: true, number: true } },
+  supplier: { select: { id: true, name: true } },
+  payments: { orderBy: [{ paidOn: "desc" }, { createdAt: "desc" }] },
   stockItems: {
     orderBy: { createdAt: "asc" },
     include: {
+      outs: { where: { backOn: null }, select: { quantity: true, holder: true } },
       uses: {
         orderBy: { createdAt: "asc" },
         include: {
           gemstone: { select: LISTING },
           jewelry: { select: LISTING },
-          sale: { select: { id: true, amount: true, costAmount: true, currency: true, foreignCurrency: true, exchangeRate: true, expenses: { select: { amount: true } }, receivedLots: { select: { amount: true } } } },
+          sale: { select: { id: true, amount: true, costAmount: true, returnedAmount: true, returnedCost: true, currency: true, foreignCurrency: true, exchangeRate: true, expenses: { select: { amount: true } }, receivedLots: { select: { amount: true } } } },
         },
       },
     },
@@ -109,7 +112,7 @@ export function buildStockBook(rows: readonly LotRow[], lkrPerUsd: number | null
       for (const use of item.uses) {
         const share = shareOf.get(use.id)! / use.quantity;
         const sold = use.sale
-          ? [{ amount: (use.sale.amount + saleResult(use.sale).stones) * share, currency: use.sale.currency, rate: dollarRate(use.sale) }]
+          ? [{ amount: (saleResult(use.sale).money + saleResult(use.sale).stones) * share, currency: use.sale.currency, rate: dollarRate(use.sale) }]
           : (use.gemstone?.orderItems ?? []).map((line) => ({ amount: netLineTotal(line.lineTotal, line.order) * share, currency: line.order.currency, rate: line.order.exchangeRate }));
         prices.set(sameStone(item), [...(prices.get(sameStone(item)) ?? []), ...sold]);
       }
@@ -147,7 +150,7 @@ function inLotCurrency(e: Earning, currency: string): { amount: number; currency
 function earningsOf(use: UseRow, share: number): Earning[] {
   if (use.sale) {
     const r = saleResult(use.sale);
-    return [{ amount: (use.sale.amount + r.stones - r.expenses) * share, currency: use.sale.currency, rate: dollarRate(use.sale) }];
+    return [{ amount: (r.money + r.stones - r.expenses) * share, currency: use.sale.currency, rate: dollarRate(use.sale) }];
   }
   const listing = use.gemstone ?? use.jewelry;
   const otherCosts = costLinesTotal(listing?.costLines ?? []);

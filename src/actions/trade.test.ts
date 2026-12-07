@@ -160,7 +160,7 @@ describe("what's in a lot", () => {
 
   it("turns a lot bought in dollars into rupees at that day's rate", async () => {
     prismaMock.stockLot.create.mockResolvedValue({ id: "lot1" } as never);
-    prismaMock.stockItem.findMany.mockResolvedValue([{ cost: 300000 }] as never);
+    prismaMock.stockLot.findUnique.mockResolvedValue({ currency: "LKR", foreignCurrency: "USD", stockItems: [{ cost: 300000 }], _count: { payments: 1 } } as never);
     const lot = { name: "Bangkok", note: "", amount: "1000", estimatedValue: "", acquiredAt: "2026-12-06", currency: "USD", exchangeRate: "330" };
     const paid = { amount: 330000, currency: "LKR", foreignAmount: 1000, foreignCurrency: "USD", exchangeRate: 330 };
     // Item costs are in rupees, so they're checked against the rupees paid.
@@ -168,6 +168,8 @@ describe("what's in a lot", () => {
     expect(prismaMock.stockLot.create.mock.calls[0][0].data).toMatchObject(paid);
     expect((await trade.updateLotAction("lot1", lot)).ok).toBe(true);
     expect(prismaMock.stockLot.update.mock.calls[0][0].data).toMatchObject(paid);
+    // What's been paid is in dollars, so the lot has to stay in dollars.
+    expect((await trade.updateLotAction("lot1", { ...lot, amount: "330000", currency: "LKR" })).ok).toBe(false);
     for (const save of [trade.createLotAction, (input: unknown) => trade.updateLotAction("lot1", input)]) expect(await save({ ...lot, exchangeRate: "" })).toEqual({ ok: false, error: "Enter that day's exchange rate." });
   });
 
@@ -218,9 +220,29 @@ describe("a store order's exchange rate", () => {
   });
 });
 
+describe("paying later", () => {
+  const payment = { payInParts: true, paidNow: "3000", method: "bank", dueOn: "2026-12-31" };
+  it("keeps what was paid now and when the rest is due", async () => {
+    prismaMock.manualCustomer.create.mockResolvedValue({ id: "c1" } as never);
+    prismaMock.tradeSale.create.mockResolvedValue({ id: "s1" } as never);
+    expect((await trade.createTradeSaleAction({ ...sale, payment })).ok).toBe(true);
+    expect(prismaMock.tradeSale.create.mock.calls[0][0].data).toMatchObject({ amount: 8000, payInParts: true, dueOn: new Date("2026-12-31T00:00:00Z"), payments: { create: [{ amount: 3000, method: "bank" }] } });
+  });
+  it("refuses more paid now than the price", async () => {
+    expect((await trade.createTradeSaleAction({ ...sale, payment: { ...payment, paidNow: "8001" } })).ok).toBe(false);
+    expect((await trade.createLotAction({ name: "Lot", note: "", amount: "100", currency: "LKR", estimatedValue: "", acquiredAt: "2026-12-06", payment })).ok).toBe(false);
+  });
+  it("adds a new supplier with the lot", async () => {
+    prismaMock.supplier.create.mockResolvedValue({ id: "sup1" } as never);
+    prismaMock.stockLot.create.mockResolvedValue({ id: "lot1" } as never);
+    expect((await trade.createLotAction({ name: "Lot", note: "", amount: "5000", currency: "LKR", estimatedValue: "", acquiredAt: "2026-12-06", payment, newSupplier: { name: "Nimal", phone: "" } })).ok).toBe(true);
+    expect(prismaMock.stockLot.create.mock.calls[0][0].data).toMatchObject({ supplierId: "sup1", payInParts: true, payments: { create: [{ amount: 3000 }] } });
+  });
+});
+
 describe("a lot's estimated value", () => {
   beforeEach(() => {
-    prismaMock.stockItem.findMany.mockResolvedValue([]);
+    prismaMock.stockLot.findUnique.mockResolvedValue({ currency: "LKR", foreignCurrency: null, stockItems: [], _count: { payments: 0 } } as never);
     prismaMock.stockLot.findMany.mockResolvedValue([]);
     prismaMock.fxRate.findMany.mockResolvedValue([]);
   });

@@ -5,8 +5,10 @@ import { addListingStonesAction, createLotAction, deleteStockItemAction, removeL
 import { Input, Label, Select, Textarea, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { FirstPaymentFields, PAID_IN_FULL, firstPaymentInput } from "@/components/admin/ledger/Payments";
 import { CurrencyFields } from "@/components/admin/ledger/CurrencyFields";
 import { AddRow, DeleteButton, RemoveRow, UnitSelect, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import { SHIPMENT_STAGES, SHIPMENT_STAGE_KEYS } from "@/lib/payments-shared";
 import { formatQuantity, type StockUnit } from "@/lib/stock-shared";
 
 export interface LotInitial {
@@ -20,13 +22,30 @@ export interface LotInitial {
   estimatedValue: number | null;
   acquiredAt: string;
   received: boolean;
+  supplierId: string | null;
+  shipmentStage: string | null;
+  trackingNo: string | null;
+  expectedOn: string | null;
 }
+
+const NEW_SUPPLIER = "new";
 
 const blankItem = { name: "", unit: "PCS", quantity: "", cost: "", estimatedValue: "" };
 
 /** Opens the lot form: a new lot, stones received on a sale (`saleId`), or
  * an existing lot (`initial`). */
-export function LotDialog({ today, initial, saleId, buttonLabel, latestRates = {} }: { today: string; initial?: LotInitial; saleId?: string; buttonLabel: string; latestRates?: Record<string, number> }) {
+export function LotDialog({ today, initial, saleId, buttonLabel, latestRates = {}, suppliers = [], defaultSupplierId = "" }: {
+  today: string;
+  initial?: LotInitial;
+  saleId?: string;
+  buttonLabel: string;
+  latestRates?: Record<string, number>;
+  suppliers?: { id: string; label: string }[];
+  defaultSupplierId?: string;
+}) {
+  const [supplierId, setSupplierId] = useState(initial?.supplierId ?? defaultSupplierId);
+  const [payment, setPayment] = useState(PAID_IN_FULL);
+  const [stage, setStage] = useState(initial?.shipmentStage ?? "");
   const unpaid = { currency: initial?.currency ?? "LKR", rate: String(initial?.exchangeRate ?? "") };
   const [amount, setAmount] = useState(String(initial?.amount || ""));
   const [paid, setPaid] = useState(unpaid);
@@ -38,15 +57,19 @@ export function LotDialog({ today, initial, saleId, buttonLabel, latestRates = {
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const v = formValues(e.currentTarget);
-    const data = { ...v, amount: amount || 0, currency: paid.currency, exchangeRate: paid.rate };
+    const isNew = supplierId === NEW_SUPPLIER;
+    const data = { ...v, amount: amount || 0, currency: paid.currency, exchangeRate: paid.rate, supplierId: isNew ? null : supplierId, shipmentStage: stage };
     // A lot of one kind of stone needn't be named twice.
     const filled = items.filter((i) => i.name.trim() || i.quantity).map((i) => ({ ...i, name: i.name.trim() || v.name }));
-    run(() => (initial ? updateLotAction(initial.id, data) : createLotAction({ ...data, saleId, items: filled })), () => {
+    run(() => (initial ? updateLotAction(initial.id, data) : createLotAction({ ...data, saleId, items: filled, payment: firstPaymentInput(payment), newSupplier: isNew ? { name: v.supplierName, phone: v.supplierPhone } : null })), () => {
       setOpen(false);
       setItems([blankItem]);
       if (!initial) {
         setAmount("");
         setPaid(unpaid);
+        setPayment(PAID_IN_FULL);
+        setStage("");
+        setSupplierId(defaultSupplierId);
       }
     });
   }
@@ -60,11 +83,34 @@ export function LotDialog({ today, initial, saleId, buttonLabel, latestRates = {
             <Label htmlFor="lot-name">Name</Label>
             <Input id="lot-name" name="name" required maxLength={200} defaultValue={initial?.name} placeholder="E.g. Ratnapura mixed sapphires" />
           </div>
+          {!received && (
+            <div className="sm:col-span-2">
+              <Label htmlFor="lot-supplier">Bought from (optional)</Label>
+              <Select id="lot-supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)}>
+                <option value="">Not recorded</option>
+                {!initial && <option value={NEW_SUPPLIER}>+ New supplier</option>}
+                {suppliers.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </Select>
+            </div>
+          )}
+          {supplierId === NEW_SUPPLIER && (
+            <>
+              <div>
+                <Label htmlFor="lot-supplier-name">Supplier&apos;s name</Label>
+                <Input id="lot-supplier-name" name="supplierName" required maxLength={200} />
+              </div>
+              <div>
+                <Label htmlFor="lot-supplier-phone">Phone (optional)</Label>
+                <Input id="lot-supplier-phone" name="supplierPhone" maxLength={50} />
+              </div>
+            </>
+          )}
           <div>
-            <Label htmlFor="lot-amount">{received ? "Agreed value (optional)" : "Amount paid"}</Label>
+            <Label htmlFor="lot-amount">{received ? "Agreed value (optional)" : payment.payInParts ? "Price agreed" : "Amount paid"}</Label>
             <Input id="lot-amount" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
           </div>
           {!received && <CurrencyFields id="lot" amount={amount} value={paid} onChange={setPaid} latestRates={latestRates} hint="Estimates, item costs and expenses on this lot are in rupees." />}
+          {!received && !initial && <FirstPaymentFields id="lot" label="Payment" value={payment} onChange={setPayment} currency={paid.currency} />}
           <div>
             <Label htmlFor="lot-estimate">Estimated value (optional)</Label>
             <Input id="lot-estimate" name="estimatedValue" type="number" min="0" step="0.01" defaultValue={initial?.estimatedValue ?? ""} />
@@ -98,10 +144,33 @@ export function LotDialog({ today, initial, saleId, buttonLabel, latestRates = {
               <AddRow onClick={() => setItems([...items, blankItem])}>Add another kind of stone</AddRow>
             </div>
           )}
+          {!received && (
+            <>
+              <div className="sm:col-span-2">
+                <Label htmlFor="lot-stage">Shipment (optional)</Label>
+                <Select id="lot-stage" value={stage} onChange={(e) => setStage(e.target.value)}>
+                  <option value="">Not shipped, I have it</option>
+                  {SHIPMENT_STAGE_KEYS.map((k) => <option key={k} value={k}>{SHIPMENT_STAGES[k]}</option>)}
+                </Select>
+              </div>
+              {stage && (
+                <>
+                  <div>
+                    <Label htmlFor="lot-tracking">Tracking no. (optional)</Label>
+                    <Input id="lot-tracking" name="trackingNo" maxLength={100} defaultValue={initial?.trackingNo ?? ""} />
+                  </div>
+                  <div>
+                    <Label htmlFor="lot-expected">Expected on (optional)</Label>
+                    <Input id="lot-expected" name="expectedOn" type="date" defaultValue={initial?.expectedOn ?? ""} />
+                  </div>
+                </>
+              )}
+            </>
+          )}
           <div className="sm:col-span-2">
             <Label htmlFor="lot-note">Note (optional)</Label>
             <Textarea id="lot-note" name="note" defaultValue={initial?.note ?? ""} />
-            {!initial && !saleId && <FieldHint>Travel, commission and other costs go on the lot&apos;s own page once it&apos;s saved.</FieldHint>}
+            {!initial && !saleId && <FieldHint>Shipping, customs, travel and other costs go on the lot&apos;s own page once it&apos;s saved.</FieldHint>}
           </div>
           <FieldError className="sm:col-span-2">{error ?? undefined}</FieldError>
           <div className="flex justify-end gap-2 sm:col-span-2">
@@ -184,7 +253,7 @@ export function StockItemDialog({ lotId, currency, initial }: { lotId: string; c
 }
 
 export function DeleteStockItem({ id, name }: { id: string; name: string }) {
-  return <DeleteButton action={() => deleteStockItemAction(id)} message={`Delete "${name}" from this lot?`} />;
+  return <DeleteButton action={() => deleteStockItemAction(id)} message={`Delete "${name}" from this lot? You can restore it from the recycle bin for 30 days.`} />;
 }
 
 export function RemoveListingStones({ useId, name }: { useId: string; name: string }) {

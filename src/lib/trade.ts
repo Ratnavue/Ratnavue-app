@@ -3,6 +3,7 @@ import { latestFxRates } from "@/lib/export-intel/rates";
 import { findMatchingAccount } from "@/lib/manual-customers";
 import { ORDER_MONEY, SOLD_ORDER, getStockBook, replaceStockUses, stockChoices, type ListingRef } from "@/lib/stock";
 import type { StockSource, StockUnit } from "@/lib/stock-shared";
+import { dealBalance } from "@/lib/payments-shared";
 import { FOREIGN_CURRENCIES, costLinesTotal, resolveMoney, netLineTotal, type CostLine, type LedgerEntry } from "@/lib/trade-shared";
 
 // The private ledger's database side (see "Private ledger" in
@@ -12,6 +13,11 @@ import { FOREIGN_CURRENCIES, costLinesTotal, resolveMoney, netLineTotal, type Co
 export async function getCustomerOptions(): Promise<{ id: string; label: string }[]> {
   const customers = await prisma.manualCustomer.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, email: true, phone: true } });
   return customers.map((c) => ({ id: c.id, label: [c.name, c.phone ?? c.email].filter(Boolean).join(" · ") }));
+}
+
+export async function getSupplierOptions(): Promise<{ id: string; label: string }[]> {
+  const suppliers = await prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true, phone: true } });
+  return suppliers.map((s) => ({ id: s.id, label: [s.name, s.role ?? s.phone].filter(Boolean).join(" · ") }));
 }
 
 export async function getExpenseTypes(): Promise<string[]> {
@@ -88,6 +94,23 @@ export interface TradeSaleInput {
   sources: StockSource[];
   stones: { name: string; quantity: number | null; unit: StockUnit; amount: number; estimatedValue: number | null; note: string | null }[];
   expenses: { category: string; amount: number; note: string | null }[];
+  payment: FirstPayment;
+}
+
+/** How a new sale or lot was paid: in full, or `paidNow` with the rest owed. */
+export interface FirstPayment {
+  payInParts: boolean;
+  paidNow: number;
+  method: string;
+  dueOn: Date | null;
+}
+
+/** Those fields for a new sale or lot. Null when more was "paid now" than the
+ * price: that's a slip, not a debt. */
+export function firstPaymentData(payment: FirstPayment, deal: ReturnType<typeof resolveMoney>, paidOn: Date) {
+  if (!payment.payInParts) return { payInParts: false, dueOn: null };
+  if (payment.paidNow > dealBalance({ ...deal, payInParts: true, dueOn: null, payments: [] }).owed + 0.005) return null;
+  return { payInParts: true, dueOn: payment.dueOn, ...(payment.paidNow > 0 ? { payments: { create: [{ amount: payment.paidNow, paidOn, method: payment.method }] } } : {}) };
 }
 
 /** Records a sale with everything that came with it, all or nothing: the
@@ -105,6 +128,7 @@ export async function createTradeSale(input: TradeSaleInput): Promise<string> {
         note: input.note,
         customerId,
         ...money,
+        ...firstPaymentData(input.payment, money, input.soldAt),
         ...goodsFields(input),
         expenses: { create: input.expenses.map((e) => ({ ...e, currency: money.currency, spentAt: input.soldAt })) },
         receivedLots: {
@@ -128,10 +152,10 @@ export function goodsFields(input: { kind: "DIRECT" | "COMMISSION"; sources: rea
   return { quantity: input.sources.length > 0 && input.kind === "DIRECT" ? null : input.quantity, costAmount: input.kind === "COMMISSION" || input.sources.length > 0 ? 0 : input.costAmount };
 }
 
-/** A lot is in use once anything depends on it. */
+/** A lot is in use once anything depends on it, or some of it is with someone. */
 export async function lotInUse(lotId: string): Promise<boolean> {
-  const lot = await prisma.stockLot.findUnique({ where: { id: lotId }, select: { _count: { select: { expenses: true } }, stockItems: { select: { _count: { select: { uses: true } } } } } });
-  return !!lot && (lot._count.expenses > 0 || lot.stockItems.some((i) => i._count.uses > 0));
+  const lot = await prisma.stockLot.findUnique({ where: { id: lotId }, select: { _count: { select: { expenses: true } }, stockItems: { select: { _count: { select: { uses: true, outs: { where: { backOn: null } } } } } } } });
+  return !!lot && (lot._count.expenses > 0 || lot.stockItems.some((i) => i._count.uses > 0 || i._count.outs > 0));
 }
 
 // ---------- The whole business ----------
@@ -142,7 +166,7 @@ const LISTING_COSTS = { costPrice: true, costLines: { select: { label: true, amo
  * bought, the cost of goods sold that didn't come from a lot, and expenses. */
 export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries: LedgerEntry[]; uncosted: number; unrated: { id: string; orderNumber: string }[] }> {
   const range = { gte: from, lte: to };
-  const [lines, sales, lots, expenses] = await Promise.all([
+  const [lines, sales, lots, expenses, returns] = await Promise.all([
     prisma.orderItem.findMany({
       where: { order: { ...SOLD_ORDER, paidAt: range } },
       select: {
@@ -158,6 +182,7 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
     // Stones received on a sale weren't paid for with money.
     prisma.stockLot.findMany({ where: { acquiredAt: range, receivedFromSaleId: null }, select: { acquiredAt: true, amount: true, currency: true } }),
     prisma.tradeExpense.findMany({ where: { spentAt: range }, select: { spentAt: true, amount: true, currency: true, category: true } }),
+    prisma.tradeReturn.findMany({ where: { returnedOn: range }, select: { returnedOn: true, amount: true, cost: true, sale: { select: { kind: true, currency: true, foreignCurrency: true, exchangeRate: true } } } }),
   ]);
 
   const entries: LedgerEntry[] = [];
@@ -185,6 +210,12 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
   for (const s of sales) {
     entries.push({ at: s.soldAt, currency: s.currency, kind: s.kind === "COMMISSION" ? "commission" : "direct", amount: s.amount });
     if (s.costAmount > 0) entries.push({ at: s.soldAt, currency: s.currency, kind: "goods", amount: s.costAmount });
+  }
+  for (const r of returns) {
+    const { sale } = r;
+    const amount = r.amount * (sale.foreignCurrency ? (sale.exchangeRate ?? 0) : 1);
+    if (amount > 0) entries.push({ at: r.returnedOn, currency: sale.currency, kind: sale.kind === "COMMISSION" ? "commission" : "direct", amount: -amount });
+    if (r.cost > 0) entries.push({ at: r.returnedOn, currency: sale.currency, kind: "goods", amount: -r.cost });
   }
   for (const l of lots) if (l.amount > 0) entries.push({ at: l.acquiredAt, currency: l.currency, kind: "stock", amount: l.amount });
   for (const e of expenses) entries.push({ at: e.spentAt, currency: e.currency, kind: "expense", amount: e.amount, label: e.category });

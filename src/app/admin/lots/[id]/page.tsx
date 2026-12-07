@@ -13,15 +13,19 @@ import { LinkButton } from "@/components/ui/Button";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_TD_ACTIONS, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { getStockBook } from "@/lib/stock";
 import { formatQuantities, formatQuantity } from "@/lib/stock-shared";
-import { getExpenseTypes, getLatestRates } from "@/lib/trade";
-import { expensesByType, foreignNote, ledgerDate, ledgerMoney, lotCode, netLineTotal, saleCode, toDateInput, todayInColombo } from "@/lib/trade-shared";
+import { PaymentsPanel } from "@/components/admin/ledger/PaymentsPanel";
+import { ItemNotes } from "@/components/admin/ledger/ItemRecords";
+import { IMPORT_COSTS, stageLabel } from "@/lib/payments-shared";
+import { getExpenseTypes, getLatestRates, getSupplierOptions } from "@/lib/trade";
+import { expenseRow, expensesByType, foreignNote, ledgerDate, ledgerMoney, lotCode, netLineTotal, saleCode, toDateInput, todayInColombo } from "@/lib/trade-shared";
 
 export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">) {
   const { id } = await params;
-  const [book, expenseTypes, latestRates, sales] = await Promise.all([
+  const [book, expenseTypes, latestRates, suppliers, sales] = await Promise.all([
     getStockBook(),
     getExpenseTypes(),
     getLatestRates(),
+    getSupplierOptions(),
     prisma.tradeSale.findMany({ where: { stockUses: { some: { item: { lotId: id } } } }, orderBy: { soldAt: "desc" }, include: SALE_ROW }),
   ]);
   const lot = book.lots.find((l) => l.id === id);
@@ -49,15 +53,20 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
           key={lot.updatedAt.getTime()}
           today={today}
           latestRates={latestRates}
+          suppliers={suppliers}
           buttonLabel="Edit lot"
-          initial={{ id: lot.id, name: lot.name, note: lot.note, amount: lot.foreignAmount ?? lot.amount, currency: lot.foreignCurrency ?? lot.currency, exchangeRate: lot.exchangeRate, estimatedValue: lot.estimatedValue, acquiredAt: toDateInput(lot.acquiredAt), received: !!lot.receivedFromSale }}
+          initial={{ id: lot.id, name: lot.name, note: lot.note, amount: lot.foreignAmount ?? lot.amount, currency: lot.foreignCurrency ?? lot.currency, exchangeRate: lot.exchangeRate, estimatedValue: lot.estimatedValue, acquiredAt: toDateInput(lot.acquiredAt), received: !!lot.receivedFromSale, supplierId: lot.supplierId, shipmentStage: lot.shipmentStage, trackingNo: lot.trackingNo, expectedOn: lot.expectedOn && toDateInput(lot.expectedOn) }}
         />
       </div>
       <p className="mt-2 text-sm text-charcoal/75">
         {lotCode(lot.number)} · {ledgerDate(lot.acquiredAt)}
         {items.length > 0 && ` · ${formatQuantities(items)}`}
         {lot.receivedFromSale && <> · received on <Link href={`/admin/ledger/${lot.receivedFromSale.id}`} className="text-gold-deep underline">{saleCode(lot.receivedFromSale.number)}</Link></>}
+        {lot.supplier && <> · from <Link href={`/admin/suppliers/${lot.supplier.id}`} className="text-gold-deep underline">{lot.supplier.name}</Link></>}
       </p>
+      {stageLabel(lot.shipmentStage) && (
+        <p className="mt-1 text-sm text-charcoal/75">{[`Shipment: ${stageLabel(lot.shipmentStage)}`, lot.trackingNo && `tracking ${lot.trackingNo}`, lot.expectedOn && lot.shipmentStage !== "arrived" && `expected ${ledgerDate(lot.expectedOn)}`].filter(Boolean).join(" · ")}</p>
+      )}
       {lot.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{lot.note}</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -93,7 +102,7 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
                   return (
                     <tr key={item.id} className={CARD_TR}>
                       <td className={`${CARD_FIRST} text-charcoal`}>{item.name}</td>
-                      <td data-label="Left" className={`${CARD_TD} whitespace-nowrap text-charcoal`}><span>{formatQuantity(item.left, item.unit)} <span className="text-xs text-charcoal/65">of {formatQuantity(item.quantity, item.unit)}</span></span></td>
+                      <td data-label="Left" className={`${CARD_TD} whitespace-nowrap text-charcoal`}><span>{formatQuantity(item.left, item.unit)} <span className="text-xs text-charcoal/65">of {formatQuantity(item.quantity, item.unit)}</span>{item.outs.length > 0 && <Link href="/admin/stones-out" className="block text-xs text-gold-deep underline">{`${formatQuantity(item.outs.reduce((n, o) => n + (o.quantity ?? 0), 0), item.unit)} out`}</Link>}</span></td>
                       <td data-label="Actual cost" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>{item.unitCost === null ? <span className="text-charcoal/65">Add item costs</span> : `${money(item.unitCost)} ${per}`}</td>
                       <td data-label="Best price" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>
                         {item.topPrice === null ? <span className="text-charcoal/65">Not sold yet</span> : `${money(item.topPrice)} ${per}`}
@@ -130,10 +139,12 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
         {costs.length > 0 ? <BarChart wide data={costs} valueLabel={money} /> : <p className="text-sm text-charcoal/65">No cost recorded.</p>}
       </Panel>
 
-      <Panel className="mt-6" title="Expenses on this lot" hint="Travel, commission you paid, cutting and so on.">
-        <ExpenseForm types={expenseTypes} today={today} lotId={lot.id} />
+      {!lot.receivedFromSale && lot.amount > 0 && <PaymentsPanel kind="lot" deal={lot} today={today} />}
+
+      <Panel className="mt-6" title="Expenses on this lot" hint="Shipping, customs, travel, cutting and so on. They're part of what each stone cost.">
+        <ExpenseForm types={lot.shipmentStage ? [...new Set([...IMPORT_COSTS, ...expenseTypes])] : expenseTypes} today={today} lotId={lot.id} />
         <div className="mt-5">
-          <ExpenseList expenses={lot.expenses.map((e) => ({ id: e.id, category: e.category, amount: e.amount, currency: e.currency, date: ledgerDate(e.spentAt), note: e.note }))} />
+          <ExpenseList expenses={lot.expenses.map((e) => expenseRow(e))} />
         </div>
       </Panel>
 
@@ -170,6 +181,8 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
       <Panel className="mt-6" title="Private sales from this lot" action={<LinkButton href={`/admin/ledger/new?lot=${lot.id}`} variant="outline" size="sm">Record a sale</LinkButton>}>
         <SalesTable sales={sales} empty="None yet." />
       </Panel>
+
+      <ItemNotes owner={{ lotId: lot.id }} />
 
       <div className="mt-6"><DeleteLot id={lot.id} code={lotCode(lot.number)} /></div>
     </div>

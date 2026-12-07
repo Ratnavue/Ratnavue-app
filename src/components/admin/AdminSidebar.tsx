@@ -38,11 +38,21 @@ const NAV = [
 
 // The private ledger: the business's own books, never shown to customers.
 const BUSINESS = [
+  { href: "/admin/quick", label: "Quick Actions" },
   { href: "/admin/ledger", label: "Performance & Ledger" },
+  { href: "/admin/owed", label: "Money Owed" },
   { href: "/admin/lots", label: "Lots" },
+  { href: "/admin/stones-out", label: "Stones Out" },
+  { href: "/admin/stock-report", label: "Stock Report" },
+  { href: "/admin/suppliers", label: "Suppliers" },
   { href: "/admin/customers/manual", label: "Manual Customers" },
+  { href: "/admin/taxes", label: "Tax Payments" },
   { href: "/admin/expense-types", label: "Expense Types" },
   { href: "/admin/documents", label: "Business Documents" },
+  { href: "/admin/business-profile", label: "Business Profile" },
+  { href: "/admin/backup", label: "Backup & Excel" },
+  { href: "/admin/activity", label: "Activity" },
+  { href: "/admin/recycle-bin", label: "Recycle Bin" },
 ];
 
 const MASTER_DATA = [

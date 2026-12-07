@@ -8,6 +8,7 @@ import { GemstoneForm } from "@/components/admin/GemstoneForm";
 import { MediaManager } from "@/components/admin/MediaManager";
 import { CertificateManager } from "@/components/admin/CertificateManager";
 import { BackLink } from "@/components/admin/BackLink";
+import { ListingRecords } from "@/components/admin/ledger/ItemRecords";
 import { getListingLedger } from "@/lib/trade";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
@@ -77,6 +78,8 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
           <CertificateManager gemstoneId={gem.id} certFileUrl={gem.certFileUrl} canRemove={!staff} />
         </div>
       </div>
+
+      {user.role === "ADMIN" && <ListingRecords listing={{ gemstoneId: gem.id }} />}
     </div>
   );
 }

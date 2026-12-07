@@ -14,6 +14,8 @@ import { parseCostLines, costLinesTotal } from "@/lib/trade-shared";
 import { replaceCostLines } from "@/lib/trade";
 import { replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
 import { parseSources } from "@/lib/stock-shared";
+import { logActivity } from "@/lib/activity";
+import { recordPriceChanges } from "@/lib/price-history";
 import type { ActionResult } from "./auth";
 
 function formToObject(formData: FormData) {
@@ -120,6 +122,18 @@ function lockedLotFields(existing: { market: string; isLot: boolean; pricePerCar
     if (lotPriceBefore(existing, charged) !== null) out.lotSpecialPrice = String(charged);
   }
   return out;
+}
+
+/** After a listing is saved: the edit in the activity log, and any price that
+ * changed in its history. Read back from the database because the ledger may
+ * have worked out the cost since. */
+async function noteChanges(user: CatalogUser & { id: string }, listing: ListingRef, name: string, before: { market: string; price: number | null; retailPrice: number | null; costPrice: number | null; lkrRetailPrice: number | null; lkrPrice: number | null; pricePerCarat?: number | null }) {
+  const select = { price: true, retailPrice: true, costPrice: true, lkrRetailPrice: true, lkrPrice: true } as const;
+  const after = "gemstoneId" in listing
+    ? await prisma.gemstone.findUnique({ where: { id: listing.gemstoneId }, select: { ...select, pricePerCarat: true } })
+    : await prisma.jewelryPiece.findUnique({ where: { id: listing.jewelryId }, select });
+  if (after) await recordPriceChanges(user, listing, { name, market: before.market }, before, after);
+  await logActivity(user, `Edited listing ${name}`, "gemstoneId" in listing ? `/admin/gems/${listing.gemstoneId}` : `/admin/jewelry/${listing.jewelryId}`);
 }
 
 export async function createGemstone(formData: FormData): Promise<ActionResult> {
@@ -275,6 +289,7 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
     },
   });
   await ledger.save({ gemstoneId: id });
+  await noteChanges(user, { gemstoneId: id }, data.name, existing);
 
   revalidatePath("/admin/gems");
   revalidatePath(`/admin/gems/${id}`);
@@ -287,7 +302,7 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
 }
 
 export async function deleteGemstone(id: string): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const gemstone = await prisma.gemstone.findUnique({
     where: { id },
     include: { _count: { select: { orderItems: true, quoteRequests: true, auctions: true } } },
@@ -299,6 +314,7 @@ export async function deleteGemstone(id: string): Promise<ActionResult> {
   }
 
   await prisma.gemstone.delete({ where: { id } });
+  await logActivity(user, `Deleted gemstone ${gemstone.itemNumber} · ${gemstone.name}`);
   revalidatePath("/admin/gems");
   revalidatePath("/");
   revalidatePath("/lk");
@@ -473,6 +489,7 @@ export async function updateJewelry(id: string, formData: FormData): Promise<Act
     },
   });
   await ledger.save({ jewelryId: id });
+  await noteChanges(user, { jewelryId: id }, data.name, existing);
 
   revalidatePath("/admin/jewelry");
   revalidatePath(`/admin/jewelry/${id}`);
@@ -483,7 +500,7 @@ export async function updateJewelry(id: string, formData: FormData): Promise<Act
 }
 
 export async function deleteJewelry(id: string): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const jewelry = await prisma.jewelryPiece.findUnique({
     where: { id },
     include: { _count: { select: { orderItems: true, quoteRequests: true, auctions: true } } },
@@ -495,6 +512,7 @@ export async function deleteJewelry(id: string): Promise<ActionResult> {
   }
 
   await prisma.jewelryPiece.delete({ where: { id } });
+  await logActivity(user, `Deleted jewelry ${jewelry.itemNumber} · ${jewelry.name}`);
   revalidatePath("/admin/jewelry");
   revalidatePath("/");
   revalidatePath("/lk");
@@ -589,7 +607,7 @@ export async function updateJewelryVariant(variantId: string, jewelryId: string,
   // The piece is taken from the variant itself, not the client-sent
   // jewelryId, so a variant can't be edited through a piece in a store the
   // caller is allowed to touch.
-  const variant = await prisma.jewelryVariant.findUnique({ where: { id: variantId }, select: { jewelry: { select: { id: true, market: true } } } });
+  const variant = await prisma.jewelryVariant.findUnique({ where: { id: variantId }, select: { retailPrice: true, lkrRetailPrice: true, costPrice: true, jewelry: { select: { id: true, name: true, market: true } } } });
   if (!variant) return { ok: false, error: "Variant not found." };
   const piece = variant.jewelry;
   await requireMarketAccess(user, piece.market);
@@ -599,25 +617,20 @@ export async function updateJewelryVariant(variantId: string, jewelryId: string,
 
   const data = parsed.data;
   const lk = piece.market === "lk";
+  // Same "empty selection actually clears it" reasoning as updateGemstone's
+  // certLabId — a blank override here has to fall back to the piece's own
+  // price, not silently keep a stale one. STAFF can rename a variant and
+  // change its stock, never its prices.
+  const prices = isStaffUser(user) ? {} : { retailPrice: lk ? null : (data.retailPrice ?? null), lkrRetailPrice: lk ? (data.lkrRetailPrice ?? null) : null, costPrice: data.costPrice ?? null };
   await prisma.jewelryVariant.update({
     where: { id: variantId },
     data: {
       label: data.label,
-      // STAFF can rename a variant and change its stock, never its prices
-      // (undefined leaves the saved value alone).
-      ...(isStaffUser(user)
-        ? {}
-        : {
-            // Same "empty selection actually clears it" reasoning as
-            // updateGemstone's certLabId — a blank override here has to fall
-            // back to the piece's own price, not silently keep a stale one.
-            retailPrice: lk ? null : (data.retailPrice ?? null),
-            lkrRetailPrice: lk ? (data.lkrRetailPrice ?? null) : null,
-            costPrice: data.costPrice ?? null,
-          }),
+      ...prices,
       stockStatus: data.stockStatus,
     },
   });
+  await recordPriceChanges(user, { jewelryId: piece.id }, { name: piece.name, market: piece.market, variant: data.label }, variant, prices);
   await recomputeJewelryAvailability(prisma, [jewelryId]);
 
   revalidatePath(`/admin/jewelry/${jewelryId}`);

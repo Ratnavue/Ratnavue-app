@@ -4,29 +4,24 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/rbac";
-import { createTradeSale, goodsFields, lotInUse, manualCustomerData } from "@/lib/trade";
+import { logActivity } from "@/lib/activity";
+import { SHIPMENT_STAGE_KEYS, dealCurrency } from "@/lib/payments-shared";
+import { moveToBin } from "@/lib/recycle-bin";
+import { createTradeSale, firstPaymentData, goodsFields, lotInUse, manualCustomerData } from "@/lib/trade";
+import { returnedTotals } from "@/lib/trade-payments";
+import { checkDocumentUpload } from "@/lib/business-documents";
+import { blankToNull, day, invalid, money, optionalDay, optionalEmail, optionalId, optionalText, paymentMethod, supplierSchema, uploadedFile } from "@/lib/validation/trade";
 import { StockError, replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
 import { formatQuantity, parseSources, type StockSource } from "@/lib/stock-shared";
-import { FOREIGN_CURRENCIES, costLinesTotal, resolveMoney } from "@/lib/trade-shared";
+import { FOREIGN_CURRENCIES, costLinesTotal, ledgerMoney, lotCode, resolveMoney, saleCode } from "@/lib/trade-shared";
 import { findMatchingAccount } from "@/lib/manual-customers";
 import type { ActionResult } from "./auth";
 
 // The private ledger (/admin/ledger, /admin/lots, manual customers). ADMIN
 // only throughout — it's the business's own books.
 
-const MAX_MONEY = 1_000_000_000;
-const money = (what: string) => z.coerce.number({ error: `Check the ${what}.` }).min(0, `Check the ${what}.`).max(MAX_MONEY, `Check the ${what}.`);
-// A blank optional number means "not given", where z.coerce would read it as 0.
-const blankToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 const pieces = z.preprocess(blankToNull, z.coerce.number().int("Pieces must be a whole number.").min(1, "Pieces must be at least 1.").max(1_000_000).nullable());
 const estimate = z.preprocess(blankToNull, money("estimated value").nullable());
-const optionalText = (max: number) => z.string().trim().max(max, "That text is too long.").nullish().transform((v) => v || null);
-const optionalId = z.string().nullish().transform((v) => v || null);
-const day = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.")
-  .transform((v) => new Date(`${v}T00:00:00Z`))
-  .refine((d) => !Number.isNaN(d.getTime()), "Pick a date.");
 const currency = z.enum(["LKR", "USD"]);
 const paidCurrency = z.enum(["LKR", ...FOREIGN_CURRENCIES]);
 const exchangeRate = z.preprocess(blankToNull, z.coerce.number({ error: "Check the exchange rate." }).positive("Check the exchange rate.").max(100_000, "Check the exchange rate.").nullable());
@@ -51,10 +46,16 @@ const stockItemSchema = z
 
 const customerSchema = z.object({
   name: z.string().trim().min(1, "Enter the customer's name.").max(200),
-  email: z.union([z.literal(""), z.string().trim().email("Check the email address.").max(200)]).nullish().transform((v) => v || null),
+  email: optionalEmail,
   phone: optionalText(50),
   note: optionalText(2000),
 });
+
+// Left out: paid in full.
+const firstPayment = z
+  .object({ payInParts: z.boolean(), paidNow: money("amount paid now"), method: paymentMethod, dueOn: optionalDay })
+  .default({ payInParts: false, paidNow: 0, method: "cash", dueOn: null });
+const PAID_TOO_MUCH: { ok: false; error: string } = { ok: false, error: "The amount paid now is more than the price." };
 
 const saleFields = {
   kind: z.enum(["DIRECT", "COMMISSION"]),
@@ -75,6 +76,7 @@ const newSaleSchema = z.object({
   newCustomer: customerSchema.nullish().transform((v) => v ?? null),
   stones: z.array(z.object({ name: z.string().trim().min(1, "Describe the stones received.").max(200), unit, quantity: z.preprocess(blankToNull, stockQuantity.nullable()), amount: money("stones' value"), estimatedValue: estimate, note: optionalText(5000) }).refine(wholePieces, WHOLE_PIECES)).max(20),
   expenses: z.array(z.object({ category, amount: money("expense amounts"), note: optionalText(500) })).max(50),
+  payment: firstPayment,
 }).refine(hasRate, RATE_NEEDED);
 
 const lotSchema = z.object({
@@ -85,18 +87,22 @@ const lotSchema = z.object({
   exchangeRate,
   estimatedValue: estimate,
   acquiredAt: day,
+  supplierId: optionalId,
+  shipmentStage: z.preprocess(blankToNull, z.enum(SHIPMENT_STAGE_KEYS).nullable()),
+  trackingNo: optionalText(100),
+  expectedOn: optionalDay,
 });
 
-const expenseSchema = z.object({ category, amount: money("amount").refine((v) => v > 0, "Enter the amount."), currency, spentAt: day, note: optionalText(500), saleId: optionalId, lotId: optionalId });
+const expenseSchema = z.object({ category, amount: money("amount").refine((v) => v > 0, "Enter the amount."), currency, spentAt: day, note: optionalText(500), saleId: optionalId, lotId: optionalId, taxPeriod: optionalText(100), file: uploadedFile });
 
 type Failure = { ok: false; error: string };
-const invalid = (error: z.ZodError): Failure => ({ ok: false, error: error.issues[0]?.message ?? "Check the form." });
 
 function refresh() {
   revalidatePath("/admin/ledger", "layout");
   revalidatePath("/admin/lots", "layout");
   revalidatePath("/admin/customers", "layout");
-  revalidatePath("/admin/expense-types");
+  for (const path of ["/admin", "/admin/expense-types", "/admin/owed", "/admin/taxes", "/admin/stock-report"]) revalidatePath(path);
+  revalidatePath("/admin/suppliers", "layout");
   revalidatePath("/admin/gems", "layout");
   revalidatePath("/admin/jewelry", "layout");
 }
@@ -121,36 +127,44 @@ async function takingStock<T>(save: () => Promise<T>): Promise<{ ok: true; value
 // ---------- Sales ----------
 
 export async function createTradeSaleAction(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = newSaleSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const missing = await checkReferences(parsed.data);
   if (missing) return missing;
   if (parsed.data.amount === 0 && parsed.data.stones.length === 0) return { ok: false, error: "Enter the money or the stones you received." };
+  if (!firstPaymentData(parsed.data.payment, resolveMoney(parsed.data), parsed.data.soldAt)) return PAID_TOO_MUCH;
   const saved = await takingStock(() => createTradeSale(parsed.data));
   if (!saved.ok) return saved;
+  await logActivity(user, `Recorded a sale: ${parsed.data.description}`, `/admin/ledger/${saved.value}`);
   refresh();
   return { ok: true, redirectTo: `/admin/ledger/${saved.value}` };
 }
 
 export async function updateTradeSaleAction(id: string, input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = z.object(saleFields).refine(hasRate, RATE_NEEDED).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const sale = await prisma.tradeSale.findUnique({ where: { id }, select: { receivedLots: { select: { stockItems: { select: { id: true } } } } } });
+  const sale = await prisma.tradeSale.findUnique({ where: { id }, select: { currency: true, foreignCurrency: true, returns: { select: { amount: true, cost: true } }, _count: { select: { payments: true } }, receivedLots: { select: { stockItems: { select: { id: true } } } } } });
   if (!sale) return { ok: false, error: "Sale not found." };
   const missing = await checkReferences(parsed.data, id);
   if (missing) return missing;
   const received = sale.receivedLots.flatMap((l) => l.stockItems.map((i) => i.id));
   if (parsed.data.sources.some((s) => received.includes(s.itemId))) return { ok: false, error: "Those stones were received on this sale, so they can't also be what was sold." };
   const { sources, ...data } = parsed.data;
+  const deal = resolveMoney(data);
+  if ((sale._count.payments > 0 || sale.returns.length > 0) && dealCurrency(deal) !== dealCurrency(sale)) return { ok: false, error: "Payments or returns are recorded in the sale's currency, so it can't change. Remove those first." };
+  const goods = goodsFields(parsed.data);
+  const returned = returnedTotals(deal, sale.returns);
+  if (returned.returnedAmount > deal.amount + 0.005 || returned.returnedCost > goods.costAmount + 0.005) return { ok: false, error: "Returns on this sale come to more than that. Remove the return first." };
   const saved = await takingStock(() =>
     prisma.$transaction(async (tx) => {
-      await tx.tradeSale.update({ where: { id }, data: { ...data, ...resolveMoney(data), ...goodsFields(parsed.data) } });
+      await tx.tradeSale.update({ where: { id }, data: { ...data, ...deal, ...goods, ...returned } });
       await replaceStockUses(tx, { saleId: id }, data.kind === "DIRECT" ? sources : []);
     }),
   );
   if (!saved.ok) return saved;
+  await logActivity(user, `Edited a sale: ${data.description}`, `/admin/ledger/${id}`);
   refresh();
   return { ok: true };
 }
@@ -168,19 +182,18 @@ export async function setOrderExchangeRateAction(orderId: string, rate: unknown)
   return { ok: true };
 }
 
-/** Deletes a sale with its expenses and the stones received on it — unless
- * those stones have since been listed, sold or spent on. */
+/** Deletes a sale with its payments, expenses and the stones received on it —
+ * unless those stones have since been listed, sold or spent on. */
 export async function deleteTradeSaleAction(id: string): Promise<ActionResult> {
-  await requireAdmin();
-  const sale = await prisma.tradeSale.findUnique({ where: { id }, select: { receivedLots: { select: { id: true, name: true } } } });
+  const user = await requireAdmin();
+  const sale = await prisma.tradeSale.findUnique({ where: { id }, select: { number: true, description: true, receivedLots: { select: { id: true, name: true } } } });
   if (!sale) return { ok: false, error: "Sale not found." };
   for (const lot of sale.receivedLots) {
-    if (await lotInUse(lot.id)) return { ok: false, error: `"${lot.name}", received on this sale, already has listings, sales or expenses. Remove those first.` };
+    if (await lotInUse(lot.id)) return { ok: false, error: `"${lot.name}", received on this sale, already has listings, sales or expenses, or is out with someone. Remove those first.` };
   }
-  await prisma.$transaction([
-    prisma.stockLot.deleteMany({ where: { receivedFromSaleId: id } }),
-    prisma.tradeSale.delete({ where: { id } }),
-  ]);
+  const label = `${saleCode(sale.number)} · ${sale.description}`;
+  await moveToBin(user, "sale", id, label);
+  await logActivity(user, `Deleted sale ${label}`, "/admin/recycle-bin");
   refresh();
   return { ok: true, redirectTo: "/admin/ledger" };
 }
@@ -190,44 +203,63 @@ export async function deleteTradeSaleAction(id: string): Promise<ActionResult> {
 const COSTS_TOO_HIGH: Failure = { ok: false, error: "The costs given to the items add up to more than the lot's amount." };
 const costsFit = (items: readonly { cost: number | null }[], amount: number) => items.reduce((n, i) => n + (i.cost ?? 0), 0) <= amount + 0.005;
 
+const NO_SUPPLIER: Failure = { ok: false, error: "That supplier no longer exists." };
+const supplierExists = async (id: string | null) => !id || !!(await prisma.supplier.findUnique({ where: { id }, select: { id: true } }));
+
 /** A lot that was bought, or (with saleId) stones received on a sale. */
 export async function createLotAction(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
-  const parsed = lotSchema.extend({ saleId: optionalId, items: z.array(stockItemSchema).max(100).default([]) }).refine(hasRate, RATE_NEEDED).safeParse(input);
+  const user = await requireAdmin();
+  const parsed = lotSchema.extend({ saleId: optionalId, payment: firstPayment, newSupplier: supplierSchema.nullish().transform((v) => v ?? null), items: z.array(stockItemSchema).max(100).default([]) }).refine(hasRate, RATE_NEEDED).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { saleId, items, ...fields } = parsed.data;
+  const { saleId, items, payment, newSupplier, ...fields } = parsed.data;
   const data = { ...fields, ...resolveMoney(fields) };
   if (!costsFit(items, data.amount)) return COSTS_TOO_HIGH;
   if (saleId && !(await prisma.tradeSale.findUnique({ where: { id: saleId }, select: { id: true } }))) return { ok: false, error: "Sale not found." };
-  const lot = await prisma.stockLot.create({ data: { ...data, receivedFromSaleId: saleId, stockItems: { create: items } } });
+  if (!(await supplierExists(fields.supplierId))) return NO_SUPPLIER;
+  // Stones received on a sale weren't bought, so there's nothing to pay.
+  const paid = firstPaymentData(saleId ? { ...payment, payInParts: false } : payment, data, data.acquiredAt);
+  if (!paid) return PAID_TOO_MUCH;
+  const lot = await prisma.$transaction(async (tx) => {
+    const supplierId = newSupplier ? (await tx.supplier.create({ data: newSupplier })).id : fields.supplierId;
+    return tx.stockLot.create({ data: { ...data, ...paid, supplierId, receivedFromSaleId: saleId, stockItems: { create: items } } });
+  });
+  await logActivity(user, `Added a lot: ${data.name}`, `/admin/lots/${lot.id}`);
   refresh();
   return { ok: true, redirectTo: saleId ? undefined : `/admin/lots/${lot.id}` };
 }
 
 export async function updateLotAction(id: string, input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = lotSchema.refine(hasRate, RATE_NEEDED).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const data = { ...parsed.data, ...resolveMoney(parsed.data) };
-  const items = await prisma.stockItem.findMany({ where: { lotId: id }, select: { cost: true } });
-  if (!costsFit(items, data.amount)) return COSTS_TOO_HIGH;
+  const lot = await prisma.stockLot.findUnique({ where: { id }, select: { currency: true, foreignCurrency: true, stockItems: { select: { cost: true } }, _count: { select: { payments: true } } } });
+  if (!lot) return { ok: false, error: "That lot no longer exists." };
+  if (!costsFit(lot.stockItems, data.amount)) return COSTS_TOO_HIGH;
+  if (lot._count.payments > 0 && dealCurrency(data) !== dealCurrency(lot)) return { ok: false, error: "Payments are recorded in the lot's currency, so it can't change. Remove those first." };
+  if (!(await supplierExists(data.supplierId))) return NO_SUPPLIER;
   await prisma.stockLot.update({ where: { id }, data });
   await syncListingCosts({ lotId: id });
+  await logActivity(user, `Edited lot ${data.name}`, `/admin/lots/${id}`);
   refresh();
   return { ok: true };
 }
 
 export async function deleteLotAction(id: string): Promise<ActionResult> {
-  await requireAdmin();
-  if (await lotInUse(id)) return { ok: false, error: "This lot has listings, sales or expenses. Remove those first." };
-  await prisma.stockLot.delete({ where: { id } });
+  const user = await requireAdmin();
+  const lot = await prisma.stockLot.findUnique({ where: { id }, select: { number: true, name: true } });
+  if (!lot) return { ok: false, error: "That lot no longer exists." };
+  if (await lotInUse(id)) return { ok: false, error: "This lot has listings, sales or expenses, or stones out with someone. Remove those first." };
+  const label = `${lotCode(lot.number)} · ${lot.name}`;
+  await moveToBin(user, "lot", id, label);
+  await logActivity(user, `Deleted lot ${label}`, "/admin/recycle-bin");
   refresh();
   return { ok: true, redirectTo: "/admin/lots" };
 }
 
 /** Adds one kind of stone to a lot, or (itemId) changes one. */
 export async function saveStockItemAction(lotId: string, itemId: string | null, input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = stockItemSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const lot = await prisma.stockLot.findUnique({ where: { id: lotId }, select: { amount: true, stockItems: { select: { id: true, unit: true, cost: true, uses: { select: { quantity: true } } } } } });
@@ -240,17 +272,21 @@ export async function saveStockItemAction(lotId: string, itemId: string | null, 
   if (item) await prisma.stockItem.update({ where: { id: item.id }, data: parsed.data });
   else await prisma.stockItem.create({ data: { ...parsed.data, lotId } });
   await syncListingCosts({ lotId });
+  await logActivity(user, `${item ? "Changed" : "Added"} stones in a lot: ${parsed.data.name}, ${formatQuantity(parsed.data.quantity, parsed.data.unit)}`, `/admin/lots/${lotId}`);
   refresh();
   return { ok: true };
 }
 
 export async function deleteStockItemAction(id: string): Promise<ActionResult> {
-  await requireAdmin();
-  const item = await prisma.stockItem.findUnique({ where: { id }, select: { lotId: true, _count: { select: { uses: true } } } });
+  const user = await requireAdmin();
+  const item = await prisma.stockItem.findUnique({ where: { id }, select: { lotId: true, name: true, unit: true, quantity: true, _count: { select: { uses: true, outs: { where: { backOn: null } } } } } });
   if (!item) return { ok: false, error: "That item no longer exists." };
   if (item._count.uses > 0) return { ok: false, error: "Some of these are already in use. Take them out of the listings or sales first." };
-  await prisma.stockItem.delete({ where: { id } });
+  if (item._count.outs > 0) return { ok: false, error: "Some of these are out with someone. Mark them as back first." };
+  const label = `${item.name}, ${formatQuantity(item.quantity, item.unit)}`;
+  await moveToBin(user, "stones", id, label);
   await syncListingCosts({ lotId: item.lotId });
+  await logActivity(user, `Deleted stones from a lot: ${label}`, "/admin/recycle-bin");
   refresh();
   return { ok: true };
 }
@@ -314,10 +350,10 @@ export async function removeListingStonesAction(useId: string): Promise<ActionRe
 
 /** On a sale, on a lot, or (neither) a general one such as marketing. */
 export async function createExpenseAction(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = expenseSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const data = parsed.data;
+  const { file, ...data } = parsed.data;
   if (data.saleId && data.lotId) return { ok: false, error: "An expense belongs to a sale or a lot, not both." };
   if (data.saleId || data.lotId) {
     const owner = data.saleId
@@ -326,17 +362,26 @@ export async function createExpenseAction(input: unknown): Promise<ActionResult>
     if (!owner) return { ok: false, error: "That sale or lot no longer exists." };
     data.currency = owner.currency === "USD" ? "USD" : "LKR";
   }
-  await prisma.tradeExpense.create({ data });
+  if (file) {
+    const problem = await checkDocumentUpload(file.key).then(() => null, (e: Error) => e.message);
+    if (problem) return { ok: false, error: problem };
+  }
+  await prisma.tradeExpense.create({ data: { ...data, fileKey: file?.key ?? null, fileName: file?.name || null } });
   if (data.lotId) await syncListingCosts({ lotId: data.lotId });
+  await logActivity(user, `Added an expense: ${data.category}, ${ledgerMoney(data.amount, data.currency)}`, data.saleId ? `/admin/ledger/${data.saleId}` : data.lotId ? `/admin/lots/${data.lotId}` : data.taxPeriod ? "/admin/taxes" : "/admin/ledger");
   refresh();
   return { ok: true };
 }
 
 export async function deleteExpenseAction(id: string): Promise<ActionResult> {
-  await requireAdmin();
-  const expense = await prisma.tradeExpense.findUnique({ where: { id }, select: { lotId: true } });
-  await prisma.tradeExpense.deleteMany({ where: { id } });
-  if (expense?.lotId) await syncListingCosts({ lotId: expense.lotId });
+  const user = await requireAdmin();
+  const expense = await prisma.tradeExpense.findUnique({ where: { id }, select: { lotId: true, category: true, amount: true, currency: true } });
+  if (expense) {
+    const label = `${expense.category}, ${ledgerMoney(expense.amount, expense.currency)}`;
+    await moveToBin(user, "expense", id, label);
+    if (expense.lotId) await syncListingCosts({ lotId: expense.lotId });
+    await logActivity(user, `Deleted an expense: ${label}`, "/admin/recycle-bin");
+  }
   refresh();
   return { ok: true };
 }
@@ -379,16 +424,17 @@ export async function deleteExpenseTypeAction(id: string): Promise<ActionResult>
 // ---------- Manual customers ----------
 
 export async function createManualCustomerAction(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = customerSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const customer = await prisma.manualCustomer.create({ data: await manualCustomerData(parsed.data) });
+  await logActivity(user, `Added customer ${parsed.data.name}`, `/admin/customers/manual/${customer.id}`);
   refresh();
   return { ok: true, redirectTo: `/admin/customers/manual/${customer.id}` };
 }
 
 export async function updateManualCustomerAction(id: string, input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const user = await requireAdmin();
   const parsed = customerSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const existing = await prisma.manualCustomer.findUnique({ where: { id }, select: { userId: true, name: true, email: true } });
@@ -398,16 +444,18 @@ export async function updateManualCustomerAction(id: string, input: unknown): Pr
   const changed = existing.name !== parsed.data.name || existing.email !== parsed.data.email;
   const userId = !existing.userId && changed ? await findMatchingAccount(parsed.data) : null;
   await prisma.manualCustomer.update({ where: { id }, data: { ...parsed.data, ...(userId ? { userId, linkedAt: new Date() } : {}) } });
+  await logActivity(user, `Edited customer ${parsed.data.name}`, `/admin/customers/manual/${id}`);
   refresh();
   return { ok: true };
 }
 
 export async function deleteManualCustomerAction(id: string): Promise<ActionResult> {
-  await requireAdmin();
-  const customer = await prisma.manualCustomer.findUnique({ where: { id }, select: { _count: { select: { sales: true } } } });
+  const user = await requireAdmin();
+  const customer = await prisma.manualCustomer.findUnique({ where: { id }, select: { name: true, _count: { select: { sales: true } } } });
   if (!customer) return { ok: false, error: "Customer not found." };
   if (customer._count.sales > 0) return { ok: false, error: "This customer has sales recorded, so they can't be deleted." };
-  await prisma.manualCustomer.delete({ where: { id } });
+  await moveToBin(user, "customer", id, customer.name);
+  await logActivity(user, `Deleted customer ${customer.name}`, "/admin/recycle-bin");
   refresh();
   return { ok: true, redirectTo: "/admin/customers/manual" };
 }

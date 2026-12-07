@@ -499,6 +499,9 @@ model Gemstone {
   lotItem     LotItem?
   costLines   ItemCostLine[]
   stockUses   StockUse[]
+  itemNotes   ItemNote[]
+  stonesOut   StoneOut[]
+  priceChanges PriceChange[]
 
   quoteRequests        QuoteRequest[]
   jewelryGemstoneLink  JewelryGemstoneLink[]
@@ -622,6 +625,9 @@ model JewelryPiece {
   lotItem     LotItem?
   costLines   ItemCostLine[]
   stockUses   StockUse[]
+  itemNotes   ItemNote[]
+  stonesOut   StoneOut[]
+  priceChanges PriceChange[]
   gemstones   JewelryGemstoneLink[]
 
   // Opt-in — a piece with none behaves exactly as before (one buy button,
@@ -781,10 +787,25 @@ model StockLot {
   // part of its cost, earnings or profit.
   estimatedValue Float?
 
+  supplierId String?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
+  // Off: it was paid for in full when bought. On: `payments` say how much has
+  // been paid, the rest is owed to the supplier.
+  payInParts Boolean   @default(false)
+  dueOn      DateTime?
+
+  // For a parcel on its way: a key of SHIPMENT_STAGES (lib/payments-shared.ts).
+  shipmentStage String?
+  trackingNo    String?
+  expectedOn    DateTime?
+
   receivedFromSaleId String?
   receivedFromSale   TradeSale? @relation("StonesReceived", fields: [receivedFromSaleId], references: [id], onDelete: SetNull)
 
   stockItems StockItem[]
+  notes      ItemNote[]
+  payments   TradePayment[]
   items    LotItem[]
   sales    TradeSale[]    @relation("SoldFromLot")
   expenses TradeExpense[]
@@ -793,6 +814,7 @@ model StockLot {
   updatedAt DateTime @updatedAt
 
   @@index([receivedFromSaleId])
+  @@index([supplierId])
 }
 
 enum StockUnit {
@@ -817,6 +839,7 @@ model StockItem {
   estimatedValue Float?
 
   uses StockUse[]
+  outs StoneOut[]
 
   createdAt DateTime @default(now())
 
@@ -899,6 +922,17 @@ model TradeSale {
   // own cost). Always 0 for COMMISSION.
   costAmount Float  @default(0)
 
+  // Off: paid in full at the sale. On: `payments` say how much has come in,
+  // the rest is owed.
+  payInParts Boolean   @default(false)
+  dueOn      DateTime?
+  // Totals of `returns`, in the sale's own currency column, kept up to date
+  // with them so a sale's figures never need them loaded.
+  returnedAmount Float @default(0)
+  returnedCost   Float @default(0)
+  payments TradePayment[]
+  returns  TradeReturn[]
+
   // What was sold from stock: stockUses. (lotId is LEGACY, see StockLot.)
   stockUses StockUse[]
   lotId    String?
@@ -925,6 +959,11 @@ model TradeExpense {
   currency String   @default("LKR")
   spentAt  DateTime
   note     String?
+  // Set on a tax payment: what it was for ("2026/27, 1st quarter").
+  taxPeriod String?
+  // A photo or scan of the receipt (private bucket, see lib/business-documents.ts).
+  fileKey  String?
+  fileName String?
 
   saleId String?
   sale   TradeSale? @relation(fields: [saleId], references: [id], onDelete: Cascade)
@@ -936,6 +975,189 @@ model TradeExpense {
   @@index([saleId])
   @@index([lotId])
   @@index([spentAt])
+}
+
+// Whoever stock is bought from: a miner, dealer or broker.
+model Supplier {
+  id      String  @id @default(cuid())
+  name    String
+  role    String?
+  phone   String?
+  email   String?
+  address String?
+  note    String? @db.Text
+
+  lots StockLot[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Money towards a private sale or a lot, in the currency that deal was agreed
+// in (foreignCurrency, or rupees). Negative: money given back to the customer.
+model TradePayment {
+  id String @id @default(cuid())
+
+  // Exactly one of these two.
+  saleId String?
+  sale   TradeSale? @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  lotId  String?
+  lot    StockLot?  @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  // The return this money was given back for.
+  returnId String?
+  return   TradeReturn? @relation(fields: [returnId], references: [id], onDelete: Cascade)
+
+  amount    Float
+  paidOn    DateTime
+  // A key of PAYMENT_METHODS (lib/payments-shared.ts).
+  method    String
+  reference String?
+  note      String?
+  fileKey   String?
+  fileName  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([saleId])
+  @@index([lotId])
+  @@index([returnId])
+}
+
+// Goods brought back on a private sale. Its stones go back to their lots.
+model TradeReturn {
+  id     String    @id @default(cuid())
+  // Shown as "CN-0001", the credit note's number.
+  number Int       @unique @default(autoincrement())
+  saleId String
+  sale   TradeSale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  returnedOn DateTime
+  // Taken off the price, in the currency the sale was agreed in.
+  amount     Float
+  // How much of the sale's costAmount came back with the goods.
+  cost       Float    @default(0)
+  reason     String?
+  // [{ itemId, name, unit, quantity }]: what went back to stock.
+  stones     Json     @default("[]")
+
+  payments TradePayment[]
+
+  createdAt DateTime @default(now())
+
+  @@index([saleId])
+}
+
+// Stones that are mine but with someone else: a cutter, a lab, a broker on
+// approval. Doesn't take them out of stock.
+model StoneOut {
+  id String @id @default(cuid())
+
+  // Exactly one of these three; quantity is for stones from a lot.
+  itemId     String?
+  item       StockItem?    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  gemstoneId String?
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+  jewelryId  String?
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+  quantity   Float?
+
+  // A key of OUT_PURPOSES (lib/stones-out-shared.ts).
+  purpose  String
+  holder   String
+  phone    String?
+  sentOn   DateTime
+  dueOn    DateTime?
+  backOn   DateTime?
+  note     String?   @db.Text
+  backNote String?   @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([itemId])
+  @@index([gemstoneId])
+  @@index([jewelryId])
+  @@index([backOn])
+}
+
+// Admins' private notes on a listing or a lot.
+model ItemNote {
+  id         String        @id @default(cuid())
+  text       String        @db.Text
+  byName     String
+  gemstoneId String?
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+  jewelryId  String?
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+  lotId      String?
+  lot        StockLot?     @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+
+  @@index([gemstoneId])
+  @@index([jewelryId])
+  @@index([lotId])
+}
+
+// Every change of a listing's price or cost. Admin only.
+model PriceChange {
+  id         String        @id @default(cuid())
+  gemstoneId String?
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+  jewelryId  String?
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+  label      String
+  oldAmount  Float?
+  newAmount  Float?
+  currency   String
+  byName     String
+  createdAt  DateTime      @default(now())
+
+  @@index([gemstoneId])
+  @@index([jewelryId])
+}
+
+// The recycle bin: a copy of rows that were deleted, to put back as they were
+// (lib/recycle-bin.ts). Emptied after 30 days by the daily job.
+model DeletedRecord {
+  id        String   @id @default(cuid())
+  kind      String
+  label     String
+  // Rows by model: { tradeSale: [...], tradeExpense: [...] }
+  data      Json
+  // Their private files, deleted only when this is.
+  fileKeys  String[] @default([])
+  byName    String
+  deletedAt DateTime @default(now())
+
+  @@index([deletedAt])
+}
+
+// Who did what in the back office. Names are copied, so the record survives
+// the account and the thing it's about.
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  byName    String
+  summary   String
+  href      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// What's printed at the top of receipts, invoices and quotes. One row.
+model BusinessProfile {
+  id             String   @id @default("default")
+  name           String?
+  tagline        String?
+  address        String?
+  phone          String?
+  email          String?
+  website        String?
+  registrationNo String?
+  taxNo          String?
+  footer         String?  @db.Text
+  logoKey        String?
+  updatedAt      DateTime @updatedAt
 }
 
 // The admin's own list of cost/expense names ("Travel", "Marketing"...),

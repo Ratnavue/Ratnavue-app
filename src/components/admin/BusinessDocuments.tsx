@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { deleteBusinessDocument, requestDocumentUpload, saveBusinessDocument } from "@/actions/business-documents";
+import { deleteBusinessDocument, saveBusinessDocument } from "@/actions/business-documents";
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
-import { DOCUMENT_FILE_TYPES, DOCUMENT_KINDS, DOCUMENT_KIND_KEYS, MAX_DOCUMENT_BYTES } from "@/lib/business-documents-shared";
-import { putWithProgress } from "@/lib/client-image";
+import { DOCUMENT_FILE_TYPES, DOCUMENT_KINDS, DOCUMENT_KIND_KEYS } from "@/lib/business-documents-shared";
+import { uploadPrivateFile } from "@/lib/client-upload";
 import type { ActionResult } from "@/actions/auth";
 
 export interface DocumentInitial {
@@ -42,19 +42,9 @@ export function DocumentDialog({ initial }: { initial?: DocumentInitial }) {
   async function save(values: Record<string, string>): Promise<ActionResult> {
     let upload: { key: string; name: string } | null | undefined = removeFile ? null : undefined;
     if (file) {
-      if (!DOCUMENT_FILE_TYPES[file.type]) return { ok: false, error: "Use a PDF, JPEG, PNG or WEBP file." };
-      if (file.size > MAX_DOCUMENT_BYTES) return { ok: false, error: "Files can be at most 20MB." };
-      try {
-        setProgress("Uploading...");
-        const signed = await requestDocumentUpload({ contentType: file.type, size: file.size });
-        if (!signed.ok) return signed;
-        await putWithProgress(signed.uploadUrl, file, file.type, (f) => setProgress(`Uploading ${Math.round(f * 100)}%`));
-        upload = { key: signed.key, name: file.name };
-      } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : "The upload failed. Please try again." };
-      } finally {
-        setProgress(null);
-      }
+      const sent = await uploadPrivateFile(file, setProgress);
+      if (!sent.ok) return sent;
+      upload = sent.file;
     }
     return saveBusinessDocument(initial?.id ?? null, { ...values, kind, ...(upload === undefined ? {} : { file: upload }) });
   }
@@ -139,5 +129,5 @@ export function DocumentDialog({ initial }: { initial?: DocumentInitial }) {
 }
 
 export function DeleteDocument({ id, name }: { id: string; name: string }) {
-  return <DeleteButton action={() => deleteBusinessDocument(id)} message={`Delete "${name}" and its file? This can't be undone.`} />;
+  return <DeleteButton action={() => deleteBusinessDocument(id)} message={`Delete "${name}" and its file? You can restore them from the recycle bin for 30 days.`} />;
 }

@@ -12,7 +12,9 @@ import { Pagination } from "@/components/ui/Pagination";
 import { getStockBook } from "@/lib/stock";
 import { formatQuantities, type StockUnit } from "@/lib/stock-shared";
 import { getExpenseTypes, getLedgerEntries } from "@/lib/trade";
-import { asCurrency, expensesByType, ledgerDate, ledgerMoney, lotCode, monthlyTotals, parsePeriod, periodPresets, saleCode, sumEntries, todayInColombo, type LedgerEntry } from "@/lib/trade-shared";
+import { getUnpaidLots, getUnpaidSales, toMoney } from "@/lib/trade-payments";
+import { moneyByCurrency } from "@/lib/payments-shared";
+import { asCurrency, expenseRow, expensesByType, ledgerMoney, lotCode, monthlyTotals, parsePeriod, periodPresets, saleCode, sumEntries, todayInColombo, type LedgerEntry } from "@/lib/trade-shared";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
@@ -31,7 +33,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
   const href = (from: string, to: string, k: string | undefined) => `/admin/ledger?${new URLSearchParams({ from, to, ...(k ? { kind: k } : {}) })}`;
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
 
-  const [{ entries, uncosted, unrated }, sales, saleCount, stonesReceived, expenses, expenseCount, book, expenseTypes] = await Promise.all([
+  const [{ entries, uncosted, unrated }, sales, saleCount, stonesReceived, expenses, expenseCount, book, expenseTypes, unpaidSales, unpaidLots] = await Promise.all([
     getLedgerEntries(period.fromDate, period.toDate),
     prisma.tradeSale.findMany({ where: salesWhere, orderBy: [{ soldAt: "desc" }, { number: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: SALE_ROW }),
     prisma.tradeSale.count({ where: salesWhere }),
@@ -45,6 +47,8 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
     prisma.tradeExpense.count({ where: { spentAt: range } }),
     getStockBook(),
     getExpenseTypes(),
+    getUnpaidSales(),
+    getUnpaidLots(),
   ]);
 
   // Currencies are never added together: each gets its own section. Rupees
@@ -93,6 +97,12 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
           <Button type="submit" size="sm" variant="outline">Show</Button>
         </form>
       </div>
+
+      {(unpaidSales.length > 0 || unpaidLots.length > 0) && (
+        <p className="mt-5 text-sm text-charcoal/75">
+          Sales and lots count in full below, paid or not. Right now you&apos;re owed {moneyByCurrency(toMoney(unpaidSales.filter((r) => r.balance.owed > 0)))} and you owe {moneyByCurrency([...toMoney(unpaidLots.filter((r) => r.balance.owed > 0)), ...toMoney(unpaidSales.filter((r) => r.balance.owed < 0)).map((m) => ({ ...m, amount: -m.amount }))])}. <Link href="/admin/owed" className="text-gold-deep underline">See who</Link>
+        </p>
+      )}
 
       {currencies.map((currency) => (
         <CurrencySection
@@ -154,22 +164,15 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
         <Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(saleCount / PAGE_SIZE))} searchParams={sp} />
       </Panel>
 
-      <Panel className="mt-6" title="Add a general expense" hint="Marketing, rent and anything else that isn't for one sale or lot." action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link>}>
+      <div id="add-expense" className="scroll-mt-20" />
+      <Panel className="mt-6" title="Add a general expense" hint="Marketing, rent and anything else that isn't for one sale or lot. Tax has its own page." action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link>}>
         <ExpenseForm types={expenseTypes} today={today} />
       </Panel>
 
       <Panel className="mt-6" title="All expenses" hint={expenseCount > EXPENSES_SHOWN ? `The latest ${EXPENSES_SHOWN} of ${expenseCount} in this period.` : "In this period, including those on sales and lots."}>
         <ExpenseList
           empty="No expenses in this period."
-          expenses={expenses.map((e) => ({
-            id: e.id,
-            category: e.category,
-            amount: e.amount,
-            currency: e.currency,
-            date: ledgerDate(e.spentAt),
-            note: e.note,
-            owner: e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : "General",
-          }))}
+          expenses={expenses.map((e) => expenseRow(e, e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : e.taxPeriod ? "Tax" : "General"))}
         />
       </Panel>
     </div>

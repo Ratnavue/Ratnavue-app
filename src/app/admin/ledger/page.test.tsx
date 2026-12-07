@@ -17,7 +17,7 @@ async function open(searchParams: Record<string, string>) {
 describe("private sales filter", () => {
   beforeEach(() => {
     resetPrismaMock();
-    for (const model of [prismaMock.tradeSale, prismaMock.orderItem, prismaMock.stockLot, prismaMock.tradeExpense, prismaMock.expenseType, prismaMock.fxRate]) model.findMany.mockResolvedValue([]);
+    for (const model of [prismaMock.tradeSale, prismaMock.orderItem, prismaMock.stockLot, prismaMock.tradeExpense, prismaMock.tradeReturn, prismaMock.expenseType, prismaMock.fxRate]) model.findMany.mockResolvedValue([]);
     prismaMock.tradeSale.count.mockResolvedValue(0);
     prismaMock.tradeExpense.count.mockResolvedValue(0);
   });

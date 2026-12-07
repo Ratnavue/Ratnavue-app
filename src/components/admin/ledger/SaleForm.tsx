@@ -6,6 +6,7 @@ import { Input, Label, Select, Textarea, FieldError, FieldHint } from "@/compone
 import { Button } from "@/components/ui/Button";
 import { AddRow, ExpenseTypeInput, ExpenseTypeOptions, RemoveRow, UnitSelect, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { CurrencyFields, inRupees } from "@/components/admin/ledger/CurrencyFields";
+import { FirstPaymentFields, PAID_IN_FULL, firstPaymentInput } from "@/components/admin/ledger/Payments";
 import { StockSourceRows } from "@/components/admin/ledger/StockSourceRows";
 import type { SourceRow, StockOption } from "@/lib/stock-shared";
 import { ledgerMoney, saleResult } from "@/lib/trade-shared";
@@ -57,6 +58,7 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
   const [paid, setPaid] = useState({ currency: initial?.currency ?? "LKR", rate: String(initial?.exchangeRate ?? "") });
   const [amount, setAmount] = useState(String(initial?.amount ?? ""));
   const [cost, setCost] = useState(initial?.costAmount ? String(initial.costAmount) : "");
+  const [payment, setPayment] = useState(PAID_IN_FULL);
   const [sources, setSources] = useState(initialSources);
   const [customerId, setCustomerId] = useState(initial?.customerId ?? defaultCustomerId);
   const [stones, setStones] = useState<(typeof blankStone)[]>([]);
@@ -91,6 +93,7 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
             newCustomer: customerId === NEW_CUSTOMER ? { name: v.customerName, email: v.customerEmail, phone: v.customerPhone } : null,
             stones: stones.map((s) => ({ ...s, amount: s.amount || 0 })),
             expenses: expenses.map((x) => ({ ...x, amount: x.amount || 0 })),
+            payment: firstPaymentInput(payment),
           }),
     );
   }
@@ -143,10 +146,11 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
 
       <section className={`${card} grid gap-4 sm:grid-cols-2`}>
         <div>
-          <Label htmlFor="amount">{commission ? "Money I earned" : "Money received"}</Label>
+          <Label htmlFor="amount">{payment.payInParts ? "Price agreed" : commission ? "Money I earned" : "Money received"}</Label>
           <Input id="amount" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
         </div>
         <CurrencyFields id="sale" amount={amount} value={paid} onChange={setPaid} latestRates={latestRates} hint="Costs, stone values and expenses on this sale are in rupees." />
+        {!initial && <FirstPaymentFields id="sale" label="Payment" value={payment} onChange={setPayment} currency={paid.currency} />}
         {!commission && (
           <div className="sm:col-span-2">
             <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-charcoal/70">Sold from my lots (optional)</p>

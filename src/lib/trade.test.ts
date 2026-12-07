@@ -20,6 +20,7 @@ describe("getLedgerEntries", () => {
     prismaMock.tradeSale.findMany.mockResolvedValue([{ soldAt: day, kind: "COMMISSION", amount: 8000, costAmount: 0, currency: "LKR" }] as never);
     prismaMock.stockLot.findMany.mockResolvedValue([{ acquiredAt: day, amount: 2000, currency: "LKR" }] as never);
     prismaMock.tradeExpense.findMany.mockResolvedValue([{ spentAt: day, amount: 250, currency: "LKR", category: "Marketing" }] as never);
+    prismaMock.tradeReturn.findMany.mockResolvedValue([]);
 
     const { entries, uncosted } = await getLedgerEntries(day, day);
 
@@ -36,13 +37,21 @@ describe("getLedgerEntries", () => {
       { ...item, order: { ...usd, id: "o1", orderNumber: "ORD-1", exchangeRate: 300 } },
       { ...item, order: { ...usd, id: "o2", orderNumber: "ORD-2", exchangeRate: null } },
     ] as never);
-    for (const model of [prismaMock.tradeSale, prismaMock.stockLot, prismaMock.tradeExpense]) model.findMany.mockResolvedValue([]);
+    for (const model of [prismaMock.tradeSale, prismaMock.stockLot, prismaMock.tradeExpense, prismaMock.tradeReturn]) model.findMany.mockResolvedValue([]);
 
     const { entries, unrated } = await getLedgerEntries(day, day);
 
     expect(sumEntries(entries.filter((e) => e.currency === "LKR"))).toMatchObject({ store: 30000, goods: 12000 });
     expect(sumEntries(entries.filter((e) => e.currency === "USD"))).toMatchObject({ store: 100, goods: 40 });
     expect(unrated).toEqual([{ id: "o2", orderNumber: "ORD-2" }]);
+  });
+});
+
+describe("returns in the ledger", () => {
+  it("come off on the day they happened, at the sale's own rate", async () => {
+    for (const model of [prismaMock.orderItem, prismaMock.tradeSale, prismaMock.stockLot, prismaMock.tradeExpense]) model.findMany.mockResolvedValue([]);
+    prismaMock.tradeReturn.findMany.mockResolvedValue([{ returnedOn: day, amount: 100, cost: 5000, sale: { kind: "DIRECT", currency: "LKR", foreignCurrency: "USD", exchangeRate: 300 } }] as never);
+    expect(sumEntries((await getLedgerEntries(day, day)).entries)).toMatchObject({ direct: -30000, goods: -5000, net: -25000 });
   });
 });
 

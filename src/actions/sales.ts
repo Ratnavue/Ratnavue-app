@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/rbac";
+import { logActivity } from "@/lib/activity";
 import { deleteSale, updateSale, verifyOwnPassword, type SaleResult } from "@/lib/sales";
 
 // The Sales page's edit and delete. Admin only, and each asks for the
@@ -40,6 +41,7 @@ export async function updateSaleAction(orderId: string, password: string, input:
   if (!prices.success) return { ok: false, error: "Check the price on every item." };
 
   const result = await updateSale(orderId, { customer: customer.data, prices: prices.data }, admin.id);
+  if (result.ok) await logActivity(admin, "Edited a store sale", `/admin/sales/${orderId}`);
   revalidateSales(orderId);
   return result;
 }
@@ -48,7 +50,9 @@ export async function deleteSaleAction(orderId: string, password: string): Promi
   const admin = await requireAdmin();
   const check = await verifyOwnPassword(admin.id, password);
   if (!check.ok) return check;
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { orderNumber: true } });
   const result = await deleteSale(orderId);
+  if (result.ok) await logActivity(admin, `Deleted store sale ${order?.orderNumber ?? orderId}`);
   revalidateSales(orderId);
   return result;
 }
