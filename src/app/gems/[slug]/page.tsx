@@ -10,6 +10,7 @@ import { buildCertVerifyUrl } from "@/lib/utils";
 import { StorefrontStockBadge as StockBadge } from "@/components/catalog/StorefrontStockBadge";
 import { QuoteRequestPanel } from "@/components/quote/QuoteRequestPanel";
 import { MediaGallery } from "@/components/catalog/MediaGallery";
+import { LotBadge, LotPriceDetails } from "@/components/catalog/LotDetails";
 import { ProductPrice } from "@/components/catalog/ProductPrice";
 import { AddToCartButton } from "@/components/catalog/AddToCartButton";
 import { WishlistButton } from "@/components/catalog/WishlistButton";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: PageProps<"/gems/[slug]">): P
   if (!gem) return {};
   return pageMetadata({
     title: gem.name,
-    description: metaDescription(gem.description ?? `${gem.mineral.name}, ${gem.caratWeight}ct ${gem.cut.name} — Ceylon gemstone by Ratnavue.`),
+    description: metaDescription(gem.description ?? `${gem.mineral.name}, ${gem.caratWeight}ct ${gem.isLot ? "lot, " : ""}${gem.cut.name} — Ceylon gemstone by Ratnavue.`),
     image: gem.media.find((m) => m.type === "IMAGE")?.url,
   });
 }
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: PageProps<"/gems/[slug]">): P
 export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]">) {
   const { slug } = await params;
   const market = await getMarket();
-  const [gem, session, t] = await Promise.all([getGemstoneBySlug(slug, market), auth(), getTranslations("product")]);
+  const [gem, session, t, tLot] = await Promise.all([getGemstoneBySlug(slug, market), auth(), getTranslations("product"), getTranslations("catalog.lot")]);
 
   if (!gem || !gem.isPublished) notFound();
 
@@ -117,6 +118,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
         <Reveal delay={0.1} y={16}>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-xs uppercase tracking-widest text-gold-deep">{gem.mineral.name}</p>
+            {gem.isLot && <LotBadge />}
             <StockBadge status={gem.stockStatus} />
             {gem.origin.isCeylon && (
               <span className="rounded-full border border-border-subtle bg-raised px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-charcoal">
@@ -132,6 +134,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
           </div>
           <div className="mt-1"><RatingSummaryLine summary={reviewSummary} /></div>
           <ProductPrice price={gem.price} showPrice={gem.showPrice} retailPrice={gem.retailPrice} promotion={promotion} />
+          {gem.isLot && displayPrice != null && <LotPriceDetails gem={gem} charged={gem.retailPrice} promoted={!!promotion} />}
           {gem.description && <p className="mt-4 leading-relaxed text-charcoal/70">{gem.description}</p>}
 
           {/* Honest urgency, not a manufactured countdown: Gemstone rows
@@ -140,13 +143,14 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
               for good, not restocked. */}
           {gem.stockStatus === "AVAILABLE" && (
             <p className="mt-4 flex items-center gap-1.5 text-xs font-medium text-gold-deep">
-              <Sparkles size={13} /> {t("onlyOne")}
+              <Sparkles size={13} /> {gem.isLot ? tLot("soldTogether") : t("onlyOne")}
             </p>
           )}
 
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border-subtle py-6">
             <Spec label={t("spec.cut")} value={gem.cut.name} />
-            <Spec label={t("spec.caratWeight")} value={`${gem.caratWeight} ct`} />
+            <Spec label={gem.isLot ? tLot("totalWeight") : t("spec.caratWeight")} value={`${gem.caratWeight} ct`} />
+            {gem.isLot && gem.stoneCount && <Spec label={tLot("numberOfStones")} value={String(gem.stoneCount)} />}
             {dimensions && <Spec label={t("spec.dimensions")} value={`${dimensions} mm`} />}
             <Spec label={t("spec.colour")} value={gem.colorLabel ?? "—"} />
             <Spec label={t("spec.clarity")} value={gem.clarityGrade.name} hint={gem.clarityGrade.description} />
@@ -256,6 +260,9 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
                     cutSlug={related.cut.slug}
                     cutName={related.cut.name}
                     caratWeight={related.caratWeight}
+                    isLot={related.isLot}
+                    stoneCount={related.stoneCount}
+                    pricePerCarat={related.pricePerCarat}
                     colorHue={related.colorHue}
                     colorLightness={related.colorLightness}
                     claritySlug={related.clarityGrade.slug}

@@ -248,6 +248,16 @@
       "STAR": "Étoilée",
       "CATS_EYE": "Œil-de-chat",
       "BI_COLOR": "Bicolore"
+    },
+    "lot": {
+      "badge": "Lot",
+      "stones": "{count} pierres",
+      "perCarat": "{price} par carat",
+      "special": "Prix spécial pour le lot",
+      "wholeLot": "Prix pour le lot entier",
+      "soldTogether": "Ces pierres sont vendues ensemble, en un seul lot.",
+      "totalWeight": "Poids Total",
+      "numberOfStones": "Nombre de Pierres"
     }
   },
   "product": {

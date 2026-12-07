@@ -248,6 +248,16 @@
       "STAR": "Stern",
       "CATS_EYE": "Katzenauge",
       "BI_COLOR": "Zweifarbig"
+    },
+    "lot": {
+      "badge": "Partie",
+      "stones": "{count} Steine",
+      "perCarat": "{price} pro Karat",
+      "special": "Sonderpreis für die Partie",
+      "wholeLot": "Preis für die gesamte Partie",
+      "soldTogether": "Diese Steine werden zusammen als eine Partie verkauft.",
+      "totalWeight": "Gesamtgewicht",
+      "numberOfStones": "Anzahl der Steine"
     }
   },
   "product": {

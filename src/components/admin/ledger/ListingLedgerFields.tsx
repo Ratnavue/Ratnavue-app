@@ -18,7 +18,7 @@ export interface ListingLedger {
 export function LotField({ ledger }: { ledger: ListingLedger }) {
   return (
     <div>
-      <Label htmlFor="lotId">Lot (optional)</Label>
+      <Label htmlFor="lotId">Bought in lot (optional)</Label>
       <Select id="lotId" name="lotId" defaultValue={ledger.lotId}>
         <option value="">Not from a lot</option>
         {ledger.lots.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}

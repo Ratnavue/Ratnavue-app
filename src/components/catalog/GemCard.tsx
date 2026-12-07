@@ -5,6 +5,8 @@ import { GemVisualizer } from "@/components/gem-visualizer/GemVisualizer";
 import { StorefrontStockBadge as StockBadge } from "@/components/catalog/StorefrontStockBadge";
 import { CardPrice, PromotionBadge } from "@/components/catalog/CardPrice";
 import { WishlistButton } from "@/components/catalog/WishlistButton";
+import { LotBadge, LotSpecTags } from "@/components/catalog/LotDetails";
+import { drawnCarats, lotPriceBefore } from "@/lib/gem-lot";
 import { SpecialtyBadges } from "@/components/catalog/SpecialtyBadges";
 import { cn } from "@/lib/utils";
 import type { SpecialtyTag } from "@/lib/gem-constants";
@@ -22,6 +24,10 @@ interface GemCardProps {
   cutSlug: string;
   cutName: string;
   caratWeight: number;
+  /** A lot of stones sold together — see lib/gem-lot.ts. */
+  isLot?: boolean;
+  stoneCount?: number | null;
+  pricePerCarat?: number | null;
   colorHue: number;
   colorLightness: number;
   claritySlug: string;
@@ -84,7 +90,7 @@ function Thumbnail({
             hue={props.colorHue}
             darkness={props.colorLightness}
             claritySlug={props.claritySlug}
-            caratWeight={props.caratWeight}
+            caratWeight={drawnCarats(props)}
             seedKey={props.slug}
             className="h-full w-full transition-transform duration-300 group-hover:scale-105"
           />
@@ -99,6 +105,7 @@ function SpecTags({ props }: { props: GemCardProps }) {
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-charcoal/60">
       <span>{props.caratWeight} ct</span>
+      {props.isLot && <LotSpecTags gem={props} />}
       <span>{props.clarityName}</span>
       <span>{props.treatmentName}</span>
     </div>
@@ -130,6 +137,7 @@ function GemCardList(props: GemCardProps) {
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           {props.promoPrice != null && <PromotionBadge />}
+          {props.isLot && <LotBadge />}
           {props.isCeylon && (
             <span className="rounded-full bg-night/85 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-cream">
               Ceylon
@@ -163,6 +171,7 @@ function GemCardList(props: GemCardProps) {
           showPrice={props.showPrice}
           retailPrice={props.retailPrice}
           promoPrice={props.promoPrice}
+          priceBefore={lotPriceBefore(props, props.retailPrice)}
           priceClassName="justify-end text-right text-base sm:text-lg"
           quoteClassName="whitespace-nowrap text-right text-xs sm:text-sm"
         />
@@ -190,6 +199,7 @@ function GemCardGrid(props: GemCardProps) {
             two pills next to each other without crowding the photo. */}
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5 sm:left-3 sm:top-3">
           {props.promoPrice != null && <PromotionBadge />}
+          {props.isLot && <LotBadge />}
           {props.isCeylon && (
             <span className="rounded-full bg-night/85 px-2 py-0.5 text-[10px] font-medium tracking-wide text-cream sm:px-2.5 sm:text-[11px]">
               Ceylon
@@ -227,6 +237,7 @@ function GemCardGrid(props: GemCardProps) {
           showPrice={props.showPrice}
           retailPrice={props.retailPrice}
           promoPrice={props.promoPrice}
+          priceBefore={lotPriceBefore(props, props.retailPrice)}
           priceClassName="mt-auto pt-2 text-base"
           quoteClassName="mt-auto pt-3 text-xs"
         />

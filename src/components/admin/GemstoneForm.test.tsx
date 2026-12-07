@@ -82,3 +82,20 @@ describe("GemstoneForm — creating a gemstone", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("listing a lot of stones", () => {
+  it("swaps the retail price for per-carat pricing and shows the full-quantity total", () => {
+    const { container } = renderForm();
+    fireEvent.click(screen.getByLabelText(/Lot of stones/));
+    fireEvent.change(screen.getByLabelText("Total Weight (ct)"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Price per carat (USD)"), { target: { value: "50" } });
+    expect(screen.getByText("$500")).toBeInTheDocument();
+    expect(container.querySelector("[name=retailPrice]")).toBeNull();
+    const data = new FormData(container.querySelector("form")!);
+    expect([data.get("isLot"), data.get("lotPricing"), data.get("pricePerCarat")]).toEqual(["true", "CARAT", "50"]);
+
+    fireEvent.click(screen.getByLabelText("Price for the lot"));
+    expect(container.querySelector("[name=retailPrice]")).not.toBeNull();
+    expect(container.querySelector("[name=pricePerCarat]")).toBeNull();
+  });
+});

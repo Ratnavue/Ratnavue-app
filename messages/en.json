@@ -248,6 +248,16 @@
       "STAR": "Star",
       "CATS_EYE": "Cat's eye",
       "BI_COLOR": "Bi-colour"
+    },
+    "lot": {
+      "badge": "Lot",
+      "stones": "{count} stones",
+      "perCarat": "{price} per carat",
+      "special": "Special lot price",
+      "wholeLot": "Price for the whole lot",
+      "soldTogether": "These stones are sold together, as one lot.",
+      "totalWeight": "Total Weight",
+      "numberOfStones": "Number of Stones"
     }
   },
   "product": {

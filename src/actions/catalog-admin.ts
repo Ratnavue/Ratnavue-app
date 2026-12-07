@@ -9,6 +9,7 @@ import { gemstoneSchema, jewelrySchema, jewelryVariantSchema } from "@/lib/valid
 import { recomputeJewelryAvailability } from "@/lib/orders";
 import { parseDraftMedia, attachDraftMedia } from "@/lib/media-gallery";
 import { isLiveStatus, LISTING_STATUSES, type ListingStatus } from "@/lib/item-number";
+import { lotPriceBefore } from "@/lib/gem-lot";
 import { parseCostLines, costLinesTotal } from "@/lib/trade-shared";
 import { replaceCostLines, setListingLot, type ListingRef } from "@/lib/trade";
 import type { ActionResult } from "./auth";
@@ -95,6 +96,18 @@ function readLedgerFields(user: CatalogUser, formData: FormData, input: Record<s
   };
 }
 
+// How an existing gem is sold is part of its price, so STAFF can't change it
+// — nor the weight of a lot priced per carat, which sets the total.
+function lockedLotFields(existing: { market: string; isLot: boolean; pricePerCarat: number | null; caratWeight: number; retailPrice: number | null; lkrRetailPrice: number | null }): Record<string, string> {
+  const out: Record<string, string> = { isLot: String(existing.isLot), lotPricing: "LOT", pricePerCarat: "", lotSpecialPrice: "" };
+  if (existing.isLot && existing.pricePerCarat) {
+    const charged = existing.market === "lk" ? existing.lkrRetailPrice : existing.retailPrice;
+    Object.assign(out, { lotPricing: "CARAT", pricePerCarat: String(existing.pricePerCarat), caratWeight: String(existing.caratWeight) });
+    if (lotPriceBefore(existing, charged) !== null) out.lotSpecialPrice = String(charged);
+  }
+  return out;
+}
+
 export async function createGemstone(formData: FormData): Promise<ActionResult> {
   const user = await requireStaffArea("catalog");
   const staff = isStaffUser(user);
@@ -123,6 +136,9 @@ export async function createGemstone(formData: FormData): Promise<ActionResult> 
       variety: data.variety || undefined,
       cutId: data.cutId,
       caratWeight: data.caratWeight,
+      isLot: data.isLot,
+      stoneCount: data.stoneCount,
+      pricePerCarat: data.pricePerCarat,
       lengthMm: data.lengthMm,
       widthMm: data.widthMm,
       depthMm: data.depthMm,
@@ -172,14 +188,14 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
 
   const existing = await prisma.gemstone.findUnique({
     where: { id },
-    select: { market: true, price: true, showPrice: true, retailPrice: true, costPrice: true, lkrRetailPrice: true, lkrPrice: true, isFeatured: true },
+    select: { market: true, price: true, showPrice: true, retailPrice: true, costPrice: true, lkrRetailPrice: true, lkrPrice: true, isFeatured: true, isLot: true, pricePerCarat: true, caratWeight: true },
   });
   if (!existing) return { ok: false, error: "Gemstone not found." };
   await requireMarketAccess(user, existing.market);
   const input = gemFormToObject(formData);
   if (isStaffUser(user)) {
     for (const key of LOCKED_KEYS) delete input[key];
-    Object.assign(input, lockedFormFields(existing));
+    Object.assign(input, lockedFormFields(existing), lockedLotFields(existing));
   }
   const ledger = readLedgerFields(user, formData, input);
   if (!ledger.ok) return ledger;
@@ -199,6 +215,9 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
       variety: data.variety || undefined,
       cutId: data.cutId,
       caratWeight: data.caratWeight,
+      isLot: data.isLot,
+      stoneCount: data.stoneCount ?? null,
+      pricePerCarat: data.pricePerCarat ?? null,
       // Same undefined-vs-null reasoning as the price fields below — a
       // blanked dimension has to actually clear the saved value.
       lengthMm: data.lengthMm ?? null,

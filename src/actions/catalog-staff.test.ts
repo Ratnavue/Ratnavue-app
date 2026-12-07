@@ -267,3 +267,13 @@ describe("ADMIN is unchanged", () => {
     expect(data.isFeatured).toBe(false);
   });
 });
+
+describe("STAFF editing a lot of stones", () => {
+  it("can't change its price, directly or through the weight", async () => {
+    staff("lk");
+    prismaMock.gemstone.findUnique.mockResolvedValue({ ...existingGem, market: "lk", price: null, retailPrice: null, lkrRetailPrice: 28000, isLot: true, pricePerCarat: 5000, caratWeight: 6.2 } as never);
+    const result = await updateGemstone("gem-1", formData({ ...gemFields, caratWeight: "1", isLot: "false", pricePerCarat: "1", lotSpecialPrice: "2", stoneCount: "6" }));
+    expect(result.ok).toBe(true);
+    expect(prismaMock.gemstone.update.mock.calls[0][0].data).toMatchObject({ isLot: true, pricePerCarat: 5000, caratWeight: 6.2, lkrRetailPrice: 28000, stoneCount: 6 });
+  });
+});

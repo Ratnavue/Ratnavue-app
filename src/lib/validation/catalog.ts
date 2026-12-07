@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PIECE_TYPES } from "@/lib/gem-constants";
 import { LISTING_STATUSES } from "@/lib/item-number";
+import { lotRegularPrice } from "@/lib/gem-lot";
 
 // Coerces the "true"/"false" STRING an HTML checkbox form submits (via
 // the hidden-false + checkbox-true pattern every boolean toggle on these
@@ -56,13 +57,52 @@ function requireExclusiveShippingOverride(data: { shippingWeightTierId?: string;
   }
 }
 
+interface LotFields {
+  market: "intl" | "lk";
+  caratWeight: number;
+  isLot: boolean;
+  lotPricing: "CARAT" | "LOT";
+  stoneCount?: number;
+  pricePerCarat?: number;
+  lotSpecialPrice?: number;
+}
+
+function checkLot(data: LotFields, ctx: z.RefinementCtx) {
+  const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+  if (!data.isLot) {
+    if (data.caratWeight > 500) issue("caratWeight", "A single stone can't be over 500 ct.");
+    return;
+  }
+  if (data.lotPricing !== "CARAT") return;
+  const regular = lotRegularPrice(data);
+  if (!regular) issue("pricePerCarat", "Enter the price per carat.");
+  else if (data.lotSpecialPrice !== undefined && (data.lotSpecialPrice < 1 || data.lotSpecialPrice >= regular)) {
+    issue("lotSpecialPrice", `The special lot price has to be lower than the full price (${regular.toLocaleString("en-US")}).`);
+  }
+}
+
+// Turns the lot fields into what's saved: a lot priced per carat gets its
+// total as the store's retail price, and a single stone keeps no lot data.
+function applyLot<T extends LotFields & { retailPrice?: number; lkrRetailPrice?: number }>({ lotPricing, lotSpecialPrice, ...data }: T) {
+  if (!data.isLot) return { ...data, stoneCount: undefined, pricePerCarat: undefined };
+  if (lotPricing !== "CARAT") return { ...data, pricePerCarat: undefined };
+  const total = lotSpecialPrice ?? lotRegularPrice(data) ?? undefined;
+  return data.market === "lk" ? { ...data, lkrRetailPrice: total } : { ...data, retailPrice: total };
+}
+
 export const gemstoneSchema = z.object({
   name: z.string().min(2).max(150),
   description: z.string().max(4000).optional().or(z.literal("")),
   mineralId: z.string().min(1, "Select a mineral"),
   variety: z.string().max(100).optional().or(z.literal("")),
   cutId: z.string().min(1, "Select a cut"),
-  caratWeight: z.coerce.number().min(0.01).max(500),
+  // One stone's weight, or a lot's total (checkLot limits a single stone).
+  caratWeight: z.coerce.number().min(0.01).max(100_000),
+  isLot: formBoolean(false),
+  stoneCount: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().int("The number of stones must be a whole number.").min(2, "A lot has at least 2 stones.").max(1_000_000).optional()),
+  lotPricing: z.enum(["CARAT", "LOT"]).default("LOT"),
+  pricePerCarat: optionalMoney,
+  lotSpecialPrice: optionalMoney,
   lengthMm: optionalMeasurement(200),
   widthMm: optionalMeasurement(200),
   depthMm: optionalMeasurement(200),
@@ -98,7 +138,7 @@ export const gemstoneSchema = z.object({
     .optional()
     .transform((v) => [...new Set((v ?? "").split(",").map((s) => s.trim()).filter(Boolean))])
     .pipe(z.array(z.string().max(64)).max(50)),
-}).superRefine(requireLkPrice).superRefine(requireExclusiveShippingOverride);
+}).superRefine(checkLot).transform(applyLot).superRefine(requireLkPrice).superRefine(requireExclusiveShippingOverride);
 
 export type GemstoneInput = z.infer<typeof gemstoneSchema>;
 

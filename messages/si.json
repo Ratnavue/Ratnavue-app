@@ -248,6 +248,16 @@
       "STAR": "තාරකා",
       "CATS_EYE": "වෛරෝඩි",
       "BI_COLOR": "ද්විවර්ණ"
+    },
+    "lot": {
+      "badge": "තොගය",
+      "stones": "මැණික් {count}",
+      "perCarat": "කැරට් එකකට {price}",
+      "special": "තොගයට විශේෂ මිල",
+      "wholeLot": "සම්පූර්ණ තොගයේ මිල",
+      "soldTogether": "මෙම මැණික් එක් තොගයක් ලෙස එකට විකිණේ.",
+      "totalWeight": "මුළු බර",
+      "numberOfStones": "මැණික් ගණන"
     }
   },
   "product": {

@@ -248,6 +248,16 @@
       "STAR": "Estrella",
       "CATS_EYE": "Ojo de gato",
       "BI_COLOR": "Bicolor"
+    },
+    "lot": {
+      "badge": "Lote",
+      "stones": "{count} piedras",
+      "perCarat": "{price} por quilate",
+      "special": "Precio especial por lote",
+      "wholeLot": "Precio por el lote completo",
+      "soldTogether": "Estas piedras se venden juntas, como un solo lote.",
+      "totalWeight": "Peso Total",
+      "numberOfStones": "Número de Piedras"
     }
   },
   "product": {

@@ -145,7 +145,7 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
                   </td>
                   <td data-label="Mineral" className={`${CARD_TD} text-charcoal/70`}>{gem.mineral.name}</td>
                   <td data-label="Cut" className={`${CARD_TD} text-charcoal/70`}>{gem.cut.name}</td>
-                  <td data-label="Carat" className={`${CARD_TD} text-charcoal/70`}>{gem.caratWeight} ct</td>
+                  <td data-label="Carat" className={`${CARD_TD} text-charcoal/70`}>{gem.caratWeight} ct{gem.isLot && (gem.stoneCount ? ` · lot of ${gem.stoneCount}` : " · lot")}</td>
                   <td data-label="Certification" className={CARD_TD}>
                     {/* Certified = a lab is set; the report number (if any) beneath it. */}
                     {gem.certLab ? (

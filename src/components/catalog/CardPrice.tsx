@@ -17,6 +17,8 @@ interface CardPriceProps {
   /** Set only when this item is in the *currently live* promotional
    * collection — see getActivePromotionMaps. */
   promoPrice?: number | null;
+  /** A lot's full price when the whole lot is going for less (lotPriceBefore). */
+  priceBefore?: number | null;
   priceClassName: string;
   quoteClassName: string;
 }
@@ -28,7 +30,7 @@ interface CardPriceProps {
 // public pricing and that price is higher (nothing honest to compare
 // against otherwise), falling back to the existing price/Request-a-Quote
 // behaviour when there's no active promotion at all.
-export function CardPrice({ price, showPrice, retailPrice, promoPrice, priceClassName, quoteClassName }: CardPriceProps) {
+export function CardPrice({ price, showPrice, retailPrice, promoPrice, priceBefore, priceClassName, quoteClassName }: CardPriceProps) {
   const currency = useCurrency();
   const t = useTranslations("catalog");
   const displayPrice = retailPrice ?? price;
@@ -40,6 +42,15 @@ export function CardPrice({ price, showPrice, retailPrice, promoPrice, priceClas
       <div className={cn("flex flex-wrap items-baseline gap-x-2", priceClassName)}>
         <span className="font-serif text-gold-deep">{formatPrice(promoPrice, currency)}</span>
         {showRegular && <span className="text-[0.85em] text-charcoal/65 line-through">{formatPrice(displayPrice!, currency)}</span>}
+      </div>
+    );
+  }
+
+  if (displayable && displayPrice != null && priceBefore != null) {
+    return (
+      <div className={cn("flex flex-wrap items-baseline gap-x-2", priceClassName)}>
+        <span className="font-serif text-gold-deep">{formatPrice(displayPrice, currency)}</span>
+        <span className="text-[0.85em] text-charcoal/65 line-through">{formatPrice(priceBefore, currency)}</span>
       </div>
     );
   }

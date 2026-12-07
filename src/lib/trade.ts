@@ -40,7 +40,7 @@ const SALE_FIGURES = {
 export const LOT_INCLUDE = {
   expenses: { orderBy: { spentAt: "desc" } },
   receivedFromSale: { select: { id: true, number: true } },
-  items: { orderBy: { createdAt: "asc" }, include: { gemstone: { select: LISTING }, jewelry: { select: LISTING } } },
+  items: { orderBy: { createdAt: "asc" }, include: { gemstone: { select: { ...LISTING, isLot: true, stoneCount: true } }, jewelry: { select: LISTING } } },
   sales: { orderBy: { soldAt: "desc" }, include: { ...SALE_FIGURES, customer: { select: { id: true, name: true } } } },
 } satisfies Prisma.StockLotInclude;
 
@@ -49,7 +49,9 @@ export type LotWithDetails = Prisma.StockLotGetPayload<{ include: typeof LOT_INC
 export function resultOfLot(lot: LotWithDetails): LotResult {
   return lotResult({
     ...lot,
-    listed: lot.items.length,
+    // A listing that is itself a lot covers several pieces: all of them, when
+    // it doesn't say how many.
+    listed: lot.items.reduce((n, { gemstone }) => n + (gemstone?.isLot ? (gemstone.stoneCount ?? Infinity) : 1), 0),
     storeSales: lot.items.flatMap((item) =>
       (item.gemstone ?? item.jewelry)?.orderItems.map((line) => ({ amount: netLineTotal(line.lineTotal, line.order), currency: line.order.currency })) ?? [],
     ),

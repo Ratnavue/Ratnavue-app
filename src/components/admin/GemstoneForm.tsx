@@ -13,6 +13,8 @@ import { StoreField, type ListingMarket } from "@/components/admin/StoreField";
 import { ListingStatusField } from "@/components/admin/ListingStatusField";
 import { LkPricingFields } from "@/components/admin/LkPricingFields";
 import { CostPriceField, LotField, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
+import { LotPricingFields } from "@/components/admin/LotPricingFields";
+import { drawnCarats } from "@/lib/gem-lot";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 
 interface Option {
@@ -42,6 +44,9 @@ interface GemstoneFormProps {
     variety: string | null;
     cutId: string;
     caratWeight: number;
+    isLot: boolean;
+    stoneCount: number | null;
+    pricePerCarat: number | null;
     lengthMm: number | null;
     widthMm: number | null;
     depthMm: number | null;
@@ -98,6 +103,8 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
   const [mineralId, setMineralId] = useState(initial?.mineralId ?? minerals[0]?.id ?? "");
   const [cutId, setCutId] = useState(initial?.cutId ?? cuts[0]?.id ?? "");
   const [caratWeight, setCaratWeight] = useState(initial?.caratWeight ?? 1);
+  const [isLot, setIsLot] = useState(initial?.isLot ?? false);
+  const [stoneCount, setStoneCount] = useState(String(initial?.stoneCount ?? ""));
   const [huePercent, setHuePercent] = useState(() => {
     const m = minerals.find((x) => x.id === (initial?.mineralId ?? minerals[0]?.id));
     return m ? percentAtHue(m.hueMin ?? 0, m.hueMax ?? 360, initial?.colorHue ?? (m.hueMin ?? 0)) : 50;
@@ -178,7 +185,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
               hue={hue}
               darkness={darkness}
               claritySlug={clarity?.slug ?? "eye-clean"}
-              caratWeight={caratWeight}
+              caratWeight={drawnCarats({ isLot, stoneCount: Number(stoneCount) || null, caratWeight })}
               seedKey="admin-preview"
               className="aspect-square w-full"
             />
@@ -189,6 +196,21 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
 
       <form action={handleSubmit} className="space-y-8">
         <StoreField market={market} onChange={setMarket} locked={!!initial || lockMarket} noun="gemstone" />
+
+        <fieldset disabled={lockPricing}>
+          <legend className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-charcoal/70">What are you listing?</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {([[false, "Single stone", "One gem with its own weight and price."], [true, "Lot of stones", "Several stones sold together, priced per carat or for the lot."]] as const).map(([value, label, description]) => (
+              <label key={label} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border-subtle p-3 text-sm hover:border-gold/50 has-[:checked]:border-gold has-[:checked]:bg-gold/10">
+                <input type="radio" name="isLot" value={String(value)} checked={isLot === value} onChange={() => setIsLot(value)} className="mt-0.5 accent-gold" />
+                <span>
+                  <span className="block font-medium text-charcoal">{label}</span>
+                  <span className="block text-xs text-charcoal/60">{description}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <section className="grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -224,7 +246,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
             </Select>
           </div>
           <div>
-            <Label htmlFor="caratWeight">Carat Weight</Label>
+            <Label htmlFor="caratWeight">{isLot ? "Total Weight (ct)" : "Carat Weight"}</Label>
             <Input
               id="caratWeight"
               name="caratWeight"
@@ -233,9 +255,16 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
               min="0.01"
               required
               value={caratWeight}
+              readOnly={lockPricing && !!initial?.pricePerCarat}
               onChange={(e) => setCaratWeight(Number(e.target.value))}
             />
           </div>
+          {isLot && (
+            <div>
+              <Label htmlFor="stoneCount">Number of stones (optional)</Label>
+              <Input id="stoneCount" name="stoneCount" type="number" step="1" min="2" value={stoneCount} onChange={(e) => setStoneCount(e.target.value)} />
+            </div>
+          )}
           <div>
             <Label htmlFor="lengthMm">Length (mm)</Label>
             <Input id="lengthMm" name="lengthMm" type="number" step="0.01" defaultValue={initial?.lengthMm ?? ""} />
@@ -372,14 +401,14 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         </section>
 
         <section className="grid gap-5 sm:grid-cols-2 border-t border-border-subtle pt-5">
-          <div>
+          {isLot ? <LotPricingFields market="intl" caratWeight={caratWeight} initial={initial?.isLot ? initial : undefined} /> : <div>
             <Label htmlFor="retailPrice">Retail Price (USD)</Label>
             <Input id="retailPrice" name="retailPrice" type="number" step="0.01" min="0" defaultValue={initial?.retailPrice ?? ""} placeholder="E.g. 4800" />
             <p className="mt-1 text-xs text-charcoal/45">
               Once set, retail customers see this price directly and can buy the item outright — always shown,
               independent of &ldquo;Show price publicly&rdquo; above.
             </p>
-          </div>
+          </div>}
           {!staff && (
           <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger}>
             Internal only, never shown to customers. Used to compute the birthday promotion&apos;s 10%-off-profit
@@ -391,7 +420,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         </>
         )}
 
-        {lk && !lockPricing && <LkPricingFields initial={initial} noun="gemstone" hideCost={staff} ledger={ledger} />}
+        {lk && !lockPricing && <LkPricingFields initial={initial} noun="gemstone" hideCost={staff} ledger={ledger} retailField={isLot ? <LotPricingFields market="lk" caratWeight={caratWeight} initial={initial?.isLot ? initial : undefined} /> : undefined} />}
         {ledger && !staff && <LotField ledger={ledger} />}
         {lockPricing && (
           <p className="rounded-lg border border-border-subtle bg-ivory-soft p-3 text-xs text-charcoal/60">

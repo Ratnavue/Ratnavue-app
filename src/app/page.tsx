@@ -200,6 +200,9 @@ export default async function HomePage() {
                     cutSlug={gem.cut.slug}
                     cutName={gem.cut.name}
                     caratWeight={gem.caratWeight}
+                    isLot={gem.isLot}
+                    stoneCount={gem.stoneCount}
+                    pricePerCarat={gem.pricePerCarat}
                     colorHue={gem.colorHue}
                     colorLightness={gem.colorLightness}
                     claritySlug={gem.clarityGrade.slug}

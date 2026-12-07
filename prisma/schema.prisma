@@ -433,6 +433,15 @@ model Gemstone {
   retailPrice Float?
   costPrice   Float?
 
+  // True when this listing is several stones sold together as one lot:
+  // caratWeight is then their total weight and stoneCount how many there
+  // are, if known. pricePerCarat (in the listing's own currency) is set when
+  // the lot is priced by weight; what's charged is still retailPrice /
+  // lkrRetailPrice, worked out on save — see lib/gem-lot.ts.
+  isLot         Boolean @default(false)
+  stoneCount    Int?
+  pricePerCarat Float?
+
   // Which storefront this listing belongs to: "intl" (the international
   // site, dollars) or "lk" (the Sri Lanka store, rupees). Every listing
   // belongs to exactly ONE — the two catalogs never overlap, so an item is

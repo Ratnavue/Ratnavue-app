@@ -14,6 +14,9 @@ export interface GemResultItem {
   mineral: { name: string };
   cut: { slug: string; name: string };
   caratWeight: number;
+  isLot?: boolean;
+  stoneCount?: number | null;
+  pricePerCarat?: number | null;
   colorHue: number;
   colorLightness: number;
   clarityGrade: { slug: string; name: string };
@@ -69,6 +72,9 @@ export function GemResults({
               cutSlug={gem.cut.slug}
               cutName={gem.cut.name}
               caratWeight={gem.caratWeight}
+              isLot={gem.isLot}
+              stoneCount={gem.stoneCount}
+              pricePerCarat={gem.pricePerCarat}
               colorHue={gem.colorHue}
               colorLightness={gem.colorLightness}
               claritySlug={gem.clarityGrade.slug}
