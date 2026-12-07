@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 const EXPENSES_SHOWN = 50;
+const KIND_FILTERS = [["All", undefined], ["Commission", "COMMISSION"], ["Own goods", "DIRECT"]] as const;
 const CURRENCY_NAMES = { LKR: "Rupees", USD: "Dollars" } as const;
 
 export default async function LedgerPage({ searchParams }: PageProps<"/admin/ledger">) {
@@ -22,12 +23,16 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
   const today = todayInColombo();
   const period = parsePeriod(sp, today);
   const range = { gte: period.fromDate, lte: period.toDate };
+  // Only filters the list of private sales, not the figures above it.
+  const kind = KIND_FILTERS.find(([, value]) => value && value === sp.kind)?.[1];
+  const salesWhere = { soldAt: range, ...(kind ? { kind } : {}) };
+  const href = (from: string, to: string, k: string | undefined) => `/admin/ledger?${new URLSearchParams({ from, to, ...(k ? { kind: k } : {}) })}`;
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
 
   const [{ entries, uncosted }, sales, saleCount, stonesReceived, expenses, expenseCount, lots, expenseTypes] = await Promise.all([
     getLedgerEntries(period.fromDate, period.toDate),
-    prisma.tradeSale.findMany({ where: { soldAt: range }, orderBy: [{ soldAt: "desc" }, { number: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: SALE_ROW }),
-    prisma.tradeSale.count({ where: { soldAt: range } }),
+    prisma.tradeSale.findMany({ where: salesWhere, orderBy: [{ soldAt: "desc" }, { number: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: SALE_ROW }),
+    prisma.tradeSale.count({ where: salesWhere }),
     prisma.stockLot.findMany({ where: { acquiredAt: range, receivedFromSaleId: { not: null } }, select: { amount: true, currency: true, quantity: true } }),
     prisma.tradeExpense.findMany({
       where: { spentAt: range },
@@ -66,7 +71,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
           {periodPresets(today).map((p) => (
             <Link
               key={p.label}
-              href={`/admin/ledger?from=${p.from}&to=${p.to}`}
+              href={href(p.from, p.to, kind)}
               className={cn("rounded-full border px-3 py-1 text-xs", p.from === period.from && p.to === period.to ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/75")}
             >
               {p.label}
@@ -74,6 +79,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
           ))}
         </div>
         <form className="flex flex-wrap items-end gap-2">
+          {kind && <input type="hidden" name="kind" value={kind} />}
           <div>
             <Label htmlFor="from">From</Label>
             <Input key={period.from} id="from" name="from" type="date" defaultValue={period.from} />
@@ -122,7 +128,20 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
       </Panel>
 
       <Panel className="mt-6" title="Private sales" hint="Direct and commission sales in this period. Customers never see these.">
-        <SalesTable sales={sales} empty="No private sales in this period." />
+        <div className="mb-3 flex flex-wrap gap-2">
+          {KIND_FILTERS.map(([label, value]) => (
+            <Link
+              key={label}
+              href={href(period.from, period.to, value)}
+              scroll={false}
+              aria-current={kind === value ? "true" : undefined}
+              className={cn("rounded-full border px-3 py-1 text-xs", kind === value ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/75")}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+        <SalesTable sales={sales} empty={kind === "COMMISSION" ? "No commission sales in this period." : kind === "DIRECT" ? "No sales of your own goods in this period." : "No private sales in this period."} />
         <Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(saleCount / PAGE_SIZE))} searchParams={sp} />
       </Panel>
 
