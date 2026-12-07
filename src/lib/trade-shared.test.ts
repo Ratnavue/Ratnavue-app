@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { expensesByType, ledgerMoney, lotResult, monthlyTotals, netLineTotal, parseCostLines, parsePeriod, periodPresets, saleResult, sumEntries, todayInColombo, type LedgerEntry } from "./trade-shared";
+import { expensesByType, foreignNote, ledgerMoney, lotResult, moneyReceived, monthlyTotals, netLineTotal, parseCostLines, parsePeriod, periodPresets, saleResult, sumEntries, todayInColombo, type LedgerEntry } from "./trade-shared";
 
 const noDiscounts = { discountAmount: 0, birthdayDiscountAmount: 0, bundleDiscountAmount: 0, pointsDiscountAmount: 0 };
 
@@ -13,31 +13,30 @@ describe("saleResult", () => {
   });
 });
 
-describe("lotResult", () => {
-  const lot = { amount: 100000, currency: "LKR", quantity: 10, expenses: [{ amount: 5000 }], sales: [], listed: 0, storeSales: [] };
-
-  it("is at a loss until something sells", () => {
-    expect(lotResult(lot)).toMatchObject({ cost: 105000, earned: 0, profit: -105000, costPerPiece: 10500, unlisted: 10 });
+describe("money in a foreign currency", () => {
+  it("counts as the rupees it came to that day, and keeps what was paid", () => {
+    const money = moneyReceived({ amount: 1000, currency: "EUR", exchangeRate: 350.5 });
+    expect(money).toEqual({ amount: 350500, currency: "LKR", foreignAmount: 1000, foreignCurrency: "EUR", exchangeRate: 350.5 });
+    expect(foreignNote(money)).toBe("EUR 1,000 at Rs 350.5");
   });
 
-  it("adds up private and store sales, with the private sales' own expenses", () => {
-    const r = lotResult({
-      ...lot,
-      listed: 2,
-      storeSales: [{ amount: 60000, currency: "LKR" }],
-      sales: [{ amount: 70000, costAmount: 0, currency: "LKR", quantity: 3, receivedLots: [{ amount: 2000 }], expenses: [{ amount: 1000 }] }],
-    });
-    expect(r).toMatchObject({ earned: 132000, cost: 106000, profit: 26000, soldPrivately: 3, unlisted: 5 });
+  it("has no rate on a rupee sale, whatever was sent", () => {
+    const money = moneyReceived({ amount: 5000, currency: "LKR", exchangeRate: 332 });
+    expect(money).toMatchObject({ amount: 5000, exchangeRate: null });
+    expect(foreignNote(money)).toBeNull();
+  });
+});
+
+describe("lotResult", () => {
+  const lot = { amount: 100000, currency: "LKR", expenses: [{ amount: 5000 }], earnings: [] };
+
+  it("is at a loss until something sells", () => {
+    expect(lotResult(lot)).toMatchObject({ cost: 105000, earned: 0, profit: -105000, otherEarned: null });
   });
 
   it("keeps earnings in the other currency apart", () => {
-    const r = lotResult({ ...lot, storeSales: [{ amount: 200, currency: "USD" }] });
-    expect(r.earned).toBe(0);
-    expect(r.otherEarned).toEqual({ currency: "USD", amount: 200 });
-  });
-
-  it("doesn't guess what's left when the lot has no piece count", () => {
-    expect(lotResult({ ...lot, quantity: null })).toMatchObject({ costPerPiece: null, unlisted: null });
+    const r = lotResult({ ...lot, earnings: [{ amount: 130000, currency: "LKR" }, { amount: 200, currency: "USD" }] });
+    expect(r).toMatchObject({ earned: 130000, profit: 25000, otherEarned: { currency: "USD", amount: 200 } });
   });
 });
 

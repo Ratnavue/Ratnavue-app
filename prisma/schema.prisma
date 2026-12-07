@@ -498,6 +498,7 @@ model Gemstone {
   socialLinks SocialPostLink[]
   lotItem     LotItem?
   costLines   ItemCostLine[]
+  stockUses   StockUse[]
 
   quoteRequests        QuoteRequest[]
   jewelryGemstoneLink  JewelryGemstoneLink[]
@@ -620,6 +621,7 @@ model JewelryPiece {
   socialLinks SocialPostLink[]
   lotItem     LotItem?
   costLines   ItemCostLine[]
+  stockUses   StockUse[]
   gemstones   JewelryGemstoneLink[]
 
   // Opt-in — a piece with none behaves exactly as before (one buy button,
@@ -765,6 +767,9 @@ model StockLot {
   // them (0 when none was: whatever they sell for is then all profit).
   amount     Float    @default(0)
   currency   String   @default("LKR")
+  // LEGACY — replaced by stockItems, which say what's in the lot. No longer
+  // read or written; drop in a follow-up migration (with LotItem and
+  // TradeSale.lotId).
   quantity   Int?
   acquiredAt DateTime
   // What the admin thinks the whole lot is worth. For reference only: never
@@ -774,6 +779,7 @@ model StockLot {
   receivedFromSaleId String?
   receivedFromSale   TradeSale? @relation("StonesReceived", fields: [receivedFromSaleId], references: [id], onDelete: SetNull)
 
+  stockItems StockItem[]
   items    LotItem[]
   sales    TradeSale[]    @relation("SoldFromLot")
   expenses TradeExpense[]
@@ -784,6 +790,59 @@ model StockLot {
   @@index([receivedFromSaleId])
 }
 
+enum StockUnit {
+  PCS
+  CT
+}
+
+// One kind of stone in a lot ("Blue sapphire heated, 20 pcs", "Red garnet,
+// 100 ct"). What's left of it is quantity minus its uses.
+model StockItem {
+  id    String   @id @default(cuid())
+  lotId String
+  lot   StockLot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  name     String
+  unit     StockUnit @default(PCS)
+  quantity Float
+  // Its part of the lot's amount. Left empty, the lot's amount is shared out
+  // between its items — see itemCosts in lib/stock-shared.ts.
+  cost           Float?
+  // What all of it is thought to be worth, for reference.
+  estimatedValue Float?
+
+  uses StockUse[]
+
+  createdAt DateTime @default(now())
+
+  @@index([lotId])
+}
+
+// Stones taken out of a lot: for a listed gem, for a jewelry piece, or sold
+// privately. One listing or sale can draw on several items and lots.
+model StockUse {
+  id       String    @id @default(cuid())
+  itemId   String
+  item     StockItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  quantity Float
+
+  // Exactly one of these three. Deleting it puts the stones back.
+  gemstoneId String?
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+  jewelryId  String?
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+  saleId     String?
+  sale       TradeSale?    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([itemId])
+  @@index([gemstoneId])
+  @@index([jewelryId])
+  @@index([saleId])
+}
+
+// LEGACY — replaced by StockUse. No longer read or written.
 // Which lot a listed gem or jewelry piece came from (at most one). Its own
 // table rather than a column on the listing, so nothing about lots can reach
 // the storefront with the listing's data.
@@ -825,10 +884,18 @@ model TradeSale {
   // Money that came to me: the price (DIRECT) or my earnings (COMMISSION).
   amount     Float
   currency   String @default("LKR")
+  // Paid in a foreign currency: what was paid, and that day's rate (rupees
+  // for one unit). amount is then the rupees it came to, so everything else
+  // about the sale is in rupees.
+  foreignAmount   Float?
+  foreignCurrency String?
+  exchangeRate    Float?
   // What the goods cost me, when they aren't from a lot (a lot carries its
   // own cost). Always 0 for COMMISSION.
   costAmount Float  @default(0)
 
+  // What was sold from stock: stockUses. (lotId is LEGACY, see StockLot.)
+  stockUses StockUse[]
   lotId    String?
   lot      StockLot? @relation("SoldFromLot", fields: [lotId], references: [id], onDelete: SetNull)
   quantity Int?
@@ -2149,6 +2216,9 @@ model Order {
   // this pass (see lib/checkout.ts) — every amount below is in this
   // currency.
   currency String
+  // Rupees for one dollar on the day of sale, attached by an admin to a USD
+  // order so the private ledger can count it in rupees.
+  exchangeRate Float?
 
   subtotal               Float
   discountAmount         Float @default(0)

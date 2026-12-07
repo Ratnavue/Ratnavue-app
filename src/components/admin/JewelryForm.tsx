@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { StoreField, type ListingMarket } from "@/components/admin/StoreField";
 import { ListingStatusField } from "@/components/admin/ListingStatusField";
 import { LkPricingFields } from "@/components/admin/LkPricingFields";
-import { CostPriceField, LotField, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
+import { CostPriceField, StonesField, stoneCosts, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { PIECE_TYPES, METAL_TYPES } from "@/lib/gem-constants";
 import { JEWELRY_AUDIENCES, AUDIENCE_LABELS, pieceTypeLabel } from "@/lib/jewelry-categories";
@@ -63,6 +63,8 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
   const toast = useToast();
   const [shippingWeightTierId, setShippingWeightTierId] = useState(initial?.shippingWeightTierId ?? "");
   const [quoteShipping, setQuoteShipping] = useState(initial?.quoteShipping ?? false);
+  const [sources, setSources] = useState(ledger?.sources ?? []);
+  const stones = stoneCosts(ledger, sources, market === "lk" ? "LKR" : "USD");
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -187,6 +189,8 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         )}
       </section>
 
+      {ledger && !staff && <StonesField ledger={ledger} sources={sources} onChange={setSources} currency={lk ? "LKR" : "USD"} />}
+
       {!lk && !lockPricing && (
       <section className="grid gap-5 sm:grid-cols-2 border-t border-border-subtle pt-5">
         <div>
@@ -198,7 +202,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
           </p>
         </div>
         {!staff && (
-        <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger}>
+        <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger} stones={stones}>
           Internal only, never shown to customers. Used to compute the birthday promotion&apos;s 10%-off-profit
           discount (Retail Price − Cost Price) — left blank, this piece simply never gets that discount.
         </CostPriceField>
@@ -206,8 +210,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
       </section>
       )}
 
-      {lk && !lockPricing && <LkPricingFields initial={initial} noun="piece" hideCost={staff} ledger={ledger} />}
-      {ledger && !staff && <LotField ledger={ledger} />}
+      {lk && !lockPricing && <LkPricingFields initial={initial} noun="piece" hideCost={staff} ledger={ledger} stones={stones} />}
       {lockPricing && (
         <p className="rounded-lg border border-border-subtle bg-ivory-soft p-3 text-xs text-charcoal/60">
           Prices can only be changed by an admin.

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
-import { SALE_KIND_LABELS, ledgerDate, ledgerMoney, saleCode, saleResult } from "@/lib/trade-shared";
+import { SALE_KIND_LABELS, foreignNote, ledgerDate, ledgerMoney, saleCode, saleResult } from "@/lib/trade-shared";
 
 /** What a sale needs loaded to be a row here. */
 export const SALE_ROW = {
   expenses: { select: { amount: true } },
   receivedLots: { select: { amount: true } },
+  stockUses: { select: { id: true } },
   customer: { select: { id: true, name: true } },
 } satisfies Prisma.TradeSaleInclude;
 
@@ -39,10 +40,10 @@ export function SalesTable({ sales, empty }: { sales: SaleRow[]; empty: string }
               </td>
               <td data-label="Type" className={`${CARD_TD} text-charcoal/75`}>{SALE_KIND_LABELS[s.kind]}</td>
               <td data-label="Date" className={`${CARD_TD} whitespace-nowrap text-charcoal/75`}>{ledgerDate(s.soldAt)}</td>
-              <td data-label="Money" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>{ledgerMoney(s.amount, s.currency)}</td>
+              <td data-label="Money" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>{ledgerMoney(s.amount, s.currency)}{foreignNote(s) && <span className="block text-xs text-charcoal/65">{foreignNote(s)}</span>}</td>
               <td data-label="Profit" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>
                 {/* Goods from a lot have their cost on the lot, not here. */}
-                {s.lotId ? <span className="text-charcoal/65">On the lot</span> : ledgerMoney(saleResult(s).profit, s.currency)}
+                {s.stockUses.length > 0 ? <span className="text-charcoal/65">On the lot</span> : ledgerMoney(saleResult(s).profit, s.currency)}
               </td>
             </tr>
           ))}

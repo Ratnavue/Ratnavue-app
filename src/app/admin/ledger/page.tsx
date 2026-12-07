@@ -9,7 +9,9 @@ import { SALE_ROW, SalesTable } from "@/components/admin/ledger/SalesTable";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
 import { Pagination } from "@/components/ui/Pagination";
-import { LOT_INCLUDE, getExpenseTypes, getLedgerEntries, resultOfLot } from "@/lib/trade";
+import { getStockBook } from "@/lib/stock";
+import { formatQuantities, type StockUnit } from "@/lib/stock-shared";
+import { getExpenseTypes, getLedgerEntries } from "@/lib/trade";
 import { asCurrency, expensesByType, ledgerDate, ledgerMoney, lotCode, monthlyTotals, parsePeriod, periodPresets, saleCode, sumEntries, todayInColombo, type LedgerEntry } from "@/lib/trade-shared";
 import { cn } from "@/lib/utils";
 
@@ -29,11 +31,11 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
   const href = (from: string, to: string, k: string | undefined) => `/admin/ledger?${new URLSearchParams({ from, to, ...(k ? { kind: k } : {}) })}`;
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
 
-  const [{ entries, uncosted }, sales, saleCount, stonesReceived, expenses, expenseCount, lots, expenseTypes] = await Promise.all([
+  const [{ entries, uncosted, unrated }, sales, saleCount, stonesReceived, expenses, expenseCount, book, expenseTypes] = await Promise.all([
     getLedgerEntries(period.fromDate, period.toDate),
     prisma.tradeSale.findMany({ where: salesWhere, orderBy: [{ soldAt: "desc" }, { number: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: SALE_ROW }),
     prisma.tradeSale.count({ where: salesWhere }),
-    prisma.stockLot.findMany({ where: { acquiredAt: range, receivedFromSaleId: { not: null } }, select: { amount: true, currency: true, quantity: true } }),
+    prisma.stockLot.findMany({ where: { acquiredAt: range, receivedFromSaleId: { not: null } }, select: { amount: true, currency: true, stockItems: { select: { quantity: true, unit: true } } } }),
     prisma.tradeExpense.findMany({
       where: { spentAt: range },
       orderBy: [{ spentAt: "desc" }, { createdAt: "desc" }],
@@ -41,15 +43,15 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
       include: { sale: { select: { number: true } }, lot: { select: { number: true } } },
     }),
     prisma.tradeExpense.count({ where: { spentAt: range } }),
-    prisma.stockLot.findMany({ include: LOT_INCLUDE }),
+    getStockBook(),
     getExpenseTypes(),
   ]);
 
   // Currencies are never added together: each gets its own section. Rupees
   // always show, so an empty period still looks like a page.
   const currencies = (["LKR", "USD"] as const).filter((c) => c === "LKR" || [...entries, ...stonesReceived].some((e) => asCurrency(e.currency) === c));
-  const topLots = lots
-    .map((lot) => ({ lot, result: resultOfLot(lot) }))
+  const topLots = book.lots
+    .map((lot) => ({ lot, result: lot.result }))
     .filter(({ result }) => result.earned > 0 || result.otherEarned)
     // Profits in different currencies can't be ranked against each other.
     .sort((a, b) => a.lot.currency.localeCompare(b.lot.currency) || b.result.profit - a.result.profit)
@@ -106,6 +108,13 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
       {uncosted > 0 && (
         <p className="mt-4 text-xs text-charcoal/65">
           Store items sold in this period without a cost price or a lot: {uncosted}. Their full price counts as profit until you add a cost on the listing.
+        </p>
+      )}
+
+      {unrated.length > 0 && (
+        <p className="mt-4 text-xs text-charcoal/65">
+          Counted in dollars until you add that day&apos;s exchange rate:{" "}
+          {unrated.map((o, i) => <span key={o.id}>{i > 0 && ", "}<Link href={`/admin/orders/${o.id}`} className="text-gold-deep underline">{o.orderNumber}</Link></span>)}
         </p>
       )}
 
@@ -171,14 +180,14 @@ function CurrencySection({ currency, showName, entries, stones, from, to }: {
   currency: "LKR" | "USD";
   showName: boolean;
   entries: LedgerEntry[];
-  stones: { amount: number; quantity: number | null }[];
+  stones: { amount: number; stockItems: { quantity: number; unit: StockUnit }[] }[];
   from: Date;
   to: Date;
 }) {
   const totals = sumEntries(entries);
   const months = monthlyTotals(entries, from, to);
   const money = (v: number) => ledgerMoney(v, currency);
-  const pieces = stones.reduce((n, s) => n + (s.quantity ?? 0), 0);
+  const received = stones.flatMap((s) => s.stockItems);
   const stoneValue = stones.reduce((n, s) => n + s.amount, 0);
   const sources = [
     { label: "Online store", value: totals.store },
@@ -200,7 +209,7 @@ function CurrencySection({ currency, showName, entries, stones, from, to }: {
         <Stat label="Money out" value={money(totals.moneyOut)} hint={`Stock ${money(totals.stock + totals.goods)} · expenses ${money(totals.expense)}`} />
         <Stat
           label="Stones received"
-          value={pieces > 0 ? `${pieces} pcs` : stones.length > 0 ? `${stones.length} lots` : "None"}
+          value={received.length > 0 ? formatQuantities(received) : stones.length > 0 ? `${stones.length} lots` : "None"}
           hint={stoneValue > 0 ? `Valued at ${money(stoneValue)}, not in the net result` : "Not in the net result"}
         />
       </div>

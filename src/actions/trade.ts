@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/rbac";
-import { createTradeSale, goodsFields, lotInUse, manualCustomerData, setListingLot } from "@/lib/trade";
+import { createTradeSale, goodsFields, lotInUse, manualCustomerData } from "@/lib/trade";
+import { StockError, replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
+import { formatQuantity, parseSources, type StockSource } from "@/lib/stock-shared";
+import { FOREIGN_CURRENCIES, costLinesTotal, moneyReceived } from "@/lib/trade-shared";
 import { findMatchingAccount } from "@/lib/manual-customers";
 import type { ActionResult } from "./auth";
 
@@ -25,7 +28,25 @@ const day = z
   .transform((v) => new Date(`${v}T00:00:00Z`))
   .refine((d) => !Number.isNaN(d.getTime()), "Pick a date.");
 const currency = z.enum(["LKR", "USD"]);
+const exchangeRate = z.preprocess(blankToNull, z.coerce.number({ error: "Check the exchange rate." }).positive("Check the exchange rate.").max(100_000, "Check the exchange rate.").nullable());
+const RATE_NEEDED = { message: "Enter that day's exchange rate.", path: ["exchangeRate"] };
+const hasRate = (v: { currency: string; exchangeRate: number | null }) => v.currency === "LKR" || v.exchangeRate !== null;
 const category = z.string().trim().min(1, "Pick what the expense was for.").max(80);
+
+const unit = z.enum(["PCS", "CT"]).default("PCS");
+const wholePieces = (v: { unit: "PCS" | "CT"; quantity: number | null }) => v.unit === "CT" || v.quantity === null || Number.isInteger(v.quantity);
+const WHOLE_PIECES = { message: "Pieces must be a whole number.", path: ["quantity"] };
+const stockQuantity = z.coerce.number({ error: "Enter a quantity." }).positive("Enter a quantity.").max(1_000_000);
+const sources = z.unknown().transform((raw, ctx): StockSource[] => {
+  const parsed = parseSources(raw);
+  if (parsed.ok) return parsed.sources ?? [];
+  ctx.addIssue({ code: "custom", message: parsed.error });
+  return z.NEVER;
+});
+
+const stockItemSchema = z
+  .object({ name: z.string().trim().min(1, "Name the stones.").max(200), unit, quantity: stockQuantity, cost: z.preprocess(blankToNull, money("item's cost").nullable()), estimatedValue: estimate })
+  .refine(wholePieces, WHOLE_PIECES);
 
 const customerSchema = z.object({
   name: z.string().trim().min(1, "Enter the customer's name.").max(200),
@@ -41,25 +62,25 @@ const saleFields = {
   note: optionalText(5000),
   customerId: optionalId,
   amount: money("amount"),
+  currency: z.enum(["LKR", ...FOREIGN_CURRENCIES]),
+  exchangeRate,
   costAmount: money("cost").default(0),
-  lotId: optionalId,
+  sources,
   quantity: pieces,
 };
 
 const newSaleSchema = z.object({
   ...saleFields,
-  currency,
   newCustomer: customerSchema.nullish().transform((v) => v ?? null),
-  stones: z.array(z.object({ name: z.string().trim().min(1, "Describe the stones received.").max(200), quantity: pieces, amount: money("stones' value"), estimatedValue: estimate, note: optionalText(5000) })).max(20),
+  stones: z.array(z.object({ name: z.string().trim().min(1, "Describe the stones received.").max(200), unit, quantity: z.preprocess(blankToNull, stockQuantity.nullable()), amount: money("stones' value"), estimatedValue: estimate, note: optionalText(5000) }).refine(wholePieces, WHOLE_PIECES)).max(20),
   expenses: z.array(z.object({ category, amount: money("expense amounts"), note: optionalText(500) })).max(50),
-});
+}).refine(hasRate, RATE_NEEDED);
 
 const lotSchema = z.object({
   name: z.string().trim().min(1, "Give the lot a name.").max(200),
   note: optionalText(5000),
   amount: money("amount"),
   estimatedValue: estimate,
-  quantity: pieces,
   acquiredAt: day,
 });
 
@@ -73,12 +94,25 @@ function refresh() {
   revalidatePath("/admin/lots", "layout");
   revalidatePath("/admin/customers", "layout");
   revalidatePath("/admin/expense-types");
+  revalidatePath("/admin/gems", "layout");
+  revalidatePath("/admin/jewelry", "layout");
 }
 
-async function checkReferences(input: { customerId: string | null; lotId: string | null }): Promise<Failure | null> {
+async function checkReferences(input: { kind: string; customerId: string | null; sources: StockSource[] }, saleId?: string): Promise<Failure | null> {
   if (input.customerId && !(await prisma.manualCustomer.findUnique({ where: { id: input.customerId }, select: { id: true } }))) return { ok: false, error: "That customer no longer exists." };
-  if (input.lotId && !(await prisma.stockLot.findUnique({ where: { id: input.lotId }, select: { id: true } }))) return { ok: false, error: "That lot no longer exists." };
-  return null;
+  const problem = input.kind === "DIRECT" ? await sourcesProblem(prisma, input.sources, saleId ? { saleId } : undefined) : null;
+  return problem ? { ok: false, error: problem } : null;
+}
+
+/** Runs a save that takes stones from stock. Someone else may have taken them
+ * since they were checked: that's an answer for the admin, not a crash. */
+async function takingStock<T>(save: () => Promise<T>): Promise<{ ok: true; value: T } | Failure> {
+  try {
+    return { ok: true, value: await save() };
+  } catch (err) {
+    if (err instanceof StockError) return { ok: false, error: err.message };
+    throw err;
+  }
 }
 
 // ---------- Sales ----------
@@ -90,22 +124,44 @@ export async function createTradeSaleAction(input: unknown): Promise<ActionResul
   const missing = await checkReferences(parsed.data);
   if (missing) return missing;
   if (parsed.data.amount === 0 && parsed.data.stones.length === 0) return { ok: false, error: "Enter the money or the stones you received." };
-  const id = await createTradeSale(parsed.data);
+  const saved = await takingStock(() => createTradeSale(parsed.data));
+  if (!saved.ok) return saved;
   refresh();
-  return { ok: true, redirectTo: `/admin/ledger/${id}` };
+  return { ok: true, redirectTo: `/admin/ledger/${saved.value}` };
 }
 
 export async function updateTradeSaleAction(id: string, input: unknown): Promise<ActionResult> {
   await requireAdmin();
-  const parsed = z.object(saleFields).safeParse(input);
+  const parsed = z.object(saleFields).refine(hasRate, RATE_NEEDED).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const sale = await prisma.tradeSale.findUnique({ where: { id }, select: { receivedLots: { select: { id: true } } } });
+  const sale = await prisma.tradeSale.findUnique({ where: { id }, select: { receivedLots: { select: { stockItems: { select: { id: true } } } } } });
   if (!sale) return { ok: false, error: "Sale not found." };
-  const missing = await checkReferences(parsed.data);
+  const missing = await checkReferences(parsed.data, id);
   if (missing) return missing;
-  if (sale.receivedLots.some((l) => l.id === parsed.data.lotId)) return { ok: false, error: "Those stones were received on this sale, so they can't also be what was sold." };
-  await prisma.tradeSale.update({ where: { id }, data: { ...parsed.data, ...goodsFields(parsed.data) } });
+  const received = sale.receivedLots.flatMap((l) => l.stockItems.map((i) => i.id));
+  if (parsed.data.sources.some((s) => received.includes(s.itemId))) return { ok: false, error: "Those stones were received on this sale, so they can't also be what was sold." };
+  const { sources, ...data } = parsed.data;
+  const saved = await takingStock(() =>
+    prisma.$transaction(async (tx) => {
+      await tx.tradeSale.update({ where: { id }, data: { ...data, ...moneyReceived(data), ...goodsFields(parsed.data) } });
+      await replaceStockUses(tx, { saleId: id }, data.kind === "DIRECT" ? sources : []);
+    }),
+  );
+  if (!saved.ok) return saved;
   refresh();
+  return { ok: true };
+}
+
+/** Attaches the day's exchange rate to a store order paid in dollars (blank
+ * takes it off), so the ledger counts it in rupees. */
+export async function setOrderExchangeRateAction(orderId: string, rate: unknown): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = exchangeRate.safeParse(rate);
+  if (!parsed.success) return invalid(parsed.error);
+  const { count } = await prisma.order.updateMany({ where: { id: orderId, currency: "USD" }, data: { exchangeRate: parsed.data } });
+  if (count === 0) return { ok: false, error: "That isn't a dollar order." };
+  refresh();
+  revalidatePath(`/admin/orders/${orderId}`);
   return { ok: true };
 }
 
@@ -128,18 +184,22 @@ export async function deleteTradeSaleAction(id: string): Promise<ActionResult> {
 
 // ---------- Lots ----------
 
+const COSTS_TOO_HIGH: Failure = { ok: false, error: "The costs given to the items add up to more than the lot's amount." };
+const costsFit = (items: readonly { cost: number | null }[], amount: number) => items.reduce((n, i) => n + (i.cost ?? 0), 0) <= amount + 0.005;
+
 /** A lot that was bought, or (with saleId) stones received on a sale. */
 export async function createLotAction(input: unknown): Promise<ActionResult> {
   await requireAdmin();
-  const parsed = lotSchema.extend({ currency, saleId: optionalId }).safeParse(input);
+  const parsed = lotSchema.extend({ currency, saleId: optionalId, items: z.array(stockItemSchema).max(100).default([]) }).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { saleId, ...data } = parsed.data;
+  const { saleId, items, ...data } = parsed.data;
+  if (!costsFit(items, data.amount)) return COSTS_TOO_HIGH;
   if (saleId) {
     const sale = await prisma.tradeSale.findUnique({ where: { id: saleId }, select: { currency: true } });
     if (!sale) return { ok: false, error: "Sale not found." };
     data.currency = sale.currency === "USD" ? "USD" : "LKR";
   }
-  const lot = await prisma.stockLot.create({ data: { ...data, receivedFromSaleId: saleId } });
+  const lot = await prisma.stockLot.create({ data: { ...data, receivedFromSaleId: saleId, stockItems: { create: items } } });
   refresh();
   return { ok: true, redirectTo: saleId ? undefined : `/admin/lots/${lot.id}` };
 }
@@ -148,7 +208,10 @@ export async function updateLotAction(id: string, input: unknown): Promise<Actio
   await requireAdmin();
   const parsed = lotSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
+  const items = await prisma.stockItem.findMany({ where: { lotId: id }, select: { cost: true } });
+  if (!costsFit(items, parsed.data.amount)) return COSTS_TOO_HIGH;
   await prisma.stockLot.update({ where: { id }, data: parsed.data });
+  await syncListingCosts({ lotId: id });
   refresh();
   return { ok: true };
 }
@@ -161,12 +224,42 @@ export async function deleteLotAction(id: string): Promise<ActionResult> {
   return { ok: true, redirectTo: "/admin/lots" };
 }
 
+/** Adds one kind of stone to a lot, or (itemId) changes one. */
+export async function saveStockItemAction(lotId: string, itemId: string | null, input: unknown): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = stockItemSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const lot = await prisma.stockLot.findUnique({ where: { id: lotId }, select: { amount: true, stockItems: { select: { id: true, unit: true, cost: true, uses: { select: { quantity: true } } } } } });
+  const item = lot?.stockItems.find((i) => i.id === itemId);
+  if (!lot || (itemId && !item)) return { ok: false, error: "That lot or item no longer exists." };
+  if (!costsFit([...lot.stockItems.filter((i) => i.id !== itemId), parsed.data], lot.amount)) return COSTS_TOO_HIGH;
+  const used = item?.uses.reduce((n, u) => n + u.quantity, 0) ?? 0;
+  if (item && used > 0 && item.unit !== parsed.data.unit) return { ok: false, error: "Some of these are already in use, so they can't switch between pieces and carats." };
+  if (item && parsed.data.quantity < used - 1e-6) return { ok: false, error: `${formatQuantity(used, item.unit)} of these are already in use, so there can't be fewer.` };
+  if (item) await prisma.stockItem.update({ where: { id: item.id }, data: parsed.data });
+  else await prisma.stockItem.create({ data: { ...parsed.data, lotId } });
+  await syncListingCosts({ lotId });
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteStockItemAction(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  const item = await prisma.stockItem.findUnique({ where: { id }, select: { lotId: true, _count: { select: { uses: true } } } });
+  if (!item) return { ok: false, error: "That item no longer exists." };
+  if (item._count.uses > 0) return { ok: false, error: "Some of these are already in use. Take them out of the listings or sales first." };
+  await prisma.stockItem.delete({ where: { id } });
+  await syncListingCosts({ lotId: item.lotId });
+  refresh();
+  return { ok: true };
+}
+
 export async function searchListingsForLot(query: string): Promise<{ id: string; type: "gemstone" | "jewelry"; label: string }[]> {
   await requireAdmin();
   const q = query.trim();
   if (q.length < 2) return [];
-  const where = { lotItem: null, OR: [{ name: { contains: q, mode: "insensitive" as const } }, { itemNumber: { contains: q, mode: "insensitive" as const } }] };
-  const args = { where, take: 8, orderBy: { createdAt: "desc" as const }, select: { id: true, name: true, itemNumber: true } };
+  const contains = { contains: q, mode: "insensitive" as const };
+  const args = { where: { OR: [{ name: contains }, { itemNumber: contains }] }, take: 8, orderBy: { createdAt: "desc" as const }, select: { id: true, name: true, itemNumber: true } };
   const [gems, jewelry] = await Promise.all([prisma.gemstone.findMany(args), prisma.jewelryPiece.findMany(args)]);
   return [
     ...gems.map((g) => ({ id: g.id, type: "gemstone" as const, label: `${g.itemNumber} · ${g.name}` })),
@@ -174,10 +267,44 @@ export async function searchListingsForLot(query: string): Promise<{ id: string;
   ];
 }
 
-/** Maps a listing to a lot ("" takes it out of its lot). */
-export async function setListingLotAction(type: "gemstone" | "jewelry", listingId: string, lotId: string): Promise<ActionResult> {
+/** Records that an existing listing is made with stones from a lot, on top of
+ * any it already uses. */
+export async function addListingStonesAction(itemId: string, type: "gemstone" | "jewelry", listingId: string, quantity: unknown): Promise<ActionResult> {
   await requireAdmin();
-  await setListingLot(type === "gemstone" ? { gemstoneId: listingId } : { jewelryId: listingId }, lotId);
+  const parsed = parseSources([{ itemId, quantity }]);
+  if (!parsed.ok || !parsed.sources?.length) return { ok: false, error: "Choose the stones and enter how many." };
+  const added = parsed.sources[0];
+  const listing: ListingRef = type === "gemstone" ? { gemstoneId: listingId } : { jewelryId: listingId };
+  const saved = await takingStock(() =>
+    prisma.$transaction(async (tx) => {
+      const current = await tx.stockUse.findMany({ where: listing, select: { itemId: true, quantity: true } });
+      const merged = new Map(current.map((u) => [u.itemId, u.quantity]));
+      merged.set(itemId, (merged.get(itemId) ?? 0) + added.quantity);
+      await replaceStockUses(tx, listing, [...merged].map(([id, n]) => ({ itemId: id, quantity: n })));
+    }),
+  );
+  if (!saved.ok) return saved;
+  await syncListingCosts(listing);
+  refresh();
+  return { ok: true };
+}
+
+/** Puts a listing's stones back in the lot. */
+export async function removeListingStonesAction(useId: string): Promise<ActionResult> {
+  await requireAdmin();
+  const use = await prisma.stockUse.findUnique({ where: { id: useId }, select: { gemstoneId: true, jewelryId: true } });
+  const listing: ListingRef | null = use?.gemstoneId ? { gemstoneId: use.gemstoneId } : use?.jewelryId ? { jewelryId: use.jewelryId } : null;
+  if (!listing) return { ok: false, error: "That's no longer part of this lot." };
+  await prisma.stockUse.delete({ where: { id: useId } });
+  if ((await prisma.stockUse.count({ where: listing })) > 0) {
+    await syncListingCosts(listing);
+  } else {
+    // No stones left to work a cost out from: only its other costs remain.
+    const lines = await prisma.itemCostLine.findMany({ where: listing, select: { label: true, amount: true } });
+    const costPrice = lines.length > 0 ? costLinesTotal(lines) : null;
+    if ("gemstoneId" in listing) await prisma.gemstone.update({ where: { id: listing.gemstoneId }, data: { costPrice } });
+    else await prisma.jewelryPiece.update({ where: { id: listing.jewelryId }, data: { costPrice } });
+  }
   refresh();
   return { ok: true };
 }
@@ -199,13 +326,16 @@ export async function createExpenseAction(input: unknown): Promise<ActionResult>
     data.currency = owner.currency === "USD" ? "USD" : "LKR";
   }
   await prisma.tradeExpense.create({ data });
+  if (data.lotId) await syncListingCosts({ lotId: data.lotId });
   refresh();
   return { ok: true };
 }
 
 export async function deleteExpenseAction(id: string): Promise<ActionResult> {
   await requireAdmin();
+  const expense = await prisma.tradeExpense.findUnique({ where: { id }, select: { lotId: true } });
   await prisma.tradeExpense.deleteMany({ where: { id } });
+  if (expense?.lotId) await syncListingCosts({ lotId: expense.lotId });
   refresh();
   return { ok: true };
 }

@@ -1,67 +1,12 @@
-import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { latestFxRates } from "@/lib/export-intel/rates";
 import { findMatchingAccount } from "@/lib/manual-customers";
-import { lotCode, lotResult, netLineTotal, type CostLine, type LedgerEntry, type LotResult } from "@/lib/trade-shared";
+import { ORDER_MONEY, SOLD_ORDER, getStockBook, replaceStockUses, stockChoices, type ListingRef } from "@/lib/stock";
+import type { StockSource, StockUnit } from "@/lib/stock-shared";
+import { FOREIGN_CURRENCIES, costLinesTotal, moneyReceived, netLineTotal, type CostLine, type LedgerEntry } from "@/lib/trade-shared";
 
 // The private ledger's database side (see "Private ledger" in
 // prisma/schema.prisma). Admin only: every caller checks that first.
-
-const SOLD_ORDER: Prisma.OrderWhereInput = { status: { in: ["PAID", "SHIPPED", "DELIVERED"] }, paidAt: { not: null } };
-
-const ORDER_MONEY = {
-  currency: true,
-  subtotal: true,
-  discountAmount: true,
-  birthdayDiscountAmount: true,
-  bundleDiscountAmount: true,
-  pointsDiscountAmount: true,
-} as const;
-
-const SOLD_LINES = {
-  where: { order: SOLD_ORDER },
-  select: { lineTotal: true, order: { select: ORDER_MONEY } },
-} as const;
-
-const LISTING = {
-  id: true,
-  name: true,
-  itemNumber: true,
-  stockStatus: true,
-  listingStatus: true,
-  market: true,
-  orderItems: SOLD_LINES,
-} as const;
-
-const SALE_FIGURES = {
-  expenses: { select: { amount: true } },
-  receivedLots: { select: { amount: true } },
-} as const;
-
-export const LOT_INCLUDE = {
-  expenses: { orderBy: { spentAt: "desc" } },
-  receivedFromSale: { select: { id: true, number: true } },
-  items: { orderBy: { createdAt: "asc" }, include: { gemstone: { select: { ...LISTING, isLot: true, stoneCount: true } }, jewelry: { select: LISTING } } },
-  sales: { orderBy: { soldAt: "desc" }, include: { ...SALE_FIGURES, customer: { select: { id: true, name: true } } } },
-} satisfies Prisma.StockLotInclude;
-
-export type LotWithDetails = Prisma.StockLotGetPayload<{ include: typeof LOT_INCLUDE }>;
-
-export function resultOfLot(lot: LotWithDetails): LotResult {
-  return lotResult({
-    ...lot,
-    // A listing that is itself a lot covers several pieces: all of them, when
-    // it doesn't say how many.
-    listed: lot.items.reduce((n, { gemstone }) => n + (gemstone?.isLot ? (gemstone.stoneCount ?? Infinity) : 1), 0),
-    storeSales: lot.items.flatMap((item) =>
-      (item.gemstone ?? item.jewelry)?.orderItems.map((line) => ({ amount: netLineTotal(line.lineTotal, line.order), currency: line.order.currency })) ?? [],
-    ),
-  });
-}
-
-export async function getLotOptions(): Promise<{ id: string; label: string }[]> {
-  const lots = await prisma.stockLot.findMany({ orderBy: { number: "desc" }, select: { id: true, number: true, name: true } });
-  return lots.map((l) => ({ id: l.id, label: `${lotCode(l.number)} · ${l.name}` }));
-}
 
 /** Told apart by contact details when two share a name. */
 export async function getCustomerOptions(): Promise<{ id: string; label: string }[]> {
@@ -74,30 +19,35 @@ export async function getExpenseTypes(): Promise<string[]> {
   return types.map((t) => t.name);
 }
 
-// ---------- Listings: lot and cost breakdown ----------
+/** Rupees for one unit of each foreign currency, from the latest stored
+ * rates: a suggestion for the sale form, which takes that day's own. */
+export async function getLatestRates(): Promise<Record<string, number>> {
+  const perUsd = await latestFxRates();
+  const lkr = perUsd.get("LKR")?.rate;
+  if (!lkr) return {};
+  return Object.fromEntries(FOREIGN_CURRENCIES.flatMap((c) => (perUsd.get(c)?.rate ? [[c, Math.round((lkr / perUsd.get(c)!.rate) * 100) / 100]] : [])));
+}
 
-export type ListingRef = { gemstoneId: string } | { jewelryId: string };
+// ---------- Listings: stones used and cost breakdown ----------
 
 /** Everything the gem/jewelry form needs from the ledger. Admin only. */
 export async function getListingLedger(listing?: ListingRef) {
-  const [lots, expenseTypes, item, costLines] = await Promise.all([
-    getLotOptions(),
+  const [book, expenseTypes, costLines] = await Promise.all([
+    getStockBook(),
     getExpenseTypes(),
-    listing ? prisma.lotItem.findFirst({ where: listing, select: { lotId: true } }) : null,
     listing ? prisma.itemCostLine.findMany({ where: listing, orderBy: { sortOrder: "asc" }, select: { label: true, amount: true } }) : [],
   ]);
-  return { lots, expenseTypes, lotId: item?.lotId ?? "", costLines };
+  return { ...stockChoices(book, listing), lkrPerUsd: book.lkrPerUsd, expenseTypes, costLines };
 }
 
-/** Maps a listing to a lot, or to none (""). An unknown lot is ignored. */
-export async function setListingLot(listing: ListingRef, lotId: string): Promise<void> {
-  if (lotId && !(await prisma.stockLot.findUnique({ where: { id: lotId }, select: { id: true } }))) return;
-  await prisma.$transaction(async (tx) => {
-    const current = await tx.lotItem.findFirst({ where: listing, select: { id: true, lotId: true } });
-    if (current?.lotId === (lotId || undefined)) return;
-    if (current) await tx.lotItem.delete({ where: { id: current.id } });
-    if (lotId) await tx.lotItem.create({ data: { ...listing, lotId } });
-  });
+/** The same for a new listing, starting from the stones of the "List" button
+ * that was pressed: ?item=, or ?lot= when that lot has only one item. */
+export async function getNewListingLedger(sp: { lot?: string | string[]; item?: string | string[] }) {
+  const ledger = await getListingLedger();
+  const inLot = ledger.stock.filter((s) => s.lotId === sp.lot);
+  const item = ledger.stock.find((s) => s.id === sp.item) ?? (inLot.length === 1 ? inLot[0] : undefined);
+  const lotId = item?.lotId ?? inLot[0]?.lotId;
+  return { ...ledger, sources: lotId ? [{ lotId, itemId: item?.id ?? "", quantity: "" }] : [] };
 }
 
 export async function replaceCostLines(listing: ListingRef, lines: readonly CostLine[]): Promise<void> {
@@ -128,18 +78,22 @@ export interface TradeSaleInput {
   note: string | null;
   customerId: string | null;
   newCustomer: NewCustomerInput | null;
+  /** In `currency`. Everything else is in rupees. */
   amount: number;
-  currency: "LKR" | "USD";
+  currency: string;
+  exchangeRate: number | null;
   costAmount: number;
-  lotId: string | null;
   quantity: number | null;
-  stones: { name: string; quantity: number | null; amount: number; estimatedValue: number | null; note: string | null }[];
+  /** What was sold from stock. */
+  sources: StockSource[];
+  stones: { name: string; quantity: number | null; unit: StockUnit; amount: number; estimatedValue: number | null; note: string | null }[];
   expenses: { category: string; amount: number; note: string | null }[];
 }
 
 /** Records a sale with everything that came with it, all or nothing: the
  * customer (if new), the stones received (each becomes a lot) and expenses. */
 export async function createTradeSale(input: TradeSaleInput): Promise<string> {
+  const money = moneyReceived(input);
   const customer = input.newCustomer ? await manualCustomerData(input.newCustomer) : null;
   return prisma.$transaction(async (tx) => {
     const customerId = customer ? (await tx.manualCustomer.create({ data: customer })).id : input.customerId;
@@ -150,35 +104,43 @@ export async function createTradeSale(input: TradeSaleInput): Promise<string> {
         description: input.description,
         note: input.note,
         customerId,
-        amount: input.amount,
-        currency: input.currency,
+        ...money,
         ...goodsFields(input),
-        expenses: { create: input.expenses.map((e) => ({ ...e, currency: input.currency, spentAt: input.soldAt })) },
-        receivedLots: { create: input.stones.map((s) => ({ ...s, currency: input.currency, acquiredAt: input.soldAt })) },
+        expenses: { create: input.expenses.map((e) => ({ ...e, currency: money.currency, spentAt: input.soldAt })) },
+        receivedLots: {
+          create: input.stones.map(({ quantity, unit, ...lot }) => ({
+            ...lot,
+            currency: money.currency,
+            acquiredAt: input.soldAt,
+            ...(quantity ? { stockItems: { create: [{ name: lot.name, quantity, unit }] } } : {}),
+          })),
+        },
       },
     });
+    if (input.kind === "DIRECT") await replaceStockUses(tx, { saleId: sale.id }, input.sources);
     return sale.id;
   });
 }
 
 /** Commission sales are of someone else's goods, and a lot carries its own
  * cost — so each rules out the fields that would count a cost twice. */
-export function goodsFields(input: { kind: "DIRECT" | "COMMISSION"; lotId: string | null; quantity: number | null; costAmount: number }) {
-  if (input.kind === "COMMISSION") return { lotId: null, quantity: input.quantity, costAmount: 0 };
-  return { lotId: input.lotId, quantity: input.quantity, costAmount: input.lotId ? 0 : input.costAmount };
+export function goodsFields(input: { kind: "DIRECT" | "COMMISSION"; sources: readonly StockSource[]; quantity: number | null; costAmount: number }) {
+  return { quantity: input.sources.length > 0 && input.kind === "DIRECT" ? null : input.quantity, costAmount: input.kind === "COMMISSION" || input.sources.length > 0 ? 0 : input.costAmount };
 }
 
 /** A lot is in use once anything depends on it. */
 export async function lotInUse(lotId: string): Promise<boolean> {
-  const lot = await prisma.stockLot.findUnique({ where: { id: lotId }, select: { _count: { select: { items: true, sales: true, expenses: true } } } });
-  return !!lot && lot._count.items + lot._count.sales + lot._count.expenses > 0;
+  const lot = await prisma.stockLot.findUnique({ where: { id: lotId }, select: { _count: { select: { expenses: true } }, stockItems: { select: { _count: { select: { uses: true } } } } } });
+  return !!lot && (lot._count.expenses > 0 || lot.stockItems.some((i) => i._count.uses > 0));
 }
 
 // ---------- The whole business ----------
 
+const LISTING_COSTS = { costPrice: true, costLines: { select: { label: true, amount: true } }, stockUses: { select: { id: true }, take: 1 } } as const;
+
 /** Every movement of money in a period: store sales, private sales, stock
  * bought, the cost of goods sold that didn't come from a lot, and expenses. */
-export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries: LedgerEntry[]; uncosted: number }> {
+export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries: LedgerEntry[]; uncosted: number; unrated: { id: string; orderNumber: string }[] }> {
   const range = { gte: from, lte: to };
   const [lines, sales, lots, expenses] = await Promise.all([
     prisma.orderItem.findMany({
@@ -186,9 +148,9 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
       select: {
         lineTotal: true,
         quantity: true,
-        order: { select: { ...ORDER_MONEY, paidAt: true } },
-        gemstone: { select: { costPrice: true, lotItem: { select: { id: true } } } },
-        jewelry: { select: { costPrice: true, lotItem: { select: { id: true } } } },
+        order: { select: { ...ORDER_MONEY, id: true, orderNumber: true, paidAt: true } },
+        gemstone: { select: LISTING_COSTS },
+        jewelry: { select: LISTING_COSTS },
         jewelryVariant: { select: { costPrice: true } },
       },
     }),
@@ -200,15 +162,25 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
 
   const entries: LedgerEntry[] = [];
   let uncosted = 0;
+  const unrated = new Map<string, string>();
   for (const line of lines) {
     const at = line.order.paidAt!;
-    const currency = line.order.currency;
-    entries.push({ at, currency, kind: "store", amount: netLineTotal(line.lineTotal, line.order) });
+    // A dollar order counts in rupees once its day's rate is attached.
+    const rate = line.order.currency === "USD" ? line.order.exchangeRate : null;
+    const currency = rate ? "LKR" : line.order.currency;
+    const toEntry = (amount: number) => amount * (rate ?? 1);
+    if (line.order.currency === "USD" && !rate) unrated.set(line.order.id, line.order.orderNumber);
+    entries.push({ at, currency, kind: "store", amount: toEntry(netLineTotal(line.lineTotal, line.order)) });
     const listing = line.gemstone ?? line.jewelry;
-    if (listing?.lotItem) continue;
+    if (listing && listing.stockUses.length > 0) {
+      // The lots carry the stones' cost; only its other costs are its own.
+      const otherCosts = costLinesTotal(listing.costLines);
+      if (otherCosts > 0) entries.push({ at, currency, kind: "goods", amount: toEntry(otherCosts * line.quantity) });
+      continue;
+    }
     const unitCost = line.jewelryVariant?.costPrice ?? listing?.costPrice ?? null;
     if (unitCost == null) uncosted++;
-    else entries.push({ at, currency, kind: "goods", amount: unitCost * line.quantity });
+    else entries.push({ at, currency, kind: "goods", amount: toEntry(unitCost * line.quantity) });
   }
   for (const s of sales) {
     entries.push({ at: s.soldAt, currency: s.currency, kind: s.kind === "COMMISSION" ? "commission" : "direct", amount: s.amount });
@@ -216,5 +188,5 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
   }
   for (const l of lots) if (l.amount > 0) entries.push({ at: l.acquiredAt, currency: l.currency, kind: "stock", amount: l.amount });
   for (const e of expenses) entries.push({ at: e.spentAt, currency: e.currency, kind: "expense", amount: e.amount, label: e.category });
-  return { entries, uncosted };
+  return { entries, uncosted, unrated: [...unrated].map(([id, orderNumber]) => ({ id, orderNumber })) };
 }

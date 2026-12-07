@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createExpenseAction, createExpenseTypeAction, deleteExpenseAction, deleteExpenseTypeAction, renameExpenseTypeAction, setListingLotAction } from "@/actions/trade";
+import { createExpenseAction, createExpenseTypeAction, deleteExpenseAction, deleteExpenseTypeAction, renameExpenseTypeAction } from "@/actions/trade";
 import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
@@ -135,8 +135,4 @@ function ExpenseTypeRow({ type }: { type: { id: string; name: string } }) {
       <FieldError>{error ?? undefined}</FieldError>
     </li>
   );
-}
-
-export function RemoveFromLotButton({ type, listingId, name }: { type: "gemstone" | "jewelry"; listingId: string; name: string }) {
-  return <DeleteButton action={() => setListingLotAction(type, listingId, "")} message={`Take "${name}" out of this lot? The listing itself isn't changed.`} label="Remove" />;
 }

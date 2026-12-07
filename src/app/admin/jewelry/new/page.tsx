@@ -4,7 +4,7 @@ import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
 import { JewelryForm } from "@/components/admin/JewelryForm";
 import { getActiveShippingWeightTiers } from "@/lib/shipping";
 import { BackLink } from "@/components/admin/BackLink";
-import { getListingLedger } from "@/lib/trade";
+import { getNewListingLedger } from "@/lib/trade";
 
 export default async function NewJewelryPage({ searchParams }: PageProps<"/admin/jewelry/new">) {
   const user = (await auth())?.user;
@@ -12,8 +12,8 @@ export default async function NewJewelryPage({ searchParams }: PageProps<"/admin
   const scopedMarket = marketFilterFor(user);
   const [sp, shippingWeightTiers] = await Promise.all([searchParams, getActiveShippingWeightTiers()]);
   const defaultMarket = scopedMarket ?? (sp.market === "lk" ? "lk" : "intl");
-  // ?lot= comes from a lot's "Register jewelry" button.
-  const ledger = user.role === "ADMIN" ? { ...(await getListingLedger()), lotId: typeof sp.lot === "string" ? sp.lot : "" } : undefined;
+  // ?lot= and ?item= come from a lot's "Register jewelry" button.
+  const ledger = user.role === "ADMIN" ? await getNewListingLedger(sp) : undefined;
 
   return (
     <div>

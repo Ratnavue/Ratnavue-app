@@ -11,7 +11,9 @@ import { parseDraftMedia, attachDraftMedia } from "@/lib/media-gallery";
 import { isLiveStatus, LISTING_STATUSES, type ListingStatus } from "@/lib/item-number";
 import { lotPriceBefore } from "@/lib/gem-lot";
 import { parseCostLines, costLinesTotal } from "@/lib/trade-shared";
-import { replaceCostLines, setListingLot, type ListingRef } from "@/lib/trade";
+import { replaceCostLines } from "@/lib/trade";
+import { replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
+import { parseSources } from "@/lib/stock-shared";
 import type { ActionResult } from "./auth";
 
 function formToObject(formData: FormData) {
@@ -74,24 +76,36 @@ function lockedFormFields(existing: {
 
 const LOCKED_KEYS = ["price", "showPrice", "retailPrice", "costPrice", "lkrRetailPrice", "lkrPrice", "isFeatured"];
 
-// The lot a listing came from and the breakdown of its cost (see lib/trade.ts)
-// are part of the private ledger: read from an ADMIN's form only. A breakdown
-// sets `input.costPrice` to its sum, whatever total the form sent with it.
-function readLedgerFields(user: CatalogUser, formData: FormData, input: Record<string, FormDataEntryValue>): { ok: true; save: (listing: ListingRef) => Promise<void> } | { ok: false; error: string } {
+// The stones a listing takes from stock and the breakdown of its cost (see
+// lib/stock.ts) are part of the private ledger: read from an ADMIN's form
+// only. A breakdown sets `input.costPrice` to its sum, whatever total the form
+// sent with it. With stones from stock, what's entered are the other costs,
+// and the cost price is worked out once the listing is saved.
+async function readLedgerFields(user: CatalogUser, formData: FormData, input: Record<string, FormDataEntryValue>, listing?: ListingRef): Promise<{ ok: true; save: (listing: ListingRef) => Promise<void> } | { ok: false; error: string }> {
   if (user.role !== "ADMIN") return { ok: true, save: async () => {} };
   const costs = parseCostLines(formData.get("costLines"));
   if (!costs.ok) return costs;
-  const { lines } = costs;
+  const stones = parseSources(formData.get("stockSources"));
+  if (!stones.ok) return stones;
+  const { sources } = stones;
+  const problem = sources && (await sourcesProblem(prisma, sources, listing));
+  if (problem) return { ok: false, error: problem };
+
+  let { lines } = costs;
+  if (sources?.length && !lines?.length) {
+    const other = parseCostLines(JSON.stringify([{ label: "Other costs", amount: input.costPrice || 0 }]));
+    if (!other.ok) return other;
+    lines = other.lines!.filter((l) => l.amount > 0);
+  }
   if (lines && lines.length > 0) input.costPrice = String(costLinesTotal(lines));
-  const lotId = formData.get("lotId");
   return {
     ok: true,
-    save: async (listing) => {
-      if (lines) await replaceCostLines(listing, lines);
-      if (typeof lotId === "string") {
-        await setListingLot(listing, lotId);
-        revalidatePath("/admin/lots", "layout");
-      }
+    save: async (saved) => {
+      if (lines) await replaceCostLines(saved, lines);
+      if (!sources) return;
+      await prisma.$transaction((tx) => replaceStockUses(tx, saved, sources));
+      if (sources.length > 0) await syncListingCosts(saved);
+      revalidatePath("/admin/lots", "layout");
     },
   };
 }
@@ -117,7 +131,7 @@ export async function createGemstone(formData: FormData): Promise<ActionResult> 
     delete input.costPrice;
     input.isFeatured = "false";
   }
-  const ledger = readLedgerFields(user, formData, input);
+  const ledger = await readLedgerFields(user, formData, input);
   if (!ledger.ok) return ledger;
   const parsed = gemstoneSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid gemstone data." };
@@ -197,7 +211,7 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
     for (const key of LOCKED_KEYS) delete input[key];
     Object.assign(input, lockedFormFields(existing), lockedLotFields(existing));
   }
-  const ledger = readLedgerFields(user, formData, input);
+  const ledger = await readLedgerFields(user, formData, input, { gemstoneId: id });
   if (!ledger.ok) return ledger;
   // The store is fixed when the listing is created, so it comes from the saved
   // row — never from the form (see StoreField).
@@ -358,7 +372,7 @@ export async function createJewelry(formData: FormData): Promise<ActionResult> {
     delete input.costPrice;
     input.isFeatured = "false";
   }
-  const ledger = readLedgerFields(user, formData, input);
+  const ledger = await readLedgerFields(user, formData, input);
   if (!ledger.ok) return ledger;
   const parsed = jewelrySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid jewelry data." };
@@ -420,7 +434,7 @@ export async function updateJewelry(id: string, formData: FormData): Promise<Act
     for (const key of LOCKED_KEYS) delete input[key];
     Object.assign(input, lockedFormFields(existing));
   }
-  const ledger = readLedgerFields(user, formData, input);
+  const ledger = await readLedgerFields(user, formData, input, { jewelryId: id });
   if (!ledger.ok) return ledger;
   const parsed = jewelrySchema.safeParse({ ...input, market: existing.market });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid jewelry data." };

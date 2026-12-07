@@ -19,6 +19,8 @@ import { RevertToUnpaidForm } from "@/components/admin/RevertToUnpaidForm";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { OrderPaymentsPanel } from "@/components/admin/OrderPaymentsPanel";
 import { statusChangesFrom } from "@/lib/payments";
+import { OrderExchangeRate } from "@/components/admin/ledger/OrderExchangeRate";
+import { latestFxRates } from "@/lib/export-intel/rates";
 import { formatPrice } from "@/lib/utils";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -74,6 +76,8 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
   const initialMessages = order.userId ? await pollChatMessages("order", id) : [];
   const walkInName = order.shipName.trim() || "Name not given";
   const currency = order.currency === "LKR" ? "LKR" : "USD";
+
+  const latestRate = !isStaff && currency === "USD" ? ((await latestFxRates()).get("LKR")?.rate ?? null) : null;
 
   return (
     <div className="max-w-6xl">
@@ -260,6 +264,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                 </div>
               )}
             </dl>
+            {!isStaff && currency === "USD" && <OrderExchangeRate orderId={order.id} total={order.total} initial={order.exchangeRate} latest={latestRate} />}
           </div>
 
           <div className="rounded-xl border border-border-subtle bg-surface p-5">

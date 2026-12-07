@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { SaleForm } from "./SaleForm";
-import { CostPriceField } from "./ListingLedgerFields";
+import { CostPriceField, StonesField, stoneCosts } from "./ListingLedgerFields";
+import type { SourceRow, StockOption } from "@/lib/stock-shared";
+import { useState } from "react";
 import { createTradeSaleAction } from "@/actions/trade";
 
 const push = vi.fn();
@@ -12,6 +14,9 @@ vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn()
 
 const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } });
 
+const sapphire: StockOption = { id: "sapphire", lotId: "lot1", lotLabel: "LOT-0001 · Mixed", name: "Blue sapphire", unit: "PCS", available: 6, currency: "LKR", unitCost: 1000, topPrice: 2500, topFrom: "sale" };
+const noStock = { stock: [], lkrPerUsd: 300, latestRates: { USD: 332.1 } };
+
 describe("SaleForm", () => {
   beforeEach(() => {
     push.mockClear();
@@ -20,7 +25,7 @@ describe("SaleForm", () => {
 
   it("sends the money, stones and expenses, shows the profit, then opens the sale", async () => {
     vi.mocked(createTradeSaleAction).mockResolvedValue({ ok: true, redirectTo: "/admin/ledger/s1" });
-    const { container } = render(<SaleForm customers={[]} lots={[]} expenseTypes={["Travel"]} today="2026-12-07" />);
+    const { container } = render(<SaleForm customers={[]} {...noStock} expenseTypes={["Travel"]} today="2026-12-07" />);
     type(screen.getByLabelText("What was sold"), "Yellow sapphire");
     type(screen.getByLabelText("Money received"), "8000");
     fireEvent.click(screen.getByText("Add stones"));
@@ -46,9 +51,28 @@ describe("SaleForm", () => {
     );
   });
 
+  it("sends stones from a lot without a cost of their own, and foreign money with its rate", async () => {
+    vi.mocked(createTradeSaleAction).mockResolvedValue({ ok: true });
+    const { container } = render(<SaleForm customers={[]} {...noStock} stock={[sapphire]} sources={[{ lotId: "lot1", itemId: "sapphire", quantity: "" }]} expenseTypes={[]} today="2026-12-07" />);
+    expect(screen.queryByLabelText("What it cost me (optional)")).not.toBeInTheDocument();
+    type(screen.getByLabelText("Quantity 1"), "2");
+    expect(screen.getByText(/4 pcs left after this/)).toBeInTheDocument();
+
+    type(screen.getByLabelText("Money received"), "100");
+    fireEvent.focus(screen.getByLabelText("Currency"));
+    fireEvent.click(screen.getByLabelText("Currency"));
+    fireEvent.mouseDown(await screen.findByRole("option", { name: "USD" }));
+    fireEvent.click(screen.queryByRole("option", { name: "USD" }) ?? document.body);
+    fireEvent.click(await screen.findByText("Use the latest rate, 332.1"));
+    expect(screen.getByText("Rs 33,210")).toBeInTheDocument();
+
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(createTradeSaleAction).toHaveBeenCalledWith(expect.objectContaining({ amount: "100", currency: "USD", exchangeRate: "332.1", costAmount: 0, sources: [{ itemId: "sapphire", quantity: "2" }] })));
+  });
+
   it("keeps what was typed and says what's wrong when refused", async () => {
     vi.mocked(createTradeSaleAction).mockResolvedValue({ ok: false, error: "Enter the money or the stones you received." });
-    const { container } = render(<SaleForm customers={[]} lots={[]} expenseTypes={[]} today="2026-12-07" />);
+    const { container } = render(<SaleForm customers={[]} {...noStock} expenseTypes={[]} today="2026-12-07" />);
     type(screen.getByLabelText("What was sold"), "Yellow sapphire");
     fireEvent.submit(container.querySelector("form")!);
     expect(await screen.findByText("Enter the money or the stones you received.")).toBeInTheDocument();
@@ -57,7 +81,7 @@ describe("SaleForm", () => {
 });
 
 describe("CostPriceField", () => {
-  const ledger = { lots: [], expenseTypes: ["Cutting"], lotId: "", costLines: [] };
+  const ledger = { stock: [sapphire], sources: [], lkrPerUsd: 300, expenseTypes: ["Cutting"], costLines: [] };
   const submitted = (c: HTMLElement) => Object.fromEntries(new FormData(c.querySelector("form")!));
 
   it("switches from one total to named costs that add up, and back", () => {
@@ -74,6 +98,35 @@ describe("CostPriceField", () => {
 
     fireEvent.click(screen.getByText("Enter one total"));
     expect(submitted(container)).toEqual({ costPrice: "5800", costLines: "[]" });
+  });
+
+  it("adds the stones to the other costs, actual and predicted", () => {
+    function Form() {
+      const [sources, setSources] = useState<SourceRow[]>([{ lotId: "lot1", itemId: "sapphire", quantity: "2" }]);
+      return (
+        <form>
+          <StonesField ledger={ledger} sources={sources} onChange={setSources} currency="LKR" />
+          <CostPriceField currency="LKR" initialTotal={null} ledger={ledger} stones={stoneCosts(ledger, sources, "LKR")}>Hint</CostPriceField>
+        </form>
+      );
+    }
+    const { container } = render(<Form />);
+    type(screen.getByLabelText("Other costs (LKR)"), "700");
+    expect(screen.getByText("Rs 2,700")).toBeInTheDocument();
+    expect(screen.getByText("Rs 5,700")).toBeInTheDocument();
+    expect(submitted(container)).toMatchObject({ costPrice: "700", stockSources: JSON.stringify([{ lotId: "lot1", itemId: "sapphire", quantity: "2" }]) });
+
+    type(screen.getByLabelText("Quantity 1"), "7");
+    expect(screen.getByRole("alert")).toHaveTextContent('Only 6 pcs of "Blue sapphire" left.');
+    fireEvent.click(screen.getByLabelText("Remove line"));
+    expect(screen.getByLabelText("Cost Price (LKR)")).toBeInTheDocument();
+    expect(submitted(container).stockSources).toBe("[]");
+  });
+
+  it("doesn't put a saved total, which includes the stones, back in as other costs", () => {
+    const sources = [{ lotId: "lot1", itemId: "sapphire", quantity: "2" }];
+    render(<CostPriceField currency="LKR" initialTotal={2000} ledger={{ ...ledger, sources }} stones={stoneCosts(ledger, sources, "LKR")}>Hint</CostPriceField>);
+    expect(screen.getByLabelText("Other costs (LKR)")).toHaveValue(null);
   });
 
   it("opens on the breakdown a listing already has", () => {

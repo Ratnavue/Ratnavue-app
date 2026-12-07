@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Plus, X } from "lucide-react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { Input } from "@/components/ui/Field";
+import { Input, Select } from "@/components/ui/Field";
 import type { ActionResult } from "@/actions/auth";
 
 /** Runs a ledger action: pending and error state, then either goes where the
@@ -74,6 +75,31 @@ export function DeleteButton({ action, message, label = "Delete" }: { action: ()
       </button>
       {error && <span role="alert" className="ml-2 text-xs text-red-700">{error}</span>}
     </span>
+  );
+}
+
+export function UnitSelect({ value, onChange }: { value: string; onChange: (unit: string) => void }) {
+  return (
+    <Select aria-label="Counted in" value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="PCS">pcs</option>
+      <option value="CT">ct</option>
+    </Select>
+  );
+}
+
+export function AddRow({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="mt-3 inline-flex items-center gap-1 text-sm text-gold-deep underline">
+      <Plus size={14} /> {children}
+    </button>
+  );
+}
+
+export function RemoveRow({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label="Remove line" className="justify-self-start rounded p-2.5 text-charcoal/50 hover:bg-charcoal/10 hover:text-red-700">
+      <X size={16} />
+    </button>
   );
 }
 

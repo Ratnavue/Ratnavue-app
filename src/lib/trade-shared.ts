@@ -2,9 +2,12 @@
 // components. Database work is in lib/trade.ts.
 //
 // How money is counted, everywhere in the ledger:
-//  - Currencies are never added together (same rule as the rest of the app).
-//  - A lot carries the cost of its stones. So a sale from a lot, or a store
-//    sale of a listing mapped to a lot, never also counts a cost of its own.
+//  - Currencies are never added together. A foreign sale is turned into
+//    rupees at the rate the admin attached for that day, never a guessed one;
+//    a store order without one stays in dollars.
+//  - A lot carries the cost of its stones. So selling stones from a lot, on
+//    their own or in a store listing, never counts that cost again: only the
+//    listing's other costs (setting, cutting...).
 //  - Stones received on a sale count at the value agreed for them: earnings
 //    on that sale, and the cost of the lot they became. With no value (0)
 //    whatever they later sell for is all profit.
@@ -13,6 +16,23 @@ export type Currency = "LKR" | "USD";
 
 export function asCurrency(value: string): Currency {
   return value === "USD" ? "USD" : "LKR";
+}
+
+/** What a private sale can be paid in besides rupees. */
+export const FOREIGN_CURRENCIES = ["USD", "EUR", "GBP", "AUD", "CAD", "CHF", "SGD", "AED", "INR", "THB", "JPY", "CNY", "HKD"] as const;
+export type ForeignCurrency = (typeof FOREIGN_CURRENCIES)[number];
+
+/** The money fields of a sale: foreign money is kept as it was paid, and
+ * counted as the rupees it came to. */
+export function moneyReceived(input: { amount: number; currency: string; exchangeRate: number | null }) {
+  if (input.currency === "LKR") return { amount: input.amount, currency: "LKR" as const, foreignAmount: null, foreignCurrency: null, exchangeRate: null };
+  return { amount: cents(input.amount * (input.exchangeRate ?? 0)), currency: "LKR" as const, foreignAmount: input.amount, foreignCurrency: input.currency, exchangeRate: input.exchangeRate };
+}
+
+/** "USD 1,000 at Rs 332.5", or null for a sale in rupees. */
+export function foreignNote(sale: { foreignAmount: number | null; foreignCurrency: string | null; exchangeRate: number | null }): string | null {
+  if (sale.foreignAmount === null || !sale.foreignCurrency || !sale.exchangeRate) return null;
+  return `${sale.foreignCurrency} ${sale.foreignAmount.toLocaleString("en-US", { maximumFractionDigits: 2 })} at Rs ${sale.exchangeRate.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
 }
 
 export const saleCode = (number: number) => `PS-${String(number).padStart(4, "0")}`;
@@ -89,18 +109,6 @@ export function saleResult(sale: SaleFigures) {
 
 // ---------- One lot ----------
 
-export interface LotFigures {
-  amount: number;
-  currency: string;
-  quantity: number | null;
-  expenses: readonly { amount: number }[];
-  sales: readonly (SaleFigures & { currency: string; quantity: number | null })[];
-  /** Listings mapped to the lot. */
-  listed: number;
-  /** Paid store sales of those listings, after discounts. */
-  storeSales: readonly { amount: number; currency: string }[];
-}
-
 export interface LotResult {
   purchase: number;
   expenses: number;
@@ -109,45 +117,21 @@ export interface LotResult {
   profit: number;
   /** Earnings in the other currency, not part of `earned`/`profit`. */
   otherEarned: { currency: string; amount: number } | null;
-  costPerPiece: number | null;
-  soldPrivately: number;
-  /** Pieces neither listed nor sold privately; null when the lot has no count. */
-  unlisted: number | null;
 }
 
-export function lotResult(lot: LotFigures): LotResult {
-  let earned = 0;
-  let other = 0;
-  let saleExpenses = 0;
-  let soldPrivately = 0;
-  for (const sale of lot.sales) {
-    const r = saleResult(sale);
-    soldPrivately += sale.quantity ?? 0;
-    if (sale.currency === lot.currency) {
-      earned += sale.amount + r.stones;
-      saleExpenses += r.expenses;
-    } else {
-      // The whole sale is in the other currency, its expenses included.
-      other += sale.amount + r.stones - r.expenses;
-    }
-  }
-  for (const s of lot.storeSales) {
-    if (s.currency === lot.currency) earned += s.amount;
-    else other += s.amount;
-  }
-  const expenses = cents(total(lot.expenses) + saleExpenses);
+/** `earnings`: what each sale of its stones brought in (lib/stock.ts). */
+export function lotResult(lot: { amount: number; currency: string; expenses: readonly { amount: number }[]; earnings: readonly { amount: number; currency: string }[] }): LotResult {
+  const expenses = total(lot.expenses);
   const cost = cents(lot.amount + expenses);
-  earned = cents(earned);
+  const earned = total(lot.earnings.filter((e) => e.currency === lot.currency));
+  const other = total(lot.earnings.filter((e) => e.currency !== lot.currency));
   return {
     purchase: lot.amount,
     expenses,
     cost,
     earned,
     profit: cents(earned - cost),
-    otherEarned: other !== 0 ? { currency: lot.currency === "LKR" ? "USD" : "LKR", amount: cents(other) } : null,
-    costPerPiece: lot.quantity ? cents(cost / lot.quantity) : null,
-    soldPrivately,
-    unlisted: lot.quantity == null ? null : Math.max(0, lot.quantity - lot.listed - soldPrivately),
+    otherEarned: other !== 0 ? { currency: lot.currency === "LKR" ? "USD" : "LKR", amount: other } : null,
   };
 }
 

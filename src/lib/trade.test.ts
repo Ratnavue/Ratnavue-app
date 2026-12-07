@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { prismaMock } from "@/test/prisma-mock";
-import { getLedgerEntries, setListingLot } from "@/lib/trade";
+import { getLedgerEntries } from "@/lib/trade";
 import { findMatchingAccount, linkManualCustomersToAccount } from "@/lib/manual-customers";
 import { sumEntries } from "@/lib/trade-shared";
 
@@ -10,12 +10,12 @@ const order = { currency: "LKR", subtotal: 1000, discountAmount: 0, birthdayDisc
 describe("getLedgerEntries", () => {
   it("never counts the cost of a stone from a lot twice", async () => {
     prismaMock.orderItem.findMany.mockResolvedValue([
-      // From a lot: its cost is the lot's purchase.
-      { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: 400, lotItem: { id: "li1" } }, jewelry: null, jewelryVariant: null },
-      { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: 300, lotItem: null }, jewelry: null, jewelryVariant: null },
+      // From a lot: its stones' cost is the lot's purchase, so only its other costs count.
+      { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: 400, costLines: [{ label: "Cutting", amount: 50 }], stockUses: [{ id: "use1" }] }, jewelry: null, jewelryVariant: null },
+      { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: 300, costLines: [], stockUses: [] }, jewelry: null, jewelryVariant: null },
       // A variant's own cost wins over the piece's.
-      { lineTotal: 1000, quantity: 2, order, gemstone: null, jewelry: { costPrice: 999, lotItem: null }, jewelryVariant: { costPrice: 100 } },
-      { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: null, lotItem: null }, jewelry: null, jewelryVariant: null },
+      { lineTotal: 1000, quantity: 2, order, gemstone: null, jewelry: { costPrice: 999, costLines: [], stockUses: [] }, jewelryVariant: { costPrice: 100 } },
+      { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: null, costLines: [], stockUses: [] }, jewelry: null, jewelryVariant: null },
     ] as never);
     prismaMock.tradeSale.findMany.mockResolvedValue([{ soldAt: day, kind: "COMMISSION", amount: 8000, costAmount: 0, currency: "LKR" }] as never);
     prismaMock.stockLot.findMany.mockResolvedValue([{ acquiredAt: day, amount: 2000, currency: "LKR" }] as never);
@@ -23,35 +23,26 @@ describe("getLedgerEntries", () => {
 
     const { entries, uncosted } = await getLedgerEntries(day, day);
 
-    expect(sumEntries(entries)).toMatchObject({ store: 4000, commission: 8000, goods: 500, stock: 2000, expense: 250, net: 9250 });
+    expect(sumEntries(entries)).toMatchObject({ store: 4000, commission: 8000, goods: 550, stock: 2000, expense: 250, net: 9200 });
     expect(uncosted).toBe(1);
     // Stones received on a sale weren't bought with money.
     expect(prismaMock.stockLot.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ receivedFromSaleId: null }) }));
   });
-});
 
-describe("setListingLot", () => {
-  it("moves a listing from one lot to another", async () => {
-    prismaMock.stockLot.findUnique.mockResolvedValue({ id: "lot2" } as never);
-    prismaMock.lotItem.findFirst.mockResolvedValue({ id: "li1", lotId: "lot1" } as never);
-    await setListingLot({ gemstoneId: "g1" }, "lot2");
-    expect(prismaMock.lotItem.delete).toHaveBeenCalledWith({ where: { id: "li1" } });
-    expect(prismaMock.lotItem.create).toHaveBeenCalledWith({ data: { gemstoneId: "g1", lotId: "lot2" } });
-  });
+  it("counts a dollar order in rupees once it has that day's rate", async () => {
+    const usd = { ...order, currency: "USD", subtotal: 100 };
+    const item = { lineTotal: 100, quantity: 1, gemstone: { costPrice: 40, costLines: [], stockUses: [] }, jewelry: null, jewelryVariant: null };
+    prismaMock.orderItem.findMany.mockResolvedValue([
+      { ...item, order: { ...usd, id: "o1", orderNumber: "ORD-1", exchangeRate: 300 } },
+      { ...item, order: { ...usd, id: "o2", orderNumber: "ORD-2", exchangeRate: null } },
+    ] as never);
+    for (const model of [prismaMock.tradeSale, prismaMock.stockLot, prismaMock.tradeExpense]) model.findMany.mockResolvedValue([]);
 
-  it("writes nothing when the lot hasn't changed, or there's none either way", async () => {
-    prismaMock.stockLot.findUnique.mockResolvedValue({ id: "lot1" } as never);
-    prismaMock.lotItem.findFirst.mockResolvedValueOnce({ id: "li1", lotId: "lot1" } as never).mockResolvedValueOnce(null);
-    await setListingLot({ gemstoneId: "g1" }, "lot1");
-    await setListingLot({ gemstoneId: "g1" }, "");
-    expect(prismaMock.lotItem.delete).not.toHaveBeenCalled();
-    expect(prismaMock.lotItem.create).not.toHaveBeenCalled();
-  });
+    const { entries, unrated } = await getLedgerEntries(day, day);
 
-  it("ignores a lot that doesn't exist", async () => {
-    prismaMock.stockLot.findUnique.mockResolvedValue(null);
-    await setListingLot({ jewelryId: "j1" }, "gone");
-    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    expect(sumEntries(entries.filter((e) => e.currency === "LKR"))).toMatchObject({ store: 30000, goods: 12000 });
+    expect(sumEntries(entries.filter((e) => e.currency === "USD"))).toMatchObject({ store: 100, goods: 40 });
+    expect(unrated).toEqual([{ id: "o2", orderNumber: "ORD-2" }]);
   });
 });
 

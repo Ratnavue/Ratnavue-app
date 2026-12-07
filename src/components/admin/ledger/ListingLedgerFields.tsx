@@ -2,42 +2,58 @@
 
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import { Input, Label, Select } from "@/components/ui/Field";
+import { FieldHint, Input, Label } from "@/components/ui/Field";
 import { ExpenseTypeInput, ExpenseTypeOptions } from "@/components/admin/ledger/shared";
+import { StockSourceRows } from "@/components/admin/ledger/StockSourceRows";
+import { sourcesCost, type SourceRow, type StockOption } from "@/lib/stock-shared";
 import { costLinesTotal, ledgerMoney, type CostLine } from "@/lib/trade-shared";
 
 /** The private-ledger data a gem/jewelry form works with (getListingLedger).
  * Only ever given to an ADMIN's form. */
 export interface ListingLedger {
-  lots: { id: string; label: string }[];
+  stock: StockOption[];
+  /** The stones this listing already uses. */
+  sources: SourceRow[];
+  lkrPerUsd: number | null;
   expenseTypes: string[];
-  lotId: string;
   costLines: CostLine[];
 }
 
-export function LotField({ ledger }: { ledger: ListingLedger }) {
+export interface StoneCosts {
+  actual: number | null;
+  predicted: number | null;
+  /** Some of the predicted cost is the admin's estimate, not a real sale. */
+  estimated: boolean;
+}
+
+/** What the chosen stones cost, or undefined when none are chosen. */
+export function stoneCosts(ledger: ListingLedger | undefined, sources: SourceRow[], currency: "LKR" | "USD"): StoneCosts | undefined {
+  const chosen = sources.filter((r) => r.itemId);
+  if (!ledger || chosen.length === 0) return undefined;
+  return { ...sourcesCost(chosen, ledger.stock, currency, ledger.lkrPerUsd), estimated: chosen.some((r) => ledger.stock.find((s) => s.id === r.itemId)?.topFrom === "estimate") };
+}
+
+export function StonesField({ ledger, sources, onChange, currency }: { ledger: ListingLedger; sources: SourceRow[]; onChange: (rows: SourceRow[]) => void; currency: "LKR" | "USD" }) {
   return (
-    <div>
-      <Label htmlFor="lotId">Bought in lot (optional)</Label>
-      <Select id="lotId" name="lotId" defaultValue={ledger.lotId}>
-        <option value="">Not from a lot</option>
-        {ledger.lots.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-      </Select>
-      <p className="mt-1 text-xs text-charcoal/60">
-        Internal only. Its sale then counts towards how that lot performed, and the lot&apos;s own cost is used there
-        instead of the cost price here, so nothing is counted twice.
-      </p>
-    </div>
+    <section className="rounded-xl border border-border-subtle bg-surface p-5">
+      <p className="font-serif text-lg text-charcoal">Stones from your lots (optional)</p>
+      <p className="mb-4 mt-1 text-xs text-charcoal/65">Internal only. What you take here comes off the lot, and its cost is worked out for you.</p>
+      <StockSourceRows stock={ledger.stock} rows={sources} onChange={onChange} currency={currency} lkrPerUsd={ledger.lkrPerUsd} />
+      <input type="hidden" name="stockSources" value={JSON.stringify(sources.filter((r) => r.itemId || r.quantity))} />
+    </section>
   );
 }
 
 /** Cost price as one total, or broken down into named costs that add up to
- * it. Submits `costPrice` either way, plus the lines as `costLines`. */
-export function CostPriceField({ currency, initialTotal, ledger, children }: { currency: "LKR" | "USD"; initialTotal: number | null; ledger?: ListingLedger; children: React.ReactNode }) {
+ * it. Submits `costPrice` either way, plus the lines as `costLines`. With
+ * stones from stock (`stones`), these are the costs on top of the stones. */
+export function CostPriceField({ currency, initialTotal, ledger, stones, children }: { currency: "LKR" | "USD"; initialTotal: number | null; ledger?: ListingLedger; stones?: StoneCosts; children: React.ReactNode }) {
   const [breakdown, setBreakdown] = useState((ledger?.costLines.length ?? 0) > 0);
-  const [totalValue, setTotalValue] = useState(String(initialTotal ?? ""));
+  const [totalValue, setTotalValue] = useState(() => (ledger?.sources.some((s) => s.quantity) ? "" : String(initialTotal ?? "")));
   const [lines, setLines] = useState(() => (ledger?.costLines ?? []).map((l) => ({ label: l.label, amount: String(l.amount) })));
   const sum = costLinesTotal(lines.map((l) => ({ label: l.label, amount: Number(l.amount) || 0 })));
+
+  const otherCosts = breakdown ? sum : Number(totalValue) || 0;
 
   function startBreakdown() {
     // Carry the total already entered into the first line.
@@ -50,9 +66,9 @@ export function CostPriceField({ currency, initialTotal, ledger, children }: { c
   }
 
   return (
-    <div className={breakdown ? "sm:col-span-2" : undefined}>
+    <div className={breakdown || stones ? "sm:col-span-2" : undefined}>
       <div className="flex items-baseline justify-between gap-3">
-        <Label htmlFor={breakdown ? undefined : "costPrice"}>Cost Price ({currency})</Label>
+        <Label htmlFor={breakdown ? undefined : "costPrice"}>{stones ? `Other costs (${currency})` : `Cost Price (${currency})`}</Label>
         {ledger && (
           <button type="button" onClick={breakdown ? startTotal : startBreakdown} className="text-xs text-gold-deep underline">
             {breakdown ? "Enter one total" : "Break it down"}
@@ -88,7 +104,30 @@ export function CostPriceField({ currency, initialTotal, ledger, children }: { c
         <Input id="costPrice" name="costPrice" type="number" step={currency === "LKR" ? "any" : "0.01"} min="0" value={totalValue} onChange={(e) => setTotalValue(e.target.value)} placeholder={currency === "LKR" ? "E.g. 900000" : "E.g. 2600"} />
       )}
       {ledger && <input type="hidden" name="costLines" value={breakdown ? JSON.stringify(lines) : "[]"} />}
-      <p className="mt-1 text-xs text-charcoal/45">{children}</p>
+      {stones ? (
+        <>
+          <FieldHint>On top of the stones: metal, setting, cutting and so on. Don&apos;t include the stones themselves.</FieldHint>
+          <dl className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border-subtle bg-surface p-3 text-sm">
+            <TotalCost label="Actual cost" stones={stones.actual} other={otherCosts} currency={currency} unknown="Set the lot's item costs to see this." />
+            <TotalCost label="Predicted cost" stones={stones.predicted} other={otherCosts} currency={currency} unknown="No sale or estimate for these stones yet." />
+          </dl>
+          <FieldHint>
+            {`Actual is what the stones cost you. Predicted counts them at the best price they've sold for${stones.estimated ? ", or your own estimate where they haven't sold yet" : ""}. The actual cost is saved as the cost price.`}
+          </FieldHint>
+        </>
+      ) : (
+        <p className="mt-1 text-xs text-charcoal/45">{children}</p>
+      )}
+    </div>
+  );
+}
+
+function TotalCost({ label, stones, other, currency, unknown }: { label: string; stones: number | null; other: number; currency: string; unknown: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-charcoal/65">{label}</dt>
+      <dd className="font-medium text-charcoal">{stones === null ? "Not known" : ledgerMoney(stones + other, currency)}</dd>
+      <dd className="text-xs text-charcoal/65">{stones === null ? unknown : `Stones ${ledgerMoney(stones, currency)} + other ${ledgerMoney(other, currency)}`}</dd>
     </div>
   );
 }

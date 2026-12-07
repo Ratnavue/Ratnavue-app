@@ -1,5 +1,5 @@
 import { Input, Label } from "@/components/ui/Field";
-import { CostPriceField, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
+import { CostPriceField, type ListingLedger, type StoneCosts } from "@/components/admin/ledger/ListingLedgerFields";
 
 interface LkPricingFieldsProps {
   initial?: {
@@ -14,13 +14,14 @@ interface LkPricingFieldsProps {
   /** Replaces the retail price field (a lot of stones has its own). */
   retailField?: React.ReactNode;
   ledger?: ListingLedger;
+  stones?: StoneCosts;
 }
 
 // Pricing for a Sri Lanka listing: everything in rupees, entered by hand.
 // Replaces the dollar price fields, which a Sri Lanka listing doesn't use. The
 // retail price is mandatory — every Sri Lanka listing is buyable at a shown
 // price (the server enforces this too, see validation/catalog.ts).
-export function LkPricingFields({ initial, noun, hideCost = false, ledger, retailField }: LkPricingFieldsProps) {
+export function LkPricingFields({ initial, noun, hideCost = false, ledger, stones, retailField }: LkPricingFieldsProps) {
   return (
     <section className="space-y-5 rounded-xl border border-gold/40 bg-gold/5 p-5">
       <div>
@@ -50,7 +51,7 @@ export function LkPricingFields({ initial, noun, hideCost = false, ledger, retai
           <p className="mt-1 text-xs text-charcoal/45">Internal quoting reference; not shown to customers.</p>
         </div>
         {!hideCost && (
-        <CostPriceField currency="LKR" initialTotal={initial?.costPrice ?? null} ledger={ledger}>
+        <CostPriceField currency="LKR" initialTotal={initial?.costPrice ?? null} ledger={ledger} stones={stones}>
           Optional, internal only. Used for the birthday promotion&apos;s 10%-off-profit discount (Retail Price − Cost
           Price) — left blank, this {noun} never gets that discount.
         </CostPriceField>

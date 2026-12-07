@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { StoreField, type ListingMarket } from "@/components/admin/StoreField";
 import { ListingStatusField } from "@/components/admin/ListingStatusField";
 import { LkPricingFields } from "@/components/admin/LkPricingFields";
-import { CostPriceField, LotField, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
+import type { SourceRow } from "@/lib/stock-shared";
+import { CostPriceField, StonesField, stoneCosts, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
 import { LotPricingFields } from "@/components/admin/LotPricingFields";
 import { drawnCarats } from "@/lib/gem-lot";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
@@ -99,6 +100,8 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
   const toast = useToast();
   const [shippingWeightTierId, setShippingWeightTierId] = useState(initial?.shippingWeightTierId ?? "");
   const [quoteShipping, setQuoteShipping] = useState(initial?.quoteShipping ?? false);
+  const [sources, setSources] = useState(ledger?.sources ?? []);
+  const stones = stoneCosts(ledger, sources, market === "lk" ? "LKR" : "USD");
 
   const [mineralId, setMineralId] = useState(initial?.mineralId ?? minerals[0]?.id ?? "");
   const [cutId, setCutId] = useState(initial?.cutId ?? cuts[0]?.id ?? "");
@@ -133,6 +136,21 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
     });
     return `linear-gradient(to right, ${stops.join(", ")})`;
   }, [mineral, darkness]);
+
+  /** What's taken from stock says how many stones, or how many carats, this
+   * listing has. */
+  function handleSources(rows: SourceRow[]) {
+    setSources(rows);
+    const chosen = rows.filter((r) => Number(r.quantity) > 0).map((r) => ({ quantity: Number(r.quantity), unit: ledger?.stock.find((s) => s.id === r.itemId)?.unit }));
+    if (chosen.length === 0) return;
+    const total = Math.round(chosen.reduce((n, r) => n + r.quantity, 0) * 1000) / 1000;
+    if (chosen.every((r) => r.unit === "PCS")) {
+      setIsLot(total > 1);
+      setStoneCount(total > 1 ? String(total) : "");
+    } else if (chosen.every((r) => r.unit === "CT")) {
+      setCaratWeight(total);
+    }
+  }
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -211,6 +229,8 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
             ))}
           </div>
         </fieldset>
+
+        {ledger && !staff && <StonesField ledger={ledger} sources={sources} onChange={handleSources} currency={lk ? "LKR" : "USD"} />}
 
         <section className="grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -410,7 +430,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
             </p>
           </div>}
           {!staff && (
-          <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger}>
+          <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger} stones={stones}>
             Internal only, never shown to customers. Used to compute the birthday promotion&apos;s 10%-off-profit
             discount (Retail Price − Cost Price) — left blank, this item simply never gets that discount.
           </CostPriceField>
@@ -420,8 +440,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         </>
         )}
 
-        {lk && !lockPricing && <LkPricingFields initial={initial} noun="gemstone" hideCost={staff} ledger={ledger} retailField={isLot ? <LotPricingFields market="lk" caratWeight={caratWeight} initial={initial?.isLot ? initial : undefined} /> : undefined} />}
-        {ledger && !staff && <LotField ledger={ledger} />}
+        {lk && !lockPricing && <LkPricingFields initial={initial} noun="gemstone" hideCost={staff} ledger={ledger} stones={stones} retailField={isLot ? <LotPricingFields market="lk" caratWeight={caratWeight} initial={initial?.isLot ? initial : undefined} /> : undefined} />}
         {lockPricing && (
           <p className="rounded-lg border border-border-subtle bg-ivory-soft p-3 text-xs text-charcoal/60">
             Prices can only be changed by an admin.
