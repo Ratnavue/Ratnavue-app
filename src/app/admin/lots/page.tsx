@@ -41,6 +41,7 @@ export default async function LotsPage({ searchParams }: PageProps<"/admin/lots"
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
               <th className="px-4 py-3">Lot</th>
               <th className="px-4 py-3">Pieces</th>
+              <th className="px-4 py-3 text-right">Est. value</th>
               <th className="px-4 py-3 text-right">Cost</th>
               <th className="px-4 py-3 text-right">Earned</th>
               <th className="px-4 py-3 text-right">Profit so far</th>
@@ -57,6 +58,7 @@ export default async function LotsPage({ searchParams }: PageProps<"/admin/lots"
                     <span className="block text-xs text-charcoal/65">{lotCode(lot.number)} · {ledgerDate(lot.acquiredAt)}{lot.receivedFromSale && " · received on a sale"}</span>
                   </td>
                   <td data-label="Pieces" className={`${CARD_TD} text-charcoal/75`}>{lot.quantity ?? "Not set"}</td>
+                  <td data-label="Est. value" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal/75 lg:text-right`}>{lot.estimatedValue === null ? "Not set" : ledgerMoney(lot.estimatedValue, lot.currency)}</td>
                   <td data-label="Cost" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>{ledgerMoney(r.cost, lot.currency)}</td>
                   <td data-label="Earned" className={`${CARD_TD} whitespace-nowrap tabular-nums text-charcoal lg:text-right`}>
                     {ledgerMoney(r.earned, lot.currency)}{r.otherEarned && ` + ${ledgerMoney(r.otherEarned.amount, r.otherEarned.currency)}`}
@@ -67,7 +69,7 @@ export default async function LotsPage({ searchParams }: PageProps<"/admin/lots"
               );
             })}
             {lots.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={6} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q ? "No lots match that search." : "No lots yet."}</td></tr>
+              <tr className="max-lg:block"><td colSpan={7} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q ? "No lots match that search." : "No lots yet."}</td></tr>
             )}
           </tbody>
         </table>

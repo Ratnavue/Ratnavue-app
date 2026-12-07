@@ -131,7 +131,7 @@ export interface TradeSaleInput {
   costAmount: number;
   lotId: string | null;
   quantity: number | null;
-  stones: { name: string; quantity: number | null; amount: number; note: string | null }[];
+  stones: { name: string; quantity: number | null; amount: number; estimatedValue: number | null; note: string | null }[];
   expenses: { category: string; amount: number; note: string | null }[];
 }
 

@@ -16,6 +16,7 @@ const money = (what: string) => z.coerce.number({ error: `Check the ${what}.` })
 // A blank optional number means "not given", where z.coerce would read it as 0.
 const blankToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 const pieces = z.preprocess(blankToNull, z.coerce.number().int("Pieces must be a whole number.").min(1, "Pieces must be at least 1.").max(1_000_000).nullable());
+const estimate = z.preprocess(blankToNull, money("estimated value").nullable());
 const optionalText = (max: number) => z.string().trim().max(max, "That text is too long.").nullish().transform((v) => v || null);
 const optionalId = z.string().nullish().transform((v) => v || null);
 const day = z
@@ -49,7 +50,7 @@ const newSaleSchema = z.object({
   ...saleFields,
   currency,
   newCustomer: customerSchema.nullish().transform((v) => v ?? null),
-  stones: z.array(z.object({ name: z.string().trim().min(1, "Describe the stones received.").max(200), quantity: pieces, amount: money("stones' value"), note: optionalText(5000) })).max(20),
+  stones: z.array(z.object({ name: z.string().trim().min(1, "Describe the stones received.").max(200), quantity: pieces, amount: money("stones' value"), estimatedValue: estimate, note: optionalText(5000) })).max(20),
   expenses: z.array(z.object({ category, amount: money("expense amounts"), note: optionalText(500) })).max(50),
 });
 
@@ -57,6 +58,7 @@ const lotSchema = z.object({
   name: z.string().trim().min(1, "Give the lot a name.").max(200),
   note: optionalText(5000),
   amount: money("amount"),
+  estimatedValue: estimate,
   quantity: pieces,
   acquiredAt: day,
 });

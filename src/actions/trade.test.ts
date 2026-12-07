@@ -30,7 +30,7 @@ const sale = {
   quantity: "",
   currency: "LKR",
   newCustomer: { name: "Anushka", email: "", phone: "" },
-  stones: [{ name: "Blue sapphires", quantity: "6", amount: 0, note: "" }],
+  stones: [{ name: "Blue sapphires", quantity: "6", amount: 0, estimatedValue: "30000", note: "" }],
   expenses: [{ category: "Travel", amount: "500", note: "" }],
 };
 
@@ -61,7 +61,7 @@ describe("createTradeSaleAction", () => {
     const { data } = prismaMock.tradeSale.create.mock.calls[0][0];
     const soldAt = new Date("2026-12-06T00:00:00Z");
     expect(data).toMatchObject({ kind: "COMMISSION", customerId: "c1", amount: 8000, costAmount: 0, lotId: null, soldAt });
-    expect(data.receivedLots).toEqual({ create: [{ name: "Blue sapphires", quantity: 6, amount: 0, note: null, currency: "LKR", acquiredAt: soldAt }] });
+    expect(data.receivedLots).toEqual({ create: [{ name: "Blue sapphires", quantity: 6, amount: 0, estimatedValue: 30000, note: null, currency: "LKR", acquiredAt: soldAt }] });
     expect(data.expenses).toEqual({ create: [{ category: "Travel", amount: 500, note: null, currency: "LKR", spentAt: soldAt }] });
   });
 
@@ -107,6 +107,20 @@ describe("deleting", () => {
     expect((await trade.deleteManualCustomerAction("c1")).ok).toBe(false);
     expect(prismaMock.stockLot.delete).not.toHaveBeenCalled();
     expect(prismaMock.manualCustomer.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("a lot's estimated value", () => {
+  const lot = { name: "Blue sapphires", note: "", amount: 0, quantity: "6", acquiredAt: "2026-12-06" };
+
+  it("is saved apart from the cost, and blank clears it rather than meaning 0", async () => {
+    await trade.updateLotAction("lot1", { ...lot, estimatedValue: "30000" });
+    await trade.updateLotAction("lot1", { ...lot, estimatedValue: "" });
+    expect(prismaMock.stockLot.update.mock.calls.map(([c]) => [c.data.amount, c.data.estimatedValue])).toEqual([[0, 30000], [0, null]]);
+  });
+
+  it("can't be negative", async () => {
+    expect((await trade.updateLotAction("lot1", { ...lot, estimatedValue: "-1" })).ok).toBe(false);
   });
 });
 

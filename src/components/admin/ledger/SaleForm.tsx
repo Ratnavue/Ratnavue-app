@@ -29,7 +29,7 @@ export interface SaleInitial {
 
 const NEW_CUSTOMER = "new";
 const card = "rounded-xl border border-border-subtle bg-surface p-5";
-const blankStone = { name: "", quantity: "", amount: "", note: "" };
+const blankStone = { name: "", quantity: "", amount: "", estimatedValue: "", note: "" };
 const blankExpense = { category: "", amount: "", note: "" };
 const toAmounts = (rows: { amount: string }[]) => rows.map((r) => ({ amount: Number(r.amount) || 0 }));
 
@@ -171,15 +171,16 @@ export function SaleForm({ customers, lots, expenseTypes, today, initial, defaul
         <>
           <section className={card}>
             <p className="font-medium text-charcoal">Stones received</p>
-            <p className="mt-0.5 text-xs text-charcoal/60">Each line becomes a lot, ready to list or sell. The value is optional.</p>
+            <p className="mt-0.5 text-xs text-charcoal/60">Each line becomes a lot, ready to list or sell. An agreed value counts towards this sale&apos;s profit; an estimated value is only for your reference. Both are optional.</p>
             <div className="mt-3 space-y-3">
               {stones.map((row, i) => {
                 const set = (patch: Partial<typeof blankStone>) => setStones(stones.map((r, j) => (j === i ? { ...r, ...patch } : r)));
                 return (
-                  <div key={i} className="grid grid-cols-2 items-start gap-2 sm:grid-cols-[1fr_6rem_8rem_auto]">
+                  <div key={i} className="grid grid-cols-2 items-start gap-2 sm:grid-cols-[1fr_5.5rem_8rem_8rem_auto]">
                     <Input aria-label="Stones" required className="col-span-2 sm:col-span-1" value={row.name} onChange={(e) => set({ name: e.target.value })} placeholder="E.g. Blue sapphire, 4mm round, heated" />
                     <Input aria-label="Pieces" type="number" min="1" step="1" value={row.quantity} onChange={(e) => set({ quantity: e.target.value })} placeholder="Pieces" />
-                    <Input aria-label="Value" type="number" min="0" step="0.01" value={row.amount} onChange={(e) => set({ amount: e.target.value })} placeholder="Value" />
+                    <Input aria-label="Agreed value" type="number" min="0" step="0.01" value={row.amount} onChange={(e) => set({ amount: e.target.value })} placeholder="Agreed" />
+                    <Input aria-label="Estimated value" type="number" min="0" step="0.01" value={row.estimatedValue} onChange={(e) => set({ estimatedValue: e.target.value })} placeholder="Estimated" />
                     <RemoveRow onClick={() => setStones(stones.filter((_, j) => j !== i))} />
                   </div>
                 );

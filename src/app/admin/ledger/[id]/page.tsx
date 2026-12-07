@@ -24,6 +24,7 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
   ]);
   if (!sale) notFound();
   const result = saleResult(sale);
+  const estimated = sale.receivedLots.reduce((sum, l) => sum + (l.estimatedValue ?? 0), 0);
   const money = (v: number) => ledgerMoney(v, sale.currency);
 
   return (
@@ -44,7 +45,7 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label={sale.lotId ? "Before lot cost" : "Profit"} value={money(result.profit)} hint={sale.lotId ? "The lot carries the stones' cost" : undefined} loss={result.profit < 0} />
         <Stat label={sale.kind === "COMMISSION" ? "Money earned" : "Money received"} value={money(sale.amount)} />
-        <Stat label="Stones received" value={sale.receivedLots.length === 0 ? "None" : result.stones > 0 ? money(result.stones) : "No value set"} />
+        <Stat label="Stones received" value={sale.receivedLots.length === 0 ? "None" : result.stones > 0 ? money(result.stones) : "No agreed value"} hint={estimated > 0 ? `Estimated ${money(estimated)}, not in profit` : undefined} />
         <Stat label="Costs" value={money(sale.costAmount + result.expenses)} hint={sale.costAmount > 0 ? `Goods ${money(sale.costAmount)} · expenses ${money(result.expenses)}` : "Expenses"} />
       </div>
 
@@ -58,7 +59,10 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
           {sale.receivedLots.map((l) => (
             <li key={l.id} className="flex flex-wrap items-baseline justify-between gap-3 py-2 text-sm text-charcoal">
               <Link href={`/admin/lots/${l.id}`} className="hover:text-gold-deep">{l.name} <span className="text-xs text-charcoal/65">{lotCode(l.number)}{l.quantity && ` · ${l.quantity} pcs`}</span></Link>
-              <span>{l.amount > 0 ? money(l.amount) : <span className="text-charcoal/65">No value set</span>}</span>
+              <span>
+                {l.amount > 0 ? money(l.amount) : l.estimatedValue === null && <span className="text-charcoal/65">No value set</span>}
+                {l.estimatedValue !== null && <span className="text-charcoal/65">{l.amount > 0 && " · "}estimated {money(l.estimatedValue)}</span>}
+              </span>
             </li>
           ))}
           {sale.receivedLots.length === 0 && <li className="text-sm text-charcoal/65">None.</li>}

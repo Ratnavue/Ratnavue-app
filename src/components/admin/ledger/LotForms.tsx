@@ -12,6 +12,7 @@ export interface LotInitial {
   name: string;
   note: string | null;
   amount: number;
+  estimatedValue: number | null;
   currency: string;
   quantity: number | null;
   acquiredAt: string;
@@ -54,6 +55,11 @@ export function LotDialog({ today, initial, saleId, buttonLabel }: { today: stri
               </Select>
             </div>
           )}
+          <div>
+            <Label htmlFor="lot-estimate">Estimated value (optional)</Label>
+            <Input id="lot-estimate" name="estimatedValue" type="number" min="0" step="0.01" defaultValue={initial?.estimatedValue ?? ""} />
+            <FieldHint>What you think the whole lot is worth. For reference, not counted in profit.</FieldHint>
+          </div>
           <div>
             <Label htmlFor="lot-quantity">Pieces (optional)</Label>
             <Input id="lot-quantity" name="quantity" type="number" min="1" step="1" defaultValue={initial?.quantity ?? ""} />

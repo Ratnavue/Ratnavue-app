@@ -37,7 +37,7 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
           key={lot.updatedAt.getTime()}
           today={today}
           buttonLabel="Edit lot"
-          initial={{ id: lot.id, name: lot.name, note: lot.note, amount: lot.amount, currency: lot.currency, quantity: lot.quantity, acquiredAt: toDateInput(lot.acquiredAt), received: !!lot.receivedFromSale }}
+          initial={{ id: lot.id, name: lot.name, note: lot.note, amount: lot.amount, estimatedValue: lot.estimatedValue, currency: lot.currency, quantity: lot.quantity, acquiredAt: toDateInput(lot.acquiredAt), received: !!lot.receivedFromSale }}
         />
       </div>
       <p className="mt-2 text-sm text-charcoal/75">
@@ -47,15 +47,20 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
       </p>
       {lot.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{lot.note}</p>}
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat label="Profit so far" value={money(r.profit)} loss={r.profit < 0} hint={r.otherEarned ? `Plus ${ledgerMoney(r.otherEarned.amount, r.otherEarned.currency)} earned in the other currency` : undefined} />
         <Stat label="Earned" value={money(r.earned)} hint="Store and private sales" />
         <Stat label="Total cost" value={money(r.cost)} hint={r.costPerPiece !== null ? `${money(r.costPerPiece)} per piece` : undefined} />
+        <Stat
+          label="Estimated value"
+          value={lot.estimatedValue === null ? "Not set" : money(lot.estimatedValue)}
+          hint={lot.estimatedValue === null ? "Add it with Edit lot" : `${lot.quantity ? `${money(lot.estimatedValue / lot.quantity)} per piece · ` : ""}reference only`}
+        />
         <Stat label="Still to list or sell" value={r.unlisted === null ? "Not known" : `${r.unlisted} pcs`} hint={r.unlisted === null ? "Set the lot's pieces to see this" : `${lot.items.length} listed · ${r.soldPrivately} sold privately`} />
       </div>
 
-      <Panel className="mt-6" title="What it cost" hint="The figure beside this is how much of the cost has been earned back." action={<CostRecovered cost={r.cost} earned={r.earned} />}>
-        <BarChart wide data={costs} valueLabel={money} />
+      <Panel className="mt-6" title="What it cost" hint={r.cost > 0 ? "The figure beside this is how much of the cost has been earned back." : undefined} action={r.cost > 0 && <CostRecovered cost={r.cost} earned={r.earned} />}>
+        {costs.length > 0 ? <BarChart wide data={costs} valueLabel={money} /> : <p className="text-sm text-charcoal/65">No cost recorded.</p>}
       </Panel>
 
       <Panel className="mt-6" title="Expenses on this lot" hint="Travel, commission you paid, cutting and so on.">

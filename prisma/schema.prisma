@@ -758,6 +758,9 @@ model StockLot {
   currency   String   @default("LKR")
   quantity   Int?
   acquiredAt DateTime
+  // What the admin thinks the whole lot is worth. For reference only: never
+  // part of its cost, earnings or profit.
+  estimatedValue Float?
 
   receivedFromSaleId String?
   receivedFromSale   TradeSale? @relation("StonesReceived", fields: [receivedFromSaleId], references: [id], onDelete: SetNull)

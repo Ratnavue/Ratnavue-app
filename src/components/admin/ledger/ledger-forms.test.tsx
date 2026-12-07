@@ -25,6 +25,8 @@ describe("SaleForm", () => {
     type(screen.getByLabelText("Money received"), "8000");
     fireEvent.click(screen.getByText("Add stones"));
     type(screen.getByLabelText("Stones"), "Blue sapphires");
+    // An estimate is for reference: it doesn't change the profit below.
+    type(screen.getByLabelText("Estimated value"), "30000");
     fireEvent.click(screen.getByText("Add an expense"));
     type(screen.getByLabelText("Expense type"), "Travel");
     type(screen.getByLabelText("Expense amount"), "500");
@@ -38,7 +40,7 @@ describe("SaleForm", () => {
         soldAt: "2026-12-07",
         amount: "8000",
         currency: "LKR",
-        stones: [expect.objectContaining({ name: "Blue sapphires", amount: 0 })],
+        stones: [expect.objectContaining({ name: "Blue sapphires", amount: 0, estimatedValue: "30000" })],
         expenses: [expect.objectContaining({ category: "Travel", amount: "500" })],
       }),
     );
