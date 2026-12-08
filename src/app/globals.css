@@ -770,6 +770,12 @@ html[lang="ta"] body {
 .fx-rock { animation: fx-rock calc(var(--fx-time) / 4) ease-in-out infinite alternate; }
 @keyframes fx-rock { from { transform: rotate(-9deg) translateX(-25%); } to { transform: rotate(9deg) translateX(25%); } }
 
+/* The seasonal greeting above the header: its colour fades to near-black (the
+   night page colour) at both ends of the screen. The text keeps clear of the
+   fade, where it couldn't be read. */
+.greeting-band { background: linear-gradient(to right, #0c1220, var(--color-action) 14%, var(--color-action) 86%, #0c1220); }
+.greeting-text { padding: 0.375rem 14%; }
+
 /* The end of a timed run (SiteEffects). */
 @keyframes fx-end { to { opacity: 0; } }
 

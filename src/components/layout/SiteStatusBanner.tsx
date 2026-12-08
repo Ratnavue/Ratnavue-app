@@ -125,7 +125,7 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
     </div>
   );
 
-  const greetingClass = "block px-4 py-1.5 text-center text-sm font-medium";
+  const greetingClass = "greeting-text block text-center text-sm font-medium";
 
   return (
     <>
@@ -137,7 +137,7 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
     </div>
     <div ref={containerRef} className="fixed inset-x-0 top-0 z-[51]">
       {greeting && (
-        <div className="bg-action text-action-ink">
+        <div className="greeting-band text-action-ink">
           {greeting.href ? (
             <Link href={greeting.href} className={`${greetingClass} underline-offset-4 hover:underline`}>{greeting.text}</Link>
           ) : (

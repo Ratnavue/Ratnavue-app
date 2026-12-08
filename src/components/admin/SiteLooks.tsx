@@ -244,7 +244,7 @@ function LookPreview({ draft }: { draft: Draft }) {
       {draft.accent && <style>{accentCss(draft.accent, ".look-preview")}</style>}
       {/* --fx-w/h: the effects travel this box, not the screen. */}
       <div data-theme={theme} className="look-preview @container relative mt-2 h-[26rem] overflow-hidden rounded-xl border border-border-subtle bg-ivory text-charcoal [--fx-h:26rem] [--fx-w:100cqw]">
-        {draft.greeting && <p className="bg-action px-4 py-1.5 text-center text-sm font-medium text-action-ink">{draft.greeting}</p>}
+        {draft.greeting && <p className="greeting-band greeting-text text-center text-sm font-medium text-action-ink">{draft.greeting}</p>}
         <div className="relative z-10 border-b border-border-subtle bg-ivory px-5 py-3 font-serif text-xl">
           Ratnavue
           {draft.decoration && <HeaderDecoration decoration={draft.decoration} />}
