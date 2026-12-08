@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { submitOrderShippingDetailsAction } from "@/actions/orders";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 /** Shown on an order created from an accepted quote/sourcing request
  * (needsShippingDetails: true — see lib/orders.ts) in place of the usual
@@ -13,7 +14,7 @@ import { Button } from "@/components/ui/Button";
 export function OrderShippingDetailsForm({ orderId }: { orderId: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

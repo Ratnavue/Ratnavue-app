@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addPromotionItem, updatePromotionItemPrice, removePromotionItem } from "@/actions/promotion-items";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 import type { SeasonalThemeKey } from "@/lib/seasonal-themes";
 import { MARKETS, type Market } from "@/lib/market-shared";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Option {
   id: string;
@@ -64,7 +65,7 @@ export function PromotionItemsManager({
   const [itemId, setItemId] = useState("");
   const [promoPrice, setPromoPrice] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   const options = itemType === "gemstone" ? gemstones : jewelry;
   const selected = useMemo(() => options.find((o) => o.id === itemId) ?? null, [options, itemId]);
@@ -167,7 +168,7 @@ function PromotionItemRow({ item, currency }: { item: PromotedItem; currency: "U
   const router = useRouter();
   const [price, setPrice] = useState(String(item.promoPrice));
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   function handleSave() {

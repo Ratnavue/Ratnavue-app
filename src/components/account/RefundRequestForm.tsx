@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { requestRefundAction } from "@/actions/refunds";
 import { Select, Textarea, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 const REASONS = [
   { value: "DAMAGED", label: "Item arrived damaged" },
@@ -21,7 +22,7 @@ export function RefundRequestForm({ orderId }: { orderId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

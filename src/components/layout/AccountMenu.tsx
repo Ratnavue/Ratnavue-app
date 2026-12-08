@@ -7,6 +7,7 @@ import { useAppPathname } from "@/components/providers/MarketProvider";
 import { User, ChevronDown } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
+import { FormBusy } from "@/components/layout/BusyOverlay";
 
 // Shared with Navbar's mobile menu (its account section mirrors this same
 // list) so the two can't drift apart.
@@ -116,6 +117,7 @@ export function AccountMenu({
             </PlainLink>
           )}
           <form action={signOutAction} className="border-t border-border-subtle mt-1 pt-1">
+            <FormBusy />
             <button type="submit" className="block w-full px-4 py-2 text-left text-sm text-charcoal/60 hover:bg-ivory-soft hover:text-charcoal">
               Sign Out
             </button>

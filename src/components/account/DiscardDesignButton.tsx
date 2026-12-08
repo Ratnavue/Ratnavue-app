@@ -1,23 +1,24 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { discardMyDesign } from "@/actions/design-studio";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function DiscardDesignButton({ designId, designName }: { designId: string; designName: string }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
-  function handleClick(e: React.MouseEvent) {
+  async function handleClick(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     setError(null);
+    if (!(await confirm(`Discard "${designName}"? This can't be undone.`))) return;
     startTransition(async () => {
-      if (!(await confirm(`Discard "${designName}"? This can't be undone.`))) return;
       const result = await discardMyDesign(designId);
       if (!result.ok) {
         setError(result.error);

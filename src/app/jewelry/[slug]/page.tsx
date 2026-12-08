@@ -128,7 +128,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
           </div>
           <div className="mt-1"><RatingSummaryLine summary={reviewSummary} /></div>
           <ProductPrice price={piece.price} showPrice={piece.showPrice} retailPrice={piece.retailPrice} promotion={promotion} />
-          {piece.description && <p className="mt-4 leading-relaxed text-charcoal/70">{piece.description}</p>}
+          {piece.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-charcoal/70">{piece.description}</p>}
 
           {/* Same honest "won't be restocked" reasoning as the gem detail
               page — JewelryPiece rows have no quantity field either. Not

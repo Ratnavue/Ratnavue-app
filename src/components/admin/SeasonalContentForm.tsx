@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateSeasonalThemeCopy, setActiveSeasonalTheme } from "@/actions/page-content";
 import { Input, Textarea, Label, FieldError } from "@/components/ui/Field";
@@ -10,6 +10,7 @@ import { SEASONAL_THEMES, SEASONAL_THEME_KEYS, THEME_GROUPS, type SeasonalThemeC
 import type { SeasonalContent } from "@/lib/page-content";
 import { cn } from "@/lib/utils";
 import type { Market } from "@/lib/market-shared";
+import { useBusyState, useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface ItemOption {
   id: string;
@@ -49,7 +50,7 @@ export function SeasonalContentForm({
   const router = useRouter();
   const [tab, setTab] = useState<SeasonalThemeKey>(initial.activeTheme);
   const [activeTheme, setActiveThemeState] = useState(initial.activeTheme);
-  const [activePending, startActiveTransition] = useTransition();
+  const [activePending, startActiveTransition] = useBusyTransition();
   const [activeError, setActiveError] = useState<string | null>(null);
 
   function handleMakeActive(theme: SeasonalThemeKey) {
@@ -142,7 +143,7 @@ function SeasonalThemeCopyEditor({ theme, initial, market }: { theme: SeasonalTh
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

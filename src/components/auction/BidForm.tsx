@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/ui/MarketLink";
 import { placeBid } from "@/actions/auctions";
 import { Input, Label, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function BidForm({
   auctionId,
@@ -21,7 +22,7 @@ export function BidForm({
   const [amount, setAmount] = useState(String(minimumBid));
   const [error, setError] = useState<string | null>(null);
   const [placed, setPlaced] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   if (!isSignedIn) {
     return (

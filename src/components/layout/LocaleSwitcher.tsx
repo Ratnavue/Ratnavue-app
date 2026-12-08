@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Globe, ChevronDown } from "lucide-react";
 import { setLocale } from "@/actions/locale";
 import type { AppLocale } from "@/i18n/request";
 import type { CustomLocale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Built-in locales only — each ships its own messages/{locale}.json. An
 // admin-added language (customLocales prop) has no fixed entry here; it's
@@ -44,7 +45,7 @@ export function LocaleSwitcher({
   customLocales: CustomLocale[];
 }) {
   const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
 

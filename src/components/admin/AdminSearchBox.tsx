@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
+import { withoutOverlay } from "@/lib/busy";
 
 /**
  * Debounced text search for an admin list page — writes to the `q` query
@@ -36,7 +37,7 @@ export function AdminSearchBox({ placeholder = "Search..." }: { placeholder?: st
       if (next.trim()) params.set("q", next.trim());
       else params.delete("q");
       params.delete("page");
-      router.push(params.toString() ? `${pathname}?${params.toString()}` : pathname);
+      withoutOverlay(() => router.push(params.toString() ? `${pathname}?${params.toString()}` : pathname));
     }, 350);
   }
 

@@ -7,6 +7,7 @@ import { quickCreateGemstoneForSourcing, quickCreateJewelryForSourcing, createSo
 import { Input, Label, Select, Textarea, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface Line {
   key: string;
@@ -49,7 +50,7 @@ export function SourcingOrderBuilder({
   const [creatingPending, setCreatingPending] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   const trimmedQuery = itemQuery.trim();
 

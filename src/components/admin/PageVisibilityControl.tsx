@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { setPageVisibility } from "@/actions/page-visibility";
 import type { PageVisibilityKey, PageVisibilityState } from "@/lib/page-visibility";
 import { Label, FieldError } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 const OPTIONS: { value: PageVisibilityState; label: string; description: string }[] = [
   { value: "HIDDEN", label: "Hidden", description: "The page doesn't exist publicly — visiting it 404s." },
@@ -20,7 +21,7 @@ export function PageVisibilityControl({ pageKey, currentState }: { pageKey: Page
   const router = useRouter();
   const [state, setState] = useState(currentState);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleChange(next: PageVisibilityState) {
     setError(null);

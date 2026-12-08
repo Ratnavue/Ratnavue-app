@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, MessageSquarePlus } from "lucide-react";
 import Link from "@/components/ui/MarketLink";
 import { submitSiteFeedback } from "@/actions/site-banner";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 const DISMISS_KEY = "site-status-banner-dismissed";
 
@@ -57,7 +58,7 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const containerRef = useRef<HTMLDivElement>(null);
   const showMessage = !!message && !dismissed;
 

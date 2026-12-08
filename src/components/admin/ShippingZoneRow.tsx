@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateShippingZone, deleteShippingZone } from "@/actions/shipping-zones";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface ShippingZone {
   id: string;
@@ -21,7 +22,7 @@ export function ShippingZoneRow({ zone }: { zone: ShippingZone }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [isFallback, setIsFallback] = useState(zone.isFallback);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   async function handleSave(formData: FormData) {

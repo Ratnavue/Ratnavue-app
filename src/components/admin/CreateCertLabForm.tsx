@@ -6,12 +6,13 @@ import { createCertLab } from "@/actions/master-data";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 export function CreateCertLabForm() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

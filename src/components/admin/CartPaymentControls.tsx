@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { markCartPaid, markCartAwaitingPayment, generateCartInvoice } from "@/actions/cart";
 import { Button } from "@/components/ui/Button";
 import { FieldError } from "@/components/ui/Field";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function CartPaymentControls({ cartId, paymentStatus, hasInvoice }: { cartId: string; paymentStatus: string; hasInvoice: boolean }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>) {

@@ -15,6 +15,7 @@ import { SUBCULTURE_KEYS, SUBCULTURE_COLLECTIONS, type SubcultureKey } from "@/l
 import type { SubcultureContent } from "@/lib/subculture-content";
 import type { PageVisibilityState } from "@/lib/page-visibility";
 import { cn } from "@/lib/utils";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface Option {
   id: string;
@@ -141,7 +142,7 @@ function SubcultureSlugForm({ collection, initialSlug }: { collection: Subcultur
   const [slug, setSlug] = useState(initialSlug);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
   const confirm = useConfirm();
 
   async function handleSubmit() {
@@ -193,7 +194,7 @@ function SubcultureTextForm({ collection, initial }: { collection: SubcultureKey
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

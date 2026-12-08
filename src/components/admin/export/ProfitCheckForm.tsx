@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, XCircle } from "lucide-react";
 import { lookupExportItem, saveCostSheet, type ExportItemLookup } from "@/actions/export-intel";
@@ -8,6 +8,7 @@ import { computeExportProfit, type Currency, type ProfitInputs } from "@/lib/exp
 import { Button } from "@/components/ui/Button";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { cn, formatPrice } from "@/lib/utils";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export interface DestinationOption {
   iso2: string;
@@ -58,7 +59,7 @@ function NumField({ id, label, value, onChange, step = "0.01", hint }: { id: str
  */
 export function ProfitCheckForm({ destinations, fx, defaultDest }: { destinations: DestinationOption[]; fx: Record<string, { rate: number; label: string }>; defaultDest: string }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 

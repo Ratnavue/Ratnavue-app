@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { linkGemstoneToJewelry, unlinkGemstoneFromJewelry } from "@/actions/catalog-admin";
 import { Button } from "@/components/ui/Button";
 import { Select, Input } from "@/components/ui/Field";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Link {
   id: string;
@@ -14,7 +15,7 @@ interface Link {
 
 export function GemstoneLinkManager({ jewelryId, links, gemstones }: { jewelryId: string; links: Link[]; gemstones: { id: string; name: string }[] }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [gemstoneId, setGemstoneId] = useState("");
   const [freeform, setFreeform] = useState("");
 

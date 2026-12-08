@@ -25,6 +25,24 @@ function LoaderGem() {
   );
 }
 
+/** The gem and wordmark, shared with BusyOverlay. */
+export function LoaderMark() {
+  return (
+    <div className="animate-loader-in relative flex flex-col items-center">
+      <LoaderGem />
+      <p className="animate-loader-text-glow mb-4 mt-3 text-[10px] uppercase tracking-[0.35em] text-gold-deep">
+        Ceylon Gemstones
+      </p>
+      {/* A <p>, not an <h1>: this fallback is streamed into every page's
+          HTML, so an <h1> here gave every page two top-level headings. */}
+      <p className="animate-loader-text-glow font-serif text-3xl tracking-[0.12em] text-charcoal sm:text-4xl">
+        RATNAVUE
+      </p>
+      <div className="animate-loader-line-glow mt-6 h-px w-32 bg-gold sm:w-40" />
+    </div>
+  );
+}
+
 /**
  * Next.js mounts this automatically (as a Suspense fallback) any time a
  * route segment's data fetch takes long enough to be perceptible — no
@@ -72,18 +90,7 @@ export function PageLoader() {
         className="pointer-events-none absolute inset-0"
         style={{ background: "radial-gradient(42% 48% at 50% 44%, color-mix(in srgb, var(--color-gold) 16%, transparent), transparent 72%)" }}
       />
-      <div className="animate-loader-in relative flex flex-col items-center">
-        <LoaderGem />
-        <p className="animate-loader-text-glow mb-4 mt-3 text-[10px] uppercase tracking-[0.35em] text-gold-deep">
-          Ceylon Gemstones
-        </p>
-        {/* A <p>, not an <h1>: this fallback is streamed into every page's
-            HTML, so an <h1> here gave every page two top-level headings. */}
-        <p className="animate-loader-text-glow font-serif text-3xl tracking-[0.12em] text-charcoal sm:text-4xl">
-          RATNAVUE
-        </p>
-        <div className="animate-loader-line-glow mt-6 h-px w-32 bg-gold sm:w-40" />
-      </div>
+      <LoaderMark />
     </div>
   );
 }

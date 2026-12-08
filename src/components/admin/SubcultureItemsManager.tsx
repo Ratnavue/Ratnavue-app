@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { addCollectionItem, removeCollectionItem, setCollectionItemFeatured, moveCollectionItem } from "@/actions/subculture-items";
@@ -8,6 +8,7 @@ import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Select, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import type { SubcultureKey } from "@/lib/subculture-collections";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Option {
   id: string;
@@ -42,7 +43,7 @@ export function SubcultureItemsManager({
   const [itemType, setItemType] = useState<"gemstone" | "jewelry">("gemstone");
   const [itemId, setItemId] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   const options = itemType === "gemstone" ? gemstones : jewelry;
   const selected = useMemo(() => options.find((o) => o.id === itemId) ?? null, [options, itemId]);
@@ -110,7 +111,7 @@ export function SubcultureItemsManager({
 
 function CollectionItemRow({ item, isFirst, isLast }: { item: CollectionItem; isFirst: boolean; isLast: boolean }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   function handleMove(direction: "up" | "down") {

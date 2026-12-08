@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { FieldError, Label } from "@/components/ui/Field";
 import type { ActionResult } from "@/actions/auth";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function ContentImageField({
   label,
@@ -17,7 +18,7 @@ export function ContentImageField({
   action: (formData: FormData) => Promise<ActionResult>;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 

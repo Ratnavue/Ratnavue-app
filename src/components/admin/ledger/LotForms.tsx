@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { addListingStonesAction, createLotAction, deleteStockItemAction, removeListingStonesAction, saveStockItemAction, searchListingsForLot, updateLotAction } from "@/actions/trade";
 import { Input, Label, Select, Textarea, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -10,6 +10,7 @@ import { CurrencyFields } from "@/components/admin/ledger/CurrencyFields";
 import { AddRow, DeleteButton, RemoveRow, UnitSelect, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { SHIPMENT_STAGES, SHIPMENT_STAGE_KEYS } from "@/lib/payments-shared";
 import { formatQuantity, type StockUnit } from "@/lib/stock-shared";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export interface LotInitial {
   id: string;
@@ -266,7 +267,7 @@ export function AttachListing({ items }: { items: { id: string; name: string; un
   const [quantity, setQuantity] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Awaited<ReturnType<typeof searchListingsForLot>> | null>(null);
-  const [searching, startSearch] = useTransition();
+  const [searching, startSearch] = useBusyTransition();
   const { run, error, pending } = useLedgerAction();
   const item = items.find((i) => i.id === itemId);
   if (items.length === 0) return null;

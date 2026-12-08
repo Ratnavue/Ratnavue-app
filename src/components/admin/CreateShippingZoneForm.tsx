@@ -1,16 +1,17 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createShippingZone } from "@/actions/shipping-zones";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function CreateShippingZoneForm() {
   const router = useRouter();
   const [isFallback, setIsFallback] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleSubmit(formData: FormData) {
     setError(null);

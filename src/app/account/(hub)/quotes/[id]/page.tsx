@@ -64,7 +64,7 @@ export default async function AccountQuoteDetailPage({ params }: PageProps<"/acc
           {quote.adminNotes && (
             <div className="mt-3 rounded-lg bg-ivory-soft p-3 text-sm text-charcoal/75">
               <p className="text-xs uppercase tracking-wide text-charcoal/65">From Ratnavue</p>
-              <p className="mt-1">{quote.adminNotes}</p>
+              <p className="mt-1 whitespace-pre-line">{quote.adminNotes}</p>
             </div>
           )}
           {referenceImages.length > 0 && (

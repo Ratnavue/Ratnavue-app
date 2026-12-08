@@ -4,11 +4,12 @@ import { useState } from "react";
 import { changePassword } from "@/actions/account";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 export function ChangePasswordForm() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

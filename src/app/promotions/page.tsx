@@ -56,7 +56,7 @@ export default async function PromotionsPage() {
         <h1 className={`mt-4 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>
           {isComingSoon ? "Something seasonal is on its way." : copy.heading}
         </h1>
-        <p className={`mt-5 ${look.body}`}>
+        <p className={`mt-5 whitespace-pre-line ${look.body}`}>
           {isComingSoon ? "Check back soon for a limited-time collection." : copy.body}
         </p>
         {/* Its own dedicated, still-animated page — never a link an

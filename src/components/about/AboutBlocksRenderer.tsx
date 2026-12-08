@@ -65,11 +65,11 @@ function TextSection({ block, animate }: { block: Extract<AboutBlock, { type: "t
       <Wrap animate={animate} className="grid gap-8 lg:grid-cols-2 lg:gap-16">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{block.label}</p>
-          <p className="mt-5 font-serif text-3xl leading-snug text-charcoal sm:text-4xl">{block.lead}</p>
+          <p className="whitespace-pre-line mt-5 font-serif text-3xl leading-snug text-charcoal sm:text-4xl">{block.lead}</p>
         </div>
         <div className="lg:pt-10">
-          <p className="text-lg leading-relaxed text-charcoal/75">{block.body1}</p>
-          {block.body2 && <p className="mt-5 text-lg leading-relaxed text-charcoal/75">{block.body2}</p>}
+          <p className="whitespace-pre-line text-lg leading-relaxed text-charcoal/75">{block.body1}</p>
+          {block.body2 && <p className="whitespace-pre-line mt-5 text-lg leading-relaxed text-charcoal/75">{block.body2}</p>}
         </div>
       </Wrap>
     </section>
@@ -83,7 +83,7 @@ function ImageCaptionSection({ block, animate }: { block: Extract<AboutBlock, { 
         <PhotoFrame src={block.image} alt={block.kicker} sizes="(min-width: 1024px) 50vw, 100vw" />
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{block.kicker}</p>
-          <p className="mt-4 text-lg leading-relaxed text-charcoal/75">{block.body}</p>
+          <p className="whitespace-pre-line mt-4 text-lg leading-relaxed text-charcoal/75">{block.body}</p>
         </div>
       </Wrap>
     </section>
@@ -138,7 +138,7 @@ function PrinciplesSection({ block, animate }: { block: Extract<AboutBlock, { ty
                 <span className="w-12 shrink-0 font-serif text-4xl leading-none text-gold-deep">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <h2 className="font-serif text-2xl text-charcoal">{item.title}</h2>
-                  <p className="mt-2 leading-relaxed text-charcoal/70">{item.body}</p>
+                  <p className="whitespace-pre-line mt-2 leading-relaxed text-charcoal/70">{item.body}</p>
                 </div>
               </div>
             </Wrap>
@@ -153,7 +153,7 @@ function PrinciplesSection({ block, animate }: { block: Extract<AboutBlock, { ty
         {block.items.map((item, i) => (
           <Wrap animate={animate} delay={i * 0.08} key={`${block.id}-${i}`} className="rounded-2xl border border-border-subtle bg-surface p-7">
             <h2 className="font-serif text-2xl text-charcoal">{item.title}</h2>
-            <p className="mt-3 leading-relaxed text-charcoal/70">{item.body}</p>
+            <p className="whitespace-pre-line mt-3 leading-relaxed text-charcoal/70">{item.body}</p>
           </Wrap>
         ))}
       </div>
@@ -167,7 +167,7 @@ function CtaSection({ block, animate }: { block: Extract<AboutBlock, { type: "ct
     <section className="mx-auto max-w-[120rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 xl:px-16">
       <Wrap animate={animate} className="band-sapphire rounded-3xl px-6 py-14 text-center sm:px-12 sm:py-20">
         <h2 className="font-serif text-4xl text-charcoal sm:text-5xl">{block.heading}</h2>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-charcoal/80">{block.body}</p>
+        <p className="whitespace-pre-line mx-auto mt-4 max-w-xl text-lg text-charcoal/80">{block.body}</p>
         <div className="mt-9 flex flex-wrap justify-center gap-4">
           <LinkButton href="/gems" size="lg">{t("shopGemstones")}</LinkButton>
           <LinkButton href="/sourcing" variant="outline" size="lg">{t("submitSourcing")}</LinkButton>
@@ -259,9 +259,9 @@ function BoxedText({ block }: { block: Extract<AboutBlock, { type: "text" }> }) 
     <div>
       <p className="text-xs uppercase tracking-[0.3em] text-gold-deep">{block.label}</p>
       <div className="mt-3 h-px w-10 bg-gold" />
-      <p className="mt-5 font-serif text-xl leading-relaxed text-charcoal sm:text-2xl">{block.lead}</p>
-      <p className="mt-5 leading-relaxed text-charcoal/70">{block.body1}</p>
-      <p className="mt-4 leading-relaxed text-charcoal/70">{block.body2}</p>
+      <p className="whitespace-pre-line mt-5 font-serif text-xl leading-relaxed text-charcoal sm:text-2xl">{block.lead}</p>
+      <p className="whitespace-pre-line mt-5 leading-relaxed text-charcoal/70">{block.body1}</p>
+      <p className="whitespace-pre-line mt-4 leading-relaxed text-charcoal/70">{block.body2}</p>
     </div>
   );
 }
@@ -273,7 +273,7 @@ function BoxedImageCaption({ block }: { block: Extract<AboutBlock, { type: "imag
         {block.image && <Image src={block.image} alt={block.kicker} fill sizes="100vw" className="object-cover" />}
       </div>
       <p className="mt-4 text-xs uppercase tracking-[0.25em] text-gold-deep">{block.kicker}</p>
-      <p className="mt-2 leading-relaxed text-charcoal/70">{block.body}</p>
+      <p className="whitespace-pre-line mt-2 leading-relaxed text-charcoal/70">{block.body}</p>
     </div>
   );
 }

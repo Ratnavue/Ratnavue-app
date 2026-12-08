@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { applyRetailPoints, removeRetailPoints } from "@/actions/retail-cart";
 import { Input, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Same shape as RetailDiscountCodeControl, pointed at the rewards-points
 // apply/remove actions instead — the amount actually honored is always
@@ -14,7 +15,7 @@ export function RetailPointsControl({ balance, staged }: { balance: number; stag
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   if (balance <= 0 && staged <= 0) return null;
 

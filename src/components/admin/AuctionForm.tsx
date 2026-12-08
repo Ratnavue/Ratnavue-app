@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createAuction, updateAuction } from "@/actions/auctions";
 import { Input, Select, Label, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Option {
   id: string;
@@ -50,7 +51,7 @@ export function AuctionForm({ gemstones, jewelry, initial }: AuctionFormProps) {
   const [endsAt, setEndsAt] = useState(toDateTimeLocalValue(initial?.endsAt));
   const [status, setStatus] = useState(initial?.status ?? "DRAFT");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleSave() {
     setError(null);

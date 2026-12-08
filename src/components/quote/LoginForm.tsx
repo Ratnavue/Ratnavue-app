@@ -6,6 +6,8 @@ import { authenticateWithCredentials, signInWithGoogle } from "@/actions/auth";
 import type { ActionResult } from "@/actions/auth";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
+import { useBusy } from "@/lib/hooks/useBusy";
+import { FormBusy } from "@/components/layout/BusyOverlay";
 
 const initialState: ActionResult = { ok: false, error: "" };
 
@@ -14,6 +16,7 @@ export function LoginForm({ callbackUrl, googleEnabled }: { callbackUrl: string;
     async (_prev: ActionResult, formData: FormData) => authenticateWithCredentials(formData),
     initialState
   );
+  useBusy(pending);
 
   return (
     <div className="space-y-6">
@@ -46,6 +49,7 @@ export function LoginForm({ callbackUrl, googleEnabled }: { callbackUrl: string;
             <div className="h-px flex-1 bg-border-subtle" />
           </div>
           <form action={signInWithGoogle}>
+            <FormBusy />
             <input type="hidden" name="callbackUrl" value={callbackUrl} />
             <Button type="submit" variant="outline" size="lg" className="w-full">
               Continue with Google

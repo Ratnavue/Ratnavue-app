@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useAppPathname, useMarket } from "@/components/providers/MarketProvider";
 import { withMarket, type Market } from "@/lib/market-shared";
 import { STORE_CHOICE_COOKIE, STORE_CHOICE_MAX_AGE_SECONDS } from "@/lib/geo-landing";
+import { busyUntilLeft } from "@/lib/busy";
 import { cn } from "@/lib/utils";
 
 // The two storefronts, in the order shown. Labels come from messages
@@ -25,6 +26,7 @@ function useSwitchHref() {
 // the international store stays there on every later visit.
 function goTo(target: Market, href: string) {
   document.cookie = `${STORE_CHOICE_COOKIE}=${target}; path=/; max-age=${STORE_CHOICE_MAX_AGE_SECONDS}; samesite=lax`;
+  busyUntilLeft();
   window.location.assign(href + window.location.search);
 }
 

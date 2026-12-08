@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { applyRetailDiscountCode, removeRetailDiscountCode } from "@/actions/retail-cart";
 import { Input, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Same shape as quote/DiscountCodeControl, pointed at the retail cart's
 // own apply/remove actions instead of the wholesale Cart's.
@@ -14,7 +15,7 @@ export function RetailDiscountCodeControl({ appliedCode }: { appliedCode: string
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleApply() {
     setError(null);

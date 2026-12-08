@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { createManualCustomerAction, deleteManualCustomerAction, linkManualCustomerAction, searchAccountsToMerge, updateManualCustomerAction } from "@/actions/trade";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label, Textarea, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface CustomerInitial {
   id: string;
@@ -70,7 +71,7 @@ export function MergeWithAccount({ id, name }: { id: string; name: string }) {
   const confirm = useConfirm();
   const [query, setQuery] = useState(name);
   const [results, setResults] = useState<Awaited<ReturnType<typeof searchAccountsToMerge>> | null>(null);
-  const [searching, startSearch] = useTransition();
+  const [searching, startSearch] = useBusyTransition();
   const { run, error, pending } = useLedgerAction();
   return (
     <div>

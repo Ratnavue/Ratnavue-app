@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "@/components/ui/MarketLink";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Trash2 } from "lucide-react";
 import { removeRetailCartItem } from "@/actions/retail-cart";
 import { formatPrice, cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useCurrency } from "@/components/providers/MarketProvider";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Item {
   id: string;
@@ -29,7 +30,7 @@ export function RetailCartItemRow({ item }: { item: Item }) {
   const router = useRouter();
   const currency = useCurrency();
   const t = useTranslations("cart");
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
 
   // Previously: fire-and-forget, ignoring removeRetailCartItem's own

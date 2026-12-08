@@ -17,6 +17,7 @@ import { CostPriceField, StonesField, stoneCosts, type ListingLedger } from "@/c
 import { LotPricingFields } from "@/components/admin/LotPricingFields";
 import { drawnCarats } from "@/lib/gem-lot";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface Option {
   id: string;
@@ -95,7 +96,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
   const [market, setMarket] = useState<ListingMarket>((initial?.market as ListingMarket | undefined) ?? defaultMarket ?? "intl");
   const lk = market === "lk";
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
   const confirm = useConfirm();
   const toast = useToast();
   const [shippingWeightTierId, setShippingWeightTierId] = useState(initial?.shippingWeightTierId ?? "");

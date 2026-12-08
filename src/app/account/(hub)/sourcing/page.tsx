@@ -69,7 +69,7 @@ export default async function AccountSourcingPage() {
                 {r.adminNotes && (
                   <div className="mt-3 rounded-lg bg-ivory-soft p-3 text-sm text-charcoal/75">
                     <p className="text-xs uppercase tracking-wide text-charcoal/65">From Ratnavue</p>
-                    <p className="mt-1">{r.adminNotes}</p>
+                    <p className="mt-1 whitespace-pre-line">{r.adminNotes}</p>
                   </div>
                 )}
               </Link>

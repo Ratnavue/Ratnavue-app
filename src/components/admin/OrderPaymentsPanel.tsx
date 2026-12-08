@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightLeft, Trash2 } from "lucide-react";
 import { changeOrderStatusAction, deleteOrderPaymentAction, moveOrderPaymentAction, recordOrderPaymentAction } from "@/actions/payments";
@@ -8,6 +8,7 @@ import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label, Textarea, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { formatPrice, cn } from "@/lib/utils";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export interface PanelPayment {
   id: string;
@@ -56,7 +57,7 @@ export function OrderPaymentsPanel({
 }) {
   const router = useRouter();
   const confirm = useConfirm();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 

@@ -135,7 +135,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
           <div className="mt-1"><RatingSummaryLine summary={reviewSummary} /></div>
           <ProductPrice price={gem.price} showPrice={gem.showPrice} retailPrice={gem.retailPrice} promotion={promotion} />
           {gem.isLot && displayPrice != null && <LotPriceDetails gem={gem} charged={gem.retailPrice} promoted={!!promotion} />}
-          {gem.description && <p className="mt-4 leading-relaxed text-charcoal/70">{gem.description}</p>}
+          {gem.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-charcoal/70">{gem.description}</p>}
 
           {/* Honest urgency, not a manufactured countdown: Gemstone rows
               carry no quantity field (see schema.prisma), so this really is
@@ -236,7 +236,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
             <div>
               <p className="text-xs uppercase tracking-[0.3em] text-gold-deep">{t("spec.origin")}</p>
               <h2 className="mt-2 font-serif text-3xl text-charcoal sm:text-4xl">{originContent.headline}</h2>
-              {originContent.body && <p className="mt-4 max-w-2xl leading-relaxed text-charcoal/70">{originContent.body}</p>}
+              {originContent.body && <p className="mt-4 max-w-2xl whitespace-pre-line leading-relaxed text-charcoal/70">{originContent.body}</p>}
             </div>
           </div>
         </Reveal>

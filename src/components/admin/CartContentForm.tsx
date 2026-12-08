@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { updateCartContent, updateLkPaymentsContent } from "@/actions/page-content";
 import { Textarea, Label, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // "cart" is the wholesale cart's wire instructions; "lk" is the Sri Lanka
 // store's bank-transfer instructions for retail orders (same shape, own key).
@@ -11,7 +12,7 @@ export function CartContentForm({ initialInstructions, variant = "cart" }: { ini
   const [value, setValue] = useState(initialInstructions);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleSave() {
     setError(null);

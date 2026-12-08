@@ -14,6 +14,7 @@ import { CostPriceField, StonesField, stoneCosts, type ListingLedger } from "@/c
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { PIECE_TYPES, METAL_TYPES } from "@/lib/gem-constants";
 import { JEWELRY_AUDIENCES, AUDIENCE_LABELS, pieceTypeLabel } from "@/lib/jewelry-categories";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface JewelryFormProps {
   shippingWeightTiers: { id: string; label: string }[];
@@ -58,7 +59,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
   const [market, setMarket] = useState<ListingMarket>((initial?.market as ListingMarket | undefined) ?? defaultMarket ?? "intl");
   const lk = market === "lk";
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
   const confirm = useConfirm();
   const toast = useToast();
   const [shippingWeightTierId, setShippingWeightTierId] = useState(initial?.shippingWeightTierId ?? "");

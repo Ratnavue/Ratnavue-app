@@ -1,14 +1,14 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { approveWholesaleApplication, rejectWholesaleApplication } from "@/actions/wholesale";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function WholesaleApplicationActions({ userId }: { userId: string }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   function approve() {

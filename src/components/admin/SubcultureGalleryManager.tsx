@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import type { SubcultureKey } from "@/lib/subculture-collections";
 import type { SubcultureImage } from "@/lib/subculture-content";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Multi-image gallery manager for a collection's banner/lifestyle image
 // slots — same add/remove shape as HeroSlidesManager.tsx, generalized by
@@ -25,7 +26,7 @@ export function SubcultureGalleryManager({
   images: SubcultureImage[];
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const altInput = useRef<HTMLInputElement>(null);

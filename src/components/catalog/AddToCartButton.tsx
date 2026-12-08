@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import { ShoppingBag, Check } from "lucide-react";
 import { addToRetailCart } from "@/actions/retail-cart";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Adding an item stays on the product page (so a customer can add
 // several items before checking out) rather than redirecting to the
@@ -14,7 +15,7 @@ export function AddToCartButton({ gemstoneId, jewelryId, jewelryVariantId }: { g
   const t = useTranslations("product");
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleClick() {
     setError(null);

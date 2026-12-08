@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateClarityGrade, deleteClarityGrade } from "@/actions/master-data";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Textarea, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
+import { useBusyState, useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Grade {
   id: string;
@@ -19,9 +20,9 @@ interface Grade {
 export function ClarityRow({ grade }: { grade: Grade }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useBusyState(false);
   const confirm = useConfirm();
 
   async function handleSave(formData: FormData) {

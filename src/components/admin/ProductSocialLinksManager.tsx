@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { SOCIAL_LINK_KINDS, SOCIAL_LINK_KIND_LABELS, socialHostname, socialProfileLabel, type SocialLinkKind } from "@/lib/social-shared";
 import type { ActionResult } from "@/actions/auth";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export interface AdminProductSocialLink {
   id: string;
@@ -51,7 +52,7 @@ export function ProductSocialLinksManager({
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   // Bumped after a successful add, to remount (clear) the add form.
   const [formKey, setFormKey] = useState(0);
 
@@ -136,7 +137,7 @@ function LinkRow({ link, profiles, canDelete }: { link: AdminProductSocialLink; 
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const profile = profiles.find((p) => p.id === link.profileId) ?? null;
 
   function run(action: () => Promise<ActionResult>, after?: () => void) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateMineral, deleteMineral, toggleMineralActive } from "@/actions/master-data";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -8,6 +8,7 @@ import { Input, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { HueBand, HueRangePicker } from "@/components/admin/HueRangePicker";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Mineral {
   id: string;
@@ -21,7 +22,7 @@ interface Mineral {
 export function MineralRow({ mineral }: { mineral: Mineral }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   async function handleSave(formData: FormData) {

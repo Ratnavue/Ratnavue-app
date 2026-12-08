@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { setSubcultureImage } from "@/actions/subculture-content";
 import { Button } from "@/components/ui/Button";
 import { FieldError, Label } from "@/components/ui/Field";
 import type { SubcultureKey } from "@/lib/subculture-collections";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Same single-image "replace" pattern as ContentImageField.tsx (used for
 // HomeContent's heritage/sourcing images), parameterized by collection key
@@ -27,7 +28,7 @@ export function SubcultureImageField({
   aspect?: string;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 

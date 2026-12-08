@@ -7,11 +7,12 @@ import { Input, Textarea, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import type { HomeContent } from "@/lib/page-content";
 import type { Market } from "@/lib/market-shared";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 export function HomeContentForm({ initial, market = "intl" }: { initial: HomeContent; market?: Market }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

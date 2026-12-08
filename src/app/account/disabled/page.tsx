@@ -1,6 +1,7 @@
 import { signOutAction } from "@/actions/auth";
 import { Button } from "@/components/ui/Button";
 import Link from "@/components/ui/MarketLink";
+import { FormBusy } from "@/components/layout/BusyOverlay";
 
 export const metadata = { title: "Account disabled", robots: { index: false } };
 
@@ -14,6 +15,7 @@ export default function AccountDisabledPage() {
         <Link href="/contact" className="text-gold-deep underline hover:text-charcoal">contact us</Link>.
       </p>
       <form action={signOutAction} className="mt-6">
+        <FormBusy />
         <Button type="submit" variant="outline">Sign out</Button>
       </form>
     </div>

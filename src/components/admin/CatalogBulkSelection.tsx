@@ -7,6 +7,7 @@ import { QrCode } from "lucide-react";
 import { bulkSetCatalogStatus, type CatalogKind } from "@/actions/catalog-admin";
 import { LISTING_STATUSES, LISTING_STATUS_LABELS, type ListingStatus } from "@/lib/item-number";
 import { Button } from "@/components/ui/Button";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface SelectionContextValue {
   selected: Set<string>;
@@ -65,7 +66,7 @@ export function CatalogRowCheckbox({ id }: { id: string }) {
 export function CatalogBulkToolbar({ kind }: { kind: CatalogKind }) {
   const { selected, clear } = useSelection();
   const router = useRouter();
-  const [pending, setPending] = useState<ListingStatus | null>(null);
+  const [pending, setPending] = useBusyState<ListingStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (selected.size === 0) return null;

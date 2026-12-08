@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import { useAppPathname } from "@/components/providers/MarketProvider";
@@ -9,6 +9,7 @@ import { submitQuoteRequest } from "@/actions/quotes";
 import { Button } from "@/components/ui/Button";
 import { Textarea, Label, Input } from "@/components/ui/Field";
 import type { ConfiguredSpec } from "@/lib/validation/quote";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface QuoteRequestPanelProps {
   isAuthenticated: boolean;
@@ -28,7 +29,7 @@ export function QuoteRequestPanel({ isAuthenticated, gemstoneId, jewelryId, conf
   const [quantity, setQuantity] = useState(1);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const pathname = useAppPathname();
 
   if (!isAuthenticated) {

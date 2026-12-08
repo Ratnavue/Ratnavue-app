@@ -1,4 +1,5 @@
 import { requestProductMediaUpload } from "@/actions/media";
+import { setBusyLabel } from "@/lib/busy";
 import { compressImage, putWithProgress } from "@/lib/client-image";
 import { fastStartMp4 } from "@/lib/mp4-faststart";
 
@@ -10,7 +11,11 @@ const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
  * lib/media.ts): a Server Action would cap each file at the action body
  * limit, which a phone photo or any video blows past. Photos are compressed
  * first. Throws a readable Error on any failure. */
-export async function uploadProductFile(file: File, onStatus: (message: string) => void, label = ""): Promise<{ key: string; type: "IMAGE" | "VIDEO" }> {
+export async function uploadProductFile(file: File, showStatus: (message: string) => void, label = ""): Promise<{ key: string; type: "IMAGE" | "VIDEO" }> {
+  const onStatus = (message: string) => {
+    showStatus(message);
+    setBusyLabel(message);
+  };
   const isVideo = VIDEO_TYPES.includes(file.type);
   if (!isVideo && !file.type.startsWith("image/")) {
     throw new Error(`${file.name}: unsupported file type. Use JPEG/PNG/WEBP images or MP4/WEBM/MOV videos.`);

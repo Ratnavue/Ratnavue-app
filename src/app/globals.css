@@ -535,26 +535,13 @@ html[lang="ta"] body {
   animation: badge-bump 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* NavigationOverlay's top progress bar — the "something's loading" signal
-   a lot of modern sites use (Linear, GitHub, YouTube) alongside a full
-   overlay rather than instead of one, since a thin bar alone reads as too
-   subtle on the very first frame of a click. `pending` drives the growth
-   toward (never reaching) 90% — a real fetch duration is unknown up
-   front, so this fakes progress rather than claiming a real percentage,
-   the same convention every one of those sites' bars uses. NavigationOverlay
-   flips to the "finish" class the instant the real navigation lands,
-   snapping to 100% before fading — see its own comment for the state
-   machine driving which class is active. */
-@keyframes nav-progress-grow {
-  0% { width: 0%; }
-  15% { width: 30%; }
-  40% { width: 55%; }
-  70% { width: 75%; }
-  100% { width: 90%; }
+/* BusyOverlay: up at once, but faded in so a quick save is only a blink. */
+@keyframes busy-in {
+  from { opacity: 0; }
 }
 
-.animate-nav-progress {
-  animation: nav-progress-grow 4s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+.animate-busy-in {
+  animation: busy-in 0.15s ease-out;
 }
 
 /* Closing CTA's showcase gem — a slow, mild colour drift meant to read as
@@ -864,7 +851,7 @@ html[lang="ta"] body {
   .animate-candle-flicker,
   .animate-stage-sweep,
   .animate-celestial-rotate,
-  .animate-nav-progress,
+  .animate-busy-in,
   .animate-theme-flyby,
   .animate-flyby-bob,
   .animate-pop-in,

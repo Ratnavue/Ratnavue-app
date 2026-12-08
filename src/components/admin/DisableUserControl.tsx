@@ -7,6 +7,7 @@ import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label, Textarea, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 /** Switches an account off (for a while, or for good) or back on. `status` is
  * null while the account is active, otherwise what to show about it. A plain
@@ -20,7 +21,7 @@ export function DisableUserControl({ userId, name, status, showBadge = true }: {
   const [until, setUntil] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   const [tomorrow] = useState(() => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
 

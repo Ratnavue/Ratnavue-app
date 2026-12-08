@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateShippingWeightTier, deleteShippingWeightTier } from "@/actions/shipping-weight-tiers";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface WeightTier {
   id: string;
@@ -18,7 +19,7 @@ interface WeightTier {
 export function ShippingWeightTierRow({ tier }: { tier: WeightTier }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   async function handleSave(formData: FormData) {

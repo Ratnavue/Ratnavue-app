@@ -7,6 +7,7 @@ import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/staff-permissions";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 type Candidate = { id: string; name: string | null; email: string };
 
@@ -23,7 +24,7 @@ export function GrantStaffAccessForm() {
   const [scope, setScope] = useState("intl");
   const [areas, setAreas] = useState<string[]>(["orders"]);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   function reset() {
     setQuery("");

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Input, Select } from "@/components/ui/Field";
 import type { ActionResult } from "@/actions/auth";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 /** Runs a ledger action: pending and error state, then either goes where the
  * action says or confirms with a toast and refreshes in place. */
@@ -14,7 +15,7 @@ export function useLedgerAction() {
   const router = useRouter();
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function run(action: () => Promise<ActionResult>, onDone?: () => void) {
     setError(null);

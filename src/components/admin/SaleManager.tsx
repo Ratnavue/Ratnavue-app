@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { formatPrice } from "@/lib/utils";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 // Edit and Delete on a sale (/admin/sales/[id]). Both finish in a password
 // prompt — the server re-checks the admin's password before doing either.
@@ -30,7 +31,7 @@ export function SaleManager({ sale }: { sale: SaleForEdit }) {
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
   const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusyState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 

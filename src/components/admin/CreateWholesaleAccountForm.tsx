@@ -6,6 +6,7 @@ import { createWholesaleAccount } from "@/actions/wholesale";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 /** Registers a wholesale customer directly with a predefined password,
  * rather than waiting for them to self-register and apply — for a
@@ -15,7 +16,7 @@ export function CreateWholesaleAccountForm() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

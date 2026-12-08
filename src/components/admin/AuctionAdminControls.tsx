@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { confirmAuctionWinner, cancelAuction, deleteAuction } from "@/actions/auctions";
 import type { AuctionDisplayState } from "@/lib/auctions";
 import { Button } from "@/components/ui/Button";
 import { FieldError } from "@/components/ui/Field";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function AuctionAdminControls({
   auctionId,
@@ -20,7 +21,7 @@ export function AuctionAdminControls({
   order?: { id: string; orderNumber: string } | null;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {

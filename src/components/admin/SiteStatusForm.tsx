@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateSiteBannerSettings } from "@/actions/site-banner";
 import { Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Settings {
   intlEnabled: boolean;
@@ -17,7 +18,7 @@ export function SiteStatusForm({ settings }: { settings: Settings }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleSubmit(formData: FormData) {
     setError(null);

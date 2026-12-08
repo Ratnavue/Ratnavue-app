@@ -1,16 +1,17 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Trash2 } from "lucide-react";
 import { uploadCertificateFile, removeCertificateFile } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Button } from "@/components/ui/Button";
 import { FieldError } from "@/components/ui/Field";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function CertificateManager({ gemstoneId, certFileUrl, canRemove = true }: { gemstoneId: string; certFileUrl: string | null; canRemove?: boolean }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const confirm = useConfirm();

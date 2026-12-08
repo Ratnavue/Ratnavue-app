@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { revertOrderToUnpaidAction } from "@/actions/orders";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Textarea, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 /** Reverts a PAID order back to unpaid — a flag for review, not an
  * automatic reversal of what already happened (item sold, points earned,
@@ -21,7 +22,7 @@ export function RevertToUnpaidForm({ orderId, orderNumber }: { orderId: string; 
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   async function handleConfirmRevert() {

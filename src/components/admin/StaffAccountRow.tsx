@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateStaffMarketScope, updateStaffPermissions, revokeStaffAccess } from "@/actions/staff";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { DisableUserControl } from "@/components/admin/DisableUserControl";
 import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/staff-permissions";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 /** One staff member as a table row: who they are, which store(s), a tick box
  * per area (the columns line up with the page's header), whether the account
@@ -33,7 +34,7 @@ export function StaffAccountRow({
   const router = useRouter();
   const [scope, setScope] = useState(marketScope);
   const [areas, setAreas] = useState<string[]>(permissions);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   function handleScopeChange(next: string) {

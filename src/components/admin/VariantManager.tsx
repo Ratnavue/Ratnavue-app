@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createJewelryVariant, updateJewelryVariant, deleteJewelryVariant } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Variant {
   id: string;
@@ -26,7 +27,7 @@ export function VariantManager({ jewelryId, variants, lk, staff = false }: { jew
   const router = useRouter();
   const confirm = useConfirm();
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [editingId, setEditingId] = useState<string | null>(null);
   const priceField = lk ? "lkrRetailPrice" : "retailPrice";
   const currencySymbol = lk ? "Rs." : "$";

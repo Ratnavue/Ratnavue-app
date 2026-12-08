@@ -1,16 +1,17 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { requestOwnPayout } from "@/actions/sales-referrals";
 import { useOptionalToast } from "@/components/providers/ToastProvider";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function RequestPayoutButton({ currency, amount }: { currency: string; amount: number }) {
   const router = useRouter();
   const toast = useOptionalToast();
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleClick() {
     setError(null);

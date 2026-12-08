@@ -8,6 +8,7 @@ import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 import type { Market } from "@/lib/market-shared";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface Line {
   key: string;
@@ -29,7 +30,7 @@ export function BundleBuilder() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   const trimmedQuery = itemQuery.trim();
 

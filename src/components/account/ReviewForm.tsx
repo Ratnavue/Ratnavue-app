@@ -6,6 +6,7 @@ import { Star } from "lucide-react";
 import { submitReviewAction } from "@/actions/reviews";
 import { Textarea, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 /** Inline "Leave a Review" prompt for one purchased item — same expand-to-
  * form pattern as RefundRequestForm. Only ever rendered for an item
@@ -18,7 +19,7 @@ export function ReviewForm({ gemstoneId, jewelryId, itemName }: { gemstoneId?: s
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
   const [submitted, setSubmitted] = useState(false);
 
   async function handleSubmit(formData: FormData) {

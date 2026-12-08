@@ -6,6 +6,7 @@ import { searchAvailableCatalogItems, findCustomerByEmail, createManualSaleOrder
 import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface Line {
   key: string;
@@ -47,7 +48,7 @@ export function ManualSaleForm() {
 
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "WIRE_TRANSFER">("CASH");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const requestIdRef = useRef(0);
 

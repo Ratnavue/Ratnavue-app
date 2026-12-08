@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
@@ -9,6 +9,7 @@ import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface CertLab {
   id: string;
@@ -23,7 +24,7 @@ export function CertLabRow({ lab }: { lab: CertLab }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   async function handleSave(formData: FormData) {
@@ -138,7 +139,7 @@ function LogoThumb({ name, src }: { name: string; src: string | null }) {
 // pattern as ContentImageField/CertificateManager elsewhere in admin.
 function LogoUploader({ labId, logoUrl, name }: { labId: string; logoUrl: string | null; name: string }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const confirm = useConfirm();

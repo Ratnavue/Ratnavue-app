@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
 import { MEDIA_ACCEPT, uploadProductFile } from "@/lib/client-media-upload";
 import { SortableMediaGrid } from "@/components/admin/SortableMediaGrid";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 interface MediaItem {
   id: string;
@@ -23,8 +24,8 @@ export function MediaManager({ media, gemstoneId, jewelryId, canDelete = true }:
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useBusyState(false);
+  const [saving, setSaving] = useBusyState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const altInput = useRef<HTMLInputElement>(null);
 

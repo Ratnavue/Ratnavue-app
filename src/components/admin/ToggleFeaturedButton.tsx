@@ -1,8 +1,8 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Star } from "lucide-react";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Quick per-row curation control for the homepage's Featured Gemstones /
 // Featured Jewelry sections — a filled gold star toggles a single item in
@@ -21,7 +21,7 @@ export function ToggleFeaturedButton({
   store?: string;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   return (
     <button

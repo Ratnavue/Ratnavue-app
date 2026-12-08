@@ -4,7 +4,6 @@ import { ViewTransition } from "react";
 import { useAppPathname } from "@/components/providers/MarketProvider";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import { NavigationOverlay } from "./NavigationOverlay";
 import { FloatingChatButton } from "./FloatingChatButton";
 import { BackToTop } from "./BackToTop";
 import { SiteStatusBanner } from "./SiteStatusBanner";
@@ -99,7 +98,6 @@ export function SiteChrome({
 
   return (
     <MotionProvider>
-      <NavigationOverlay />
       {(siteBannerMessage || siteLook?.greeting) && (
         <SiteStatusBanner
           message={siteBannerMessage}

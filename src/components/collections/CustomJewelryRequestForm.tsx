@@ -7,6 +7,7 @@ import { submitCustomJewelryRequest } from "@/actions/quotes";
 import type { ActionResult } from "@/actions/auth";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { useBusy } from "@/lib/hooks/useBusy";
 
 const MAX_IMAGES = 5;
 const initialState: ActionResult = { ok: false, error: "" };
@@ -21,6 +22,7 @@ export function CustomJewelryRequestForm({ theme, collectionLabel }: { theme: Su
     async (_prev: ActionResult, formData: FormData) => submitCustomJewelryRequest(formData),
     initialState,
   );
+  useBusy(pending);
   const [files, setFiles] = useState<File[]>([]);
   const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);

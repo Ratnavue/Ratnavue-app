@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Field";
 import { MEDIA_ACCEPT, uploadProductFile } from "@/lib/client-media-upload";
 import { SortableMediaGrid, type GalleryItem } from "@/components/admin/SortableMediaGrid";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 /** Photos and videos for an item that doesn't exist yet. Each file goes
  * straight to storage as soon as it's chosen; what's arranged here (order, and
@@ -12,7 +13,7 @@ import { SortableMediaGrid, type GalleryItem } from "@/components/admin/Sortable
  * attached in that order when the item is saved. */
 export function DraftMediaPicker() {
   const [items, setItems] = useState<GalleryItem[]>([]);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useBusyState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);

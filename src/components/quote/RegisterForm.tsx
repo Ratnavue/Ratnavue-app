@@ -7,6 +7,7 @@ import type { ActionResult } from "@/actions/auth";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
+import { useBusy } from "@/lib/hooks/useBusy";
 
 const initialState: ActionResult = { ok: false, error: "" };
 
@@ -20,6 +21,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
     // returns when sign-in itself fails right after registration.
     return authenticateWithCredentials(formData);
   }, initialState);
+  useBusy(pending);
 
   return (
     <div className="space-y-6">

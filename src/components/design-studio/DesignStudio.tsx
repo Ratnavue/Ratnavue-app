@@ -17,6 +17,7 @@ import { STANDARD_CUTS } from "@/lib/gem-constants";
 import { DEFAULT_CLARITY_SLUG, type GemColorPreset } from "@/lib/design-studio/gems";
 import { caratToRenderScale } from "@/components/gem-visualizer/size";
 import { DEFAULT_METAL, type MetalKey } from "@/lib/design-studio/metals";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 const METAL_SHAPE_TYPES: ShapeType[] = ["band", "prong", "line", "chain"];
 /** 18–68px diameter across the usable carat range — big enough to read as
@@ -62,7 +63,7 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
 
   const [description, setDescription] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useBusyState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(!!initialDesign?.quoteRequestId);
 

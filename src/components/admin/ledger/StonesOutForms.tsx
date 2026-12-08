@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { deleteOutAction, markBackAction, sendOutAction, updateOutAction } from "@/actions/stones-out";
 import { searchListingsForLot } from "@/actions/trade";
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
@@ -9,6 +9,7 @@ import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/compone
 import { Modal } from "@/components/ui/Modal";
 import { formatQuantity, type StockUnit } from "@/lib/stock-shared";
 import { OUT_PURPOSES, OUT_PURPOSE_KEYS } from "@/lib/stones-out-shared";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export interface OutChoice {
   id: string;
@@ -40,7 +41,7 @@ export function SendOutDialog({ stones = [], holders, today, initial }: { stones
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Listing[] | null>(null);
   const [listing, setListing] = useState<Listing | null>(null);
-  const [searching, startSearch] = useTransition();
+  const [searching, startSearch] = useBusyTransition();
   const { run, error, pending } = useLedgerAction();
   const item = stones.find((s) => s.id === itemId);
 

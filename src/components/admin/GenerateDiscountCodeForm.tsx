@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { generateDiscountCode } from "@/actions/discount-codes";
 import { Input, Label, Select, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface CustomerOption {
   id: string;
@@ -23,7 +24,7 @@ export function GenerateDiscountCodeForm({ customers }: { customers: CustomerOpt
   const [expiresAt, setExpiresAt] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleGenerate() {
     setError(null);

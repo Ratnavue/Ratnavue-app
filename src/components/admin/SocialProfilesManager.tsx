@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ArrowDown, ArrowUp, ExternalLink, Globe, Trash2 } from "lucide-react";
@@ -20,6 +20,7 @@ import { Modal } from "@/components/ui/Modal";
 import { socialHostname, socialProfileLabel } from "@/lib/social-shared";
 import type { Market } from "@/lib/market-shared";
 import type { ActionResult } from "@/actions/auth";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export interface AdminSocialProfile {
   id: string;
@@ -55,7 +56,7 @@ function AddProfileButton({ market }: { market: Market }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -108,7 +109,7 @@ function ProfileRow({ profile, isFirst, isLast, canDelete }: { profile: AdminSoc
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function run(action: () => Promise<ActionResult>, after?: () => void) {
     setError(null);
@@ -208,7 +209,7 @@ function LogoUploader({ profile }: { profile: AdminSocialProfile }) {
   const confirm = useConfirm();
   const fileInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleFile() {
     const file = fileInput.current?.files?.[0];

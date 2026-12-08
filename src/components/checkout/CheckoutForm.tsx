@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { initiateRetailCheckout } from "@/actions/checkout";
@@ -12,6 +12,8 @@ import { useMarket } from "@/components/providers/MarketProvider";
 import { withMarket } from "@/lib/market-shared";
 import type { PaymentMethodKey, PaymentMethodOption } from "@/lib/payment-methods";
 import { cn } from "@/lib/utils";
+import { busyUntilLeft } from "@/lib/busy";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // A country select would need a full ISO list — a plain text field here
 // instead, matched case-insensitively against each ShippingZone's
@@ -35,7 +37,7 @@ export function CheckoutForm({ methods, defaultMethod }: {
   const [method, setMethod] = useState(defaultMethod);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   // Both of these redirect the browser away to a holding page instead of
   // posting to PayHere — see handleSubmit's method branches below.
   const redirectsAway = method === "WIRE_TRANSFER" || method === "COD";
@@ -72,6 +74,7 @@ export function CheckoutForm({ methods, defaultMethod }: {
       form.appendChild(input);
     }
     document.body.appendChild(form);
+    busyUntilLeft();
     form.submit();
   }
 

@@ -7,6 +7,7 @@ import { Input, Label, Select, FieldError, FieldHint } from "@/components/ui/Fie
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/staff-permissions";
+import { useBusyState } from "@/lib/hooks/useBusy";
 
 /** Registers a restricted back-office (STAFF) account directly with a
  * predefined password — same pattern as CreateWholesaleAccountForm.
@@ -18,7 +19,7 @@ export function CreateStaffAccountForm() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useBusyState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);

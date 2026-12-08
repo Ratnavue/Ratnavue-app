@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/Button";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import type { HeroSlide } from "@/lib/page-content";
 import type { Market } from "@/lib/market-shared";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 function SlideRow({ slide, index, market }: { slide: HeroSlide; index: number; market: Market }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const [alt, setAlt] = useState(slide.alt);
   // Local draft while dragging, so the preview updates instantly; only
@@ -121,7 +122,7 @@ function SlideRow({ slide, index, market }: { slide: HeroSlide; index: number; m
 
 export function HeroSlidesManager({ slides, market = "intl" }: { slides: HeroSlide[]; market?: Market }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const altInput = useRef<HTMLInputElement>(null);

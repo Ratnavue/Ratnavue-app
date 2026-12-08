@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useRef, useState, useTransition } from "react";
+import { createElement, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { Trash2 } from "lucide-react";
@@ -8,6 +8,7 @@ import { uploadArModel, removeArModel } from "@/actions/ar-models";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 /** The GLB 3D model behind a necklace/pendant's mobile AR "try it on"
  * button — only shown when editing an existing piece (there's no id to
@@ -22,7 +23,7 @@ import { Button } from "@/components/ui/Button";
  * global JSX type augmentation just for one admin-only preview element. */
 export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId: string; modelUrl: string | null; pieceName: string }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const confirm = useConfirm();

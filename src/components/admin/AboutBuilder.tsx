@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { Reorder, useDragControls } from "motion/react";
 import { GripVertical, Trash2, Plus, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -11,6 +11,7 @@ import { Input, Textarea, Select, Label, FieldError, FieldHint } from "@/compone
 import { AboutBlocksRenderer } from "@/components/about/AboutBlocksRenderer";
 import { BLOCK_TYPES, SPAN_PRESETS, SPACER_DEFAULT_COLOR, SPACER_HEIGHT_LABELS, type AboutBlock, type AboutRow, type AboutColumn, type ColumnSpan, type SpacerHeight } from "@/lib/about-blocks";
 import { cn } from "@/lib/utils";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Full drag-and-drop page builder for the About page, laid out as rows of
 // side-by-side columns (a 12-unit grid, like a normal page builder) rather
@@ -25,7 +26,7 @@ import { cn } from "@/lib/utils";
 type BlockTypeEntry = (typeof BLOCK_TYPES)[number];
 
 function BlockImageField({ label, value, onChange }: { label: string; value: string; onChange: (url: string) => void }) {
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -502,7 +503,7 @@ function LivePreview({
 export function AboutBuilder({ initialRows }: { initialRows: AboutRow[] }) {
   const [rows, setRows] = useState<AboutRow[]>(initialRows);
   const [savedRows, setSavedRows] = useState<AboutRow[]>(initialRows);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [addRowMenuOpen, setAddRowMenuOpen] = useState(false);

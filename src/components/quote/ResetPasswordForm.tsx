@@ -6,6 +6,7 @@ import { resetPassword } from "@/actions/password-reset";
 import type { ActionResult } from "@/actions/auth";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, FieldError } from "@/components/ui/Field";
+import { useBusy } from "@/lib/hooks/useBusy";
 
 const initialState: ActionResult = { ok: false, error: "" };
 
@@ -14,6 +15,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     async (_prev: ActionResult, formData: FormData) => resetPassword(formData),
     initialState,
   );
+  useBusy(pending);
 
   if (state.ok) {
     return (

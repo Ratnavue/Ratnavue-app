@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { applyDiscountCode, removeDiscountCode } from "@/actions/discount-codes";
 import { Input, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Two very different renders depending on whether a code is already
 // applied — a small "have a code?" input beforehand, a plain "remove"
@@ -14,7 +15,7 @@ export function DiscountCodeControl({ appliedCode }: { appliedCode: string | nul
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleApply() {
     setError(null);

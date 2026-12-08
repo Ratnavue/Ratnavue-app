@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "@/components/ui/MarketLink";
 import { useRouter } from "next/navigation";
@@ -9,10 +9,11 @@ import { addBundleToCart } from "@/actions/retail-cart";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 import type { BundleDisplay } from "@/lib/bundles";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function CompleteTheLookPanel({ bundle, currency, isAuthenticated }: { bundle: BundleDisplay; currency: "USD" | "LKR"; isAuthenticated: boolean }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
 

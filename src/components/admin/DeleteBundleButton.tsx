@@ -1,14 +1,14 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { deleteBundle } from "@/actions/bundles";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function DeleteBundleButton({ id, name }: { id: string; name: string }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const confirm = useConfirm();
 
   async function handleDelete() {

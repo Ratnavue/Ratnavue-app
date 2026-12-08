@@ -41,7 +41,7 @@ export function ReviewsSection({ summary }: { summary: ReviewSummary }) {
               <StarRow rating={review.rating} />
               <span className="text-xs text-charcoal/65">{review.createdAt.toLocaleDateString()}</span>
             </div>
-            {review.body && <p className="mt-1.5 text-sm leading-relaxed text-charcoal/80">{review.body}</p>}
+            {review.body && <p className="whitespace-pre-line mt-1.5 text-sm leading-relaxed text-charcoal/80">{review.body}</p>}
             <p className="mt-1.5 text-xs text-charcoal/65">{review.reviewerName} · Verified Purchase</p>
           </div>
         ))}

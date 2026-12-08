@@ -78,7 +78,7 @@ export function AlternativeCollectionPage({
             </h1>
           </Reveal>
           <Reveal delay={0.16}>
-            <p className={cn("mx-auto mt-5 max-w-xl text-base leading-relaxed sm:text-lg", theme.bodyClass)}>{content.heroSubtext}</p>
+            <p className={cn("whitespace-pre-line mx-auto mt-5 max-w-xl text-base leading-relaxed sm:text-lg", theme.bodyClass)}>{content.heroSubtext}</p>
           </Reveal>
           <Reveal delay={0.24}>
             <div className="mt-9">
@@ -97,7 +97,7 @@ export function AlternativeCollectionPage({
             <div>
               <p className={cn("text-xs uppercase tracking-[0.35em]", theme.kickerClass)}>{content.introKicker}</p>
               <h2 className={cn("mt-4 font-serif text-3xl leading-tight sm:text-4xl", theme.headingClass)}>{content.introHeading}</h2>
-              <p className={cn("mt-5 leading-relaxed", theme.bodyClass)}>{content.introBody}</p>
+              <p className={cn("whitespace-pre-line mt-5 leading-relaxed", theme.bodyClass)}>{content.introBody}</p>
             </div>
           </Reveal>
           {content.lifestyleImages[0] && (

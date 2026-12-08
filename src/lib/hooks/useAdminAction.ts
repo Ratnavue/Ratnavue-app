@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useOptionalToast } from "@/components/providers/ToastProvider";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -23,7 +24,7 @@ type ActionResult = { ok: true } | { ok: false; error: string };
  */
 export function useAdminAction() {
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const toast = useOptionalToast();
 
   function run(fn: () => Promise<ActionResult>, onSuccess?: () => void, successMessage = "Saved") {

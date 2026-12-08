@@ -7,6 +7,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 import { EXPORT_LINKS, staffNavLinks } from "@/lib/staff-permissions";
+import { FormBusy } from "@/components/layout/BusyOverlay";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", exact: true },
@@ -113,6 +114,7 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions }: { pathname: 
           ← Back to storefront
         </Link>
         <form action={signOutAction} className="mt-2">
+          <FormBusy />
           <button type="submit" className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-cream/40 transition-colors hover:text-cream/70">
             <LogOut size={13} /> Sign Out
           </button>
@@ -147,6 +149,7 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions }: { pathname: 
       {/* Admin had no sign-out affordance anywhere in /admin/* before this —
           the only way out was to already know to go to /account first. */}
       <form action={signOutAction} className="mt-2">
+        <FormBusy />
         <button
           type="submit"
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-cream/40 transition-colors hover:text-cream/70"

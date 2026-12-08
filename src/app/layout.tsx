@@ -18,6 +18,7 @@ import { getPaymentMethodOverrides } from "@/lib/payment-method-settings";
 import { SEASONAL_THEMES } from "@/lib/seasonal-themes";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { MainWrapper } from "@/components/layout/MainWrapper";
+import { BusyOverlay } from "@/components/layout/BusyOverlay";
 import { getFooterMessages } from "@/lib/i18n-messages";
 import { getCachedSocialProfiles } from "@/lib/social";
 import { getMarket } from "@/lib/market";
@@ -197,6 +198,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             >
               <MainWrapper>{children}</MainWrapper>
             </SiteChrome>
+            <BusyOverlay />
           </ToastProvider>
           </ConfirmProvider>
         </NextIntlClientProvider>

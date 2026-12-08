@@ -1,11 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function ToggleActiveButton({ active, onToggle }: { active: boolean; onToggle: (next: boolean) => Promise<unknown> }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   return (
     <button

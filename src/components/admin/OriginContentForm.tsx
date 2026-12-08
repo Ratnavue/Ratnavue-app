@@ -1,20 +1,21 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { updateOriginContentText, setOriginContentImage } from "@/actions/origin-content";
 import { Input, Textarea, Label, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import type { OriginContent } from "@/lib/origin-content";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function OriginContentForm({ originId, content }: { originId: string; content: OriginContent }) {
   const router = useRouter();
   const [textError, setTextError] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [textPending, startTextTransition] = useTransition();
-  const [imagePending, startImageTransition] = useTransition();
+  const [textPending, startTextTransition] = useBusyTransition();
+  const [imagePending, startImageTransition] = useBusyTransition();
   const fileInput = useRef<HTMLInputElement>(null);
 
   function handleTextSubmit(formData: FormData) {

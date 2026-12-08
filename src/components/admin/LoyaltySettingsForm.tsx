@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateLoyaltySettings } from "@/actions/loyalty-settings";
 import { Input, Label, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Settings {
   pointsPerCurrencyUnit: number;
@@ -24,7 +25,7 @@ export function LoyaltySettingsForm({ settings }: { settings: Settings }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleSubmit(formData: FormData) {
     setError(null);

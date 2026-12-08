@@ -16,7 +16,7 @@ export default async function BackupPage() {
       <h1 className="font-serif text-3xl text-charcoal">Backup &amp; Excel</h1>
 
       <Panel className="mt-6" title="Accounts in Excel" hint="Store sales, private sales, returns, payments, expenses, tax, lots and unsold stock, each on its own sheet. Made for your accountant.">
-        <form action="/admin/backup/excel" className="flex flex-wrap items-end gap-3">
+        <form data-download action="/admin/backup/excel" className="flex flex-wrap items-end gap-3">
           <div>
             <Label htmlFor="from">From</Label>
             <Input id="from" name="from" type="date" required defaultValue={year.from} />
@@ -30,7 +30,7 @@ export default async function BackupPage() {
       </Panel>
 
       <Panel className="mt-6" title="Full backup" hint="A zip of the whole database with your documents, receipts and payment slips. It leaves out passwords, and product photos and videos.">
-        <form action="/admin/backup/download"><Button type="submit" variant="gold">Download backup</Button></form>
+        <form data-download action="/admin/backup/download"><Button type="submit" variant="gold">Download backup</Button></form>
         <p className="mt-3 text-sm text-charcoal/75">{last ? `Last downloaded by ${last.byName} on ${last.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Colombo" })}.` : "Never downloaded yet."} Once a month is a good habit.</p>
         <p className="mt-2 text-sm text-charcoal/75">Keep it somewhere private: it holds your customers&apos; details and your accounts. A developer can load it back if it&apos;s ever needed. There&apos;s no restore button here.</p>
       </Panel>

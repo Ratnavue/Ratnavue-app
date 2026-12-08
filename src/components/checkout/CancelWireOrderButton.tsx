@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cancelMyWireOrder } from "@/actions/orders";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function CancelWireOrderButton({ orderId }: { orderId: string }) {
   const t = useTranslations("checkout.wire");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   function handleClick() {
     setError(null);

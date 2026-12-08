@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Button } from "@/components/ui/Button";
 import { FieldError } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
+import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 type Result = { ok: true; message?: string; redirectTo?: string } | { ok: false; error: string };
 
@@ -32,7 +33,7 @@ export function ActionForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
 
   return (
     <form
@@ -79,7 +80,7 @@ export function RowAction({
 }) {
   const router = useRouter();
   const confirm = useConfirm();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   return (
     <span className="inline-flex flex-col">
@@ -106,7 +107,7 @@ export function RowAction({
 /** "Fetch now" for one data source. */
 export function RunJobButton({ action }: { action: () => Promise<Result> }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useBusyTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   return (
     <span className="inline-flex flex-col items-start gap-1">
