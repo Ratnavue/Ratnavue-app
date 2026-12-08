@@ -112,4 +112,59 @@ describe("Select (searchable combobox)", () => {
 
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ target: expect.objectContaining({ value: "oval-cab" }) }));
   });
+
+  describe("after a choice, while the box still has focus", () => {
+    async function choose() {
+      const user = userEvent.setup();
+      render(
+        <>
+          <Select defaultValue="a">
+            <option value="a">Alpha</option>
+            <option value="b">Beta</option>
+            <option value="c">Gamma</option>
+          </Select>
+          <button type="button">Next</button>
+        </>,
+      );
+      const box = screen.getByRole("combobox");
+      await user.click(box);
+      await user.click(screen.getByRole("option", { name: "Beta" }));
+      expect(box).toHaveFocus();
+      expect(box).toHaveValue("Beta");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      return { user, box };
+    }
+
+    it("opens again on the next click, with every option, and closes on another", async () => {
+      const { user, box } = await choose();
+      await user.click(box);
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+      await user.click(box);
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      await user.click(box);
+      await user.click(screen.getByRole("option", { name: "Gamma" }));
+      expect(box).toHaveValue("Gamma");
+    });
+
+    it("searches for what is typed, not the chosen label plus a letter", async () => {
+      const { user, box } = await choose();
+      await user.keyboard("g");
+      expect(box).toHaveValue("g");
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Gamma"]);
+    });
+
+    it("keeps the current choice when opened and confirmed with Enter", async () => {
+      const { user, box } = await choose();
+      await user.keyboard("{Enter}{Enter}");
+      expect(box).toHaveValue("Beta");
+    });
+
+    it("closes when Tab moves on to the next field", async () => {
+      const { user, box } = await choose();
+      await user.click(box);
+      await user.tab();
+      expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+  });
 });

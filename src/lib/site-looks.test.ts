@@ -14,7 +14,7 @@ const signIn = (role: string) => vi.mocked(auth).mockResolvedValue({ user: { id:
 
 const look = (id: string, patch: Partial<SiteLook> = {}): SiteLook => ({
   id, name: id, enabled: true, from: null, to: null, effects: ["snow"], amount: "some", speed: "normal", size: "normal", strength: "normal",
-  pages: "all", onPhones: true, decoration: null, accent: null, greeting: null, greetingLink: true, ...patch,
+  pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, greeting: null, greetingLink: true, ...patch,
 });
 const saved = (looks: unknown[]) => prismaMock.pageContent.findUnique.mockResolvedValue({ data: { looks } } as never);
 const written = () => prismaMock.pageContent.upsert.mock.calls.at(-1)![0];
@@ -72,6 +72,20 @@ describe("saving looks", () => {
     expect(written()).toMatchObject({ update: { data: { looks: [{ id: "b" }] } } });
   });
 
+  it.each([["intl", "site-looks", "lk", "lk:site-looks"], ["lk", "lk:site-looks", "intl", "site-looks"]] as const)("copies from %s to the other store", async (from, fromPage, to, toPage) => {
+    const stores: Record<string, SiteLook[]> = { [fromPage]: [look("w", { name: "Winter", from: "2026-12-01", enabled: false })], [toPage]: [look("a")] };
+    prismaMock.pageContent.findUnique.mockImplementation(((q: { where: { page: string } }) => Promise.resolve({ data: { looks: stores[q.where.page] } })) as never);
+    expect(await actions.copySiteLook(from, "w")).toEqual({ ok: true, redirectTo: `/admin/site-looks?market=${to}` });
+    expect(prismaMock.pageContent.upsert).toHaveBeenCalledTimes(1);
+    expect(written()).toMatchObject({ where: { page: toPage }, update: { data: { looks: [{ id: "a" }, { name: "Winter", from: "2026-12-01", enabled: false }] } } });
+    expect((written().update.data as unknown as { looks: SiteLook[] }).looks[1].id).not.toBe("w");
+
+    stores[toPage] = [look("b", { name: "winter" })];
+    expect(await actions.copySiteLook(from, "w")).toMatchObject({ ok: false, error: expect.stringMatching(/already has/) });
+    expect((await actions.copySiteLook(from, "gone")).ok).toBe(false);
+    expect(prismaMock.pageContent.upsert).toHaveBeenCalledTimes(1);
+  });
+
   it("refuses dates the wrong way round, unknown effects and an empty look", async () => {
     const save = (patch: object) => actions.saveSiteLook("intl", null, { ...look("x"), ...patch });
     expect(await save({ from: "2026-12-10", to: "2026-12-01" })).toMatchObject({ ok: false, error: expect.stringMatching(/last day/) });
@@ -79,6 +93,12 @@ describe("saving looks", () => {
     expect((await save({ accent: "toString" })).ok).toBe(false);
     expect((await save({ effects: [] })).ok).toBe(false);
     expect(prismaMock.pageContent.upsert).not.toHaveBeenCalled();
+  });
+
+  it("keeps effects going for looks saved before that was a choice", async () => {
+    saved([look("a", { plays: undefined }), look("b", { plays: "s20" })]);
+    expect((await getSiteLooks("intl")).map((l) => l.plays)).toEqual(["always", "s20"]);
+    expect((await actions.saveSiteLook("intl", null, { ...look("x"), plays: "s99" })).ok).toBe(false);
   });
 
   it("ignores saved choices that no longer exist", async () => {

@@ -4,9 +4,9 @@ import { randomUUID } from "crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/rbac";
-import type { Market } from "@/lib/market-shared";
+import { MARKETS, type Market } from "@/lib/market-shared";
 import { SITE_CONFIG_TAG } from "@/lib/site-config-cache";
-import { ACCENT_KEYS, AMOUNTS, DECORATION_KEYS, EFFECT_KEYS, SIZES, SPEEDS, STRENGTHS } from "@/lib/site-effects";
+import { ACCENT_KEYS, AMOUNTS, DECORATION_KEYS, EFFECT_KEYS, PLAYS, SIZES, SPEEDS, STRENGTHS } from "@/lib/site-effects";
 import { getSiteLooks, saveSiteLooks } from "@/lib/site-looks";
 import type { SiteLook } from "@/lib/site-looks-shared";
 import type { ActionResult } from "./auth";
@@ -32,6 +32,7 @@ const lookSchema = z
     size: z.enum(keys(SIZES)),
     strength: z.enum(keys(STRENGTHS)),
     pages: z.enum(["all", "home"]),
+    plays: z.enum(keys(PLAYS)),
     onPhones: z.boolean(),
     decoration: z.enum(DECORATION_KEYS).nullable(),
     accent: z.enum(ACCENT_KEYS).nullable(),
@@ -71,6 +72,24 @@ export async function setSiteLookEnabled(market: Market, id: string, enabled: bo
   const looks = await getSiteLooks(market);
   if (!looks.some((l) => l.id === id)) return { ok: false, error: "That look was deleted." };
   return store(market, looks.map((l) => (l.id === id ? { ...l, enabled: enabled === true } : l)));
+}
+
+/** Copies a look from this store to the other one, as it is (dates and on/off
+ * too), and goes there. From then on the two are separate. */
+export async function copySiteLook(market: Market, id: string): Promise<ActionResult> {
+  await requireAdmin();
+  marketSchema.parse(market);
+  const other: Market = market === "lk" ? "intl" : "lk";
+  const [looks, others] = await Promise.all([getSiteLooks(market), getSiteLooks(other)]);
+  const look = looks.find((l) => l.id === id);
+  if (!look) return { ok: false, error: "That look was deleted." };
+  // A second copy would only sit behind the first.
+  if (others.some((l) => l.name.toLowerCase() === look.name.toLowerCase())) {
+    return { ok: false, error: `${MARKETS[other].label} already has a look called "${look.name}". Rename or delete that one first.` };
+  }
+  if (others.length >= MAX_LOOKS) return { ok: false, error: `${MARKETS[other].label} has the most looks a store can have. Delete one there first.` };
+  await store(other, [...others, { ...look, id: randomUUID() }]);
+  return { ok: true, redirectTo: `/admin/site-looks?market=${other}` };
 }
 
 export async function deleteSiteLook(market: Market, id: string): Promise<ActionResult> {

@@ -111,6 +111,15 @@ export const AMOUNTS = { few: { label: "A few", factor: 0.45 }, some: { label: "
 export const SPEEDS = { slow: { label: "Slow", factor: 1.6 }, normal: { label: "Normal", factor: 1 }, fast: { label: "Fast", factor: 0.6 } };
 export const SIZES = { small: { label: "Small", factor: 0.7 }, normal: { label: "Normal", factor: 1 }, large: { label: "Large", factor: 1.4 } };
 export const STRENGTHS = { faint: { label: "Faint", factor: 0.5 }, normal: { label: "Normal", factor: 0.8 }, bold: { label: "Bold", factor: 1 } };
+/** How long a store's effects move after a page is opened or refreshed. */
+export const PLAYS = {
+  always: { label: "Keep going", seconds: null },
+  s10: { label: "Stop after 10 seconds", seconds: 10 },
+  s20: { label: "Stop after 20 seconds", seconds: 20 },
+  s30: { label: "Stop after 30 seconds", seconds: 30 },
+  s60: { label: "Stop after 1 minute", seconds: 60 },
+} satisfies Record<string, { label: string; seconds: number | null }>;
+export type PlaysKey = keyof typeof PLAYS;
 export interface EffectTuning {
   amount: keyof typeof AMOUNTS;
   speed: keyof typeof SPEEDS;

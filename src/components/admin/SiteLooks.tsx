@@ -1,22 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { deleteSiteLook, saveSiteLook, setSiteLookEnabled } from "@/actions/site-looks";
+import { copySiteLook, deleteSiteLook, saveSiteLook, setSiteLookEnabled } from "@/actions/site-looks";
 import { DeleteButton, useLedgerAction } from "@/components/admin/ledger/shared";
 import { EffectField } from "@/components/seasonal/EffectField";
 import { HeaderDecoration } from "@/components/seasonal/SiteEffects";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select } from "@/components/ui/Field";
-import type { Market } from "@/lib/market-shared";
+import { MARKETS, type Market } from "@/lib/market-shared";
 import { SEASONAL_THEMES, SEASONAL_THEME_KEYS, THEME_GROUPS, nextDates, type SeasonalThemeKey } from "@/lib/seasonal-themes";
-import { ACCENTS, ACCENT_KEYS, AMOUNTS, DECORATIONS, DECORATION_KEYS, DEFAULT_TUNING, EFFECTS, EFFECT_KEYS, SIZES, SPEEDS, STRENGTHS, accentCss, type AccentKey, type DecorationKey, type EffectKey } from "@/lib/site-effects";
+import { ACCENTS, ACCENT_KEYS, AMOUNTS, DECORATIONS, DECORATION_KEYS, DEFAULT_TUNING, EFFECTS, EFFECT_KEYS, PLAYS, SIZES, SPEEDS, STRENGTHS, accentCss, type AccentKey, type DecorationKey, type EffectKey } from "@/lib/site-effects";
 import { lookStatus, type LookStatus, type SiteLook } from "@/lib/site-looks-shared";
 import { ledgerDate } from "@/lib/trade-shared";
 
 type Draft = Omit<SiteLook, "id">;
 
-const BLANK: Draft = { ...DEFAULT_TUNING, name: "", enabled: true, from: null, to: null, effects: ["snow"], pages: "all", onPhones: true, decoration: null, accent: null, greeting: null, greetingLink: true };
+const BLANK: Draft = { ...DEFAULT_TUNING, name: "", enabled: true, from: null, to: null, effects: ["snow"], pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, greeting: null, greetingLink: true };
 
 function fromTheme(key: SeasonalThemeKey, today: string): Draft {
   const t = SEASONAL_THEMES[key];
@@ -79,6 +79,9 @@ function LookRow({ look, status, market, onEdit }: { look: SiteLook; status: Loo
         <button type="button" className="text-xs text-gold-deep underline" onClick={onEdit}>Edit</button>
         <button type="button" disabled={pending} className="text-xs text-gold-deep underline disabled:opacity-50" onClick={() => run(() => setSiteLookEnabled(market, look.id, !look.enabled))}>
           {look.enabled ? "Turn off" : "Turn on"}
+        </button>
+        <button type="button" disabled={pending} className="text-xs text-gold-deep underline disabled:opacity-50" onClick={() => run(() => copySiteLook(market, look.id))}>
+          Copy to {MARKETS[market === "lk" ? "intl" : "lk"].label}
         </button>
         <DeleteButton action={() => deleteSiteLook(market, look.id)} message={`Delete the look "${look.name}"?`} />
         <FieldError>{error ?? undefined}</FieldError>
@@ -190,7 +193,11 @@ function LookEditor({ id, initial, market, onClose }: { id: string | null; initi
               <Choice id="look-pages" label="Where" value={draft.pages} options={{ all: { label: "All shopping pages" }, home: { label: "Home page only" } }} onChange={(pages) => set({ pages })} />
               <FieldHint>Never at checkout or in customer accounts.</FieldHint>
             </div>
-            <div className="sm:pt-8"><Check checked={draft.onPhones} onChange={(onPhones) => set({ onPhones })}>Show effects on phones too</Check></div>
+            <div>
+              <Choice id="look-plays" label="How long" value={draft.plays} options={PLAYS} onChange={(plays) => set({ plays })} />
+              <FieldHint>They start again each time the page is refreshed. The preview keeps going.</FieldHint>
+            </div>
+            <div className="sm:col-span-2"><Check checked={draft.onPhones} onChange={(onPhones) => set({ onPhones })}>Show effects on phones too</Check></div>
           </>
         )}
 

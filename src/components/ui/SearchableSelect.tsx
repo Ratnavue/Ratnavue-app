@@ -78,6 +78,10 @@ export function Select({
   const [highlight, setHighlight] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  // Set while the browser window itself is in the background, so coming back
+  // to it doesn't pop the list open.
+  const windowLeft = useRef(false);
   const listboxId = useId();
 
   const selected = options.find((o) => o.value === currentValue);
@@ -90,14 +94,27 @@ export function Select({
   const enabledFiltered = useMemo(() => filtered.filter((o) => !o.disabled), [filtered]);
 
   // Reset the keyboard-highlighted row whenever the query changes or the
-  // list opens/closes — adjusted during render (not an effect), so it
+  // list opens/closes: to the current choice, or to the first match once
+  // something is typed — adjusted during render (not an effect), so it
   // takes effect in the same pass instead of a cascading extra render.
   const resetKey = `${query}\u0000${open}`;
   const [prevResetKey, setPrevResetKey] = useState(resetKey);
   if (resetKey !== prevResetKey) {
     setPrevResetKey(resetKey);
-    setHighlight(0);
+    setHighlight(query.trim() ? 0 : Math.max(0, enabledFiltered.findIndex((o) => o.value === currentValue)));
   }
+
+  // Keep the highlighted row in view. Scrolls the list alone, where
+  // scrollIntoView could move the page too.
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>("[data-highlighted]");
+    if (!open || !list || !row) return;
+    const box = list.getBoundingClientRect();
+    const at = row.getBoundingClientRect();
+    if (at.top < box.top) list.scrollTop -= box.top - at.top;
+    else if (at.bottom > box.bottom) list.scrollTop += at.bottom - box.bottom;
+  }, [open, highlight, query]);
 
   // Click (or focus) anywhere outside closes the list and discards any
   // typed-but-not-selected query, same as a native select's own dropdown.
@@ -167,6 +184,8 @@ export function Select({
           <button
             type="button"
             role="option"
+            tabIndex={-1}
+            data-highlighted={isHighlighted || undefined}
             aria-selected={opt.value === currentValue}
             disabled={opt.disabled}
             onMouseDown={(e) => {
@@ -212,12 +231,35 @@ export function Select({
         value={open ? query : (selected?.label ?? "")}
         placeholder={open ? "Search…" : (placeholder ?? "Select…")}
         onFocus={() => {
+          if (windowLeft.current) {
+            windowLeft.current = false;
+            return;
+          }
           setOpen(true);
           setQuery("");
         }}
-        onChange={(e) => {
+        onBlur={(e) => {
+          windowLeft.current = document.activeElement === e.currentTarget;
+          if (windowLeft.current) return;
+          setOpen(false);
+          setQuery("");
+        }}
+        // The box keeps focus after a choice, so onFocus alone would never
+        // open the list a second time.
+        onMouseDown={(e) => {
+          if (e.button !== 0) return;
           if (!open) setOpen(true);
-          setQuery(e.target.value);
+          else if (!query) setOpen(false);
+        }}
+        onChange={(e) => {
+          if (open) {
+            setQuery(e.target.value);
+            return;
+          }
+          // Closed, the box holds the chosen label: search for what was
+          // typed, not for the label with a letter added.
+          setOpen(true);
+          setQuery((e.nativeEvent as InputEvent).data ?? "");
         }}
         onKeyDown={handleKeyDown}
         className={cn(fieldBase, "pr-8", className)}
@@ -226,8 +268,12 @@ export function Select({
 
       {open && (
         <ul
+          ref={listRef}
           id={listboxId}
           role="listbox"
+          // Dragging the scrollbar mustn't take focus from the box, which
+          // would close the list.
+          onMouseDown={(e) => e.preventDefault()}
           className={cn("absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border-subtle bg-surface py-1 shadow-lg", listClassName)}
         >
           {listItems.length > 0 ? listItems : <li className="px-3 py-2 text-sm text-charcoal/55">No matches</li>}

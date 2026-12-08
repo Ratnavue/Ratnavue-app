@@ -1,4 +1,4 @@
-import type { AccentKey, DecorationKey, EffectKey, EffectTuning } from "@/lib/site-effects";
+import type { AccentKey, DecorationKey, EffectKey, EffectTuning, PlaysKey } from "@/lib/site-effects";
 
 // A "look": what a store wears for a season — up to two moving effects, a
 // decoration under the header, an accent colour and a greeting. Each store has
@@ -14,6 +14,7 @@ export interface SiteLook extends EffectTuning {
   effects: EffectKey[];
   /** Where the effects move: every shopping page, or only the home page. */
   pages: "all" | "home";
+  plays: PlaysKey;
   onPhones: boolean;
   decoration: DecorationKey | null;
   accent: AccentKey | null;

@@ -757,7 +757,10 @@ html[lang="ta"] body {
   width: var(--fx-size);
   height: var(--fx-size);
   opacity: 0;
-  animation: 10s linear infinite;
+  /* Not the shorthand: without a name in it, the production build shrinks it
+     to "none", and everything falls once and stops. */
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
   animation-duration: var(--fx-time);
   animation-delay: var(--fx-delay);
 }
@@ -766,6 +769,9 @@ html[lang="ta"] body {
 .fx-glow { display: block; width: 100%; height: 100%; background: radial-gradient(closest-side, currentColor, transparent); }
 .fx-rock { animation: fx-rock calc(var(--fx-time) / 4) ease-in-out infinite alternate; }
 @keyframes fx-rock { from { transform: rotate(-9deg) translateX(-25%); } to { transform: rotate(9deg) translateX(25%); } }
+
+/* The end of a timed run (SiteEffects). */
+@keyframes fx-end { to { opacity: 0; } }
 
 .fx-fall { top: 0; animation-name: fx-fall; }
 @keyframes fx-fall {
