@@ -56,7 +56,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
       </section>
 
       <div className="mt-6">
-        <JewelryForm initial={initial} shippingWeightTiers={shippingWeightTiers} staff={staff} ledger={ledger} />
+        <JewelryForm initial={initial} media={piece.media.map((m) => ({ url: m.url, type: m.type }))} shippingWeightTiers={shippingWeightTiers} staff={staff} ledger={ledger} />
       </div>
 
       <div className="mt-10 max-w-2xl border-t border-border-subtle pt-8">

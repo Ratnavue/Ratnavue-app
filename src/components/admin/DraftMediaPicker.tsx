@@ -44,7 +44,7 @@ export function DraftMediaPicker() {
 
   return (
     <div>
-      <input type="hidden" name="mediaKeys" value={JSON.stringify(items.map((i) => ({ key: i.id })))} />
+      <input type="hidden" name="mediaKeys" value={JSON.stringify(items.map((i) => ({ key: i.id, type: i.type })))} />
       <SortableMediaGrid items={items} onReorder={reorder} onRemove={(id) => setItems((prev) => prev.filter((i) => i.id !== id))} disabled={uploading} />
 
       <div className="mt-4 flex flex-wrap items-end gap-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GemVisualizer } from "@/components/gem-visualizer/GemVisualizer";
 import { hueAtPercent, percentAtHue, resolveGemColor } from "@/components/gem-visualizer/color";
@@ -18,6 +18,8 @@ import { LotPricingFields } from "@/components/admin/LotPricingFields";
 import { drawnCarats } from "@/lib/gem-lot";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { useFormValues } from "@/components/admin/preview/useFormValues";
+import { PreviewBody, PreviewHeader, PreviewPanel, PreviewPhoto, PreviewPrice, previewMedia, previewPrice, type PreviewMedia } from "@/components/admin/preview/ListingPagePreview";
 
 interface Option {
   id: string;
@@ -88,9 +90,11 @@ interface GemstoneFormProps {
   ledger?: ListingLedger;
   /** Fixes the store picker (a STAFF member scoped to one store). */
   lockMarket?: boolean;
+  /** Its saved photos and videos, in order, for the page preview. */
+  media?: PreviewMedia[];
 }
 
-export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origins, certificationLabs, specialties, shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger }: GemstoneFormProps) {
+export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origins, certificationLabs, specialties, shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger, media }: GemstoneFormProps) {
   const lockPricing = staff && !!initial;
   const router = useRouter();
   const [market, setMarket] = useState<ListingMarket>((initial?.market as ListingMarket | undefined) ?? defaultMarket ?? "intl");
@@ -115,6 +119,9 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
   });
   const [darkness, setDarkness] = useState(initial?.colorLightness ?? 45);
   const [clarityId, setClarityId] = useState(initial?.clarityGradeId ?? clarityGrades[0]?.id ?? "");
+
+  const formRef = useRef<HTMLFormElement>(null);
+  const values = useFormValues(formRef);
 
   const mineral = minerals.find((m) => m.id === mineralId);
   const cut = cuts.find((c) => c.id === cutId);
@@ -194,10 +201,20 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
     }
   }
 
+  const nameOf = (list: readonly Option[], id: string) => list.find((o) => o.id === id)?.name;
+  const { price, before } = previewPrice(values, market, isLot);
+  const dimensions = ["lengthMm", "widthMm", "depthMm"].map((f) => values.get(f)).filter((v) => Number(v) > 0).join(" x ");
+  const certLab = nameOf(certificationLabs, values.get("certLabId"));
+  const certNumber = values.get("certReportNumber").trim();
+  const ticked = values.all("specialties");
+
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
-      <div>
-        <div className="rounded-xl border border-border-subtle bg-gradient-to-b from-ivory-soft to-ivory p-6">
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <PreviewPanel
+        after={
+          <div className="mt-6">
+            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-charcoal/65">The stone, drawn from these fields</p>
+            <div className="mx-auto max-w-[240px] rounded-xl border border-border-subtle bg-gradient-to-b from-ivory-soft to-ivory p-5">
           {cut && (
             <GemVisualizer
               cutSlug={cut.slug ?? "round-brilliant"}
@@ -209,11 +226,47 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
               className="aspect-square w-full"
             />
           )}
-        </div>
-        <p className="mt-2 text-center text-xs text-charcoal/45">Live preview from the fields on the right.</p>
-      </div>
+            </div>
+            <p className="mt-2 text-center text-xs text-charcoal/55">Shown on its card while it has no photo.</p>
+          </div>
+        }
+      >
+        <PreviewPhoto media={previewMedia(values, media)} name={values.get("name")} />
+        <PreviewHeader
+          eyebrow={mineral?.name ?? "Gemstone"}
+          name={values.get("name")}
+          stock={values.get("stockStatus") || "AVAILABLE"}
+          badges={
+            <>
+              {isLot && <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-medium tracking-wide text-night">Lot</span>}
+              {certLab && <span className="rounded-full border border-border-subtle bg-raised px-2 py-0.5 text-[10px] font-medium text-charcoal">Certified · {certLab}</span>}
+              {specialties.filter((s) => ticked.includes(s.id)).map((s) => <span key={s.id} className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-medium text-gold-deep">{s.name}</span>)}
+            </>
+          }
+        />
+        <PreviewPrice price={price} before={before} currency={lk ? "LKR" : "USD"} />
+        <PreviewBody
+          description={values.get("description")}
+          stock={values.get("stockStatus") || "AVAILABLE"}
+          onlyOne={isLot ? "These stones are sold together, as one lot." : "This is the only one: once it sells, it's gone."}
+          status={values.get("listingStatus")}
+          specs={[
+            ["Cut", cut?.name],
+            [isLot ? "Total weight" : "Carat weight", caratWeight ? `${caratWeight} ct` : null],
+            ["Number of stones", isLot ? stoneCount : null],
+            ["Dimensions", dimensions ? `${dimensions} mm` : null],
+            ["Colour", values.get("colorLabel").trim() || "—"],
+            ["Clarity", clarity?.name],
+            ["Treatment", nameOf(treatments, values.get("treatmentId"))],
+            ["Origin", nameOf(origins, values.get("originId"))],
+            ["Variety", values.get("variety").trim()],
+            ["Symmetry", values.get("symmetryNotes").trim()],
+            ["Certification", [certLab, certNumber].filter(Boolean).join(" · ")],
+          ]}
+        />
+      </PreviewPanel>
 
-      <form action={handleSubmit} className="space-y-8">
+      <form ref={formRef} action={handleSubmit} className="space-y-8">
         <StoreField market={market} onChange={setMarket} locked={!!initial || lockMarket} noun="gemstone" />
 
         <fieldset disabled={lockPricing}>

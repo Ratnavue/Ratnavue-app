@@ -55,6 +55,7 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
           specialties={masterData.specialties}
           shippingWeightTiers={shippingWeightTiers}
           initial={initial}
+          media={gem.media.map((m) => ({ url: m.url, type: m.type }))}
           staff={staff}
           ledger={ledger}
         />

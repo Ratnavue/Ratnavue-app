@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PAGE_SEO } from "@/lib/seo-copy";
 import { pageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { RING_SIZES } from "@/lib/ring-sizes";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
@@ -9,18 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: PAGE_SEO.sizeGuide.description,
   });
 }
-
-const RING_SIZES: { us: string; uk: string; eu: string; circumferenceMm: number }[] = [
-  { us: "4", uk: "H", eu: "47", circumferenceMm: 46.8 },
-  { us: "5", uk: "J½", eu: "49", circumferenceMm: 49.3 },
-  { us: "6", uk: "L½", eu: "52", circumferenceMm: 51.9 },
-  { us: "7", uk: "N½", eu: "54", circumferenceMm: 54.4 },
-  { us: "8", uk: "P½", eu: "57", circumferenceMm: 56.9 },
-  { us: "9", uk: "R½", eu: "59", circumferenceMm: 59.5 },
-  { us: "10", uk: "T½", eu: "62", circumferenceMm: 62.1 },
-  { us: "11", uk: "V½", eu: "64", circumferenceMm: 64.6 },
-  { us: "12", uk: "X½", eu: "67", circumferenceMm: 67.2 },
-];
 
 const NECKLACE_LENGTHS: { name: string; inches: string; fallsAt: string }[] = [
   { name: "Choker", inches: "14–16\"", fallsAt: "Base of the neck" },
@@ -57,7 +46,9 @@ export default function SizeGuidePage() {
         </p>
         <p>
           Without one on hand: wrap a strip of paper or string snugly around the base of the finger, mark where it
-          overlaps, measure that length in millimeters, and compare it to the circumference column below.
+          overlaps, measure that length in millimeters, and compare it to the circumference column below. To use a ring
+          that already fits, measure straight across its inside, edge to edge, and compare that to the diameter
+          column.
         </p>
         <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-left text-sm">
@@ -66,6 +57,7 @@ export default function SizeGuidePage() {
                 <th className="px-4 py-2 font-medium">US</th>
                 <th className="px-4 py-2 font-medium">UK</th>
                 <th className="px-4 py-2 font-medium">EU</th>
+                <th className="px-4 py-2 font-medium">Inside diameter (mm)</th>
                 <th className="px-4 py-2 font-medium">Circumference (mm)</th>
               </tr>
             </thead>
@@ -75,7 +67,8 @@ export default function SizeGuidePage() {
                   <td className="px-4 py-2 text-charcoal">{row.us}</td>
                   <td className="px-4 py-2 text-charcoal">{row.uk}</td>
                   <td className="px-4 py-2 text-charcoal">{row.eu}</td>
-                  <td className="px-4 py-2 text-charcoal">{row.circumferenceMm}</td>
+                  <td className="px-4 py-2 text-charcoal">{row.diameterMm.toFixed(1)}</td>
+                  <td className="px-4 py-2 text-charcoal">{row.circumferenceMm.toFixed(1)}</td>
                 </tr>
               ))}
             </tbody>

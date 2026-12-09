@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createJewelry, updateJewelry, deleteJewelry } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -15,6 +15,8 @@ import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { PIECE_TYPES, METAL_TYPES } from "@/lib/gem-constants";
 import { JEWELRY_AUDIENCES, AUDIENCE_LABELS, pieceTypeLabel } from "@/lib/jewelry-categories";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { useFormValues } from "@/components/admin/preview/useFormValues";
+import { PreviewBody, PreviewHeader, PreviewPanel, PreviewPhoto, PreviewPrice, previewMedia, previewPrice, previewRingSize, type PreviewMedia } from "@/components/admin/preview/ListingPagePreview";
 
 interface JewelryFormProps {
   shippingWeightTiers: { id: string; label: string }[];
@@ -51,9 +53,11 @@ interface JewelryFormProps {
   ledger?: ListingLedger;
   /** Fixes the store picker (a STAFF member scoped to one store). */
   lockMarket?: boolean;
+  /** Its saved photos and videos, in order, for the page preview. */
+  media?: PreviewMedia[];
 }
 
-export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger }: JewelryFormProps) {
+export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger, media }: JewelryFormProps) {
   const lockPricing = staff && !!initial;
   const router = useRouter();
   const [market, setMarket] = useState<ListingMarket>((initial?.market as ListingMarket | undefined) ?? defaultMarket ?? "intl");
@@ -66,6 +70,8 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
   const [quoteShipping, setQuoteShipping] = useState(initial?.quoteShipping ?? false);
   const [sources, setSources] = useState(ledger?.sources ?? []);
   const stones = stoneCosts(ledger, sources, market === "lk" ? "LKR" : "USD");
+  const formRef = useRef<HTMLFormElement>(null);
+  const values = useFormValues(formRef);
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -110,8 +116,31 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
     }
   }
 
+  const { price } = previewPrice(values, market);
+  const weight = Number(values.get("metalWeightG"));
+  const tags = values.get("styleTags").split(",").map((t) => t.trim()).filter(Boolean);
+
   return (
-    <form action={handleSubmit} className="max-w-2xl space-y-8">
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,42rem)_380px]">
+    <PreviewPanel>
+      <PreviewPhoto media={previewMedia(values, media)} name={values.get("name")} />
+      <PreviewHeader eyebrow={pieceTypeLabel(values.get("pieceType") || "RING")} name={values.get("name")} stock={values.get("stockStatus") || "AVAILABLE"} />
+      <PreviewPrice price={price} before={null} currency={lk ? "LKR" : "USD"} />
+      <PreviewBody
+        description={values.get("description")}
+        stock={values.get("stockStatus") || "AVAILABLE"}
+        onlyOne="This is the only one: once it sells, it's gone."
+        status={values.get("listingStatus")}
+        specs={[
+          ["Metal", METAL_TYPES.find((m) => m.value === values.get("metalType"))?.label],
+          ["Purity", values.get("metalPurity").trim()],
+          ["Metal weight", weight > 0 ? `${weight} g` : null],
+          ["Ring size", previewRingSize(values.get("ringSize"))],
+          ["Style", tags.join(", ")],
+        ]}
+      />
+    </PreviewPanel>
+    <form ref={formRef} action={handleSubmit} className="min-w-0 space-y-8">
       <StoreField market={market} onChange={setMarket} locked={!!initial || lockMarket} noun="piece" />
 
       <section className="grid gap-5 sm:grid-cols-2">
@@ -157,7 +186,8 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         </div>
         <div>
           <Label htmlFor="ringSize">Ring Size / Adjustability</Label>
-          <Input id="ringSize" name="ringSize" defaultValue={initial?.ringSize ?? ""} />
+          <Input id="ringSize" name="ringSize" defaultValue={initial?.ringSize ?? ""} placeholder="E.g. 7, or Adjustable" />
+          <p className="mt-1 text-xs text-charcoal/45">A US size, such as 7 or 7.5, also shows its inside diameter in mm on the page.</p>
         </div>
         <div>
           <Label htmlFor="styleTags">Style Tags (comma-separated)</Label>
@@ -288,5 +318,6 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         )}
       </div>
     </form>
+    </div>
   );
 }

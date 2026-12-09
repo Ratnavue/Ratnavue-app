@@ -79,12 +79,22 @@ export function Select({
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const nativeRef = useRef<HTMLSelectElement>(null);
   // Set while the browser window itself is in the background, so coming back
   // to it doesn't pop the list open.
   const windowLeft = useRef(false);
   const listboxId = useId();
 
   const selected = options.find((o) => o.value === currentValue);
+
+  // Tell the form a choice was made, as a native select would, for code that
+  // watches the form rather than this field (the admin page previews).
+  const announced = useRef(currentValue);
+  useEffect(() => {
+    if (announced.current === currentValue) return;
+    announced.current = currentValue;
+    nativeRef.current?.dispatchEvent(new Event("change", { bubbles: true }));
+  }, [currentValue]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -284,6 +294,7 @@ export function Select({
           submits via FormData and enforces `required` exactly like the
           native <select> this replaces. */}
       <select
+        ref={nativeRef}
         name={name}
         id={id ? `${id}-native` : undefined}
         required={required}

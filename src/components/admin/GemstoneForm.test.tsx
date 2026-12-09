@@ -99,3 +99,44 @@ describe("listing a lot of stones", () => {
     expect(container.querySelector("[name=pricePerCarat]")).toBeNull();
   });
 });
+
+describe("GemstoneForm — the page preview", () => {
+  const preview = () => screen.getByText("How the page will look").parentElement!;
+
+  it("follows the form as it's filled in, dropdowns and line breaks included", async () => {
+    render(
+      <GemstoneForm
+        minerals={[option("Blue Sapphire", { hueMin: 200, hueMax: 240 })]}
+        cuts={[option("Oval", { category: "FACETED" })]}
+        clarityGrades={[option("Eye clean")]}
+        treatments={[option("Unheated"), option("Heated")]}
+        origins={[option("Ratnapura")]}
+        certificationLabs={[option("GIA")]}
+        specialties={[{ id: "spec-star", name: "Star", description: null }]}
+        shippingWeightTiers={[]}
+        defaultMarket="intl"
+        media={[{ url: "/media/a.jpg", type: "IMAGE" }]}
+      />,
+    );
+    const form = document.querySelector("form")!;
+    fireEvent.change(form.querySelector("#name")!, { target: { value: "Royal Blue" } });
+    fireEvent.change(form.querySelector("#description")!, { target: { value: "Line one\nLine two" } });
+    fireEvent.change(form.querySelector("#retailPrice")!, { target: { value: "4800" } });
+    fireEvent.change(form.querySelector("#lengthMm")!, { target: { value: "8.1" } });
+    fireEvent.click(screen.getByLabelText(/Star/));
+    // A searchable dropdown: pick from its list.
+    fireEvent.focus(screen.getByRole("combobox", { name: "Treatment" }));
+    fireEvent.mouseDown(screen.getByRole("option", { name: "Heated" }));
+
+    const p = preview();
+    await waitFor(() => expect(p).toHaveTextContent("Royal Blue"));
+    await waitFor(() => expect(p).toHaveTextContent("Heated"));
+    expect(p).toHaveTextContent("$4,800");
+    expect(p).toHaveTextContent("8.1 mm");
+    expect(p).toHaveTextContent("Star");
+    expect(p).toHaveTextContent("Blue Sapphire");
+    expect([...p.querySelectorAll("p")].find((el) => el.textContent === "Line one\nLine two")).toHaveClass("whitespace-pre-line");
+    expect(p.querySelector("img")).toHaveAttribute("src", "/media/a.jpg");
+    expect(p).toHaveTextContent(/can't see this page until/);
+  });
+});

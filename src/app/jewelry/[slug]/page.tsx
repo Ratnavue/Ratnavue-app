@@ -30,6 +30,7 @@ import { getTrustBarMessages } from "@/lib/i18n-messages";
 import { getApprovedReviewsForItem } from "@/lib/reviews";
 import { RatingSummaryLine, ReviewsSection } from "@/components/catalog/ReviewsSection";
 import { formatPrice } from "@/lib/utils";
+import { ringSizeLabel } from "@/lib/ring-sizes";
 import { getMarket } from "@/lib/market";
 import { getTranslations } from "next-intl/server";
 import { MARKETS } from "@/lib/market-shared";
@@ -144,7 +145,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
             <Spec label={t("spec.metal")} value={METAL_LABELS[piece.metalType]} />
             {piece.metalPurity && <Spec label={t("spec.purity")} value={piece.metalPurity} />}
             {piece.metalWeightG && <Spec label={t("spec.metalWeight")} value={`${piece.metalWeightG} g`} />}
-            {piece.ringSize && <Spec label={t("spec.ringSize")} value={piece.ringSize} />}
+            {piece.ringSize && <Spec label={t("spec.ringSize")} value={ringSizeLabel(piece.ringSize)} />}
             {piece.styleTags.length > 0 && <Spec label={t("spec.style")} value={piece.styleTags.join(", ")} />}
           </dl>
 
