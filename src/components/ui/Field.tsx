@@ -14,8 +14,8 @@ export function Input({ className, ref, ...props }: InputHTMLAttributes<HTMLInpu
   return <input ref={ref} className={cn(fieldBase, className)} {...props} />;
 }
 
-export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(fieldBase, "min-h-28 resize-y", className)} {...props} />;
+export function Textarea({ className, ref, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }) {
+  return <textarea ref={ref} className={cn(fieldBase, "min-h-28 resize-y", className)} {...props} />;
 }
 
 export function FieldHint({ children }: { children: React.ReactNode }) {

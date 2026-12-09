@@ -9,6 +9,7 @@ import { lotPriceBefore, lotRegularPrice } from "@/lib/gem-lot";
 import { ringSizeLabel } from "@/lib/ring-sizes";
 import { cn, formatPrice } from "@/lib/utils";
 import type { FormValues } from "./useFormValues";
+import { RichText } from "@/components/ui/RichText";
 
 // A small copy of a gem's or a piece's store page, filled from its form as it's
 // typed, beside the form on a wide screen and behind a button on a narrow one.
@@ -131,7 +132,7 @@ export function PreviewBody({ description, stock, onlyOne, specs, status, childr
   const statusLabel = LISTING_STATUS_LABELS[status as ListingStatus]?.label;
   return (
     <>
-      {description.trim() && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-charcoal/70 [overflow-wrap:anywhere]">{description}</p>}
+      <RichText text={description} className="mt-3 text-sm leading-relaxed text-charcoal/70" />
       {stock === "AVAILABLE" && (
         <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-gold-deep">
           <Sparkles size={12} aria-hidden /> {onlyOne}

@@ -4,10 +4,11 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { updateOriginContentText, setOriginContentImage } from "@/actions/origin-content";
-import { Input, Textarea, Label, FieldError, FieldHint } from "@/components/ui/Field";
+import { Input, Label, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import type { OriginContent } from "@/lib/origin-content";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { RichTextarea } from "@/components/ui/RichTextarea";
 
 export function OriginContentForm({ originId, content }: { originId: string; content: OriginContent }) {
   const router = useRouter();
@@ -56,7 +57,7 @@ export function OriginContentForm({ originId, content }: { originId: string; con
         </div>
         <div>
           <Label htmlFor="body">Body</Label>
-          <Textarea id="body" name="body" rows={5} defaultValue={content.body} placeholder="A short paragraph about this mining region — history, character, what makes stones from here distinctive." />
+          <RichTextarea id="body" name="body" rows={5} defaultValue={content.body} placeholder="A short paragraph about this mining region — history, character, what makes stones from here distinctive." />
         </div>
         <div>
           <Label htmlFor="imageAlt">Image Alt Text</Label>

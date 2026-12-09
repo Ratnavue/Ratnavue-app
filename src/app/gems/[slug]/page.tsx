@@ -37,6 +37,8 @@ import { SpecialtyBadges } from "@/components/catalog/SpecialtyBadges";
 import { ProductSocialSection } from "@/components/social/ProductSocialSection";
 import { getCachedSocialProfiles, getProductSocialLinks } from "@/lib/social";
 import { breadcrumbJsonLd, currentCanonicalUrl, jsonLdScript, metaDescription, pageMetadata, productJsonLd } from "@/lib/seo";
+import { RichText } from "@/components/ui/RichText";
+import { markdownToPlain } from "@/lib/markdown";
 
 export async function generateMetadata({ params }: PageProps<"/gems/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/gems/[slug]">): P
   if (!gem) return {};
   return pageMetadata({
     title: gem.name,
-    description: metaDescription(gem.description ?? `${gem.mineral.name}, ${gem.caratWeight}ct ${gem.isLot ? "lot, " : ""}${gem.cut.name} — Ceylon gemstone by Ratnavue.`),
+    description: metaDescription(markdownToPlain(gem.description) || `${gem.mineral.name}, ${gem.caratWeight}ct ${gem.isLot ? "lot, " : ""}${gem.cut.name} — Ceylon gemstone by Ratnavue.`),
     image: gem.media.find((m) => m.type === "IMAGE")?.url,
   });
 }
@@ -86,7 +88,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
   const canonicalUrl = (await currentCanonicalUrl()).url;
   const productLd = productJsonLd({
     name: gem.name,
-    description: gem.description,
+    description: markdownToPlain(gem.description) || null,
     url: canonicalUrl,
     images: gem.media.filter((m) => m.type === "IMAGE").map((m) => m.url),
     // The permanent stock number (also on its QR label), not the URL slug.
@@ -135,7 +137,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
           <div className="mt-1"><RatingSummaryLine summary={reviewSummary} /></div>
           <ProductPrice price={gem.price} showPrice={gem.showPrice} retailPrice={gem.retailPrice} promotion={promotion} />
           {gem.isLot && displayPrice != null && <LotPriceDetails gem={gem} charged={gem.retailPrice} promoted={!!promotion} />}
-          {gem.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-charcoal/70">{gem.description}</p>}
+          <RichText text={gem.description} className="mt-4 leading-relaxed text-charcoal/70" />
 
           {/* Honest urgency, not a manufactured countdown: Gemstone rows
               carry no quantity field (see schema.prisma), so this really is
@@ -236,7 +238,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
             <div>
               <p className="text-xs uppercase tracking-[0.3em] text-gold-deep">{t("spec.origin")}</p>
               <h2 className="mt-2 font-serif text-3xl text-charcoal sm:text-4xl">{originContent.headline}</h2>
-              {originContent.body && <p className="mt-4 max-w-2xl whitespace-pre-line leading-relaxed text-charcoal/70">{originContent.body}</p>}
+              <RichText text={originContent.body} className="mt-4 max-w-2xl leading-relaxed text-charcoal/70" />
             </div>
           </div>
         </Reveal>

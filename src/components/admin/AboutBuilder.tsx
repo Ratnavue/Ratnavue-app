@@ -12,6 +12,7 @@ import { AboutBlocksRenderer } from "@/components/about/AboutBlocksRenderer";
 import { BLOCK_TYPES, SPAN_PRESETS, SPACER_DEFAULT_COLOR, SPACER_HEIGHT_LABELS, type AboutBlock, type AboutRow, type AboutColumn, type ColumnSpan, type SpacerHeight } from "@/lib/about-blocks";
 import { cn } from "@/lib/utils";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { RichTextarea } from "@/components/ui/RichTextarea";
 
 // Full drag-and-drop page builder for the About page, laid out as rows of
 // side-by-side columns (a 12-unit grid, like a normal page builder) rather
@@ -99,11 +100,11 @@ function BlockFields({ block, onChange }: { block: AboutBlock; onChange: (block:
           </div>
           <div>
             <Label>Body paragraph 1</Label>
-            <Textarea value={block.body1} onChange={(e) => onChange({ ...block, body1: e.target.value })} />
+            <RichTextarea value={block.body1} onChange={(e) => onChange({ ...block, body1: e.target.value })} />
           </div>
           <div>
             <Label>Body paragraph 2</Label>
-            <Textarea value={block.body2} onChange={(e) => onChange({ ...block, body2: e.target.value })} />
+            <RichTextarea value={block.body2} onChange={(e) => onChange({ ...block, body2: e.target.value })} />
           </div>
         </div>
       );
@@ -117,7 +118,7 @@ function BlockFields({ block, onChange }: { block: AboutBlock; onChange: (block:
           </div>
           <div>
             <Label>Caption</Label>
-            <Textarea value={block.body} onChange={(e) => onChange({ ...block, body: e.target.value })} />
+            <RichTextarea value={block.body} onChange={(e) => onChange({ ...block, body: e.target.value })} />
           </div>
         </div>
       );
@@ -154,7 +155,7 @@ function BlockFields({ block, onChange }: { block: AboutBlock; onChange: (block:
           </div>
           <div>
             <Label>Body</Label>
-            <Textarea value={block.body} onChange={(e) => onChange({ ...block, body: e.target.value })} />
+            <RichTextarea value={block.body} onChange={(e) => onChange({ ...block, body: e.target.value })} />
           </div>
           <FieldHint>The Shop Gemstones / Submit a Sourcing Request buttons below this are fixed.</FieldHint>
         </div>
@@ -230,7 +231,7 @@ function BlockFields({ block, onChange }: { block: AboutBlock; onChange: (block:
                 )}
               </div>
               <Input className="mt-1" value={item.title} onChange={(e) => updateItem(i, { title: e.target.value })} placeholder="Title" />
-              <Textarea className="mt-2" value={item.body} onChange={(e) => updateItem(i, { body: e.target.value })} placeholder="Body" />
+              <RichTextarea className="mt-2" value={item.body} onChange={(e) => updateItem(i, { body: e.target.value })} placeholder="Body" />
             </div>
           ))}
           {p.items.length < 6 && (

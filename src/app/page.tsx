@@ -27,6 +27,7 @@ import type { Metadata } from "next";
 import { DEFAULT_DESCRIPTION, homeJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/lib/seo-copy";
 import { SPECIALTY_TAGS_INCLUDE } from "@/lib/gem-constants";
+import { RichText } from "@/components/ui/RichText";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getMarket();
@@ -118,7 +119,7 @@ export default async function HomePage() {
               {content.heroHeadingLine1} {content.heroHeadingLine2}{" "}
               <span className="text-gold-deep">{content.heroHeadingHighlight}</span>
             </h1>
-            <p className="whitespace-pre-line mt-6 max-w-xl text-lg leading-relaxed text-charcoal/75">{content.heroSubtext}</p>
+            <RichText text={content.heroSubtext} className="mt-6 max-w-xl text-lg leading-relaxed text-charcoal/75" />
             <div className="mt-9 flex flex-wrap gap-3 sm:gap-4">
               <LinkButton href="/gems" size="lg">
                 {t("shopGemstones")} <ArrowRight size={18} />
@@ -266,7 +267,7 @@ export default async function HomePage() {
         <Reveal delay={0.1}>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{content.heritageKicker}</p>
           <h2 className="mt-4 font-serif text-4xl leading-tight text-charcoal sm:text-5xl">{content.heritageHeading}</h2>
-          <p className="whitespace-pre-line mt-5 text-lg leading-relaxed text-charcoal/75">{content.heritageBody}</p>
+          <RichText text={content.heritageBody} className="mt-5 text-lg leading-relaxed text-charcoal/75" />
           <blockquote className="mt-7 border-l-2 border-gold pl-5 font-serif text-2xl leading-snug text-charcoal">
             {content.editorialQuote} {content.editorialQuoteHighlight}
           </blockquote>
@@ -298,7 +299,7 @@ export default async function HomePage() {
         <Reveal className="order-2 lg:order-1">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{content.sourcingKicker}</p>
           <h2 className="mt-4 font-serif text-4xl leading-tight text-charcoal sm:text-5xl">{content.sourcingHeading}</h2>
-          <p className="whitespace-pre-line mt-5 max-w-xl text-lg leading-relaxed text-charcoal/75">{content.sourcingBody}</p>
+          <RichText text={content.sourcingBody} className="mt-5 max-w-xl text-lg leading-relaxed text-charcoal/75" />
           <LinkButton href="/sourcing" className="mt-8">
             {t("submitSourcing")} <ArrowRight size={16} />
           </LinkButton>
@@ -315,7 +316,7 @@ export default async function HomePage() {
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{content.closingKicker}</p>
               <h2 className="mt-4 font-serif text-4xl text-charcoal sm:text-5xl">{content.closingHeading}</h2>
-              <p className="whitespace-pre-line mt-4 text-lg text-charcoal/80">{content.closingBody}</p>
+              <RichText text={content.closingBody} className="mt-4 text-lg text-charcoal/80" />
             </div>
             <LinkButton href="/configurator" size="lg" className="shrink-0 self-start md:self-auto">
               {t("openConfigurator")}

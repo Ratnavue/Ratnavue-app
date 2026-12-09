@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createJewelry, updateJewelry, deleteJewelry } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/Field";
+import { Input, Select, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { StoreField, type ListingMarket } from "@/components/admin/StoreField";
 import { ListingStatusField } from "@/components/admin/ListingStatusField";
@@ -17,6 +17,7 @@ import { JEWELRY_AUDIENCES, AUDIENCE_LABELS, pieceTypeLabel } from "@/lib/jewelr
 import { useBusyState } from "@/lib/hooks/useBusy";
 import { useFormValues } from "@/components/admin/preview/useFormValues";
 import { PreviewBody, PreviewHeader, PreviewPanel, PreviewPhoto, PreviewPrice, previewMedia, previewPrice, previewRingSize, type PreviewMedia } from "@/components/admin/preview/ListingPagePreview";
+import { RichTextarea } from "@/components/ui/RichTextarea";
 
 interface JewelryFormProps {
   shippingWeightTiers: { id: string; label: string }[];
@@ -150,7 +151,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         </div>
         <div className="sm:col-span-2">
           <Label htmlFor="description">Description</Label>
-          <Textarea id="description" name="description" defaultValue={initial?.description ?? ""} />
+          <RichTextarea id="description" name="description" defaultValue={initial?.description ?? ""} />
         </div>
       </section>
 

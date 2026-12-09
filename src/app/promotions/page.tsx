@@ -10,6 +10,7 @@ import { countPromotionItems } from "@/lib/promotion-items";
 import { SEASONAL_THEMES, themeLook } from "@/lib/seasonal-themes";
 import { PromotionBackdrop } from "@/components/seasonal/PromotionBackdrop";
 import { LinkButton } from "@/components/ui/Button";
+import { RichText } from "@/components/ui/RichText";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getMarket();
@@ -56,9 +57,7 @@ export default async function PromotionsPage() {
         <h1 className={`mt-4 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>
           {isComingSoon ? "Something seasonal is on its way." : copy.heading}
         </h1>
-        <p className={`mt-5 whitespace-pre-line ${look.body}`}>
-          {isComingSoon ? "Check back soon for a limited-time collection." : copy.body}
-        </p>
+        <RichText text={isComingSoon ? "Check back soon for a limited-time collection." : copy.body} className={`mt-5 ${look.body}`} />
         {/* Its own dedicated, still-animated page — never a link an
             admin typed by hand — and only shown at all once there's
             actually something in this theme's collection to send

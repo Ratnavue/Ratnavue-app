@@ -16,6 +16,7 @@ import type { SubcultureContent } from "@/lib/subculture-content";
 import type { PageVisibilityState } from "@/lib/page-visibility";
 import { cn } from "@/lib/utils";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { RichTextarea } from "@/components/ui/RichTextarea";
 
 interface Option {
   id: string;
@@ -222,7 +223,7 @@ function SubcultureTextForm({ collection, initial }: { collection: SubcultureKey
       </div>
       <div>
         <Label htmlFor="heroSubtext">Hero Subtext</Label>
-        <Textarea id="heroSubtext" name="heroSubtext" defaultValue={initial.heroSubtext} />
+        <RichTextarea id="heroSubtext" name="heroSubtext" defaultValue={initial.heroSubtext} />
       </div>
       <div>
         <Label htmlFor="heroCtaLabel">Hero Button Label</Label>
@@ -238,7 +239,7 @@ function SubcultureTextForm({ collection, initial }: { collection: SubcultureKey
       </div>
       <div>
         <Label htmlFor="introBody">Story Body</Label>
-        <Textarea id="introBody" name="introBody" defaultValue={initial.introBody} className="min-h-40" />
+        <RichTextarea id="introBody" name="introBody" defaultValue={initial.introBody} className="min-h-40" />
       </div>
       <div>
         <Label htmlFor="crossLinkBlurb">Cross-Collection Footer Heading</Label>

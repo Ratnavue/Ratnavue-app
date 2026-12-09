@@ -135,7 +135,7 @@ describe("GemstoneForm — the page preview", () => {
     expect(p).toHaveTextContent("8.1 mm");
     expect(p).toHaveTextContent("Star");
     expect(p).toHaveTextContent("Blue Sapphire");
-    expect([...p.querySelectorAll("p")].find((el) => el.textContent === "Line one\nLine two")).toHaveClass("whitespace-pre-line");
+    expect([...p.querySelectorAll("p")].find((el) => el.textContent === "Line oneLine two")?.querySelector("br")).not.toBeNull();
     expect(p.querySelector("img")).toHaveAttribute("src", "/media/a.jpg");
     expect(p).toHaveTextContent(/can't see this page until/);
   });

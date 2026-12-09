@@ -9,6 +9,7 @@ import { CollectionGrid } from "@/components/collections/CollectionGrid";
 import { CrossCollectionFooter } from "@/components/collections/CrossCollectionFooter";
 import { CustomJewelryRequestForm } from "@/components/collections/CustomJewelryRequestForm";
 import { cn } from "@/lib/utils";
+import { RichText } from "@/components/ui/RichText";
 
 // The reusable shell every /collections/[slug] page renders through (see
 // requirement #17 — a config-driven AlternativeCollectionPage rather than
@@ -78,7 +79,7 @@ export function AlternativeCollectionPage({
             </h1>
           </Reveal>
           <Reveal delay={0.16}>
-            <p className={cn("whitespace-pre-line mx-auto mt-5 max-w-xl text-base leading-relaxed sm:text-lg", theme.bodyClass)}>{content.heroSubtext}</p>
+            <RichText text={content.heroSubtext} className={cn("mx-auto mt-5 max-w-xl text-base leading-relaxed sm:text-lg", theme.bodyClass)} />
           </Reveal>
           <Reveal delay={0.24}>
             <div className="mt-9">
@@ -97,7 +98,7 @@ export function AlternativeCollectionPage({
             <div>
               <p className={cn("text-xs uppercase tracking-[0.35em]", theme.kickerClass)}>{content.introKicker}</p>
               <h2 className={cn("mt-4 font-serif text-3xl leading-tight sm:text-4xl", theme.headingClass)}>{content.introHeading}</h2>
-              <p className={cn("whitespace-pre-line mt-5 leading-relaxed", theme.bodyClass)}>{content.introBody}</p>
+              <RichText text={content.introBody} className={cn("mt-5 leading-relaxed", theme.bodyClass)} />
             </div>
           </Reveal>
           {content.lifestyleImages[0] && (

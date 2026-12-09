@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateSeasonalThemeCopy, setActiveSeasonalTheme } from "@/actions/page-content";
-import { Input, Textarea, Label, FieldError } from "@/components/ui/Field";
+import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { PromotionItemsManager } from "@/components/admin/PromotionItemsManager";
 import { SEASONAL_THEMES, SEASONAL_THEME_KEYS, THEME_GROUPS, type SeasonalThemeCopy, type SeasonalThemeKey } from "@/lib/seasonal-themes";
@@ -11,6 +11,7 @@ import type { SeasonalContent } from "@/lib/page-content";
 import { cn } from "@/lib/utils";
 import type { Market } from "@/lib/market-shared";
 import { useBusyState, useBusyTransition } from "@/lib/hooks/useBusy";
+import { RichTextarea } from "@/components/ui/RichTextarea";
 
 interface ItemOption {
   id: string;
@@ -171,7 +172,7 @@ function SeasonalThemeCopyEditor({ theme, initial, market }: { theme: SeasonalTh
       </div>
       <div>
         <Label htmlFor="body">Body</Label>
-        <Textarea id="body" name="body" defaultValue={initial.body} />
+        <RichTextarea id="body" name="body" defaultValue={initial.body} />
       </div>
       <div>
         <Label htmlFor="ctaLabel">Button Label</Label>

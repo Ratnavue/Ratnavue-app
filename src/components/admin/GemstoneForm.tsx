@@ -7,7 +7,7 @@ import { hueAtPercent, percentAtHue, resolveGemColor } from "@/components/gem-vi
 import { createGemstone, updateGemstone, deleteGemstone } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/Field";
+import { Input, Select, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { StoreField, type ListingMarket } from "@/components/admin/StoreField";
 import { ListingStatusField } from "@/components/admin/ListingStatusField";
@@ -20,6 +20,7 @@ import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { useBusyState } from "@/lib/hooks/useBusy";
 import { useFormValues } from "@/components/admin/preview/useFormValues";
 import { PreviewBody, PreviewHeader, PreviewPanel, PreviewPhoto, PreviewPrice, previewMedia, previewPrice, type PreviewMedia } from "@/components/admin/preview/ListingPagePreview";
+import { RichTextarea } from "@/components/ui/RichTextarea";
 
 interface Option {
   id: string;
@@ -293,7 +294,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="description">Description</Label>
-            <Textarea id="description" name="description" defaultValue={initial?.description ?? ""} />
+            <RichTextarea id="description" name="description" defaultValue={initial?.description ?? ""} />
           </div>
         </section>
 

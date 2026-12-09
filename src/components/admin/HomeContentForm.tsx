@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import type { HomeContent } from "@/lib/page-content";
 import type { Market } from "@/lib/market-shared";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { RichTextarea } from "@/components/ui/RichTextarea";
 
 export function HomeContentForm({ initial, market = "intl" }: { initial: HomeContent; market?: Market }) {
   const router = useRouter();
@@ -46,7 +47,7 @@ export function HomeContentForm({ initial, market = "intl" }: { initial: HomeCon
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="heroSubtext">Subtext</Label>
-            <Textarea id="heroSubtext" name="heroSubtext" defaultValue={initial.heroSubtext} />
+            <RichTextarea id="heroSubtext" name="heroSubtext" defaultValue={initial.heroSubtext} />
           </div>
         </div>
       </section>
@@ -64,7 +65,7 @@ export function HomeContentForm({ initial, market = "intl" }: { initial: HomeCon
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="heritageBody">Body</Label>
-            <Textarea id="heritageBody" name="heritageBody" defaultValue={initial.heritageBody} />
+            <RichTextarea id="heritageBody" name="heritageBody" defaultValue={initial.heritageBody} />
           </div>
         </div>
       </section>
@@ -82,7 +83,7 @@ export function HomeContentForm({ initial, market = "intl" }: { initial: HomeCon
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="sourcingBody">Body</Label>
-            <Textarea id="sourcingBody" name="sourcingBody" defaultValue={initial.sourcingBody} />
+            <RichTextarea id="sourcingBody" name="sourcingBody" defaultValue={initial.sourcingBody} />
           </div>
         </div>
       </section>
@@ -139,7 +140,7 @@ export function HomeContentForm({ initial, market = "intl" }: { initial: HomeCon
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="closingBody">Body</Label>
-            <Textarea id="closingBody" name="closingBody" defaultValue={initial.closingBody} />
+            <RichTextarea id="closingBody" name="closingBody" defaultValue={initial.closingBody} />
           </div>
         </div>
       </section>

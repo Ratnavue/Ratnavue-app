@@ -36,6 +36,8 @@ import { getTranslations } from "next-intl/server";
 import { MARKETS } from "@/lib/market-shared";
 import { ProductSocialSection } from "@/components/social/ProductSocialSection";
 import { getCachedSocialProfiles, getProductSocialLinks } from "@/lib/social";
+import { RichText } from "@/components/ui/RichText";
+import { markdownToPlain } from "@/lib/markdown";
 
 const METAL_LABELS: Record<string, string> = {
   GOLD: "Gold",
@@ -51,7 +53,7 @@ export async function generateMetadata({ params }: PageProps<"/jewelry/[slug]">)
   if (!piece) return {};
   return pageMetadata({
     title: piece.name,
-    description: metaDescription(piece.description ?? `${piece.name} — fine jewelry by Ratnavue, made around Ceylon gemstones.`),
+    description: metaDescription(markdownToPlain(piece.description) || `${piece.name} — fine jewelry by Ratnavue, made around Ceylon gemstones.`),
     image: piece.media.find((m) => m.type === "IMAGE")?.url,
   });
 }
@@ -92,7 +94,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
   const canonicalUrl = (await currentCanonicalUrl()).url;
   const productLd = productJsonLd({
     name: piece.name,
-    description: piece.description,
+    description: markdownToPlain(piece.description) || null,
     url: canonicalUrl,
     images: piece.media.filter((m) => m.type === "IMAGE").map((m) => m.url),
     // The permanent stock number (also on its QR label), not the URL slug.
@@ -129,7 +131,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
           </div>
           <div className="mt-1"><RatingSummaryLine summary={reviewSummary} /></div>
           <ProductPrice price={piece.price} showPrice={piece.showPrice} retailPrice={piece.retailPrice} promotion={promotion} />
-          {piece.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-charcoal/70">{piece.description}</p>}
+          <RichText text={piece.description} className="mt-4 leading-relaxed text-charcoal/70" />
 
           {/* Same honest "won't be restocked" reasoning as the gem detail
               page — JewelryPiece rows have no quantity field either. Not
