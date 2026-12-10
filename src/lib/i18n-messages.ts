@@ -48,6 +48,7 @@ export interface FooterMessages {
   jewelry: string;
   designYourGem: string;
   gemSourcing: string;
+  sizeGuide: string;
   company: string;
   ourStory: string;
   myAccount: string;
@@ -71,6 +72,7 @@ export async function getFooterMessages(year: number): Promise<FooterMessages> {
     jewelry: t("jewelry"),
     designYourGem: t("designYourGem"),
     gemSourcing: t("gemSourcing"),
+    sizeGuide: t("sizeGuide"),
     company: t("company"),
     ourStory: t("ourStory"),
     myAccount: t("myAccount"),

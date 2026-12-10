@@ -55,6 +55,7 @@ export function Footer({
               <li><Link href="/jewelry" className={linkClass}>{messages.jewelry}</Link></li>
               <li><Link href="/configurator" className={linkClass}>{messages.designYourGem}</Link></li>
               <li><Link href="/sourcing" className={linkClass}>{messages.gemSourcing}</Link></li>
+              <li><Link href="/size-guide" className={linkClass}>{messages.sizeGuide}</Link></li>
             </ul>
           </div>
           <div>
