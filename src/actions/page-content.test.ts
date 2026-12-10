@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { updateHomeText } from "@/actions/page-content";
+import { updateHomeText, setFeaturedOrder } from "@/actions/page-content";
+import { prisma } from "@/lib/prisma";
 import { getHomeContent, savePageContent } from "@/lib/page-content";
 
 vi.mock("@/lib/rbac", () => ({
@@ -10,6 +11,13 @@ vi.mock("@/lib/page-content", async () => {
   const actual = await vi.importActual<typeof import("@/lib/page-content")>("@/lib/page-content");
   return { ...actual, getHomeContent: vi.fn(), savePageContent: vi.fn() };
 });
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    gemstone: { updateMany: vi.fn((args: unknown) => ({ gem: args })) },
+    jewelryPiece: { updateMany: vi.fn((args: unknown) => ({ piece: args })) },
+    $transaction: vi.fn().mockResolvedValue([]),
+  },
+}));
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
@@ -63,5 +71,25 @@ describe("updateHomeText — showFeaturedGems/showFeaturedJewelry checkboxes", (
     const result = await updateHomeText(formDataWithCheckboxes(true, false));
     expect(result.ok).toBe(true);
     expect(savePageContent).toHaveBeenCalledWith("home", expect.objectContaining({ showFeaturedGems: true, showFeaturedJewelry: false }));
+  });
+});
+
+describe("setFeaturedOrder", () => {
+  it("numbers the store's featured items front to back, only that store's", async () => {
+    const result = await setFeaturedOrder("lk", "gemstone", ["b", "a", "c"]);
+    expect(result.ok).toBe(true);
+    const calls = vi.mocked(prisma.gemstone.updateMany).mock.calls.map(([args]) => args);
+    expect(calls).toEqual([
+      { where: { id: "b", market: "lk", isFeatured: true }, data: { featuredOrder: 0 } },
+      { where: { id: "a", market: "lk", isFeatured: true }, data: { featuredOrder: 1 } },
+      { where: { id: "c", market: "lk", isFeatured: true }, data: { featuredOrder: 2 } },
+    ]);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(prisma.jewelryPiece.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects an unknown kind", async () => {
+    const result = await setFeaturedOrder("intl", "rings" as never, ["a"]);
+    expect(result.ok).toBe(false);
   });
 });

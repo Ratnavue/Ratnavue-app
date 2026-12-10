@@ -16,6 +16,7 @@ import { replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } f
 import { parseSources } from "@/lib/stock-shared";
 import { logActivity } from "@/lib/activity";
 import { recordPriceChanges } from "@/lib/price-history";
+import { frontFeaturedOrder } from "@/lib/featured-order";
 import type { ActionResult } from "./auth";
 
 function formToObject(formData: FormData) {
@@ -196,6 +197,7 @@ export async function createGemstone(formData: FormData): Promise<ActionResult> 
       listingStatus: data.listingStatus,
       isPublished: isLiveStatus(data.listingStatus),
       isFeatured: data.isFeatured,
+      featuredOrder: data.isFeatured ? await frontFeaturedOrder("gemstone", data.market) : undefined,
       shippingWeightTierId: data.shippingWeightTierId || undefined,
       quoteShipping: data.quoteShipping,
       specialtyTags: { connect: await existingSpecialtyIds(data.specialties) },
@@ -282,6 +284,7 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
       listingStatus: data.listingStatus,
       isPublished: isLiveStatus(data.listingStatus),
       isFeatured: data.isFeatured,
+      featuredOrder: data.isFeatured && !existing.isFeatured ? await frontFeaturedOrder("gemstone", existing.market, id) : undefined,
       // Same "empty selection actually clears it" reasoning as certLabId above.
       shippingWeightTierId: data.shippingWeightTierId || null,
       quoteShipping: data.quoteShipping,
@@ -326,8 +329,12 @@ export async function deleteGemstone(id: string): Promise<ActionResult> {
 // Featured Gemstones section doesn't require opening the full edit form.
 export async function toggleGemstoneFeatured(id: string, featured: boolean): Promise<ActionResult> {
   await requireAdmin();
-  await prisma.gemstone.update({ where: { id }, data: { isFeatured: featured } });
+  const gem = await prisma.gemstone.findUnique({ where: { id }, select: { market: true, isFeatured: true } });
+  if (!gem) return { ok: false, error: "Gemstone not found." };
+  const featuredOrder = featured && !gem.isFeatured ? await frontFeaturedOrder("gemstone", gem.market, id) : undefined;
+  await prisma.gemstone.update({ where: { id }, data: { isFeatured: featured, featuredOrder } });
   revalidatePath("/admin/gems");
+  revalidatePath("/admin/content/home");
   revalidatePath("/");
   revalidatePath("/lk");
   // The home page's own featured-items query is cached separately (see
@@ -424,6 +431,7 @@ export async function createJewelry(formData: FormData): Promise<ActionResult> {
       listingStatus: data.listingStatus,
       isPublished: isLiveStatus(data.listingStatus),
       isFeatured: data.isFeatured,
+      featuredOrder: data.isFeatured ? await frontFeaturedOrder("jewelry", data.market) : undefined,
       shippingWeightTierId: data.shippingWeightTierId || undefined,
       quoteShipping: data.quoteShipping,
     },
@@ -484,6 +492,7 @@ export async function updateJewelry(id: string, formData: FormData): Promise<Act
       listingStatus: data.listingStatus,
       isPublished: isLiveStatus(data.listingStatus),
       isFeatured: data.isFeatured,
+      featuredOrder: data.isFeatured && !existing.isFeatured ? await frontFeaturedOrder("jewelry", existing.market, id) : undefined,
       shippingWeightTierId: data.shippingWeightTierId || null,
       quoteShipping: data.quoteShipping,
     },
@@ -524,8 +533,12 @@ export async function deleteJewelry(id: string): Promise<ActionResult> {
 // toggleGemstoneFeatured above.
 export async function toggleJewelryFeatured(id: string, featured: boolean): Promise<ActionResult> {
   await requireAdmin();
-  await prisma.jewelryPiece.update({ where: { id }, data: { isFeatured: featured } });
+  const piece = await prisma.jewelryPiece.findUnique({ where: { id }, select: { market: true, isFeatured: true } });
+  if (!piece) return { ok: false, error: "Jewelry piece not found." };
+  const featuredOrder = featured && !piece.isFeatured ? await frontFeaturedOrder("jewelry", piece.market, id) : undefined;
+  await prisma.jewelryPiece.update({ where: { id }, data: { isFeatured: featured, featuredOrder } });
   revalidatePath("/admin/jewelry");
+  revalidatePath("/admin/content/home");
   revalidatePath("/");
   revalidatePath("/lk");
   revalidateTag("home-featured", { expire: 0 });

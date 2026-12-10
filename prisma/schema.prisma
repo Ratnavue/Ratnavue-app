@@ -470,6 +470,10 @@ model Gemstone {
   // featured). The section itself can be switched off entirely via
   // HomeContent.showFeaturedGems without touching any item's flag.
   isFeatured Boolean @default(false)
+  // Position in that section, lowest first (ties: newest first). Set from
+  // Home Page content's featured-order list; a newly featured item goes to
+  // the front — see lib/featured-order.ts.
+  featuredOrder Int @default(0)
 
   // At most one of these is ever set (not a DB constraint — same
   // convention as this schema's other exclusive-field groups, validated
@@ -607,6 +611,8 @@ model JewelryPiece {
   // Same curation flag as Gemstone.isFeatured, for the homepage's
   // Featured Jewelry section.
   isFeatured Boolean @default(false)
+  // Same as Gemstone.featuredOrder.
+  featuredOrder Int @default(0)
 
   // A GLB 3D model for the mobile AR "try it on" live neck-tracking
   // feature (NECKLACE/PENDANT only — see ArTryOnButton) — null means no

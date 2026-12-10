@@ -8,6 +8,7 @@ import { HomeContentForm } from "@/components/admin/HomeContentForm";
 import { HeroSlidesManager } from "@/components/admin/HeroSlidesManager";
 import { ContentImageField } from "@/components/admin/ContentImageField";
 import { BackLink } from "@/components/admin/BackLink";
+import { FeaturedOrderSection } from "@/components/admin/FeaturedOrderSection";
 import { MarketTabs, parseAdminMarket } from "@/components/admin/MarketTabs";
 
 export default async function AdminHomeContentPage({ searchParams }: PageProps<"/admin/content/home">) {
@@ -30,8 +31,8 @@ export default async function AdminHomeContentPage({ searchParams }: PageProps<"
       </div>
       <p className="mt-1 text-sm text-charcoal/60">
         Edit the hero slideshow, banner images, and marketing copy shown on the home page. Which gemstones and
-        jewelry are featured is picked from their own catalog pages, not here — this page only switches those two
-        sections on or off (under Text → Sections, below).
+        jewelry are featured is picked from their own catalog pages (the ★ on each row); this page sets the order
+        they appear in, and switches those two sections on or off (under Text → Sections, below).
       </p>
 
       {!scopedMarket && <MarketTabs basePath="/admin/content/home" current={market} />}
@@ -60,6 +61,16 @@ export default async function AdminHomeContentPage({ searchParams }: PageProps<"
           currentSrc={content.sourcingImage}
           action={setHomeImage.bind(null, market, "sourcingImage")}
         />
+      </div>
+
+      <div className="mt-10 border-t border-border-subtle pt-8">
+        <p className="font-serif text-xl text-charcoal">Featured Items Order</p>
+        <p className="mt-1 text-sm text-charcoal/60">
+          Arrange the order the featured gemstones and jewelry appear on the home page. Changes save straight away.
+        </p>
+        <div className="mt-5">
+          <FeaturedOrderSection market={market} showGems={content.showFeaturedGems} showJewelry={content.showFeaturedJewelry} />
+        </div>
       </div>
 
       <div className="mt-10 border-t border-border-subtle pt-8">

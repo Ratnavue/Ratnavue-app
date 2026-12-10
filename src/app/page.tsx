@@ -28,6 +28,7 @@ import { DEFAULT_DESCRIPTION, homeJsonLd, jsonLdScript, pageMetadata } from "@/l
 import { PAGE_SEO } from "@/lib/seo-copy";
 import { SPECIALTY_TAGS_INCLUDE } from "@/lib/gem-constants";
 import { RichText } from "@/components/ui/RichText";
+import { FEATURED_LIMIT, FEATURED_ORDER_BY } from "@/lib/featured-order";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getMarket();
@@ -53,8 +54,8 @@ const getFeaturedGemsForMarket = unstable_cache(
   (market: string) =>
     prisma.gemstone.findMany({
       where: { isPublished: true, isFeatured: true, market },
-      orderBy: { createdAt: "desc" },
-      take: 8,
+      orderBy: FEATURED_ORDER_BY,
+      take: FEATURED_LIMIT,
       include: { mineral: true, cut: true, clarityGrade: true, treatment: true, origin: true, specialtyTags: SPECIALTY_TAGS_INCLUDE, media: true },
     }),
   ["home-featured-gems"],
@@ -65,8 +66,8 @@ const getFeaturedJewelryForMarket = unstable_cache(
   (market: string) =>
     prisma.jewelryPiece.findMany({
       where: { isPublished: true, isFeatured: true, market },
-      orderBy: { createdAt: "desc" },
-      take: 8,
+      orderBy: FEATURED_ORDER_BY,
+      take: FEATURED_LIMIT,
       include: { media: { orderBy: { sortOrder: "asc" } } },
     }),
   ["home-featured-jewelry"],

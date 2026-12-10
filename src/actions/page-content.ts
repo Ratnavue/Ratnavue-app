@@ -10,6 +10,8 @@ import { marketKey, type Market } from "@/lib/market-shared";
 import type { AboutRow } from "@/lib/about-blocks";
 import { aboutRowsSchema } from "@/lib/about-blocks-schema";
 import { SEASONAL_THEME_KEYS, type SeasonalThemeKey } from "@/lib/seasonal-themes";
+import { prisma } from "@/lib/prisma";
+import type { FeaturedKind } from "@/lib/featured-order";
 import type { ActionResult } from "./auth";
 
 function obj(formData: FormData) {
@@ -75,6 +77,33 @@ export async function updateHomeText(formData: FormData, market: Market = "intl"
   const current = await getHomeContent(market);
   await savePageContent(marketKey("home", market), { ...current, ...parsed.data });
   revalidateHome(market);
+  return { ok: true };
+}
+
+const featuredOrderSchema = z.object({
+  kind: z.enum(["gemstone", "jewelry"]),
+  ids: z.array(z.string().min(1)).max(500),
+});
+
+/** Saves the order of a store's Featured Gemstones or Featured Jewelry: `ids`
+ * front to back. Only that store's featured items are touched — an id from
+ * another store, or one no longer featured, is skipped. */
+export async function setFeaturedOrder(market: Market, kind: FeaturedKind, ids: string[]): Promise<ActionResult> {
+  const user = await requireStaffArea("content");
+  await requireMarketAccess(user, market);
+  const parsed = featuredOrderSchema.safeParse({ kind, ids });
+  if (!parsed.success) return { ok: false, error: "Invalid order." };
+
+  const where = (id: string) => ({ id, market, isFeatured: true });
+  await prisma.$transaction(
+    parsed.data.ids.map((id, i) =>
+      parsed.data.kind === "gemstone"
+        ? prisma.gemstone.updateMany({ where: where(id), data: { featuredOrder: i } })
+        : prisma.jewelryPiece.updateMany({ where: where(id), data: { featuredOrder: i } }),
+    ),
+  );
+  revalidateHome(market);
+  revalidateTag("home-featured", { expire: 0 });
   return { ok: true };
 }
 
