@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpToLine, ChevronDown, ChevronUp, Eye } from "lucide-react";
+import { ArrowUpToLine, ChevronDown, ChevronUp, Eye, GripVertical } from "lucide-react";
 import { setFeaturedOrder } from "@/actions/page-content";
 import { MarketProvider } from "@/components/providers/MarketProvider";
 import { CardSlider } from "@/components/ui/CardSlider";
@@ -71,14 +71,59 @@ export function FeaturedOrderManager({
 
   function move(from: number, to: number) {
     if (to < 0 || to >= items.length || from === to) return;
-    const next = [...items];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
-    save(next);
+    save(moved(items, from, to));
   }
 
+  // Drag to reorder, by the grip on each row: pointer events rather than the
+  // browser's drag-and-drop, so it works with a finger as well as a mouse.
+  // While dragging, `draft` is the order under the pointer — the list and
+  // the preview follow it — and it is saved on release (Escape cancels).
+  const [draft, setDraft] = useState<FeaturedOrderItem[] | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLLIElement>());
+  const list = draft ?? items;
+
+  function startDrag(e: React.PointerEvent<HTMLElement>, id: string) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragId(id);
+    setDraft(items);
+  }
+
+  function dragOver(e: React.PointerEvent) {
+    if (!dragId || !draft) return;
+    // The dragged row goes after every other row whose middle is above the pointer.
+    let to = 0;
+    for (const item of draft) {
+      if (item.id === dragId) continue;
+      const rect = rowRefs.current.get(item.id)?.getBoundingClientRect();
+      if (rect && e.clientY > rect.top + rect.height / 2) to++;
+    }
+    const from = draft.findIndex((i) => i.id === dragId);
+    if (from !== to) setDraft(moved(draft, from, to));
+  }
+
+  function endDrag(commit: boolean) {
+    if (!dragId) return;
+    if (commit && draft && draft.some((item, i) => item.id !== items[i].id)) save(draft);
+    setDragId(null);
+    setDraft(null);
+  }
+
+  useEffect(() => {
+    if (!dragId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setDragId(null);
+      setDraft(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dragId]);
+
   // What the store shows: the live ones, in this order, up to the limit.
-  const shown = items.filter((i) => i.live).slice(0, limit);
+  const shown = list.filter((i) => i.live).slice(0, limit);
   const shownIds = new Set(shown.map((i) => i.id));
   const listHref = kind === "gemstone" ? "/admin/gems" : "/admin/jewelry";
 
@@ -102,11 +147,36 @@ export function FeaturedOrderManager({
           </p>
         ) : (
           <ol className="mt-3 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface">
-            {items.map((item, i) => {
+            {list.map((item, i) => {
               const onStore = shownIds.has(item.id);
+              const dragging = item.id === dragId;
               return (
-                <li key={item.id} className={cn("flex items-center gap-3 p-3", !onStore && "bg-charcoal/[0.03]")}>
-                  <span className="w-5 shrink-0 text-right text-xs tabular-nums text-charcoal/50">{i + 1}</span>
+                <li
+                  key={item.id}
+                  ref={(el) => {
+                    if (el) rowRefs.current.set(item.id, el);
+                    else rowRefs.current.delete(item.id);
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 p-3",
+                    !onStore && "bg-charcoal/[0.03]",
+                    dragging && "relative z-10 bg-surface shadow-lg ring-1 ring-gold/60",
+                  )}
+                >
+                  <span
+                    role="button"
+                    tabIndex={-1}
+                    aria-label={`Drag ${item.name} to reorder`}
+                    title="Drag to reorder"
+                    onPointerDown={(e) => startDrag(e, item.id)}
+                    onPointerMove={dragOver}
+                    onPointerUp={() => endDrag(true)}
+                    onPointerCancel={() => endDrag(false)}
+                    className={cn("-my-1 -ml-1 flex shrink-0 touch-none select-none items-center gap-1 rounded p-1 text-charcoal/40 hover:bg-charcoal/5 hover:text-charcoal", dragging ? "cursor-grabbing" : "cursor-grab")}
+                  >
+                    <GripVertical size={16} aria-hidden />
+                    <span className="w-4 text-right text-xs tabular-nums text-charcoal/50">{i + 1}</span>
+                  </span>
                   <div className="relative size-10 shrink-0 overflow-hidden rounded-md border border-border-subtle bg-ivory-soft">
                     {item.thumbUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -185,4 +255,12 @@ function IconButton({ label, disabled, onClick, children }: { label: string; dis
       {children}
     </button>
   );
+}
+
+/** `list` with the item at `from` moved to `to`. */
+function moved<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
 }
