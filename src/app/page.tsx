@@ -29,6 +29,8 @@ import { PAGE_SEO } from "@/lib/seo-copy";
 import { SPECIALTY_TAGS_INCLUDE } from "@/lib/gem-constants";
 import { RichText } from "@/components/ui/RichText";
 import { FEATURED_LIMIT, FEATURED_ORDER_BY } from "@/lib/featured-order";
+import { getCachedHomeSocialReviews } from "@/lib/social-reviews";
+import { SocialReviewCard } from "@/components/social/SocialReviewCard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getMarket();
@@ -76,10 +78,10 @@ const getFeaturedJewelryForMarket = unstable_cache(
 
 export default async function HomePage() {
   const market = await getMarket();
-  const [session, t, tl] = await Promise.all([auth(), getTranslations("home"), getTranslations("catalog.landing")]);
+  const [session, t, tl, tsr] = await Promise.all([auth(), getTranslations("home"), getTranslations("catalog.landing"), getTranslations("socialReviews")]);
   // Each storefront features its own listings only (a listing belongs to one
   // storefront) and has its own home copy (see getHomeContent).
-  const [rawFeaturedGems, rawFeaturedJewelry, content, { gemstonePrices, jewelryPrices }, trustBarMessages, wishlistedIds, { minerals }, stoneCategories] = await Promise.all([
+  const [rawFeaturedGems, rawFeaturedJewelry, content, { gemstonePrices, jewelryPrices }, trustBarMessages, wishlistedIds, { minerals }, stoneCategories, socialReviews] = await Promise.all([
     getFeaturedGemsForMarket(market),
     getFeaturedJewelryForMarket(market),
     getCachedHomeContent(market),
@@ -88,6 +90,7 @@ export default async function HomePage() {
     getWishlistedIds(session?.user?.id),
     getMasterData(),
     getGemCategories(market),
+    getCachedHomeSocialReviews(market),
   ]);
   // Each mineral's hue range, for the colour of stones with no named palette entry.
   const hueRangeBySlug = new Map(minerals.map((m) => [m.slug, m]));
@@ -99,6 +102,7 @@ export default async function HomePage() {
   // content — either can be absent.
   const showFeaturedGems = content.showFeaturedGems && featuredGems.length > 0;
   const showFeaturedJewelry = content.showFeaturedJewelry && featuredJewelry.length > 0;
+  const showSocialReviews = content.showSocialReviews && socialReviews.length > 0;
 
   return (
     <div className="pb-20 sm:pb-28">
@@ -251,6 +255,28 @@ export default async function HomePage() {
                     retailPrice={piece.retailPrice}
                     promoPrice={jewelryPrices.get(piece.id)}
                   />
+                </div>
+              ))}
+            </CardSlider>
+          </Reveal>
+        </section>
+      )}
+
+      {/* ---------- What customers are saying ---------- */}
+      {/* Reviews and comments from Facebook/Instagram, copied in by admins
+          (admin → Social Reviews), each linking back to the original post.
+          Switched on/off from Home Page content (showSocialReviews). */}
+      {showSocialReviews && (
+        <section id="social-reviews" className="mx-auto max-w-[120rem] px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12 xl:px-16">
+          <Reveal className="mb-8 sm:mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{tsr("kicker")}</p>
+            <h2 className="mt-3 font-serif text-4xl text-charcoal sm:text-5xl">{tsr("title")}</h2>
+          </Reveal>
+          <Reveal>
+            <CardSlider>
+              {socialReviews.map((review) => (
+                <div key={review.id} className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)]">
+                  <SocialReviewCard review={review} viewOnLabel={tsr("viewOn", { platform: "{platform}" })} />
                 </div>
               ))}
             </CardSlider>

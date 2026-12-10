@@ -500,6 +500,7 @@ model Gemstone {
 
   media       MediaAsset[]
   socialLinks SocialPostLink[]
+  socialReviews SocialReview[]
   lotItem     LotItem?
   costLines   ItemCostLine[]
   stockUses   StockUse[]
@@ -628,6 +629,7 @@ model JewelryPiece {
 
   media       MediaAsset[]
   socialLinks SocialPostLink[]
+  socialReviews SocialReview[]
   lotItem     LotItem?
   costLines   ItemCostLine[]
   stockUses   StockUse[]
@@ -1252,6 +1254,49 @@ model SocialPostLink {
   @@index([gemstoneId])
   @@index([jewelryId])
   @@index([profileId])
+}
+
+enum SocialReviewPlatform {
+  FACEBOOK
+  INSTAGRAM
+  OTHER
+}
+
+// A customer's review or comment from Facebook, Instagram or elsewhere,
+// copied in by an admin (admin → Social Reviews) and shown on one store's
+// home page — and on a product's page when tied to that gem or piece. Not a
+// Review: those are written on this site by verified buyers. postUrl links
+// back to the original; screenshotUrl is an optional picture of it.
+model SocialReview {
+  id       String               @id @default(cuid())
+  market   String               @default("intl")
+  platform SocialReviewPlatform @default(FACEBOOK)
+
+  authorName    String
+  // "@handle" on Instagram, or blank.
+  authorHandle  String?
+  body          String    @db.Text
+  // Stars, when the original gave them (1-5); most comments don't.
+  rating        Int?
+  postUrl       String?
+  screenshotUrl String?
+  // When it was posted on the social site, if known.
+  postedAt      DateTime?
+
+  gemstoneId String?
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: SetNull)
+  jewelryId  String?
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: SetNull)
+
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([market, active, sortOrder])
+  @@index([gemstoneId])
+  @@index([jewelryId])
 }
 
 // ---------- Site content (admin-editable marketing copy) ----------

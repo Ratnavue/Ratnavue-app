@@ -473,5 +473,11 @@
   "theme": {
     "toLight": "Cambiar al tema claro",
     "toDark": "Cambiar al tema oscuro"
+  },
+  "socialReviews": {
+    "kicker": "De nuestra comunidad",
+    "title": "Lo que dicen nuestros clientes",
+    "productTitle": "Clientes en redes sociales",
+    "viewOn": "Ver en {platform}"
   }
 }

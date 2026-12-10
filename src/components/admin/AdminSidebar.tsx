@@ -70,6 +70,7 @@ const PAGE_CONTENT = [
   { href: "/admin/content/home", label: "Home Page" },
   { href: "/admin/content/about", label: "About Page" },
   { href: "/admin/content/social", label: "Social Profiles" },
+  { href: "/admin/content/social-reviews", label: "Social Reviews" },
   { href: "/admin/promotions", label: "Seasonal Promotions" },
   { href: "/admin/site-looks", label: "Seasonal Looks & Effects" },
   { href: "/admin/alt-collections", label: "Alternative Collections" },

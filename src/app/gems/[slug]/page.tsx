@@ -29,6 +29,7 @@ import { getTrustBarMessages } from "@/lib/i18n-messages";
 import { getOriginContent } from "@/lib/origin-content";
 import { getApprovedReviewsForItem } from "@/lib/reviews";
 import { RatingSummaryLine, ReviewsSection } from "@/components/catalog/ReviewsSection";
+import { ProductSocialReviews } from "@/components/social/ProductSocialReviews";
 import { formatPrice } from "@/lib/utils";
 import { getMarket } from "@/lib/market";
 import { getTranslations } from "next-intl/server";
@@ -222,6 +223,8 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
           <ProductSocialSection links={socialLinks} profiles={socialProfiles} />
 
           <ReviewsSection summary={reviewSummary} />
+
+          <ProductSocialReviews owner={{ gemstoneId: gem.id }} />
 
           <TrustBar messages={trustBarMessages} variant="compact" className="mt-8 border-t border-border-subtle pt-6" />
         </Reveal>

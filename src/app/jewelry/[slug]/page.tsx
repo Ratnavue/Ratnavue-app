@@ -29,6 +29,7 @@ import { StickyBuyBar } from "@/components/catalog/StickyBuyBar";
 import { getTrustBarMessages } from "@/lib/i18n-messages";
 import { getApprovedReviewsForItem } from "@/lib/reviews";
 import { RatingSummaryLine, ReviewsSection } from "@/components/catalog/ReviewsSection";
+import { ProductSocialReviews } from "@/components/social/ProductSocialReviews";
 import { formatPrice } from "@/lib/utils";
 import { ringSizeLabel } from "@/lib/ring-sizes";
 import { getMarket } from "@/lib/market";
@@ -206,6 +207,8 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
           <ProductSocialSection links={socialLinks} profiles={socialProfiles} />
 
           <ReviewsSection summary={reviewSummary} />
+
+          <ProductSocialReviews owner={{ jewelryId: piece.id }} />
 
           <TrustBar messages={trustBarMessages} variant="compact" className="mt-8 border-t border-border-subtle pt-6" />
         </Reveal>

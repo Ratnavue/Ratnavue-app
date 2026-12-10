@@ -473,5 +473,11 @@
   "theme": {
     "toLight": "Zum hellen Design wechseln",
     "toDark": "Zum dunklen Design wechseln"
+  },
+  "socialReviews": {
+    "kicker": "Aus unserer Community",
+    "title": "Was unsere Kunden sagen",
+    "productTitle": "Kundenstimmen aus den sozialen Medien",
+    "viewOn": "Auf {platform} ansehen"
   }
 }

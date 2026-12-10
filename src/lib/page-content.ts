@@ -57,6 +57,9 @@ export interface HomeContent {
   // item has been marked featured.
   showFeaturedGems: boolean;
   showFeaturedJewelry: boolean;
+  // The "What customers are saying" row of Social Reviews (admin → Social
+  // Reviews); hidden while this store has none to show.
+  showSocialReviews: boolean;
 }
 
 export const DEFAULT_HOME_CONTENT: HomeContent = {
@@ -96,6 +99,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
   closingBody: "Mineral, cut, size, tone, and clarity — configured live, quoted privately.",
   showFeaturedGems: true,
   showFeaturedJewelry: true,
+  showSocialReviews: true,
 };
 
 // The Sri Lanka store's home page (/lk) — its own PageContent row ("lk:home",
