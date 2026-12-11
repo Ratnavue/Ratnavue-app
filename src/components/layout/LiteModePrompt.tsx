@@ -13,21 +13,21 @@ const DELAY_MS = 2500;
 // Offers the lite version to a phone visitor who hasn't chosen yet, a moment
 // after the page shows. Either button saves the choice (no more asking); the
 // close button only hides it until the next visit.
-export function LiteModePrompt({ path }: { path: string }) {
+export function LiteModePrompt({ path, suppressed = false }: { path: string; suppressed?: boolean }) {
   const t = useTranslations("liteMode");
   const { choice, setLite } = useLiteMode();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (choice !== null) return;
+    if (choice !== null || suppressed) return;
     const isPhone = window.matchMedia("(max-width: 767px)").matches && window.matchMedia("(pointer: coarse)").matches;
     const dismissed = sessionStorage.getItem(DISMISSED_KEY) === "1";
     if (!shouldOfferLite({ choice, path, isPhone, dismissed })) return;
     const timer = setTimeout(() => setOpen(true), DELAY_MS);
     return () => clearTimeout(timer);
-  }, [choice, path]);
+  }, [choice, path, suppressed]);
 
-  if (!open || choice !== null) return null;
+  if (!open || choice !== null || suppressed) return null;
 
   const dismiss = () => {
     sessionStorage.setItem(DISMISSED_KEY, "1");

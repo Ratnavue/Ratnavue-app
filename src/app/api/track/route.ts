@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { recordVisit } from "@/lib/visits";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { VISITOR_COOKIE, VISITOR_COOKIE_MAX_AGE_SECONDS, isBotUserAgent, isValidVisitorId, parseTrackedPath } from "@/lib/visits-shared";
+import { CONSENT_COOKIE, analyticsAllowed, parseConsent } from "@/lib/consent-shared";
+import { consentCountry } from "@/lib/consent";
 
 // The storefront's page-view beacon (components/analytics/VisitTracker.tsx)
 // posts { path } here on every page it shows. The visitor is told apart by a
@@ -13,6 +15,10 @@ export async function POST(req: NextRequest) {
   // Only the site's own pages; anything cross-site or from a crawler is dropped.
   const fetchSite = req.headers.get("sec-fetch-site");
   if ((fetchSite && fetchSite !== "same-origin") || isBotUserAgent(req.headers.get("user-agent"))) return done();
+
+  // Checked here too, not only by leaving the beacon off the page: a cached or
+  // older page can still call it, and the cookie must never be set without consent.
+  if (!analyticsAllowed(parseConsent(req.cookies.get(CONSENT_COOKIE)?.value), consentCountry(req.headers))) return done();
 
   let body: unknown;
   try {

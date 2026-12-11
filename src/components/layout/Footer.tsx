@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { MarketSwitcherInline } from "@/components/layout/MarketSwitcher";
 import { useMarket } from "@/components/providers/MarketProvider";
 import { useLiteMode } from "@/components/providers/LiteModeProvider";
+import { openCookieSettings } from "@/components/layout/CookieConsent";
 import type { FooterMessages } from "@/lib/i18n-messages";
 import { SocialProfileChips } from "@/components/social/SocialLinks";
 import type { PublicSocialProfile } from "@/lib/social-shared";
@@ -34,6 +35,7 @@ export function Footer({
   const t = useTranslations("lk.footer");
   const tMarket = useTranslations("market");
   const tLite = useTranslations("liteMode");
+  const tConsent = useTranslations("cookieConsent");
   const { lite, setLite } = useLiteMode();
   const linkClass = "transition-colors hover:text-gold-deep";
 
@@ -98,9 +100,14 @@ export function Footer({
             <span>{market === "lk" ? t("switchTitle") : tMarket("switchLabel")}</span>
             <MarketSwitcherInline variant="links" />
           </div>
-          <button type="button" onClick={() => setLite(!lite)} aria-pressed={lite} className={`${linkClass} min-h-10 text-left underline-offset-2 hover:underline sm:min-h-0`}>
-            {lite ? tLite("footerOff") : tLite("footerOn")}
-          </button>
+          <div className="flex flex-wrap items-center gap-x-4">
+            <button type="button" onClick={() => setLite(!lite)} aria-pressed={lite} className={`${linkClass} min-h-10 text-left underline-offset-2 hover:underline sm:min-h-0`}>
+              {lite ? tLite("footerOff") : tLite("footerOn")}
+            </button>
+            <button type="button" onClick={openCookieSettings} className={`${linkClass} min-h-10 text-left underline-offset-2 hover:underline sm:min-h-0`}>
+              {tConsent("settings")}
+            </button>
+          </div>
         </div>
       </div>
     </footer>

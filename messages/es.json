@@ -489,5 +489,12 @@
     "close": "Ahora no",
     "footerOn": "Versión ligera",
     "footerOff": "Versión completa"
+  },
+  "cookieConsent": {
+    "title": "Cookies en Ratnavue",
+    "body": "Usamos las cookies que el sitio necesita para funcionar, como tu sesión, tu carrito y tus ajustes. Con tu permiso, también usamos una cookie para contar visitantes de forma anónima y ver qué piezas se miran. Sin publicidad ni seguimiento en otros sitios.",
+    "accept": "Aceptar",
+    "reject": "Solo necesarias",
+    "settings": "Configuración de cookies"
   }
 }

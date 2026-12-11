@@ -9,6 +9,7 @@ import { BackToTop } from "./BackToTop";
 import { SiteStatusBanner } from "./SiteStatusBanner";
 import { SiteEffects } from "@/components/seasonal/SiteEffects";
 import { LiteModePrompt } from "./LiteModePrompt";
+import { CookieConsent } from "./CookieConsent";
 import { useLiteMode } from "@/components/providers/LiteModeProvider";
 import { MotionConfig } from "motion/react";
 import type { SiteLook } from "@/lib/site-looks-shared";
@@ -44,6 +45,7 @@ export function SiteChrome({
   siteBannerMessage,
   siteLook,
   socialProfiles,
+  askConsent,
   children,
 }: {
   user: SiteChromeUser | null;
@@ -92,6 +94,8 @@ export function SiteChrome({
   siteLook: SiteLook | null;
   /** This store's social profiles, for the Footer — read (cached) in RootLayout. */
   socialProfiles: PublicSocialProfile[];
+  /** Show the cookie banner on load (lib/consent-shared.ts). */
+  askConsent: boolean;
   children: React.ReactNode;
 }) {
   const pathname = useAppPathname();
@@ -139,7 +143,9 @@ export function SiteChrome({
         </div>
       </ViewTransition>
       {siteLook && !lite && <SiteEffects look={siteLook} path={pathname} />}
-      <LiteModePrompt path={pathname} />
+      {/* One popup at a time: the lite offer waits for the cookie answer. */}
+      <LiteModePrompt path={pathname} suppressed={askConsent} />
+      <CookieConsent ask={askConsent} />
       <BackToTop />
       {user && <FloatingChatButton />}
       </MotionConfig>

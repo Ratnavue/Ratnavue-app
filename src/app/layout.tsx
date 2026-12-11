@@ -29,6 +29,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { VisitTracker } from "@/components/analytics/VisitTracker";
 import { LiteModeProvider } from "@/components/providers/LiteModeProvider";
 import { LITE_COOKIE, parseLiteChoice } from "@/lib/lite-mode-shared";
+import { CONSENT_COOKIE, analyticsAllowed, parseConsent, shouldAskConsent } from "@/lib/consent-shared";
+import { consentCountry } from "@/lib/consent";
 import { MarketProvider } from "@/components/providers/MarketProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { ToastProvider } from "@/components/providers/ToastProvider";
@@ -135,6 +137,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The lite version for phones (lib/lite-mode-shared.ts): chosen by the
   // visitor, kept in a cookie so the first paint is already light.
   const liteChoice = parseLiteChoice(cookieStore.get(LITE_COOKIE)?.value);
+  // Cookie consent (lib/consent-shared.ts): EU/EEA, UK and Swiss visitors are
+  // asked before the visitor counter runs; anyone who said no is never counted.
+  const consentChoice = parseConsent(cookieStore.get(CONSENT_COOKIE)?.value);
+  const country = consentCountry(headerStore);
+  const askConsent = shouldAskConsent(consentChoice, country);
+  const countVisits = analyticsAllowed(consentChoice, country) && !(session?.user && hasAdminPortalAccess(session.user));
   // The Sri Lanka footer's own "Payment Options" blurb (Footer.tsx) used to
   // hardcode every non-wire method as "Coming soon" — stale the moment an
   // admin actually turns one on via /admin/commerce-settings. Resolved here
@@ -202,6 +210,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               siteBannerMessage={siteBanner.enabled ? siteBanner.message : null}
               siteLook={siteLook}
               socialProfiles={socialProfiles}
+              askConsent={askConsent}
             >
               <MainWrapper>{children}</MainWrapper>
             </SiteChrome>
@@ -214,9 +223,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* Real-visitor page speed (Core Web Vitals) for the Vercel dashboard's
             Speed Insights tab; reports nothing outside a Vercel deployment. */}
         <SpeedInsights />
-        {/* Unique-visitor counting for admin → Analytics. Not for staff:
-            the shop's own browsing would inflate every figure. */}
-        {!(session?.user && hasAdminPortalAccess(session.user)) && <VisitTracker />}
+        {/* Unique-visitor counting for admin → Analytics. Not for staff, and
+            only with consent where that is needed (see countVisits above). */}
+        {countVisits && <VisitTracker />}
       </body>
     </html>
   );
