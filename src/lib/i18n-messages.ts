@@ -53,6 +53,7 @@ export interface FooterMessages {
   ourStory: string;
   myAccount: string;
   contact: string;
+  privacy: string;
   pricingNoteTitle: string;
   pricingNoteBody: string;
   /** Pre-interpolated with the current year — see RootLayout, which is
@@ -77,6 +78,7 @@ export async function getFooterMessages(year: number): Promise<FooterMessages> {
     ourStory: t("ourStory"),
     myAccount: t("myAccount"),
     contact: t("contact"),
+    privacy: t("privacy"),
     pricingNoteTitle: t("pricingNoteTitle"),
     pricingNoteBody: t("pricingNoteBody"),
     rights: t("rights", { year }),

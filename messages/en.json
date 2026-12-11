@@ -29,7 +29,8 @@
     "pricingNoteTitle": "A note on pricing",
     "pricingNoteBody": "Every piece is individually assessed by our gemologists. Where a price is shown, it's listed directly — otherwise, browse freely and request a quote.",
     "rights": "© {year} Ratnavue. All rights reserved.",
-    "followUs": "Follow us"
+    "followUs": "Follow us",
+    "privacy": "Privacy Policy"
   },
   "trustBar": {
     "certifiedTitle": "Certified & Independently Graded",
@@ -492,9 +493,10 @@
   },
   "cookieConsent": {
     "title": "Cookies on Ratnavue",
-    "body": "We use cookies the site needs to work, like your sign-in, cart and settings. With your OK we also use one cookie to count visitors anonymously, so we can see which pieces people look at. No advertising or tracking across other sites.",
+    "body": "We use cookies the site needs to work, like keeping you signed in and remembering your settings. With your OK we also use one cookie to count visitors anonymously, so we can see which pieces people look at. No advertising or tracking across other sites.",
     "accept": "Accept",
     "reject": "Only necessary",
-    "settings": "Cookie settings"
+    "settings": "Cookie settings",
+    "privacyLink": "Privacy Policy"
   }
 }

@@ -29,7 +29,8 @@
     "pricingNoteTitle": "Una nota sobre los precios",
     "pricingNoteBody": "Cada pieza es evaluada individualmente por nuestros gemólogos. Cuando se muestra un precio, aparece directamente; de lo contrario, explore libremente y solicite una cotización.",
     "rights": "© {year} Ratnavue. Todos los derechos reservados.",
-    "followUs": "Síguenos"
+    "followUs": "Síguenos",
+    "privacy": "Política de privacidad"
   },
   "trustBar": {
     "certifiedTitle": "Certificado y Graduado de Forma Independiente",
@@ -492,9 +493,10 @@
   },
   "cookieConsent": {
     "title": "Cookies en Ratnavue",
-    "body": "Usamos las cookies que el sitio necesita para funcionar, como tu sesión, tu carrito y tus ajustes. Con tu permiso, también usamos una cookie para contar visitantes de forma anónima y ver qué piezas se miran. Sin publicidad ni seguimiento en otros sitios.",
+    "body": "Usamos las cookies que el sitio necesita para funcionar, como mantener tu sesión y recordar tus ajustes. Con tu permiso, también usamos una cookie para contar visitantes de forma anónima y ver qué piezas se miran. Sin publicidad ni seguimiento en otros sitios.",
     "accept": "Aceptar",
     "reject": "Solo necesarias",
-    "settings": "Configuración de cookies"
+    "settings": "Configuración de cookies",
+    "privacyLink": "Política de privacidad"
   }
 }

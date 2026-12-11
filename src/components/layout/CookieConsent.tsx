@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import Link from "@/components/ui/MarketLink";
 import type { ConsentChoice } from "@/lib/consent-shared";
 
 /** Fired by the footer's "Cookie settings" link to bring the banner back. */
@@ -59,7 +60,10 @@ export function CookieConsent({ ask }: { ask: boolean }) {
         </span>
         <div>
           <p id="cookie-consent-title" className="font-serif text-lg leading-snug">{t("title")}</p>
-          <p id="cookie-consent-body" className="mt-1 text-sm text-charcoal/75">{t("body")}</p>
+          <p id="cookie-consent-body" className="mt-1 text-sm text-charcoal/75">
+            {t("body")}{" "}
+            <Link href="/privacy" className="text-gold-deep underline hover:text-charcoal">{t("privacyLink")}</Link>
+          </p>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:justify-end">

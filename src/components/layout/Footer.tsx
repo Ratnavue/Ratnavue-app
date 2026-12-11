@@ -69,6 +69,7 @@ export function Footer({
               <li><Link href="/about" className={linkClass}>{messages.ourStory}</Link></li>
               <li><Link href="/account" className={linkClass}>{messages.myAccount}</Link></li>
               <li><Link href="/contact" className={linkClass}>{messages.contact}</Link></li>
+              <li><Link href="/privacy" className={linkClass}>{messages.privacy}</Link></li>
             </ul>
           </div>
           {market === "lk" ? (

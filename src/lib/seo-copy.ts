@@ -68,6 +68,10 @@ export const PAGE_SEO = {
     title: "Terms & Conditions",
     description: "The terms for buying Ceylon gemstones and fine jewelry from Ratnavue: orders, payment, delivery, returns and certificates.",
   },
+  privacy: {
+    title: "Privacy Policy",
+    description: "What personal information Ratnavue collects, why, who handles it, which cookies we use and the choices you have.",
+  },
   search: {
     title: "Search",
     description: "Search Ratnavue's Ceylon gemstones and fine jewelry.",
