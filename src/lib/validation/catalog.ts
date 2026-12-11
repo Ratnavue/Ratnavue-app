@@ -149,6 +149,7 @@ export const jewelrySchema = z.object({
   audience: z.enum(["WOMEN", "MEN", "COUPLE", "UNISEX"]).default("UNISEX"),
   metalType: z.enum(["GOLD", "WHITE_GOLD", "ROSE_GOLD", "PLATINUM", "SILVER"]),
   metalPurity: z.string().max(30).optional().or(z.literal("")),
+  plating: z.enum(["RHODIUM", "BLACK_RHODIUM", "YELLOW_GOLD", "ROSE_GOLD"]).optional().or(z.literal("")),
   metalWeightG: optionalMeasurement(2000),
   ringSize: z.string().max(20).optional().or(z.literal("")),
   styleTags: z.string().max(300).optional().or(z.literal("")), // comma-separated in the form

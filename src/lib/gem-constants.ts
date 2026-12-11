@@ -254,3 +254,11 @@ export const METAL_TYPES = [
   { value: "PLATINUM", label: "Platinum" },
   { value: "SILVER", label: "Silver" },
 ] as const;
+
+// JewelryPiece.plating; no value = not plated.
+export const PLATING_TYPES = [
+  { value: "RHODIUM", label: "Rhodium plated" },
+  { value: "BLACK_RHODIUM", label: "Black rhodium plated" },
+  { value: "YELLOW_GOLD", label: "Yellow gold plated" },
+  { value: "ROSE_GOLD", label: "Rose gold plated" },
+] as const;

@@ -931,3 +931,46 @@ html[lang="ta"] body {
   background: var(--color-gold);
   border: 3px solid var(--surface);
 }
+
+/* A site look's "Colour the header and footer" (SiteLook.tintChrome; the root
+   layout sets data-chrome-tint). A wash of --color-gold, which the look's
+   accent already sets per theme, so the bars follow light/dark by themselves:
+   a pale shade over ivory by day, a deep one over the night blue after dark.
+   Text keeps the usual charcoal/cream, so its contrast barely moves. */
+[data-theme="light"] { --chrome-tint-amount: 18%; }
+[data-theme="dark"] { --chrome-tint-amount: 14%; }
+[data-chrome-tint] .chrome-tint-bar {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-gold) var(--chrome-tint-amount), var(--color-ivory)) 95%, transparent);
+  border-color: color-mix(in srgb, var(--color-gold) 35%, transparent);
+}
+[data-chrome-tint] .chrome-tint-footer {
+  background-color: color-mix(in srgb, var(--color-gold) var(--chrome-tint-amount), var(--color-sunken));
+}
+
+/* The lite version (lib/lite-mode-shared.ts; RootLayout sets data-lite):
+   everything decorative that costs a phone battery or frames goes. Spinners
+   keep turning — they tell the visitor something is loading. */
+[data-lite] .fx-field,
+[data-lite] .fx-site {
+  display: none;
+}
+[data-lite] *:not(.animate-spin),
+[data-lite] *:not(.animate-spin)::before,
+[data-lite] *:not(.animate-spin)::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+/* Blur behind the header, menus and dialogs is the costliest effect to
+   repaint while scrolling; a solid backdrop reads the same. */
+[data-lite] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-lite]::view-transition-group(*),
+html[data-lite]::view-transition-old(*),
+html[data-lite]::view-transition-new(*) {
+  animation: none !important;
+}

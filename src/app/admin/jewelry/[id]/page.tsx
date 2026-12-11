@@ -14,6 +14,7 @@ import { getListingLedger } from "@/lib/trade";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
+import { ListingViewsPanel } from "@/components/admin/ListingViewsPanel";
 
 export default async function EditJewelryPage({ params }: PageProps<"/admin/jewelry/[id]">) {
   const { id } = await params;
@@ -54,6 +55,8 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
           <ItemQrPanel kind="jewelry" id={piece.id} itemNumber={piece.itemNumber} live={piece.listingStatus === "LIVE"} />
         </div>
       </section>
+
+      <ListingViewsPanel jewelryId={piece.id} />
 
       <div className="mt-6">
         <JewelryForm initial={initial} media={piece.media.map((m) => ({ url: m.url, type: m.type }))} shippingWeightTiers={shippingWeightTiers} staff={staff} ledger={ledger} />

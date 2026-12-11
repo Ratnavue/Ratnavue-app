@@ -414,6 +414,7 @@ export async function createJewelry(formData: FormData): Promise<ActionResult> {
       audience: data.audience,
       metalType: data.metalType,
       metalPurity: data.metalPurity || undefined,
+      plating: data.plating || null,
       metalWeightG: data.metalWeightG,
       ringSize: data.ringSize || undefined,
       styleTags: data.styleTags ? data.styleTags.split(",").map((t) => t.trim()).filter(Boolean) : [],
@@ -474,6 +475,7 @@ export async function updateJewelry(id: string, formData: FormData): Promise<Act
       audience: data.audience,
       metalType: data.metalType,
       metalPurity: data.metalPurity || undefined,
+      plating: data.plating || null,
       // Same undefined-vs-null reasoning as the price fields below — a
       // blanked weight has to actually clear the saved value.
       metalWeightG: data.metalWeightG ?? null,

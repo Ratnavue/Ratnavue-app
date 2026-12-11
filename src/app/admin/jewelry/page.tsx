@@ -15,6 +15,7 @@ import { parseItemNumber } from "@/lib/item-number";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { CatalogBulkSelectionProvider, CatalogRowCheckbox, CatalogBulkToolbar } from "@/components/admin/CatalogBulkSelection";
 import { formatPrice } from "@/lib/utils";
+import { getListingVisitorCounts } from "@/lib/visits";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND } from "@/components/admin/responsive-table";
 
 const PAGE_SIZE = 20;
@@ -54,6 +55,7 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
     }),
     prisma.jewelryPiece.count({ where }),
   ]);
+  const visitorCounts = await getListingVisitorCounts("jewelry", pieces.map((p) => p.id));
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -109,6 +111,7 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
                 <th className="px-4 py-3">Retail price</th>
                 <th className="px-4 py-3">Stock</th>
                 <th className="px-4 py-3">Listing</th>
+                <th className="px-4 py-3" title="Unique visitors in the last 30 days">Visitors (30d)</th>
               </tr>
             </thead>
             <tbody className={CARD_TBODY}>
@@ -142,10 +145,11 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
                   </td>
                   <td data-label="Stock" className={CARD_SECOND}><StockBadge status={piece.stockStatus} /></td>
                   <td data-label="Listing" className={CARD_TD}><ListingStatusBadge status={piece.listingStatus} /></td>
+                  <td data-label="Visitors (30d)" className={`${CARD_TD} text-charcoal/70`}>{(visitorCounts.get(piece.id) ?? 0).toLocaleString()}</td>
                 </tr>
               ))}
               {pieces.length === 0 && (
-                <tr className="max-lg:block"><td colSpan={10} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No jewelry pieces yet.</td></tr>
+                <tr className="max-lg:block"><td colSpan={11} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No jewelry pieces yet.</td></tr>
               )}
             </tbody>
           </table>

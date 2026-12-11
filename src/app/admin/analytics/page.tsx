@@ -5,6 +5,8 @@ import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
 import { BarChart } from "@/components/admin/charts/BarChart";
 import { computeProfit, parseDateParam, toDateInputValue } from "@/lib/analytics";
 import { formatPrice } from "@/lib/utils";
+import { getVisitorSummary } from "@/lib/visits";
+import { VisitorsSection } from "@/components/admin/VisitorsSection";
 
 function monthsAgo(n: number): Date {
   const d = new Date();
@@ -58,6 +60,7 @@ export default async function AdminAnalyticsPage({ searchParams }: PageProps<"/a
     referralsConverted,
     activeBusinessAccounts,
     soldItemsInRange,
+    visitorSummary,
   ] = await Promise.all([
     prisma.order.findMany({
       where: { status: "PAID", paidAt: { gte: ordersQueryFrom }, ...inMarket },
@@ -84,6 +87,8 @@ export default async function AdminAnalyticsPage({ searchParams }: PageProps<"/a
           },
         })
       : Promise.resolve([]),
+    // A staff member scoped to one store sees that store's visitors only.
+    getVisitorSummary({ from: rangeFrom, to: rangeTo, market: scoped }),
   ]);
 
   // Revenue is currency-specific (the international site charges USD, the
@@ -184,6 +189,8 @@ export default async function AdminAnalyticsPage({ searchParams }: PageProps<"/a
           <div className="mt-4"><BarChart data={statusChart} /></div>
         </div>
       </div>
+
+      <VisitorsSection summary={visitorSummary} showStore={!scoped} />
     </div>
   );
 }

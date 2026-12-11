@@ -36,6 +36,7 @@ const lookSchema = z
     onPhones: z.boolean(),
     decoration: z.enum(DECORATION_KEYS).nullable(),
     accent: z.enum(ACCENT_KEYS).nullable(),
+    tintChrome: z.boolean(),
     greeting: z.string().trim().max(120, "Keep the greeting under 120 characters.").nullable().transform((v) => v || null),
     greetingLink: z.boolean(),
   })

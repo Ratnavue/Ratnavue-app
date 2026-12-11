@@ -16,7 +16,7 @@ import { ledgerDate } from "@/lib/trade-shared";
 
 type Draft = Omit<SiteLook, "id">;
 
-const BLANK: Draft = { ...DEFAULT_TUNING, name: "", enabled: true, from: null, to: null, effects: ["snow"], pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, greeting: null, greetingLink: true };
+const BLANK: Draft = { ...DEFAULT_TUNING, name: "", enabled: true, from: null, to: null, effects: ["snow"], pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, tintChrome: false, greeting: null, greetingLink: true };
 
 function fromTheme(key: SeasonalThemeKey, today: string): Draft {
   const t = SEASONAL_THEMES[key];
@@ -66,7 +66,7 @@ export function SiteLooks({ looks, market, today }: { looks: SiteLook[]; market:
 
 function LookRow({ look, status, market, onEdit }: { look: SiteLook; status: LookStatus; market: Market; onEdit: () => void }) {
   const { run, error, pending } = useLedgerAction();
-  const parts = [...look.effects.map((e) => EFFECTS[e].label), look.decoration && DECORATIONS[look.decoration].label, look.accent && ACCENTS[look.accent].label, look.greeting && "Greeting"].filter(Boolean);
+  const parts = [...look.effects.map((e) => EFFECTS[e].label), look.decoration && DECORATIONS[look.decoration].label, look.accent && ACCENTS[look.accent].label, look.tintChrome && "Coloured header and footer", look.greeting && "Greeting"].filter(Boolean);
   return (
     <li className="rounded-xl border border-border-subtle bg-surface p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -215,6 +215,11 @@ function LookEditor({ id, initial, market, onClose }: { id: string | null; initi
           </Select>
         </div>
         <div className="sm:col-span-2">
+          <Check checked={draft.tintChrome} onChange={(tintChrome) => set({ tintChrome })}>
+            Colour the header and footer to match (a light shade by day, a deep one at night)
+          </Check>
+        </div>
+        <div className="sm:col-span-2">
           <Label htmlFor="look-greeting">Greeting above the header (optional)</Label>
           <Input id="look-greeting" maxLength={120} value={draft.greeting ?? ""} onChange={(e) => set({ greeting: e.target.value || null })} placeholder="E.g. Merry Christmas" />
           {draft.greeting && <div className="mt-2"><Check checked={draft.greetingLink} onChange={(greetingLink) => set({ greetingLink })}>Link it to the promotions page when that page is on</Check></div>}
@@ -243,9 +248,9 @@ function LookPreview({ draft }: { draft: Draft }) {
       </div>
       {draft.accent && <style>{accentCss(draft.accent, ".look-preview")}</style>}
       {/* --fx-w/h: the effects travel this box, not the screen. */}
-      <div data-theme={theme} className="look-preview @container relative mt-2 h-[26rem] overflow-hidden rounded-xl border border-border-subtle bg-ivory text-charcoal [--fx-h:26rem] [--fx-w:100cqw]">
+      <div data-theme={theme} data-chrome-tint={draft.tintChrome ? "" : undefined} className="look-preview @container relative mt-2 h-[26rem] overflow-hidden rounded-xl border border-border-subtle bg-ivory text-charcoal [--fx-h:26rem] [--fx-w:100cqw]">
         {draft.greeting && <p className="greeting-band greeting-text text-center text-sm font-medium text-action-ink">{draft.greeting}</p>}
-        <div className="relative z-10 border-b border-border-subtle bg-ivory px-5 py-3 font-serif text-xl">
+        <div className="chrome-tint-bar relative z-10 border-b border-border-subtle bg-ivory px-5 py-3 font-serif text-xl">
           Ratnavue
           {draft.decoration && <HeaderDecoration decoration={draft.decoration} />}
         </div>
@@ -257,6 +262,7 @@ function LookPreview({ draft }: { draft: Draft }) {
             {[0, 1, 2].map((i) => <div key={i} className="h-24 rounded-lg border border-border-subtle bg-surface" />)}
           </div>
         </div>
+        <div className="chrome-tint-footer absolute inset-x-0 bottom-0 bg-sunken px-5 py-3 text-xs text-charcoal/65">About · Contact · Size Guide</div>
         <EffectField effects={draft.effects} tuning={draft} />
       </div>
       <p className="mt-2 text-xs text-charcoal/65 motion-safe:hidden">Your device is set to reduce motion, so the moving effects are hidden here. Visitors with that setting don&apos;t see them either.</p>

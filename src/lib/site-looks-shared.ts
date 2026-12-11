@@ -18,6 +18,9 @@ export interface SiteLook extends EffectTuning {
   onPhones: boolean;
   decoration: DecorationKey | null;
   accent: AccentKey | null;
+  /** Wash the header and footer in the accent (or the usual gold), a
+   * lighter shade by day and a deeper one at night. */
+  tintChrome: boolean;
   greeting: string | null;
   /** The greeting links to the promotions page, when that's not hidden. */
   greetingLink: boolean;

@@ -14,7 +14,7 @@ const signIn = (role: string) => vi.mocked(auth).mockResolvedValue({ user: { id:
 
 const look = (id: string, patch: Partial<SiteLook> = {}): SiteLook => ({
   id, name: id, enabled: true, from: null, to: null, effects: ["snow"], amount: "some", speed: "normal", size: "normal", strength: "normal",
-  pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, greeting: null, greetingLink: true, ...patch,
+  pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, tintChrome: false, greeting: null, greetingLink: true, ...patch,
 });
 const saved = (looks: unknown[]) => prismaMock.pageContent.findUnique.mockResolvedValue({ data: { looks } } as never);
 const written = () => prismaMock.pageContent.upsert.mock.calls.at(-1)![0];

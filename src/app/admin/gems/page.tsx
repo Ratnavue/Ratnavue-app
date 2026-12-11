@@ -17,6 +17,7 @@ import { CatalogBulkSelectionProvider, CatalogRowCheckbox, CatalogBulkToolbar } 
 import { formatPrice } from "@/lib/utils";
 import { SpecialtyBadges } from "@/components/catalog/SpecialtyBadges";
 import { SPECIALTY_TAGS_INCLUDE } from "@/lib/gem-constants";
+import { getListingVisitorCounts } from "@/lib/visits";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND } from "@/components/admin/responsive-table";
 
 const PAGE_SIZE = 20;
@@ -59,6 +60,7 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
     }),
     prisma.gemstone.count({ where }),
   ]);
+  const visitorCounts = await getListingVisitorCounts("gem", gems.map((g) => g.id));
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -116,6 +118,7 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
                 <th className="px-4 py-3">Retail price</th>
                 <th className="px-4 py-3">Stock</th>
                 <th className="px-4 py-3">Listing</th>
+                <th className="px-4 py-3" title="Unique visitors in the last 30 days">Visitors (30d)</th>
               </tr>
             </thead>
             <tbody className={CARD_TBODY}>
@@ -173,10 +176,11 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
                   </td>
                   <td data-label="Stock" className={CARD_SECOND}><StockBadge status={gem.stockStatus} /></td>
                   <td data-label="Listing" className={CARD_TD}><ListingStatusBadge status={gem.listingStatus} /></td>
+                  <td data-label="Visitors (30d)" className={`${CARD_TD} text-charcoal/70`}>{(visitorCounts.get(gem.id) ?? 0).toLocaleString()}</td>
                 </tr>
               ))}
               {gems.length === 0 && (
-                <tr className="max-lg:block"><td colSpan={12} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No gemstones yet.</td></tr>
+                <tr className="max-lg:block"><td colSpan={13} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No gemstones yet.</td></tr>
               )}
             </tbody>
           </table>

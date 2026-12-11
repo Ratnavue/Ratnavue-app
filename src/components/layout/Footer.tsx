@@ -2,6 +2,7 @@ import Link from "@/components/ui/MarketLink";
 import { useTranslations } from "next-intl";
 import { MarketSwitcherInline } from "@/components/layout/MarketSwitcher";
 import { useMarket } from "@/components/providers/MarketProvider";
+import { useLiteMode } from "@/components/providers/LiteModeProvider";
 import type { FooterMessages } from "@/lib/i18n-messages";
 import { SocialProfileChips } from "@/components/social/SocialLinks";
 import type { PublicSocialProfile } from "@/lib/social-shared";
@@ -32,10 +33,12 @@ export function Footer({
   const market = useMarket();
   const t = useTranslations("lk.footer");
   const tMarket = useTranslations("market");
+  const tLite = useTranslations("liteMode");
+  const { lite, setLite } = useLiteMode();
   const linkClass = "transition-colors hover:text-gold-deep";
 
   return (
-    <footer className="bg-sunken">
+    <footer className="chrome-tint-footer bg-sunken">
       <div className="mx-auto max-w-[120rem] px-5 pb-8 pt-14 sm:px-8 sm:pt-16 lg:px-12 xl:px-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.3fr] lg:gap-12">
           <div>
@@ -95,6 +98,9 @@ export function Footer({
             <span>{market === "lk" ? t("switchTitle") : tMarket("switchLabel")}</span>
             <MarketSwitcherInline variant="links" />
           </div>
+          <button type="button" onClick={() => setLite(!lite)} aria-pressed={lite} className={`${linkClass} min-h-10 text-left underline-offset-2 hover:underline sm:min-h-0`}>
+            {lite ? tLite("footerOff") : tLite("footerOn")}
+          </button>
         </div>
       </div>
     </footer>

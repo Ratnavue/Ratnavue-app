@@ -8,6 +8,9 @@ import { FloatingChatButton } from "./FloatingChatButton";
 import { BackToTop } from "./BackToTop";
 import { SiteStatusBanner } from "./SiteStatusBanner";
 import { SiteEffects } from "@/components/seasonal/SiteEffects";
+import { LiteModePrompt } from "./LiteModePrompt";
+import { useLiteMode } from "@/components/providers/LiteModeProvider";
+import { MotionConfig } from "motion/react";
 import type { SiteLook } from "@/lib/site-looks-shared";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import type { AppLocale } from "@/i18n/request";
@@ -94,10 +97,15 @@ export function SiteChrome({
   const pathname = useAppPathname();
   const isAdmin = pathname.startsWith("/admin");
 
+  // Lite version (lib/lite-mode-shared.ts): no seasonal effects or header
+  // decoration, no page transitions, and motion told to skip its animations.
+  const { lite } = useLiteMode();
+
   if (isAdmin) return <>{children}</>;
 
   return (
     <MotionProvider>
+      <MotionConfig reducedMotion={lite ? "always" : "never"}>
       {(siteBannerMessage || siteLook?.greeting) && (
         <SiteStatusBanner
           message={siteBannerMessage}
@@ -111,7 +119,7 @@ export function SiteChrome({
         showDesignStudio={showDesignStudio}
         cartItemCount={cartItemCount}
         promotionsThemeIsDark={promotionsThemeIsDark}
-        decoration={siteLook?.decoration ?? null}
+        decoration={lite ? null : (siteLook?.decoration ?? null)}
         locale={locale}
         customLocales={customLocales}
       />
@@ -124,15 +132,17 @@ export function SiteChrome({
           update="none": a Suspense reveal or router.refresh() within one
           page isn't a page change and doesn't animate. Browsers without the
           API fall back to MainWrapper's .animate-page-in. */}
-      <ViewTransition key={pathname} enter="page-enter" exit="page-exit" update="none" default="none">
+      <ViewTransition key={pathname} enter={lite ? "none" : "page-enter"} exit={lite ? "none" : "page-exit"} update="none" default="none">
         <div className="flex flex-1 flex-col">
           {children}
           <Footer messages={footerMessages} paymentMethodsLive={lkPaymentMethodsLive} socialProfiles={socialProfiles} />
         </div>
       </ViewTransition>
-      {siteLook && <SiteEffects look={siteLook} path={pathname} />}
+      {siteLook && !lite && <SiteEffects look={siteLook} path={pathname} />}
+      <LiteModePrompt path={pathname} />
       <BackToTop />
       {user && <FloatingChatButton />}
+      </MotionConfig>
     </MotionProvider>
   );
 }

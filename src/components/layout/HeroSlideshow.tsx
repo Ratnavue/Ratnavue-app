@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLiteMode } from "@/components/providers/LiteModeProvider";
 import Image from "next/image";
 import { AnimatePresence, useScroll, useTransform } from "motion/react";
 import * as m from "motion/react-m";
@@ -18,12 +19,14 @@ const SLIDE_MS = 5500;
 export function HeroSlideshow({ images, className }: { images: SlideshowImage[]; className?: string }) {
   const [index, setIndex] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
+  // Lite version: one still image, no cycling (each slide is another download) and no parallax.
+  const { lite } = useLiteMode();
 
   useEffect(() => {
-    if (images.length <= 1) return;
+    if (images.length <= 1 || lite) return;
     const timer = setInterval(() => setIndex((i) => (i + 1) % images.length), SLIDE_MS);
     return () => clearInterval(timer);
-  }, [images.length]);
+  }, [images.length, lite]);
 
   // Subtle parallax: as the hero scrolls out of view, the imagery lags
   // slightly behind the page (a classic, understated luxury-site scroll
@@ -31,11 +34,11 @@ export function HeroSlideshow({ images, className }: { images: SlideshowImage[];
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const parallaxY = useTransform(scrollYProgress, [0, 1], [0, 90]);
 
-  const active = images[index];
+  const active = images[lite ? 0 : index];
 
   return (
     <div ref={sectionRef} className={cn("absolute inset-0 overflow-hidden", className)}>
-      <m.div className="absolute -inset-y-16 inset-x-0" style={{ y: parallaxY }}>
+      <m.div className="absolute -inset-y-16 inset-x-0" style={lite ? undefined : { y: parallaxY }}>
         <AnimatePresence initial={false}>
           <m.div
             key={active.src}

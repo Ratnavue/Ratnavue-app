@@ -12,7 +12,7 @@ import { ListingStatusField } from "@/components/admin/ListingStatusField";
 import { LkPricingFields } from "@/components/admin/LkPricingFields";
 import { CostPriceField, StonesField, stoneCosts, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
-import { PIECE_TYPES, METAL_TYPES } from "@/lib/gem-constants";
+import { PIECE_TYPES, METAL_TYPES, PLATING_TYPES } from "@/lib/gem-constants";
 import { JEWELRY_AUDIENCES, AUDIENCE_LABELS, pieceTypeLabel } from "@/lib/jewelry-categories";
 import { useBusyState } from "@/lib/hooks/useBusy";
 import { useFormValues } from "@/components/admin/preview/useFormValues";
@@ -29,6 +29,7 @@ interface JewelryFormProps {
     audience?: string;
     metalType: string;
     metalPurity: string | null;
+    plating?: string | null;
     metalWeightG: number | null;
     ringSize: string | null;
     styleTags: string[];
@@ -135,6 +136,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         specs={[
           ["Metal", METAL_TYPES.find((m) => m.value === values.get("metalType"))?.label],
           ["Purity", values.get("metalPurity").trim()],
+          ["Plating", PLATING_TYPES.find((p) => p.value === values.get("plating"))?.label],
           ["Metal weight", weight > 0 ? `${weight} g` : null],
           ["Ring size", previewRingSize(values.get("ringSize"))],
           ["Style", tags.join(", ")],
@@ -180,6 +182,13 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         <div>
           <Label htmlFor="metalPurity">Metal Purity</Label>
           <Input id="metalPurity" name="metalPurity" defaultValue={initial?.metalPurity ?? ""} placeholder="E.g. 18K, 950" />
+        </div>
+        <div>
+          <Label htmlFor="plating">Plating</Label>
+          <Select id="plating" name="plating" defaultValue={initial?.plating ?? ""}>
+            <option value="">Not plated</option>
+            {PLATING_TYPES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          </Select>
         </div>
         <div>
           <Label htmlFor="metalWeightG">Metal Weight (g)</Label>

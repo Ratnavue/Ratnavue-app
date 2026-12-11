@@ -281,6 +281,7 @@
       "certification": "Certification",
       "metal": "Métal",
       "purity": "Pureté",
+      "plating": "Placage",
       "metalWeight": "Poids du Métal",
       "ringSize": "Taille de Bague",
       "style": "Style"
@@ -479,5 +480,14 @@
     "title": "Ce que disent nos clients",
     "productTitle": "Nos clients sur les réseaux sociaux",
     "viewOn": "Voir sur {platform}"
+  },
+  "liteMode": {
+    "title": "Passer à la version allégée ?",
+    "body": "Elle se charge plus vite et économise vos données mobiles : sans effets ni animations, avec les mêmes pierres et les mêmes prix.",
+    "switch": "Version allégée",
+    "keepFull": "Garder le site complet",
+    "close": "Pas maintenant",
+    "footerOn": "Version allégée",
+    "footerOff": "Version complète"
   }
 }

@@ -281,6 +281,7 @@
       "certification": "Certificación",
       "metal": "Metal",
       "purity": "Pureza",
+      "plating": "Baño",
       "metalWeight": "Peso del Metal",
       "ringSize": "Talla del Anillo",
       "style": "Estilo"
@@ -479,5 +480,14 @@
     "title": "Lo que dicen nuestros clientes",
     "productTitle": "Clientes en redes sociales",
     "viewOn": "Ver en {platform}"
+  },
+  "liteMode": {
+    "title": "¿Cambiar a la versión ligera?",
+    "body": "Carga más rápido y ahorra datos en tu teléfono: sin efectos ni animaciones, las mismas gemas y precios.",
+    "switch": "Cambiar a ligera",
+    "keepFull": "Mantener sitio completo",
+    "close": "Ahora no",
+    "footerOn": "Versión ligera",
+    "footerOff": "Versión completa"
   }
 }

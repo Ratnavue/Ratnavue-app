@@ -13,6 +13,7 @@ import { getListingLedger } from "@/lib/trade";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
+import { ListingViewsPanel } from "@/components/admin/ListingViewsPanel";
 
 export default async function EditGemstonePage({ params }: PageProps<"/admin/gems/[id]">) {
   const { id } = await params;
@@ -43,6 +44,8 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
           <ItemQrPanel kind="gemstone" id={gem.id} itemNumber={gem.itemNumber} live={gem.listingStatus === "LIVE"} />
         </div>
       </section>
+
+      <ListingViewsPanel gemstoneId={gem.id} />
 
       <div className="mt-6">
         <GemstoneForm

@@ -18,6 +18,8 @@ export async function getSiteLooks(market: Market): Promise<SiteLook[]> {
     effects: l.effects.filter((e) => Object.hasOwn(EFFECTS, e)),
     decoration: l.decoration && Object.hasOwn(DECORATIONS, l.decoration) ? l.decoration : null,
     accent: l.accent && Object.hasOwn(ACCENTS, l.accent) ? l.accent : null,
+    // Looks saved before this was a choice: header and footer stay as they were.
+    tintChrome: l.tintChrome === true,
   }));
 }
 

@@ -281,6 +281,7 @@
       "certification": "Certification",
       "metal": "Metal",
       "purity": "Purity",
+      "plating": "Plating",
       "metalWeight": "Metal Weight",
       "ringSize": "Ring Size",
       "style": "Style"
@@ -479,5 +480,14 @@
     "title": "What customers are saying",
     "productTitle": "Customers on social media",
     "viewOn": "View on {platform}"
+  },
+  "liteMode": {
+    "title": "Switch to the lite version?",
+    "body": "It loads faster and saves data on your phone: no moving effects or animations, same gems and prices.",
+    "switch": "Switch to lite",
+    "keepFull": "Keep full site",
+    "close": "Not now",
+    "footerOn": "Lite version",
+    "footerOff": "Full version"
   }
 }

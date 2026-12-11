@@ -39,6 +39,7 @@ import { ProductSocialSection } from "@/components/social/ProductSocialSection";
 import { getCachedSocialProfiles, getProductSocialLinks } from "@/lib/social";
 import { RichText } from "@/components/ui/RichText";
 import { markdownToPlain } from "@/lib/markdown";
+import { PLATING_TYPES } from "@/lib/gem-constants";
 
 const METAL_LABELS: Record<string, string> = {
   GOLD: "Gold",
@@ -147,6 +148,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border-subtle py-6">
             <Spec label={t("spec.metal")} value={METAL_LABELS[piece.metalType]} />
             {piece.metalPurity && <Spec label={t("spec.purity")} value={piece.metalPurity} />}
+            {piece.plating && <Spec label={t("spec.plating")} value={PLATING_TYPES.find((p) => p.value === piece.plating)?.label ?? piece.plating} />}
             {piece.metalWeightG && <Spec label={t("spec.metalWeight")} value={`${piece.metalWeightG} g`} />}
             {piece.ringSize && <Spec label={t("spec.ringSize")} value={ringSizeLabel(piece.ringSize)} />}
             {piece.styleTags.length > 0 && <Spec label={t("spec.style")} value={piece.styleTags.join(", ")} />}

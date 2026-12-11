@@ -569,6 +569,15 @@ enum MetalType {
   SILVER
 }
 
+// A thin coat over the metal (rhodium makes white gold and silver whiter and
+// tarnish-proof). Null on a piece = not plated.
+enum Plating {
+  RHODIUM
+  BLACK_RHODIUM
+  YELLOW_GOLD
+  ROSE_GOLD
+}
+
 model JewelryPiece {
   id          String  @id @default(cuid())
   slug        String  @unique
@@ -586,6 +595,7 @@ model JewelryPiece {
   audience     JewelryAudience @default(UNISEX)
   metalType    MetalType
   metalPurity  String?
+  plating      Plating?
   metalWeightG Float?
   ringSize     String?
   styleTags    String[]
@@ -3240,4 +3250,32 @@ model BusinessDocument {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// One row per (Colombo day, anonymous visitor, page): a visitor opening the
+// same page again that day bumps `views` instead of adding a row, so
+// COUNT(DISTINCT visitorId) is the unique-visitor figure and SUM(views) the
+// page views. Written by /api/track (see lib/visits.ts), which the storefront
+// calls from the browser — so crawlers that don't run JavaScript, and staff
+// (the beacon isn't rendered for them), aren't counted. visitorId is a random
+// id from a first-party cookie, never an IP, email or account id.
+// gemstoneId / jewelryId are set on a product page so each listing has its
+// own figures; no foreign key, so deleting a listing never touches its stats.
+model SiteVisit {
+  id         String   @id @default(cuid())
+  day        DateTime @db.Date
+  visitorId  String
+  market     String   @default("intl")
+  // Without the /lk prefix and the query string ("/gems/blue-sapphire").
+  path       String
+  gemstoneId String?
+  jewelryId  String?
+  views      Int      @default(1)
+  firstAt    DateTime @default(now())
+  lastAt     DateTime @default(now())
+
+  @@unique([day, visitorId, path, market])
+  @@index([day, market])
+  @@index([gemstoneId, day])
+  @@index([jewelryId, day])
 }

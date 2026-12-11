@@ -198,7 +198,7 @@ export function Navbar({
         // so this follows the dark/light theme with no JS); fully clear only
         // while floating over a full-bleed hero.
         "site-header border-b transition-[background-color,border-color] duration-500",
-        transparent ? "border-transparent bg-transparent" : "border-border-subtle bg-ivory/95",
+        transparent ? "border-transparent bg-transparent" : "chrome-tint-bar border-border-subtle bg-ivory/95",
         // top tracks --site-banner-h (see SiteStatusBanner) rather than a
         // bare 0 — when the site status banner is showing, the fixed nav
         // floats directly below it instead of under/behind it.

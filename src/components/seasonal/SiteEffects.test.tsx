@@ -5,7 +5,7 @@ import type { SiteLook } from "@/lib/site-looks-shared";
 
 const look = (patch: Partial<SiteLook> = {}): SiteLook => ({
   id: "winter", name: "Winter", enabled: true, from: null, to: null, effects: ["snow"], amount: "some", speed: "normal", size: "normal", strength: "normal",
-  pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, greeting: null, greetingLink: true, ...patch,
+  pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, tintChrome: false, greeting: null, greetingLink: true, ...patch,
 });
 const moving = () => document.querySelectorAll(".fx-particle").length > 0;
 // A fresh copy of the module is what a page refresh gives.

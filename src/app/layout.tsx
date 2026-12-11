@@ -26,6 +26,9 @@ import { hasAdminPortalAccess } from "@/lib/admin-access";
 import { APP_PATH_HEADER, withMarket } from "@/lib/market-shared";
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, SITE_URL, siteNameFor } from "@/lib/seo";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { VisitTracker } from "@/components/analytics/VisitTracker";
+import { LiteModeProvider } from "@/components/providers/LiteModeProvider";
+import { LITE_COOKIE, parseLiteChoice } from "@/lib/lite-mode-shared";
 import { MarketProvider } from "@/components/providers/MarketProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { ToastProvider } from "@/components/providers/ToastProvider";
@@ -129,6 +132,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     getCachedSiteLooks(market),
   ]);
   const siteLook = activeLook(siteLooks, todayInColombo());
+  // The lite version for phones (lib/lite-mode-shared.ts): chosen by the
+  // visitor, kept in a cookie so the first paint is already light.
+  const liteChoice = parseLiteChoice(cookieStore.get(LITE_COOKIE)?.value);
   // The Sri Lanka footer's own "Payment Options" blurb (Footer.tsx) used to
   // hardcode every non-wire method as "Coming soon" — stale the moment an
   // admin actually turns one on via /admin/commerce-settings. Resolved here
@@ -165,7 +171,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: with no known location, the inline script below
     // may switch data-theme before React hydrates (it's meant to).
-    <html lang={locale} data-market={market} data-theme={theme} suppressHydrationWarning className={`${cormorant.variable} ${inter.variable} ${notoSansSinhala.variable} ${notoSerifSinhala.variable} ${notoSansTamil.variable} ${notoSerifTamil.variable} h-full antialiased`}>
+    <html lang={locale} data-market={market} data-theme={theme} data-chrome-tint={siteLook?.tintChrome ? "" : undefined} data-lite={liteChoice === "on" ? "" : undefined} suppressHydrationWarning className={`${cormorant.variable} ${inter.variable} ${notoSansSinhala.variable} ${notoSerifSinhala.variable} ${notoSansTamil.variable} ${notoSerifTamil.variable} h-full antialiased`}>
       {themeSource === "unknown" && (
         <head>
           {/* No IP location to go on (local dev, an unknown IP): let the
@@ -179,6 +185,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {siteLook?.accent && <style>{accentCss(siteLook.accent)}</style>}
         <MarketProvider market={market}>
         <NextIntlClientProvider>
+          <LiteModeProvider initialChoice={liteChoice}>
           <ConfirmProvider>
           <ToastProvider>
             <SiteChrome
@@ -201,11 +208,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <BusyOverlay />
           </ToastProvider>
           </ConfirmProvider>
+          </LiteModeProvider>
         </NextIntlClientProvider>
         </MarketProvider>
         {/* Real-visitor page speed (Core Web Vitals) for the Vercel dashboard's
             Speed Insights tab; reports nothing outside a Vercel deployment. */}
         <SpeedInsights />
+        {/* Unique-visitor counting for admin → Analytics. Not for staff:
+            the shop's own browsing would inflate every figure. */}
+        {!(session?.user && hasAdminPortalAccess(session.user)) && <VisitTracker />}
       </body>
     </html>
   );
