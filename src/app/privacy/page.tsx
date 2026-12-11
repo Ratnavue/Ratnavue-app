@@ -37,7 +37,6 @@ const NECESSARY_COOKIES: [name: string, purpose: string, lasts: string][] = [
   ["rv_consent", "Remembers your answer to the cookie question.", "6 months"],
   ["ref_code", "Credits the friend whose referral link you followed.", "30 days"],
   ["sales_ref", "Credits the member of our team whose link you followed.", "1 day"],
-  ["biz_invite", "Lets you join the business account you were invited to.", "30 days"],
 ];
 
 export default function PrivacyPage() {

@@ -38,6 +38,17 @@ describe("safeCallbackPath", () => {
     expect(safeCallbackPath("/\\evil.example")).toBe("/account");
   });
 
+  it("rejects tabs, line breaks and backslashes a browser would strip or rewrite into //host", () => {
+    expect(safeCallbackPath("/\t/evil.example")).toBe("/account");
+    expect(safeCallbackPath("/\n/evil.example")).toBe("/account");
+    expect(safeCallbackPath("/\r\n/evil.example")).toBe("/account");
+    expect(safeCallbackPath("/a\\..\\/evil.example")).toBe("/account");
+  });
+
+  it("keeps an ordinary path with a query string", () => {
+    expect(safeCallbackPath("/account/orders?highlight=ORD-2026-0001")).toBe("/account/orders?highlight=ORD-2026-0001");
+  });
+
   it("honors a custom fallback", () => {
     expect(safeCallbackPath("https://evil.example", "/lk/account")).toBe("/lk/account");
   });

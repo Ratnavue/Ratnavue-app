@@ -11,10 +11,14 @@ import { prisma } from "@/lib/prisma";
 import { linkManualCustomersToAccount } from "@/lib/manual-customers";
 import authConfig from "@/lib/auth.config";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
-import { captureBusinessInvite, BIZ_INVITE_COOKIE } from "@/lib/business";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export class AccountDisabledError extends CredentialsSignin {
   code = "account_disabled";
+}
+
+export class TooManyAttemptsError extends CredentialsSignin {
+  code = "rate_limited";
 }
 
 const providers: Provider[] = [];
@@ -38,7 +42,19 @@ providers.push(
       async authorize(credentials) {
         const email = credentials?.email as string | undefined;
         const password = credentials?.password as string | undefined;
-        if (!email || !password) return null;
+        if (typeof email !== "string" || typeof password !== "string" || !email || !password) return null;
+
+        // The sign-in form's action has its own limit, but Auth.js also
+        // accepts a password straight at /api/auth/callback/credentials,
+        // which never goes through that action. This limit sits where every
+        // password check happens, so guessing can't go around it. Separate
+        // buckets from the action's, so a form sign-in isn't counted twice.
+        const ip = await getClientIp();
+        const [emailLimit, ipLimit] = await Promise.all([
+          checkRateLimit(`login-check-email:${email.trim().toLowerCase()}`, { limit: 5, windowSeconds: 15 * 60 }),
+          checkRateLimit(`login-check-ip:${ip}`, { limit: 20, windowSeconds: 15 * 60 }),
+        ]);
+        if (!emailLimit.allowed || !ipLimit.allowed) throw new TooManyAttemptsError();
 
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user?.passwordHash) return null;
@@ -126,8 +142,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const cookieStore = await cookies();
       const refCode = cookieStore.get(REF_COOKIE)?.value;
       if (refCode) await captureReferral(user.id, refCode);
-      const bizInvite = cookieStore.get(BIZ_INVITE_COOKIE)?.value;
-      if (bizInvite) await captureBusinessInvite(user.id, bizInvite);
     },
   },
 });

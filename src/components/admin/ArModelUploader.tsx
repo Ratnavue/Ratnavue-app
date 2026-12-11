@@ -21,6 +21,15 @@ import { useBusyTransition } from "@/lib/hooks/useBusy";
  * (which uses the real Three.js + MediaPipe AR overlay instead — see
  * src/components/ar/). createElement (not JSX) sidesteps needing a
  * global JSX type augmentation just for one admin-only preview element. */
+
+// Pinned to one release with its hash: this script runs inside the admin
+// panel, so a CDN serving anything else ("latest", or a tampered file) must
+// be refused by the browser rather than run with an admin's rights. To
+// upgrade, change the version and recompute the hash:
+//   curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A
+const MODEL_VIEWER_SRC = "https://unpkg.com/@google/model-viewer@4.4.0/dist/model-viewer.min.js";
+const MODEL_VIEWER_INTEGRITY = "sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p";
+
 export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId: string; modelUrl: string | null; pieceName: string }) {
   const router = useRouter();
   const [pending, startTransition] = useBusyTransition();
@@ -49,7 +58,13 @@ export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId:
 
   return (
     <div>
-      <Script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js" strategy="lazyOnload" />
+      <Script
+        type="module"
+        src={MODEL_VIEWER_SRC}
+        integrity={MODEL_VIEWER_INTEGRITY}
+        crossOrigin="anonymous"
+        strategy="lazyOnload"
+      />
       <Label>AR 3D Model (necklaces &amp; pendants only)</Label>
       <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-md border border-border-subtle bg-ivory-soft">
         {modelUrl ? (

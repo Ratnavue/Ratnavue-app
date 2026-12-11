@@ -86,12 +86,16 @@ export async function sendChatMessage(input: {
   let taggedCartSnapshot: object | undefined;
   let isVideoCallRequest = false;
 
+  // A customer may only attach what the shop shows publicly: polling the
+  // thread returns a tagged item's name and price, so an unpublished
+  // listing's id would otherwise read back its details.
+  const tagVisibility = isAdminSide ? {} : { isPublished: true };
   if (input.tag?.type === "gemstone") {
-    const gem = await prisma.gemstone.findUnique({ where: { id: input.tag.id }, select: { id: true } });
+    const gem = await prisma.gemstone.findFirst({ where: { id: input.tag.id, ...tagVisibility }, select: { id: true } });
     if (!gem) return { ok: false, error: "That gemstone couldn't be found." };
     taggedGemstoneId = gem.id;
   } else if (input.tag?.type === "jewelry") {
-    const piece = await prisma.jewelryPiece.findUnique({ where: { id: input.tag.id }, select: { id: true } });
+    const piece = await prisma.jewelryPiece.findFirst({ where: { id: input.tag.id, ...tagVisibility }, select: { id: true } });
     if (!piece) return { ok: false, error: "That jewelry piece couldn't be found." };
     taggedJewelryId = piece.id;
   } else if (input.tag?.type === "cart") {

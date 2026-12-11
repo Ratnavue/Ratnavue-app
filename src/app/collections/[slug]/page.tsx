@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME, metaDescription } from "@/lib/seo";
+import { SITE_NAME, jsonLdScript, metaDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getMarket } from "@/lib/market";
@@ -131,7 +131,7 @@ export default async function SubcultureCollectionPage({ params }: PageProps<"/c
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <AlternativeCollectionPage
         theme={theme}
         content={content}

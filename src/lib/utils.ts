@@ -19,9 +19,21 @@ export function cn(...inputs: ClassValue[]) {
 // "//evil.example" and "/\evil.example" are rejected too — browsers
 // resolve a leading "//" (and, historically, "/\") as protocol-relative,
 // i.e. still an absolute URL to another host, not a path on this one.
+//
+// Browsers also silently drop tabs and line breaks from a URL and treat "\"
+// as "/", so "/\t/evil.example" becomes "//evil.example" once it reaches the
+// address bar. Any control character or backslash anywhere is refused, and
+// the result must still resolve to this same origin.
 export function safeCallbackPath(raw: unknown, fallback = "/account"): string {
-  if (typeof raw !== "string" || raw.length === 0) return fallback;
-  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > 2048) return fallback;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return fallback;
+  if (/[\\\u0000-\u001f\u007f]/.test(raw)) return fallback;
+  try {
+    const base = "https://same-origin.invalid";
+    if (new URL(raw, base).origin !== base) return fallback;
+  } catch {
+    return fallback;
+  }
   return raw;
 }
 

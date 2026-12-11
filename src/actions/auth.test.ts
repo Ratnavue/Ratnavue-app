@@ -106,4 +106,15 @@ describe("authenticateWithCredentials rate limiting", () => {
     expect(checkRateLimit).toHaveBeenCalledWith("login-email:jane@example.com", { limit: 5, windowSeconds: 15 * 60 });
     expect(checkRateLimit).toHaveBeenCalledWith("login-ip:203.0.113.4", { limit: 20, windowSeconds: 15 * 60 });
   });
+
+  it("shows the too-many-attempts message when the password check itself refuses (its own limit)", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 10 });
+    const { AuthError } = await import("next-auth");
+    const { signIn } = await import("@/lib/auth");
+    vi.mocked(signIn).mockRejectedValueOnce(Object.assign(new AuthError(), { code: "rate_limited" }));
+
+    const result = await authenticateWithCredentials(loginFormData());
+
+    expect(result).toEqual({ ok: false, error: "Too many sign-in attempts — please wait a few minutes and try again." });
+  });
 });

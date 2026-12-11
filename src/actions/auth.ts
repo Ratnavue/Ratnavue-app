@@ -11,7 +11,6 @@ import { registerSchema } from "@/lib/validation/auth";
 import { safeCallbackPath } from "@/lib/utils";
 import { getMarket, withMarket } from "@/lib/market";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
-import { captureBusinessInvite, BIZ_INVITE_COOKIE } from "@/lib/business";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 // redirectTo: where the calling form should navigate next. Create actions
@@ -79,13 +78,11 @@ export async function registerCustomer(formData: FormData): Promise<ActionResult
   await linkManualCustomersToAccount(user);
 
   // Best-effort — a missing/stale/garbled cookie should never block
-  // account creation. See captureReferral/captureBusinessInvite's own
-  // comments for why each is silent on any invalid value.
+  // account creation. See captureReferral's own comment for why it's
+  // silent on any invalid value.
   const cookieStore = await cookies();
   const refCode = cookieStore.get(REF_COOKIE)?.value;
   if (refCode) await captureReferral(user.id, refCode);
-  const bizInvite = cookieStore.get(BIZ_INVITE_COOKIE)?.value;
-  if (bizInvite) await captureBusinessInvite(user.id, bizInvite);
 
   return { ok: true };
 }
@@ -127,6 +124,9 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
     if (error instanceof AuthError) {
       if ((error as { code?: string }).code === "account_disabled") {
         return { ok: false, error: "This account has been disabled. Please contact support." };
+      }
+      if ((error as { code?: string }).code === "rate_limited") {
+        return { ok: false, error: "Too many sign-in attempts — please wait a few minutes and try again." };
       }
       return { ok: false, error: "Incorrect email or password." };
     }
