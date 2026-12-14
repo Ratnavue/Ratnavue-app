@@ -178,6 +178,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
 
       <Panel className="mt-6" title="All expenses" hint={expenseCount > EXPENSES_SHOWN ? `The latest ${EXPENSES_SHOWN} of ${expenseCount} in this period.` : "In this period, including those on sales and lots."}>
         <ExpenseList
+          types={expenseTypes}
           empty="No expenses in this period."
           expenses={expenses.map((e) => expenseRow(e, e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : e.taxPeriod ? "Tax" : makingOwner(e) ?? "General"))}
         />

@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { createExpenseAction, createExpenseTypeAction, deleteExpenseAction, deleteExpenseTypeAction, renameExpenseTypeAction } from "@/actions/trade";
-import { Input, Label, Select, FieldError } from "@/components/ui/Field";
+import { Lock } from "lucide-react";
+import { createExpenseAction, createExpenseTypeAction, deleteExpenseAction, deleteExpenseTypeAction, renameExpenseTypeAction, updateExpenseAction } from "@/actions/trade";
+import { Input, Label, Select, FieldError, FieldHint } from "@/components/ui/Field";
+import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
 import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
-import { ledgerMoney, type ExpenseRow } from "@/lib/trade-shared";
+import { ledgerMoney, type EditableExpense, type ExpenseRow } from "@/lib/trade-shared";
 
 /** Adds an expense to a sale, to a lot, or (neither) a general one. `tax`
  * asks which period it's for, which is what makes it a tax payment. */
@@ -70,7 +72,7 @@ export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { type
   );
 }
 
-export function ExpenseList({ expenses, empty = "No expenses yet." }: { expenses: ExpenseRow[]; empty?: string }) {
+export function ExpenseList({ expenses, empty = "No expenses yet.", types = [] }: { expenses: ExpenseRow[]; empty?: string; types?: string[] }) {
   if (expenses.length === 0) return <p className="text-sm text-charcoal/60">{empty}</p>;
   return (
     <ul className="divide-y divide-border-subtle">
@@ -80,10 +82,108 @@ export function ExpenseList({ expenses, empty = "No expenses yet." }: { expenses
           <span className="min-w-0 flex-1 basis-24 text-xs text-charcoal/60">{[x.date, x.owner, x.note].filter(Boolean).join(" · ")}</span>
           <span className="tabular-nums text-charcoal">{ledgerMoney(x.amount, x.currency)}</span>
           <AttachedFile kind="expense" id={x.id} hasFile={x.hasFile} />
+          <EditExpenseButton expense={x.edit} types={types} />
           <DeleteButton action={() => deleteExpenseAction(x.id)} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}? You can restore it from the recycle bin for 30 days.`} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Edit on an expense. Saving asks for the admin's username and password
+ * again; the server checks them before changing anything. With `artisans`,
+ * who it was paid to can be changed too. */
+export function EditExpenseButton({ expense, types = [], artisans }: { expense: EditableExpense; types?: string[]; artisans?: { id: string; label: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+  const { run, error, pending } = useLedgerAction();
+  const close = () => {
+    setOpen(false);
+    // Starts again from the saved values, password fields empty.
+    setFormKey((k) => k + 1);
+  };
+  const p = `edit-${expense.id}`;
+  return (
+    <>
+      <button type="button" className="text-xs text-gold-deep underline" onClick={() => setOpen(true)}>Edit</button>
+      <Modal open={open} onClose={close} title={`Edit ${expense.category} expense`}>
+        <form
+          key={formKey}
+          className="grid gap-4 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const { username, password, ...v } = formValues(e.currentTarget);
+            run(() => updateExpenseAction(expense.id, { username, password }, v), close);
+          }}
+        >
+          <ExpenseTypeOptions types={types} />
+          <div>
+            <Label htmlFor={`${p}-category`}>Type</Label>
+            <ExpenseTypeInput id={`${p}-category`} name="category" required defaultValue={expense.category} />
+          </div>
+          {expense.taxPeriod !== null && (
+            <div>
+              <Label htmlFor={`${p}-period`}>For the period</Label>
+              <Input id={`${p}-period`} name="taxPeriod" required maxLength={100} defaultValue={expense.taxPeriod} />
+            </div>
+          )}
+          <div>
+            <Label htmlFor={`${p}-amount`}>Amount</Label>
+            <Input id={`${p}-amount`} name="amount" type="number" min="0.01" step="0.01" required defaultValue={expense.amount} />
+          </div>
+          <div>
+            <Label htmlFor={`${p}-currency`}>Currency</Label>
+            {expense.currencyFixed ? (
+              <>
+                <Input id={`${p}-currency`} value={expense.currency} disabled />
+                <input type="hidden" name="currency" value={expense.currency} />
+              </>
+            ) : (
+              <Select id={`${p}-currency`} name="currency" defaultValue={expense.currency}>
+                <option value="LKR">LKR</option>
+                <option value="USD">USD</option>
+              </Select>
+            )}
+          </div>
+          <div>
+            <Label htmlFor={`${p}-date`}>Date</Label>
+            <Input id={`${p}-date`} name="spentAt" type="date" required defaultValue={expense.spentOn} />
+          </div>
+          {artisans && (
+            <div>
+              <Label htmlFor={`${p}-artisan`}>Paid to</Label>
+              <Select id={`${p}-artisan`} name="artisanId" defaultValue={expense.artisanId ?? ""}>
+                <option value="">No one in particular</option>
+                {artisans.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+              </Select>
+            </div>
+          )}
+          <div className="sm:col-span-2">
+            <Label htmlFor={`${p}-note`}>Note (optional)</Label>
+            <Input id={`${p}-note`} name="note" maxLength={500} defaultValue={expense.note ?? ""} />
+          </div>
+
+          <fieldset className="grid gap-4 rounded-lg border border-border-subtle bg-ivory-soft p-3 sm:col-span-2 sm:grid-cols-2">
+            <legend className="inline-flex items-center gap-1.5 px-1 text-xs font-medium text-charcoal"><Lock size={12} aria-hidden /> Confirm it&apos;s you</legend>
+            <div>
+              <Label htmlFor={`${p}-username`}>Username</Label>
+              <Input id={`${p}-username`} name="username" type="email" autoComplete="username" required placeholder="The email you sign in with" />
+            </div>
+            <div>
+              <Label htmlFor={`${p}-password`}>Password</Label>
+              <Input id={`${p}-password`} name="password" type="password" autoComplete="current-password" required />
+            </div>
+            <div className="sm:col-span-2"><FieldHint>Needed to change an expense. Five wrong tries locks this for 15 minutes.</FieldHint></div>
+          </fieldset>
+
+          <FieldError className="sm:col-span-2">{error ?? undefined}</FieldError>
+          <div className="flex justify-end gap-2 sm:col-span-2">
+            <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+            <Button type="submit" variant="gold" disabled={pending}>{pending ? "Checking..." : "Save changes"}</Button>
+          </div>
+        </form>
+      </Modal>
+    </>
   );
 }
 

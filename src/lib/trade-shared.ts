@@ -72,11 +72,34 @@ export interface ExpenseRow {
   /** What it was for, when the list mixes several. */
   owner?: string;
   hasFile: boolean;
+  edit: EditableExpense;
+}
+
+/** What the edit form starts from. */
+export interface EditableExpense {
+  id: string;
+  category: string;
+  amount: number;
+  currency: string;
+  /** YYYY-MM-DD */
+  spentOn: string;
+  note: string | null;
+  /** Set on a tax payment, which must keep one. */
+  taxPeriod: string | null;
+  /** On a sale or a lot: in that deal's currency, not changed here. */
+  currencyFixed: boolean;
+  artisanId: string | null;
+}
+
+type ExpenseData = { id: string; category: string; amount: number; currency: string; spentAt: Date; note: string | null; taxPeriod: string | null; fileKey: string | null; saleId?: string | null; lotId?: string | null; artisanId?: string | null };
+
+export function editableExpense(e: ExpenseData): EditableExpense {
+  return { id: e.id, category: e.category, amount: e.amount, currency: e.currency, spentOn: toDateInput(e.spentAt), note: e.note, taxPeriod: e.taxPeriod, currencyFixed: !!(e.saleId || e.lotId), artisanId: e.artisanId ?? null };
 }
 
 /** An expense from the database as a row here. */
-export function expenseRow(e: { id: string; category: string; amount: number; currency: string; spentAt: Date; note: string | null; taxPeriod: string | null; fileKey: string | null }, owner?: string): ExpenseRow {
-  return { id: e.id, category: e.category, amount: e.amount, currency: e.currency, date: ledgerDate(e.spentAt), note: [e.taxPeriod, e.note].filter(Boolean).join(" · ") || null, hasFile: !!e.fileKey, owner };
+export function expenseRow(e: ExpenseData, owner?: string): ExpenseRow {
+  return { id: e.id, category: e.category, amount: e.amount, currency: e.currency, date: ledgerDate(e.spentAt), note: [e.taxPeriod, e.note].filter(Boolean).join(" · ") || null, hasFile: !!e.fileKey, owner, edit: editableExpense(e) };
 }
 
 // ---------- Cost breakdown ----------

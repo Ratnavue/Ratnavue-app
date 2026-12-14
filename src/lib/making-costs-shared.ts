@@ -1,5 +1,5 @@
 import { convertMoney } from "@/lib/stock-shared";
-import { ledgerMoney } from "@/lib/trade-shared";
+import { ledgerMoney, type EditableExpense } from "@/lib/trade-shared";
 
 // Making expenses (CAD design, casting, polishing...) and the jewelry pieces
 // they're shared between. See ExpenseJewelryLink in prisma/schema.prisma.
@@ -19,6 +19,7 @@ export interface MakingExpenseRow {
   /** `amount`: its set part, or null when it shares the rest. `part`: what
    * it gets either way. */
   pieces: (Option & { amount: number | null; part: number })[];
+  edit: EditableExpense;
 }
 
 /** Offered beside the admin's own expense types on the making forms. */

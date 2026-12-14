@@ -125,7 +125,7 @@ export default async function SalePage({ params }: PageProps<"/admin/ledger/[id]
       <Panel className="mt-6" title="Expenses on this sale">
         <ExpenseForm types={expenseTypes} today={today} saleId={sale.id} />
         <div className="mt-5">
-          <ExpenseList expenses={sale.expenses.map((e) => expenseRow(e))} />
+          <ExpenseList expenses={sale.expenses.map((e) => expenseRow(e))} types={expenseTypes} />
         </div>
       </Panel>
 

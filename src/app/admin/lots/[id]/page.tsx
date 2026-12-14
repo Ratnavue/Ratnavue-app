@@ -144,7 +144,7 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
       <Panel className="mt-6" title="Expenses on this lot" hint="Shipping, customs, travel, cutting and so on. They're part of what each stone cost.">
         <ExpenseForm types={lot.shipmentStage ? [...new Set([...IMPORT_COSTS, ...expenseTypes])] : expenseTypes} today={today} lotId={lot.id} />
         <div className="mt-5">
-          <ExpenseList expenses={lot.expenses.map((e) => expenseRow(e))} />
+          <ExpenseList expenses={lot.expenses.map((e) => expenseRow(e))} types={expenseTypes} />
         </div>
       </Panel>
 

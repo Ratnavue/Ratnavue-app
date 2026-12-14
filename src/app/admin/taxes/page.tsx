@@ -19,7 +19,7 @@ export default async function TaxesPage() {
       <Panel className="mt-6" title="Add a tax payment"><ExpenseForm tax types={TAXES} today={todayInColombo()} /></Panel>
       {[...years].map(([year, rows]) => (
         <Panel key={year} className="mt-6" title={`Paid in ${year}`} action={<span className="font-serif text-xl text-charcoal">{moneyByCurrency(rows)}</span>}>
-          <ExpenseList expenses={rows.map((t) => expenseRow(t))} />
+          <ExpenseList expenses={rows.map((t) => expenseRow(t))} types={TAXES} />
         </Panel>
       ))}
       {taxes.length === 0 && <p className="mt-6 text-sm text-charcoal/65">No tax payments recorded yet.</p>}

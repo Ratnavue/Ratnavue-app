@@ -42,7 +42,7 @@ export default async function MakerPage({ params }: PageProps<"/admin/makers/[id
       </Panel>
 
       <Panel className="mt-6" title="What you've paid them">
-        <MakingExpenseList expenses={maker.expenses.map(makingRow)} artisans={artisans} showArtisan={false} empty="Nothing recorded yet." />
+        <MakingExpenseList expenses={maker.expenses.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} showArtisan={false} empty="Nothing recorded yet." />
       </Panel>
 
       {maker.expenses.length === 0 && <div className="mt-6"><DeleteArtisan id={maker.id} name={maker.name} /></div>}

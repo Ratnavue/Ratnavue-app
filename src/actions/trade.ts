@@ -16,6 +16,8 @@ import { formatQuantity, parseSources, type StockSource } from "@/lib/stock-shar
 import { FOREIGN_CURRENCIES, costLinesTotal, ledgerMoney, lotCode, resolveMoney, saleCode } from "@/lib/trade-shared";
 import { findMatchingAccount } from "@/lib/manual-customers";
 import { syncJewelryCosts } from "@/lib/making-costs";
+import { splitProblem } from "@/lib/making-costs-shared";
+import { verifyOwnCredentials } from "@/lib/reauth";
 import type { ActionResult } from "./auth";
 
 // The private ledger (/admin/ledger, /admin/lots, manual customers). ADMIN
@@ -372,6 +374,50 @@ export async function createExpenseAction(input: unknown): Promise<ActionResult>
   if (data.lotId) await syncListingCosts({ lotId: data.lotId });
   await logActivity(user, `Added an expense: ${data.category}, ${ledgerMoney(data.amount, data.currency)}`, data.saleId ? `/admin/ledger/${data.saleId}` : data.lotId ? `/admin/lots/${data.lotId}` : data.taxPeriod ? "/admin/taxes" : "/admin/ledger");
   refresh();
+  return { ok: true };
+}
+
+const editExpenseSchema = z.object({
+  category,
+  amount: money("amount").refine((v) => v > 0, "Enter the amount."),
+  currency,
+  spentAt: day,
+  note: optionalText(500),
+  taxPeriod: optionalText(100),
+  // Left out: who it was paid to stays as it was.
+  artisanId: optionalId.optional(),
+});
+
+/** Changes an expense, once the admin has given their username and password
+ * again (lib/reauth.ts). Its sale or lot sets its currency; a tax payment
+ * keeps a period; a shared one must still fit its set per-piece amounts. */
+export async function updateExpenseAction(id: string, credentials: { username: string; password: string }, input: unknown): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const check = await verifyOwnCredentials(user.id, String(credentials?.username ?? ""), String(credentials?.password ?? ""));
+  if (!check.ok) return check;
+  const parsed = editExpenseSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const before = await prisma.tradeExpense.findUnique({
+    where: { id },
+    select: { category: true, amount: true, currency: true, saleId: true, lotId: true, taxPeriod: true, artisanId: true, jewelryLinks: { select: { jewelryId: true, amount: true } } },
+  });
+  if (!before) return { ok: false, error: "That expense was deleted." };
+  const { artisanId, ...fields } = parsed.data;
+  if (before.taxPeriod && !fields.taxPeriod) return { ok: false, error: "Enter the period this tax payment was for." };
+  const data = { ...fields, taxPeriod: before.taxPeriod ? fields.taxPeriod : null, currency: before.saleId || before.lotId ? before.currency : fields.currency };
+  if (artisanId && !(await prisma.artisan.findUnique({ where: { id: artisanId }, select: { id: true } }))) return { ok: false, error: "That maker no longer exists." };
+  const problem = splitProblem(data.amount, before.jewelryLinks.map((l) => l.amount), data.currency);
+  if (problem) return { ok: false, error: `${problem} Edit the split first.` };
+
+  await prisma.tradeExpense.update({ where: { id }, data: { ...data, ...(artisanId === undefined ? {} : { artisanId }) } });
+  if (before.lotId) await syncListingCosts({ lotId: before.lotId });
+  await syncJewelryCosts(before.jewelryLinks.map((l) => l.jewelryId));
+  const was = `${before.category}, ${ledgerMoney(before.amount, before.currency)}`;
+  const now = `${data.category}, ${ledgerMoney(data.amount, data.currency)}`;
+  await logActivity(user, was === now ? `Edited an expense: ${now}` : `Edited an expense: ${was} → ${now}`, before.saleId ? `/admin/ledger/${before.saleId}` : before.lotId ? `/admin/lots/${before.lotId}` : "/admin/ledger");
+  refresh();
+  revalidatePath("/admin/makers", "layout");
+  revalidatePath("/admin/making-costs");
   return { ok: true };
 }
 

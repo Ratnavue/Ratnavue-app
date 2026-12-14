@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { createMakingExpenseAction, deleteArtisanAction, linkPiecesAction, saveArtisanAction, searchJewelryForExpense, setExpenseArtisanAction, setSplitAction, unlinkPieceAction } from "@/actions/making-costs";
 import { deleteExpenseAction } from "@/actions/trade";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
+import { EditExpenseButton } from "@/components/admin/ledger/Expenses";
 import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
@@ -279,16 +280,16 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
 // ---------- Listing making expenses ----------
 
 /** Each expense with the pieces sharing it and each one's part. */
-export function MakingExpenseList({ expenses, artisans, empty = "No making expenses yet.", showArtisan = true }: { expenses: MakingExpenseRow[]; artisans: Option[]; empty?: string; showArtisan?: boolean }) {
+export function MakingExpenseList({ expenses, artisans, types = [], empty = "No making expenses yet.", showArtisan = true }: { expenses: MakingExpenseRow[]; artisans: Option[]; types?: string[]; empty?: string; showArtisan?: boolean }) {
   if (expenses.length === 0) return <p className="text-sm text-charcoal/60">{empty}</p>;
   return (
     <ul className="divide-y divide-border-subtle">
-      {expenses.map((x) => <MakingExpenseItem key={x.id} expense={x} artisans={artisans} showArtisan={showArtisan} />)}
+      {expenses.map((x) => <MakingExpenseItem key={x.id} expense={x} artisans={artisans} types={types} showArtisan={showArtisan} />)}
     </ul>
   );
 }
 
-function MakingExpenseItem({ expense: x, artisans, showArtisan }: { expense: MakingExpenseRow; artisans: Option[]; showArtisan: boolean }) {
+function MakingExpenseItem({ expense: x, artisans, types, showArtisan }: { expense: MakingExpenseRow; artisans: Option[]; types: string[]; showArtisan: boolean }) {
   const [linking, setLinking] = useState(false);
   const [splitting, setSplitting] = useState(false);
   // Every part set, and they no longer add up (a piece with a set part was
@@ -305,6 +306,7 @@ function MakingExpenseItem({ expense: x, artisans, showArtisan }: { expense: Mak
         </span>
         <span className="tabular-nums text-charcoal">{ledgerMoney(x.amount, x.currency)}</span>
         <AttachedFile kind="expense" id={x.id} hasFile={x.hasFile} />
+        <EditExpenseButton expense={x.edit} types={types} artisans={artisans} />
         <DeleteButton action={() => deleteExpenseAction(x.id)} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}? The pieces it's shared with lose their part of it. You can restore it from the recycle bin for 30 days.`} />
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-2">

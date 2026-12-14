@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { latestFxRates } from "@/lib/export-intel/rates";
 import { syncListingCosts } from "@/lib/stock";
 import { MAKING_LINKS, linkParts, listingCurrency, makingShare, type MakingExpenseRow } from "@/lib/making-costs-shared";
-import { costLinesTotal, ledgerDate } from "@/lib/trade-shared";
+import { costLinesTotal, editableExpense, ledgerDate } from "@/lib/trade-shared";
 
 // Making expenses shared between jewelry pieces (see ExpenseJewelryLink in
 // prisma/schema.prisma). Admin only: every caller checks that first.
@@ -77,6 +77,7 @@ export function makingRow(e: MakingRowData): MakingExpenseRow {
     note: e.note,
     hasFile: !!e.fileKey,
     artisan: e.artisan && { id: e.artisan.id, label: e.artisan.name },
+    edit: editableExpense(e),
     pieces: e.jewelryLinks.map((l, i) => ({ id: l.jewelry.id, label: `${l.jewelry.itemNumber} · ${l.jewelry.name}`, amount: l.amount, part: parts[i] })),
   };
 }

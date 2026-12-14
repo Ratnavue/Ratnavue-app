@@ -39,7 +39,7 @@ export async function PieceMaking({ piece }: { piece: { id: string; name: string
       }
       action={<Link href="/admin/making-costs" className="text-xs text-gold-deep underline">All making costs</Link>}
     >
-      <MakingExpenseList expenses={linked.map(makingRow)} artisans={artisans} empty="None linked to this piece yet." />
+      <MakingExpenseList expenses={linked.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} empty="None linked to this piece yet." />
       <div className="mt-5 border-t border-border-subtle pt-5">
         <p className="mb-3 text-sm text-charcoal/75">Add a cost for this piece alone:</p>
         <MakingExpenseForm types={makingTypeOptions(types)} today={todayInColombo()} artisans={artisans} piece={{ id: piece.id, label: `${piece.itemNumber} · ${piece.name}`, currency }} />

@@ -85,7 +85,7 @@ export default async function MakingCostsPage({ searchParams }: PageProps<"/admi
             </Link>
           ))}
         </div>
-        <MakingExpenseList expenses={expenses.map(makingRow)} artisans={artisans} empty={show === "unlinked" ? "Every making expense is linked to a piece." : show === "shared" ? "No expense is shared by several pieces yet." : "No making expenses yet."} />
+        <MakingExpenseList expenses={expenses.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} empty={show === "unlinked" ? "Every making expense is linked to a piece." : show === "shared" ? "No expense is shared by several pieces yet." : "No making expenses yet."} />
         <Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(count / PAGE_SIZE))} searchParams={sp} />
       </Panel>
     </div>
