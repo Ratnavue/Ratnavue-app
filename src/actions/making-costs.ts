@@ -7,8 +7,9 @@ import { requireAdmin } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { moveToBin } from "@/lib/recycle-bin";
 import { keepTypedCosts, piecesSharing, syncJewelryCosts } from "@/lib/making-costs";
-import { day, invalid, money, optionalEmail, optionalId, optionalText, uploadedFile } from "@/lib/validation/trade";
+import { blankToNull, day, invalid, money, optionalEmail, optionalId, optionalText, uploadedFile } from "@/lib/validation/trade";
 import { ledgerMoney } from "@/lib/trade-shared";
+import { splitProblem } from "@/lib/making-costs-shared";
 import type { ActionResult } from "./auth";
 
 // Makers and designers, and the making expenses shared between jewelry
@@ -16,6 +17,13 @@ import type { ActionResult } from "./auth";
 
 const MAX_PIECES = 200;
 const pieceIds = z.array(z.string().min(1)).max(MAX_PIECES, `Link at most ${MAX_PIECES} pieces at once.`).default([]).transform((ids) => [...new Set(ids)]);
+
+// A piece's set part of the total, by piece id. Left out or blank: it shares
+// what the set parts leave equally.
+const setAmounts = z
+  .record(z.string(), z.preprocess(blankToNull, money("piece's amount").nullable()))
+  .default({})
+  .refine((r) => Object.keys(r).length <= MAX_PIECES, "Too many pieces.");
 
 const artisanSchema = z.object({
   name: z.string().trim().min(1, "Enter their name.").max(200),
@@ -34,6 +42,7 @@ const makingExpenseSchema = z.object({
   note: optionalText(500),
   artisanId: optionalId,
   jewelryIds: pieceIds,
+  amounts: setAmounts,
   file: uploadedFile,
 });
 
@@ -80,19 +89,23 @@ export async function deleteArtisanAction(id: string): Promise<ActionResult> {
 
 // ---------- Making expenses ----------
 
-/** A making expense: paid to a maker (optional), shared equally between the
- * pieces it's linked to (none yet is fine: link them later). */
+/** A making expense: paid to a maker (optional), shared between the pieces
+ * it's linked to (none yet is fine: link them later) — equally, unless a
+ * piece's amount is set. */
 export async function createMakingExpenseAction(input: unknown): Promise<ActionResult> {
   const user = await requireAdmin();
   const parsed = makingExpenseSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { file, jewelryIds, ...data } = parsed.data;
+  const { file, jewelryIds, amounts, ...data } = parsed.data;
+  const split = jewelryIds.map((id) => amounts[id] ?? null);
+  const problem = splitProblem(data.amount, split, data.currency);
+  if (problem) return { ok: false, error: problem };
   if (data.artisanId && !(await prisma.artisan.findUnique({ where: { id: data.artisanId }, select: { id: true } }))) return { ok: false, error: "That maker no longer exists." };
   if (await missingPieces(jewelryIds)) return { ok: false, error: "One of the pieces chosen has been deleted." };
 
   await keepTypedCosts(jewelryIds);
   await prisma.tradeExpense.create({
-    data: { ...data, isMaking: true, fileKey: file?.key ?? null, fileName: file?.name || null, jewelryLinks: { create: jewelryIds.map((jewelryId) => ({ jewelryId })) } },
+    data: { ...data, isMaking: true, fileKey: file?.key ?? null, fileName: file?.name || null, jewelryLinks: { create: jewelryIds.map((jewelryId, i) => ({ jewelryId, amount: split[i] })) } },
   });
   await syncJewelryCosts(jewelryIds);
   const shared = jewelryIds.length === 0 ? "not linked to a piece yet" : jewelryIds.length === 1 ? "for 1 piece" : `shared by ${jewelryIds.length} pieces`;
@@ -119,6 +132,25 @@ export async function linkPiecesAction(expenseId: string, input: unknown): Promi
   await prisma.expenseJewelryLink.createMany({ data: adding.map((jewelryId) => ({ expenseId, jewelryId })), skipDuplicates: true });
   await syncJewelryCosts([...have, ...adding]);
   await logActivity(user, `Linked ${adding.length} ${adding.length === 1 ? "piece" : "pieces"} to the ${expense.category} expense`, "/admin/making-costs");
+  refresh();
+  return { ok: true };
+}
+
+/** Sets how an expense is split: each piece's amount, or blank to share the
+ * rest equally. Pieces not in `input` keep sharing the rest. */
+export async function setSplitAction(expenseId: string, input: unknown): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const parsed = setAmounts.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const expense = await prisma.tradeExpense.findUnique({ where: { id: expenseId }, select: { category: true, amount: true, currency: true, jewelryLinks: { select: { id: true, jewelryId: true } } } });
+  if (!expense) return { ok: false, error: "That expense was deleted." };
+  const split = expense.jewelryLinks.map((l) => parsed.data[l.jewelryId] ?? null);
+  const problem = splitProblem(expense.amount, split, expense.currency);
+  if (problem) return { ok: false, error: problem };
+
+  await prisma.$transaction(expense.jewelryLinks.map((l, i) => prisma.expenseJewelryLink.update({ where: { id: l.id }, data: { amount: split[i] } })));
+  await syncJewelryCosts(expense.jewelryLinks.map((l) => l.jewelryId));
+  await logActivity(user, `Changed how the ${expense.category} expense of ${ledgerMoney(expense.amount, expense.currency)} is split`, "/admin/making-costs");
   refresh();
   return { ok: true };
 }

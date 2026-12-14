@@ -1028,7 +1028,8 @@ model Artisan {
 
 // A making expense shared with a jewelry piece. An expense linked to several
 // pieces (one CAD design for a whole collection) is split equally between
-// them, and each piece's part is in its cost price (lib/making-costs.ts). The
+// them, unless a piece's part is set (amount), and each piece's part is in
+// its cost price (lib/making-costs.ts). The
 // expense itself is money out on the day it was paid, so the ledger doesn't
 // count those parts again when a piece sells.
 model ExpenseJewelryLink {
@@ -1037,6 +1038,10 @@ model ExpenseJewelryLink {
   expense   TradeExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
   jewelryId String
   jewelry   JewelryPiece @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+  // This piece's set part, in the expense's currency. Empty: it shares
+  // what the set parts leave of the total equally with the other empty ones
+  // (see linkParts in lib/making-costs-shared.ts).
+  amount    Float?
 
   createdAt DateTime @default(now())
 

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { createMakingExpenseAction, deleteArtisanAction, linkPiecesAction, saveArtisanAction, searchJewelryForExpense, setExpenseArtisanAction, unlinkPieceAction } from "@/actions/making-costs";
+import { createMakingExpenseAction, deleteArtisanAction, linkPiecesAction, saveArtisanAction, searchJewelryForExpense, setExpenseArtisanAction, setSplitAction, unlinkPieceAction } from "@/actions/making-costs";
 import { deleteExpenseAction } from "@/actions/trade";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
 import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
-import { ARTISAN_ROLES, sharePart, type MakingExpenseRow, type Option } from "@/lib/making-costs-shared";
+import { ARTISAN_ROLES, linkParts, splitProblem, type MakingExpenseRow, type Option } from "@/lib/making-costs-shared";
 import { ledgerMoney } from "@/lib/trade-shared";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
@@ -140,6 +140,35 @@ export function PiecePicker({ chosen, onChange, exclude = [] }: { chosen: Option
   );
 }
 
+// ---------- Splitting an expense ----------
+
+type Amounts = Record<string, string>;
+
+/** Typed amounts as the set parts: blank is null (shares the rest). */
+const setParts = (pieces: readonly Option[], amounts: Amounts) => pieces.map((p) => (amounts[p.id]?.trim() ? Number(amounts[p.id]) : null));
+
+/** An amount per piece, blank to share what's left equally, with each
+ * piece's part worked out as it's typed. */
+function SplitRows({ total, currency, pieces, amounts, onChange }: { total: number; currency: string; pieces: Option[]; amounts: Amounts; onChange: (amounts: Amounts) => void }) {
+  const set = setParts(pieces, amounts);
+  const parts = linkParts(total, set);
+  const problem = total > 0 ? splitProblem(total, set, currency) : null;
+  return (
+    <div className="rounded-lg border border-border-subtle bg-surface p-3">
+      <ul className="space-y-2">
+        {pieces.map((p, i) => (
+          <li key={p.id} className="grid grid-cols-[1fr_8rem] items-center gap-2 text-sm sm:grid-cols-[1fr_8rem_8rem]">
+            <span className="min-w-0 text-charcoal [overflow-wrap:anywhere]">{p.label}</span>
+            <Input aria-label={`Amount for ${p.label}`} type="number" min="0" step="0.01" value={amounts[p.id] ?? ""} onChange={(e) => onChange({ ...amounts, [p.id]: e.target.value })} placeholder="Shares the rest" />
+            <span className="col-span-2 text-xs tabular-nums text-charcoal/65 sm:col-span-1 sm:text-right">{set[i] === null ? `gets ${ledgerMoney(parts[i], currency)}` : "set"}</span>
+          </li>
+        ))}
+      </ul>
+      <p className={problem ? "mt-2 text-xs text-red-700" : "mt-2 text-xs text-charcoal/65"}>{problem ?? "Leave a piece blank to share what the others leave, equally."}</p>
+    </div>
+  );
+}
+
 // ---------- Recording a making expense ----------
 
 /** A making expense. With `piece`, it's for that piece alone (casting,
@@ -151,7 +180,10 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
   const [pieces, setPieces] = useState<Option[]>([]);
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<string>(piece?.currency ?? "LKR");
+  const [splitting, setSplitting] = useState(false);
+  const [amounts, setAmounts] = useState<Amounts>({});
   const count = piece ? 1 : pieces.length;
+  const custom = splitting && count > 1;
 
   return (
     <form
@@ -161,9 +193,12 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
         e.preventDefault();
         const v = formValues(e.currentTarget);
         const jewelryIds = piece ? [piece.id] : pieces.map((p) => p.id);
-        run(() => saveWithFile((file) => createMakingExpenseAction({ ...v, amount, currency, jewelryIds, file })), () => {
+        const split = custom ? Object.fromEntries(pieces.map((p) => [p.id, amounts[p.id] ?? ""])) : {};
+        run(() => saveWithFile((file) => createMakingExpenseAction({ ...v, amount, currency, jewelryIds, amounts: split, file })), () => {
           setFile(null);
           setPieces([]);
+          setAmounts({});
+          setSplitting(false);
           setAmount("");
           setFormKey((k) => k + 1);
         });
@@ -204,13 +239,32 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
         <div className="col-span-2 sm:col-span-4">
           <Label>Pieces it was for (optional)</Label>
           <PiecePicker chosen={pieces} onChange={setPieces} />
-          <FieldHint>
-            {count === 0
-              ? "Leave empty if they're not listed yet: you can link pieces later. The total is shared equally between the pieces linked."
-              : count === 1
-                ? "All of it goes on this piece's cost price. Link more pieces later and it's shared between them."
-                : `Shared equally: ${ledgerMoney(sharePart(Number(amount) || 0, count), currency)} goes on each of these ${count} pieces' cost price. Link more later and each part gets smaller.`}
-          </FieldHint>
+          {count > 1 && (
+            <div className="mt-3 flex flex-wrap gap-2 text-xs" role="group" aria-label="How it's split">
+              {([[false, "Split equally"], [true, "Set an amount per piece"]] as const).map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={splitting === value}
+                  onClick={() => setSplitting(value)}
+                  className={splitting === value ? "rounded-full border border-charcoal bg-night px-3 py-1 text-cream" : "rounded-full border border-border-subtle px-3 py-1 text-charcoal/75"}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {custom ? (
+            <div className="mt-2"><SplitRows total={Number(amount) || 0} currency={currency} pieces={pieces} amounts={amounts} onChange={setAmounts} /></div>
+          ) : (
+            <FieldHint>
+              {count === 0
+                ? "Leave empty if they're not listed yet: you can link pieces later. The total is shared between the pieces linked."
+                : count === 1
+                  ? "All of it goes on this piece's cost price. Link more pieces later and it's shared between them."
+                  : `Shared equally: ${ledgerMoney(linkParts(Number(amount) || 0, pieces.map(() => null))[0], currency)} goes on each of these ${count} pieces' cost price. Link more later and each part gets smaller.`}
+            </FieldHint>
+          )}
         </div>
       )}
       <div className="col-span-2"><FileInput id="making-file" label="Photo of the slip or receipt (optional)" onChange={setFile} /></div>
@@ -236,7 +290,10 @@ export function MakingExpenseList({ expenses, artisans, empty = "No making expen
 
 function MakingExpenseItem({ expense: x, artisans, showArtisan }: { expense: MakingExpenseRow; artisans: Option[]; showArtisan: boolean }) {
   const [linking, setLinking] = useState(false);
-  const part = sharePart(x.amount, x.pieces.length);
+  const [splitting, setSplitting] = useState(false);
+  // Every part set, and they no longer add up (a piece with a set part was
+  // taken off): the rest is on no piece.
+  const left = x.pieces.length > 0 ? Math.round((x.amount - x.pieces.reduce((n, p) => n + p.part, 0)) * 100) / 100 : 0;
   return (
     <li className="py-3 text-sm">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -254,12 +311,15 @@ function MakingExpenseItem({ expense: x, artisans, showArtisan }: { expense: Mak
         {x.pieces.length === 0 ? (
           <span className="text-xs text-amber-800">Not linked to a piece yet</span>
         ) : (
-          x.pieces.map((p) => <LinkedPiece key={p.id} expenseId={x.id} piece={p} part={ledgerMoney(part, x.currency)} />)
+          x.pieces.map((p) => <LinkedPiece key={p.id} expenseId={x.id} piece={p} part={`${ledgerMoney(p.part, x.currency)}${p.amount === null ? "" : " set"}`} />)
         )}
         <button type="button" className="text-xs text-gold-deep underline" onClick={() => setLinking(true)}>{x.pieces.length === 0 ? "Link pieces" : "Link more"}</button>
+        {x.pieces.length > 1 && <button type="button" className="text-xs text-gold-deep underline" onClick={() => setSplitting(true)}>Edit split</button>}
+        {left > 0.005 && <span className="text-xs text-amber-800">{`${ledgerMoney(left, x.currency)} isn't on any piece: edit the split`}</span>}
         {!showArtisan || x.artisan ? null : <ArtisanSetter expenseId={x.id} artisans={artisans} />}
       </div>
       <LinkPiecesDialog open={linking} onClose={() => setLinking(false)} expense={x} />
+      {splitting && <SplitDialog onClose={() => setSplitting(false)} expense={x} />}
     </li>
   );
 }
@@ -280,12 +340,15 @@ function LinkedPiece({ expenseId, piece, part }: { expenseId: string; piece: Opt
 function LinkPiecesDialog({ open, onClose, expense }: { open: boolean; onClose: () => void; expense: MakingExpenseRow }) {
   const [pieces, setPieces] = useState<Option[]>([]);
   const { run, error, pending } = useLedgerAction();
-  const after = expense.pieces.length + pieces.length;
+  const after = linkParts(expense.amount, [...expense.pieces.map((p) => p.amount), ...pieces.map(() => null)]);
+  const allSet = expense.pieces.length > 0 && expense.pieces.every((p) => p.amount !== null);
   return (
     <Modal open={open} onClose={onClose} title={`Link pieces to ${expense.category}`}>
       <p className="mb-3 text-sm text-charcoal/75">
-        {`${ledgerMoney(expense.amount, expense.currency)}, shared equally.`}
-        {pieces.length > 0 && ` With these, ${after} pieces share it: ${ledgerMoney(sharePart(expense.amount, after), expense.currency)} each.`}
+        {ledgerMoney(expense.amount, expense.currency)}.
+        {pieces.length > 0 && (allSet
+          ? " Every piece's part is set already, so new pieces get nothing until you edit the split."
+          : ` Each new piece gets ${ledgerMoney(after[after.length - 1], expense.currency)}${expense.pieces.some((p) => p.amount !== null) ? ", sharing what the set parts leave" : ", and so does every piece already on it"}.`)}
       </p>
       <PiecePicker chosen={pieces} onChange={setPieces} exclude={expense.pieces.map((p) => p.id)} />
       <FieldError>{error ?? undefined}</FieldError>
@@ -304,6 +367,22 @@ function LinkPiecesDialog({ open, onClose, expense }: { open: boolean; onClose: 
         >
           {pending ? "Linking..." : "Link"}
         </Button>
+      </div>
+    </Modal>
+  );
+}
+
+function SplitDialog({ onClose, expense }: { onClose: () => void; expense: MakingExpenseRow }) {
+  const [amounts, setAmounts] = useState<Amounts>(() => Object.fromEntries(expense.pieces.map((p) => [p.id, p.amount === null ? "" : String(p.amount)])));
+  const { run, error, pending } = useLedgerAction();
+  return (
+    <Modal open onClose={onClose} title={`Split ${expense.category}, ${ledgerMoney(expense.amount, expense.currency)}`}>
+      <SplitRows total={expense.amount} currency={expense.currency} pieces={expense.pieces} amounts={amounts} onChange={setAmounts} />
+      <FieldError>{error ?? undefined}</FieldError>
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={() => setAmounts({})}>Split equally</Button>
+        <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button type="button" variant="gold" disabled={pending} onClick={() => run(() => setSplitAction(expense.id, amounts), onClose)}>{pending ? "Saving..." : "Save split"}</Button>
       </div>
     </Modal>
   );

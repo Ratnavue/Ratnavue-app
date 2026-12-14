@@ -50,7 +50,7 @@ export default async function MakingCostsPage({ searchParams }: PageProps<"/admi
         <div>
           <h1 className="font-serif text-3xl text-charcoal">Making Costs</h1>
           <p className="mt-1 max-w-2xl text-sm text-charcoal/65">
-            CAD design, casting, polishing and the rest. Link an expense to the pieces it was for and it&apos;s shared equally between them, each piece&apos;s part
+            CAD design, casting, polishing and the rest. Link an expense to the pieces it was for and it&apos;s shared between them, equally or by the amount you set for each, each piece&apos;s part
             going on its cost price. Everything here also counts as an expense in the ledger, on the day it was paid.
           </p>
         </div>
@@ -65,13 +65,13 @@ export default async function MakingCostsPage({ searchParams }: PageProps<"/admi
       <Panel
         className="mt-6"
         title="Add a making expense"
-        hint="Enter the whole amount once. It's divided between the pieces you link, now or later."
+        hint="Enter the whole amount once. It's divided between the pieces you link, now or later: equally, or set an amount for each."
         action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link>}
       >
         <MakingExpenseForm types={makingTypeOptions(types)} today={today} artisans={artisans} />
       </Panel>
 
-      <Panel className="mt-6" title="Making expenses" hint="Each linked piece shows its part. Take a piece off with ×; the others' parts grow.">
+      <Panel className="mt-6" title="Making expenses" hint="Each linked piece shows its part. Edit split to set an amount per piece; take a piece off with × and the others share its part.">
         <div className="mb-3 flex flex-wrap gap-2">
           {FILTERS.map(([label, value]) => (
             <Link

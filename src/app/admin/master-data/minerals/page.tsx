@@ -12,7 +12,7 @@ export default async function AdminMineralsPage() {
       <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Minerals</h1>
       <p className="mt-1 text-sm text-charcoal/60">
-        Each stone's colour range limits the colour picker in the gem configurator and admin gemstone form.
+        Each stone&apos;s colour range limits the colour picker in the gem configurator and admin gemstone form.
       </p>
 
       <div className="mt-6">

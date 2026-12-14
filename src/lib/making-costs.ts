@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { latestFxRates } from "@/lib/export-intel/rates";
 import { syncListingCosts } from "@/lib/stock";
-import { MAKING_LINKS, listingCurrency, makingShare, type MakingExpenseRow } from "@/lib/making-costs-shared";
+import { MAKING_LINKS, linkParts, listingCurrency, makingShare, type MakingExpenseRow } from "@/lib/making-costs-shared";
 import { costLinesTotal, ledgerDate } from "@/lib/trade-shared";
 
 // Making expenses shared between jewelry pieces (see ExpenseJewelryLink in
@@ -61,12 +61,13 @@ export async function piecesSharing(expenseIds: readonly string[]): Promise<stri
 /** What a making expense's row in a list needs. */
 export const MAKING_ROW = {
   artisan: { select: { id: true, name: true, role: true } },
-  jewelryLinks: { orderBy: { createdAt: "asc" }, select: { jewelry: { select: { id: true, name: true, itemNumber: true } } } },
+  jewelryLinks: { orderBy: { createdAt: "asc" }, select: { amount: true, jewelry: { select: { id: true, name: true, itemNumber: true } } } },
 } satisfies Prisma.TradeExpenseInclude;
 
 type MakingRowData = Prisma.TradeExpenseGetPayload<{ include: typeof MAKING_ROW }>;
 
 export function makingRow(e: MakingRowData): MakingExpenseRow {
+  const parts = linkParts(e.amount, e.jewelryLinks.map((l) => l.amount));
   return {
     id: e.id,
     category: e.category,
@@ -76,7 +77,7 @@ export function makingRow(e: MakingRowData): MakingExpenseRow {
     note: e.note,
     hasFile: !!e.fileKey,
     artisan: e.artisan && { id: e.artisan.id, label: e.artisan.name },
-    pieces: e.jewelryLinks.map((l) => ({ id: l.jewelry.id, label: `${l.jewelry.itemNumber} · ${l.jewelry.name}` })),
+    pieces: e.jewelryLinks.map((l, i) => ({ id: l.jewelry.id, label: `${l.jewelry.itemNumber} · ${l.jewelry.name}`, amount: l.amount, part: parts[i] })),
   };
 }
 

@@ -85,7 +85,7 @@ describe("deleteJewelry", () => {
     prismaMock.expenseJewelryLink.findMany.mockResolvedValueOnce([{ expenseId: "cad" }] as never).mockResolvedValueOnce([{ jewelryId: "jew-2" }] as never);
     // After the delete, jew-2 is the only piece left on the 6000 CAD design.
     prismaMock.jewelryPiece.findMany.mockResolvedValue([
-      { id: "jew-2", market: "lk", costPrice: 3000, costLines: [], makingCosts: [{ expense: { amount: 6000, currency: "LKR", _count: { jewelryLinks: 1 } } }], _count: { stockUses: 0 } },
+      { id: "jew-2", market: "lk", costPrice: 3000, costLines: [], makingCosts: [{ jewelryId: "jew-2", expense: { amount: 6000, currency: "LKR", jewelryLinks: [{ jewelryId: "jew-2", amount: null }] } }], _count: { stockUses: 0 } },
     ] as never);
 
     expect(await deleteJewelry("jew-1")).toEqual({ ok: true });

@@ -1,4 +1,5 @@
 import { convertMoney } from "@/lib/stock-shared";
+import { ledgerMoney } from "@/lib/trade-shared";
 
 // Making expenses (CAD design, casting, polishing...) and the jewelry pieces
 // they're shared between. See ExpenseJewelryLink in prisma/schema.prisma.
@@ -15,7 +16,9 @@ export interface MakingExpenseRow {
   note: string | null;
   hasFile: boolean;
   artisan: Option | null;
-  pieces: Option[];
+  /** `amount`: its set part, or null when it shares the rest. `part`: what
+   * it gets either way. */
+  pieces: (Option & { amount: number | null; part: number })[];
 }
 
 /** Offered beside the admin's own expense types on the making forms. */
@@ -24,29 +27,50 @@ export const MAKING_TYPES = ["CAD design", "Casting", "Polishing", "Stone settin
 /** Suggestions for what a maker does. Any other can be typed. */
 export const ARTISAN_ROLES = ["Jewelry maker", "CAD designer", "Caster", "Polisher", "Stone setter", "Engraver", "Plater"] as const;
 
-/** A piece's links, with what each piece needs to work out its part. */
-export const MAKING_LINKS = { select: { expense: { select: { amount: true, currency: true, _count: { select: { jewelryLinks: true } } } } } } as const;
+/** A piece's links, with what each piece needs to work out its part: every
+ * link of each expense, since a set part changes what the others get. */
+export const MAKING_LINKS = { select: { jewelryId: true, expense: { select: { amount: true, currency: true, jewelryLinks: { select: { jewelryId: true, amount: true } } } } } } as const;
 
 export interface SharedExpense {
   amount: number;
   currency: string;
-  _count: { jewelryLinks: number };
+  jewelryLinks: readonly { jewelryId: string; amount: number | null }[];
 }
 
-/** One piece's part of an expense shared equally between `pieces`. */
-export const sharePart = (amount: number, pieces: number) => Math.round((amount / Math.max(1, pieces)) * 100) / 100;
+const cents = (v: number) => Math.round(v * 100) / 100;
+const CENT = 0.005;
+
+/** Each piece's part of `total`: its set amount, or (empty) an equal share
+ * of what the set amounts leave. */
+export function linkParts(total: number, amounts: readonly (number | null)[]): number[] {
+  const set = amounts.reduce<number>((n, a) => n + (a ?? 0), 0);
+  const open = amounts.filter((a) => a === null).length;
+  const each = open > 0 ? Math.max(0, total - set) / open : 0;
+  return amounts.map((a) => cents(a ?? each));
+}
+
+/** Why these set amounts can't split `total`, or null. */
+export function splitProblem(total: number, amounts: readonly (number | null)[], currency: string): string | null {
+  const set = amounts.reduce<number>((n, a) => n + (a ?? 0), 0);
+  if (set > total + CENT) return `The amounts set add up to ${ledgerMoney(set, currency)}, more than the total of ${ledgerMoney(total, currency)}.`;
+  if (amounts.length > 0 && amounts.every((a) => a !== null) && Math.abs(set - total) > CENT) {
+    return `The amounts add up to ${ledgerMoney(set, currency)}, not the total of ${ledgerMoney(total, currency)}. Leave one empty to take what's left.`;
+  }
+  return null;
+}
 
 /** A piece's part of all its making expenses, in `to`. Null when one is in
  * the other currency and there's no rate to convert it: a cost that can't be
  * told is left empty, never understated. */
-export function makingShare(links: readonly { expense: SharedExpense }[], to: string, lkrPerUsd: number | null): number | null {
+export function makingShare(links: readonly { jewelryId: string; expense: SharedExpense }[], to: string, lkrPerUsd: number | null): number | null {
   let total = 0;
-  for (const { expense } of links) {
-    const part = convertMoney(expense.amount / Math.max(1, expense._count.jewelryLinks), expense.currency, to, lkrPerUsd);
+  for (const { jewelryId, expense } of links) {
+    const parts = linkParts(expense.amount, expense.jewelryLinks.map((l) => l.amount));
+    const part = convertMoney(parts[expense.jewelryLinks.findIndex((l) => l.jewelryId === jewelryId)] ?? 0, expense.currency, to, lkrPerUsd);
     if (part === null) return null;
     total += part;
   }
-  return Math.round(total * 100) / 100;
+  return cents(total);
 }
 
 /** The currency a piece's prices and cost are in. */

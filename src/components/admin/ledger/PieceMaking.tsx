@@ -26,7 +26,7 @@ export async function PieceMaking({ piece }: { piece: { id: string; name: string
     latestFxRates(),
   ]);
   const currency = listingCurrency(piece.market);
-  const total = makingShare(linked.map((e) => ({ expense: { ...e, _count: { jewelryLinks: e.jewelryLinks.length } } })), currency, rates.get("LKR")?.rate ?? null);
+  const total = makingShare(linked.map((e) => ({ jewelryId: piece.id, expense: { ...e, jewelryLinks: e.jewelryLinks.map((l) => ({ jewelryId: l.jewelry.id, amount: l.amount })) } })), currency, rates.get("LKR")?.rate ?? null);
 
   return (
     <Panel
@@ -34,7 +34,7 @@ export async function PieceMaking({ piece }: { piece: { id: string; name: string
       title="Making costs"
       hint={
         linked.length === 0
-          ? "Casting, polishing, CAD design... Each is shared equally between the pieces it's linked to, and this piece's part goes on its cost price."
+          ? "Casting, polishing, CAD design... Each is shared between the pieces it's linked to (equally, or by the amounts you set), and this piece's part goes on its cost price."
           : `This piece's part: ${total === null ? "not known until there's an exchange rate" : ledgerMoney(total, currency)}, already in its cost price.`
       }
       action={<Link href="/admin/making-costs" className="text-xs text-gold-deep underline">All making costs</Link>}
