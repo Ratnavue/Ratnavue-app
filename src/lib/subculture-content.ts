@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getPageContent, savePageContent } from "@/lib/page-content";
-import { SUBCULTURE_KEYS, SUBCULTURE_COLLECTIONS, type SubcultureKey } from "@/lib/subculture-collections";
+import { isSubcultureKey, type CollectionDef, type SubcultureKey } from "@/lib/subculture-collections";
+import { getAllCollections, getCollectionDef } from "@/lib/collections";
 
 // Admin-editable copy/images for each hidden subculture landing page
 // (/admin/alt-collections, public route /collections/[slug]). Split out
@@ -154,47 +155,82 @@ export const DEFAULT_SUBCULTURE_CONTENT: Record<SubcultureKey, SubcultureContent
   },
 };
 
-function contentKey(key: SubcultureKey): string {
+function contentKey(key: string): string {
   return `collection:${key}`;
 }
 
-export async function getSubcultureContent(key: SubcultureKey): Promise<SubcultureContent> {
-  return getPageContent<SubcultureContent>(contentKey(key), DEFAULT_SUBCULTURE_CONTENT[key]);
+/** Starting copy for an admin-created collection, written around its name
+ * — every field is editable afterwards like any built-in's. */
+export function defaultContentFor(def: CollectionDef, urlSlug?: string): SubcultureContent {
+  if (!def.custom && isSubcultureKey(def.key)) return DEFAULT_SUBCULTURE_CONTENT[def.key];
+  return {
+    ...BASE_DEFAULTS,
+    urlSlug: urlSlug ?? def.key,
+    heroKicker: def.label,
+    heroHeading: def.label,
+    heroSubtext: "Natural gemstones and fine jewelry, chosen for this collection.",
+    heroCtaLabel: "Explore the Collection",
+    introKicker: def.shortLabel,
+    introHeading: def.label,
+    introBody: "",
+    crossLinkBlurb: "Explore Another Collection",
+    seoTitle: `${def.label} Gemstone Jewelry`,
+    seoDescription: `${def.label} — natural gemstones and fine jewelry.`,
+  };
 }
 
-// One batched query instead of SUBCULTURE_KEYS.length separate
-// getPageContent calls — this runs on every /collections/[slug] view (via
-// resolveCollectionKeyBySlug below), so collapsing it to a single
-// findMany matters even at today's small row count.
-export async function getAllSubcultureContent(): Promise<Record<SubcultureKey, SubcultureContent>> {
-  const rows = await prisma.pageContent.findMany({ where: { page: { in: SUBCULTURE_KEYS.map(contentKey) } } });
+export async function getSubcultureContent(key: string): Promise<SubcultureContent> {
+  const def = await getCollectionDef(key);
+  if (!def) throw new Error(`Unknown collection: ${key}`);
+  return getPageContent<SubcultureContent>(contentKey(key), defaultContentFor(def));
+}
+
+// One batched query instead of one getPageContent call per collection —
+// this runs on every /collections/[slug] view (via resolveCollectionBySlug
+// below), so collapsing it to a single findMany matters.
+export async function getAllSubcultureContent(defs?: CollectionDef[]): Promise<Record<string, SubcultureContent>> {
+  const collections = defs ?? (await getAllCollections());
+  const rows = await prisma.pageContent.findMany({ where: { page: { in: collections.map((c) => contentKey(c.key)) } } });
   const byKey = new Map(rows.map((row) => [row.page, row.data]));
-  const entries = SUBCULTURE_KEYS.map((key) => {
-    const data = byKey.get(contentKey(key));
-    const content = data && typeof data === "object" ? { ...DEFAULT_SUBCULTURE_CONTENT[key], ...(data as Partial<SubcultureContent>) } : DEFAULT_SUBCULTURE_CONTENT[key];
-    return [key, content] as const;
+  const entries = collections.map((def) => {
+    const data = byKey.get(contentKey(def.key));
+    const defaults = defaultContentFor(def);
+    const content = data && typeof data === "object" ? { ...defaults, ...(data as Partial<SubcultureContent>) } : defaults;
+    return [def.key, content] as const;
   });
-  return Object.fromEntries(entries) as Record<SubcultureKey, SubcultureContent>;
+  return Object.fromEntries(entries);
 }
 
-export async function saveSubcultureContent(key: SubcultureKey, data: Partial<SubcultureContent>): Promise<void> {
+export async function saveSubcultureContent(key: string, data: Partial<SubcultureContent>): Promise<void> {
   const current = await getSubcultureContent(key);
   await savePageContent(contentKey(key), { ...current, ...data });
 }
 
-export function subcultureLabel(key: SubcultureKey): string {
-  return SUBCULTURE_COLLECTIONS[key]?.label ?? key;
-}
-
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Turns a collection name into a URL slug ("Bridal & Gold" → "bridal-gold"). */
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
+}
 
 /** Finds which collection currently owns a given public URL slug — the
  * route's one lookup step (src/app/collections/[slug]/page.tsx), so a
  * renamed slug resolves correctly on the very next request with no
- * rebuild. Only five (soon more) rows, so fetching all of them and
- * scanning is simpler and cheap — no separate slug-to-key index table. */
-export async function resolveCollectionKeyBySlug(urlSlug: string): Promise<SubcultureKey | null> {
-  const all = await getAllSubcultureContent();
-  const match = SUBCULTURE_KEYS.find((key) => all[key].urlSlug === urlSlug);
-  return match ?? null;
+ * rebuild. The list is short, so fetching everything and scanning is
+ * simpler than a separate slug index. */
+export async function resolveCollectionBySlug(urlSlug: string): Promise<{
+  def: CollectionDef;
+  defs: CollectionDef[];
+  all: Record<string, SubcultureContent>;
+} | null> {
+  const defs = await getAllCollections();
+  const all = await getAllSubcultureContent(defs);
+  const def = defs.find((c) => all[c.key]?.urlSlug === urlSlug);
+  return def ? { def, defs, all } : null;
 }

@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import type { SubcultureKey } from "@/lib/subculture-collections";
 import type { Market } from "@/lib/market-shared";
 
 // Shared between the public /collections/[slug] page and the admin
@@ -26,7 +25,7 @@ export const subcultureItemInclude = {
 // fetch once and slice per tab client-side than round-trip on every tab
 // switch, same reasoning getPromotionItems' own doc comment gives).
 // Public page: just the one collection being viewed.
-export async function getCollectionItems(collection?: SubcultureKey) {
+export async function getCollectionItems(collection?: string) {
   return prisma.subcultureCollectionItem.findMany({
     where: collection ? { collection } : undefined,
     orderBy: { sortOrder: "asc" },
@@ -37,7 +36,7 @@ export async function getCollectionItems(collection?: SubcultureKey) {
 /** Which collections have at least one published item on a storefront. The
  * international and Sri Lanka catalogs don't overlap, so a themed collection
  * can be populated on one storefront and empty on the other. */
-export async function getCollectionKeysWithItems(market: Market): Promise<Set<SubcultureKey>> {
+export async function getCollectionKeysWithItems(market: Market): Promise<Set<string>> {
   const rows = await prisma.subcultureCollectionItem.findMany({
     select: {
       collection: true,
@@ -51,20 +50,20 @@ export async function getCollectionKeysWithItems(market: Market): Promise<Set<Su
         const item = row.gemstone ?? row.jewelry;
         return item?.isPublished && item.market === market;
       })
-      .map((row) => row.collection as SubcultureKey),
+      .map((row) => row.collection),
   );
 }
 
 /** Cheaper than getCollectionItems when a caller (e.g. the cross-collection
  * footer) only needs to know whether a collection has anything to show. */
-export async function countCollectionItems(collection: SubcultureKey): Promise<number> {
+export async function countCollectionItems(collection: string): Promise<number> {
   return prisma.subcultureCollectionItem.count({ where: { collection } });
 }
 
-export async function countAllCollectionItems(): Promise<Record<SubcultureKey, number>> {
+export async function countAllCollectionItems(): Promise<Record<string, number>> {
   const rows = await prisma.subcultureCollectionItem.groupBy({ by: ["collection"], _count: { _all: true } });
   const counts = Object.fromEntries(rows.map((r) => [r.collection, r._count._all])) as Record<string, number>;
-  return counts as Record<SubcultureKey, number>;
+  return counts;
 }
 
 export function collectionItemLabel(item: { gemstone: { name: string } | null; jewelry: { name: string } | null }): string {

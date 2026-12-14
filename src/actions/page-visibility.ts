@@ -5,15 +5,16 @@ import { SITE_CONFIG_TAG } from "@/lib/site-config-cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/rbac";
 import { PAGE_VISIBILITY_KEYS, type PageVisibilityKey, type PageVisibilityState } from "@/lib/page-visibility";
-import { isSubcultureKey } from "@/lib/subculture-collections";
+import { getCollectionDef } from "@/lib/collections";
 import { getSubcultureContent } from "@/lib/subculture-content";
 import type { ActionResult } from "./auth";
 
 const STATES: PageVisibilityState[] = ["HIDDEN", "COMING_SOON", "LIVE"];
 
-export async function setPageVisibility(key: PageVisibilityKey, state: PageVisibilityState): Promise<ActionResult> {
+export async function setPageVisibility(key: PageVisibilityKey | string, state: PageVisibilityState): Promise<ActionResult> {
   await requireAdmin();
-  if (!PAGE_VISIBILITY_KEYS.includes(key)) return { ok: false, error: "Unknown page." };
+  const collection = await getCollectionDef(key);
+  if (!collection && !(PAGE_VISIBILITY_KEYS as readonly string[]).includes(key)) return { ok: false, error: "Unknown page." };
   if (!STATES.includes(state)) return { ok: false, error: "Invalid state." };
 
   await prisma.pageVisibility.upsert({
@@ -34,7 +35,7 @@ export async function setPageVisibility(key: PageVisibilityKey, state: PageVisib
   revalidatePath("/sitemap.xml");
   // A subculture collection's public path is its current, admin-editable
   // urlSlug, not this PageVisibility key — see SubcultureContent.urlSlug.
-  if (isSubcultureKey(key)) {
+  if (collection) {
     const content = await getSubcultureContent(key);
     revalidatePath(`/collections/${content.urlSlug}`);
   }

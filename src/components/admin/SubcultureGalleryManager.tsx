@@ -8,7 +8,7 @@ import { addSubcultureGalleryImage, removeSubcultureGalleryImage } from "@/actio
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, FieldError } from "@/components/ui/Field";
-import type { SubcultureKey } from "@/lib/subculture-collections";
+
 import type { SubcultureImage } from "@/lib/subculture-content";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
@@ -21,7 +21,7 @@ export function SubcultureGalleryManager({
   field,
   images,
 }: {
-  collection: SubcultureKey;
+  collection: string;
   field: "bannerImages" | "lifestyleImages";
   images: SubcultureImage[];
 }) {

@@ -3,21 +3,27 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/rbac";
-import { isSubcultureKey, type SubcultureKey } from "@/lib/subculture-collections";
+import { getCollectionDef } from "@/lib/collections";
+import { getSubcultureContent } from "@/lib/subculture-content";
 import type { ActionResult } from "./auth";
 
-function revalidateCollection(key: SubcultureKey) {
-  revalidatePath(`/collections/${key}`);
+// Revalidates the collection's current public URL (its admin-editable
+// urlSlug, not its key), plus the sitemap, which lists only collections
+// that have items.
+async function revalidateCollection(key: string) {
+  const content = await getSubcultureContent(key).catch(() => null);
+  if (content) revalidatePath(`/collections/${content.urlSlug}`);
   revalidatePath("/admin/alt-collections");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function addCollectionItem(input: {
-  collection: SubcultureKey;
+  collection: string;
   gemstoneId: string | null;
   jewelryId: string | null;
 }): Promise<ActionResult> {
   await requireAdmin();
-  if (!isSubcultureKey(input.collection)) return { ok: false, error: "Unknown collection." };
+  if (!(await getCollectionDef(input.collection))) return { ok: false, error: "Unknown collection." };
   if (!input.gemstoneId && !input.jewelryId) return { ok: false, error: "Pick a gemstone or jewelry piece to add." };
   if (input.gemstoneId && input.jewelryId) return { ok: false, error: "Pick only one item — a gemstone or a jewelry piece, not both." };
 
@@ -36,21 +42,21 @@ export async function addCollectionItem(input: {
     },
   });
 
-  revalidateCollection(input.collection);
+  await revalidateCollection(input.collection);
   return { ok: true };
 }
 
 export async function removeCollectionItem(id: string): Promise<ActionResult> {
   await requireAdmin();
   const item = await prisma.subcultureCollectionItem.delete({ where: { id } });
-  revalidateCollection(item.collection as SubcultureKey);
+  await revalidateCollection(item.collection);
   return { ok: true };
 }
 
 export async function setCollectionItemFeatured(id: string, featured: boolean): Promise<ActionResult> {
   await requireAdmin();
   const item = await prisma.subcultureCollectionItem.update({ where: { id }, data: { featured } });
-  revalidateCollection(item.collection as SubcultureKey);
+  await revalidateCollection(item.collection);
   return { ok: true };
 }
 
@@ -77,6 +83,6 @@ export async function moveCollectionItem(id: string, direction: "up" | "down"): 
     prisma.subcultureCollectionItem.update({ where: { id: neighbor.id }, data: { sortOrder: item.sortOrder } }),
   ]);
 
-  revalidateCollection(item.collection as SubcultureKey);
+  await revalidateCollection(item.collection);
   return { ok: true };
 }

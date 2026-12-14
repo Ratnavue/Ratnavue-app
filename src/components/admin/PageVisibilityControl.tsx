@@ -17,7 +17,7 @@ const OPTIONS: { value: PageVisibilityState; label: string; description: string 
 // Reusable across every page gated by PageVisibility — the seasonal
 // promotions page today, the auction page next — so each one doesn't
 // need its own copy of this control.
-export function PageVisibilityControl({ pageKey, currentState }: { pageKey: PageVisibilityKey; currentState: PageVisibilityState }) {
+export function PageVisibilityControl({ pageKey, currentState }: { pageKey: PageVisibilityKey | string; currentState: PageVisibilityState }) {
   const router = useRouter();
   const [state, setState] = useState(currentState);
   const [error, setError] = useState<string | null>(null);

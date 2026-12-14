@@ -7,7 +7,7 @@ import { addCollectionItem, removeCollectionItem, setCollectionItemFeatured, mov
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Select, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
-import type { SubcultureKey } from "@/lib/subculture-collections";
+
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 interface Option {
@@ -34,7 +34,7 @@ export function SubcultureItemsManager({
   jewelry,
   items,
 }: {
-  collection: SubcultureKey;
+  collection: string;
   gemstones: Option[];
   jewelry: Option[];
   items: CollectionItem[];

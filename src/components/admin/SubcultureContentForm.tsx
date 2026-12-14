@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateSubcultureText, updateSubcultureSlug } from "@/actions/subculture-content";
+import { createCollection, updateCollection, deleteCollection } from "@/actions/collections";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Textarea, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +12,7 @@ import { PageVisibilityControl } from "@/components/admin/PageVisibilityControl"
 import { SubcultureImageField } from "@/components/admin/SubcultureImageField";
 import { SubcultureGalleryManager } from "@/components/admin/SubcultureGalleryManager";
 import { SubcultureItemsManager } from "@/components/admin/SubcultureItemsManager";
-import { SUBCULTURE_KEYS, SUBCULTURE_COLLECTIONS, type SubcultureKey } from "@/lib/subculture-collections";
+import type { CollectionDef } from "@/lib/subculture-collections";
 import type { SubcultureContent } from "@/lib/subculture-content";
 import type { PageVisibilityState } from "@/lib/page-visibility";
 import { cn } from "@/lib/utils";
@@ -30,45 +31,94 @@ interface CollectionItemRow {
   featured: boolean;
 }
 
-// Top-level admin editor for all five hidden subculture collections —
+interface LookOption {
+  key: string;
+  label: string;
+  emoji: string;
+}
+
+const NEW_TAB = "__new__";
+
+// Top-level admin editor for every collection, built-in and admin-created —
 // mirrors SeasonalContentForm.tsx's tab shape (one theme = one tab, each
 // its own independently-saved forms so switching tabs never loses an
 // unsaved edit), extended with the richer per-collection image slots and
 // gallery fields this feature needs.
 export function SubcultureContentForm({
+  collections,
+  looks,
   contentByCollection,
   visibilityByCollection,
   gemstones,
   jewelry,
   itemsByCollection,
 }: {
-  contentByCollection: Record<SubcultureKey, SubcultureContent>;
-  visibilityByCollection: Record<SubcultureKey, PageVisibilityState>;
+  collections: CollectionDef[];
+  looks: LookOption[];
+  contentByCollection: Record<string, SubcultureContent>;
+  visibilityByCollection: Record<string, PageVisibilityState>;
   gemstones: Option[];
   jewelry: Option[];
-  itemsByCollection: Record<SubcultureKey, CollectionItemRow[]>;
+  itemsByCollection: Record<string, CollectionItemRow[]>;
 }) {
-  const [tab, setTab] = useState<SubcultureKey>(SUBCULTURE_KEYS[0]);
-  const theme = SUBCULTURE_COLLECTIONS[tab];
+  const [selected, setTab] = useState<string>(collections[0]?.key ?? NEW_TAB);
+  // A tab whose collection was just deleted falls back to the first one.
+  const tab = selected === NEW_TAB || collections.some((c) => c.key === selected) ? selected : (collections[0]?.key ?? NEW_TAB);
+  const def = collections.find((c) => c.key === tab);
+
+  const tabs = (
+    <div className="flex flex-wrap gap-2">
+      {collections.map((c) => (
+        <button
+          key={c.key}
+          type="button"
+          onClick={() => setTab(c.key)}
+          className={cn(
+            "rounded-full border px-4 py-2 text-sm transition-colors",
+            tab === c.key ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70 hover:border-charcoal/40",
+          )}
+        >
+          {c.emoji} {c.shortLabel}
+          {(itemsByCollection[c.key]?.length ?? 0) === 0 && <span className="ml-1.5 text-xs opacity-60">(empty)</span>}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() => setTab(NEW_TAB)}
+        className={cn(
+          "rounded-full border border-dashed px-4 py-2 text-sm transition-colors",
+          tab === NEW_TAB ? "border-charcoal bg-night text-cream" : "border-gold text-gold hover:border-charcoal/40",
+        )}
+      >
+        + New collection
+      </button>
+    </div>
+  );
+
+  if (tab === NEW_TAB || !def) {
+    return (
+      <div>
+        {tabs}
+        <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
+          <p className="font-serif text-lg text-charcoal">New collection</p>
+          <p className="mt-1 text-sm text-charcoal/60">
+            It starts Hidden and empty. Add items and copy, then switch it Live — it only shows on a store once it has
+            a published item there.
+          </p>
+          <div className="mt-4">
+            <CollectionDetailsForm looks={looks} onCreated={(key) => setTab(key)} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const content = contentByCollection[tab];
+  const lookLabel = looks.find((l) => l.key === def.look)?.label ?? def.look;
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        {SUBCULTURE_KEYS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={cn(
-              "rounded-full border px-4 py-2 text-sm transition-colors",
-              tab === key ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70 hover:border-charcoal/40",
-            )}
-          >
-            {SUBCULTURE_COLLECTIONS[key].emoji} {SUBCULTURE_COLLECTIONS[key].shortLabel}
-          </button>
-        ))}
-      </div>
+      {tabs}
 
       <div className="mt-4 flex items-center justify-between">
         <p className="text-xs text-charcoal/50">Never linked from the main site — reachable only by direct URL.</p>
@@ -76,6 +126,15 @@ export function SubcultureContentForm({
           View live page ↗
         </Link>
       </div>
+
+      {def.custom && (
+        <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
+          <p className="font-serif text-lg text-charcoal">Collection details</p>
+          <div className="mt-4">
+            <CollectionDetailsForm key={tab} looks={looks} existing={def} onDeleted={() => setTab(collections[0]?.key ?? NEW_TAB)} />
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
         <SubcultureSlugForm key={tab} collection={tab} initialSlug={content.urlSlug} />
@@ -95,7 +154,7 @@ export function SubcultureContentForm({
       <div className="mt-10 border-t border-border-subtle pt-8">
         <p className="font-serif text-lg text-charcoal">Hero &amp; Background Images</p>
         <p className="mt-1 text-sm text-charcoal/60">
-          Empty slots fall back to {theme.label}&apos;s themed gradient and decorative motif — real editorial
+          Empty slots fall back to the {lookLabel} look&apos;s themed gradient and decorative motif — real editorial
           photography can be added any time.
         </p>
         <div key={tab} className="mt-4 grid gap-6 sm:grid-cols-2">
@@ -121,7 +180,7 @@ export function SubcultureContentForm({
       </div>
 
       <div className="mt-10 border-t border-border-subtle pt-8">
-        <p className="font-serif text-lg text-charcoal">{theme.label} Products</p>
+        <p className="font-serif text-lg text-charcoal">{def.label} Products</p>
         <p className="mt-1 text-sm text-charcoal/60">
           Assign existing gemstones and jewelry to this collection — a single item can belong to several
           collections at once. Featured items get a badge on the public page.
@@ -138,7 +197,7 @@ export function SubcultureContentForm({
 // currently saved on every request — see resolveBySlug in
 // collections/[slug]/page.tsx), but the old URL simply stops working;
 // nothing redirects it forward, so this warns before saving.
-function SubcultureSlugForm({ collection, initialSlug }: { collection: SubcultureKey; initialSlug: string }) {
+function SubcultureSlugForm({ collection, initialSlug }: { collection: string; initialSlug: string }) {
   const router = useRouter();
   const [slug, setSlug] = useState(initialSlug);
   const [error, setError] = useState<string | null>(null);
@@ -191,7 +250,7 @@ function SubcultureSlugForm({ collection, initialSlug }: { collection: Subcultur
   );
 }
 
-function SubcultureTextForm({ collection, initial }: { collection: SubcultureKey; initial: SubcultureContent }) {
+function SubcultureTextForm({ collection, initial }: { collection: string; initial: SubcultureContent }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -261,5 +320,123 @@ function SubcultureTextForm({ collection, initial }: { collection: SubcultureKey
       </div>
       <FieldError>{error ?? undefined}</FieldError>
     </form>
+  );
+}
+
+// Name, short name, emoji and look of an admin-created collection — creates
+// one when `existing` is unset. Plain onClick handlers, not <form action>:
+// useConfirm() inside a form action never opens its dialog.
+function CollectionDetailsForm({
+  looks,
+  existing,
+  onCreated,
+  onDeleted,
+}: {
+  looks: LookOption[];
+  existing?: CollectionDef;
+  onCreated?: (key: string) => void;
+  onDeleted?: () => void;
+}) {
+  const router = useRouter();
+  const confirm = useConfirm();
+  const [label, setLabel] = useState(existing?.label ?? "");
+  const [shortLabel, setShortLabel] = useState(existing && existing.shortLabel !== existing.label ? existing.shortLabel : "");
+  const [emoji, setEmoji] = useState(existing?.emoji ?? "");
+  const [look, setLook] = useState<string>(existing?.look ?? looks[0]?.key ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [pending, setPending] = useBusyState(false);
+
+  async function handleSave() {
+    setError(null);
+    setSaved(false);
+    setPending(true);
+    try {
+      const input = { label, shortLabel, emoji, look };
+      if (existing) {
+        const result = await updateCollection(existing.key, input);
+        if (!result.ok) return setError(result.error);
+        setSaved(true);
+      } else {
+        const result = await createCollection(input);
+        if (!result.ok) return setError(result.error);
+        setLabel("");
+        setShortLabel("");
+        setEmoji("");
+        if (result.key) onCreated?.(result.key);
+      }
+      router.refresh();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!existing) return;
+    if (!(await confirm(`Delete the "${existing.label}" collection? Its page, copy, images and item list are removed. The gems and jewelry themselves are not touched.`))) return;
+    setError(null);
+    setPending(true);
+    try {
+      const result = await deleteCollection(existing.key);
+      if (!result.ok) return setError(result.error);
+      onDeleted?.();
+      router.refresh();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="max-w-2xl space-y-4">
+      <div>
+        <Label htmlFor={`col-label-${existing?.key ?? "new"}`}>Name</Label>
+        <Input id={`col-label-${existing?.key ?? "new"}`} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Bridal Blues" maxLength={80} />
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <div>
+          <Label htmlFor={`col-short-${existing?.key ?? "new"}`}>Short name (optional)</Label>
+          <Input id={`col-short-${existing?.key ?? "new"}`} value={shortLabel} onChange={(e) => setShortLabel(e.target.value)} placeholder="Used on tabs and links" maxLength={40} className="w-64" />
+        </div>
+        <div>
+          <Label htmlFor={`col-emoji-${existing?.key ?? "new"}`}>Emoji (optional)</Label>
+          <Input id={`col-emoji-${existing?.key ?? "new"}`} value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={8} className="w-24" />
+        </div>
+      </div>
+      <div>
+        <Label>Look</Label>
+        <p className="mb-2 text-xs text-charcoal/50">The colours, fonts and background effects the page uses — borrowed from a built-in collection.</p>
+        <div className="flex flex-wrap gap-2">
+          {looks.map((l) => (
+            <button
+              key={l.key}
+              type="button"
+              onClick={() => setLook(l.key)}
+              className={cn(
+                "rounded-full border px-4 py-2 text-sm transition-colors",
+                look === l.key ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70 hover:border-charcoal/40",
+              )}
+            >
+              {l.emoji} {l.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="gold" size="sm" disabled={pending || !label.trim()} onClick={handleSave}>
+          {pending ? "Saving..." : existing ? "Save details" : "Create collection"}
+        </Button>
+        {existing && (
+          <Button type="button" variant="outline" size="sm" disabled={pending} onClick={handleDelete}>
+            Delete collection
+          </Button>
+        )}
+        {saved && !error && <span className="text-sm text-green-700">Saved.</span>}
+      </div>
+      <FieldError>{error ?? undefined}</FieldError>
+    </div>
   );
 }

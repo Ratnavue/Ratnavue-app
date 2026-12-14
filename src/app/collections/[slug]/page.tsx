@@ -5,22 +5,18 @@ import { auth } from "@/lib/auth";
 import { getMarket } from "@/lib/market";
 import { priceForMarket } from "@/lib/market-pricing";
 import { getPageVisibility, getPageVisibilities } from "@/lib/page-visibility";
-import { getAllSubcultureContent } from "@/lib/subculture-content";
+import { resolveCollectionBySlug } from "@/lib/subculture-content";
 import { getCollectionItems, getCollectionKeysWithItems, toCollectionCardData } from "@/lib/subculture-items";
-import { SUBCULTURE_KEYS, SUBCULTURE_COLLECTIONS, type SubcultureKey } from "@/lib/subculture-collections";
+import { SUBCULTURE_KEYS, collectionTheme } from "@/lib/subculture-collections";
 import { AlternativeCollectionPage } from "@/components/collections/AlternativeCollectionPage";
 
 const BASE_URL = process.env.AUTH_URL ?? "http://localhost:3000";
 
-// Resolves the URL's slug segment to a collection's stable internal key —
-// admin-editable (SubcultureContent.urlSlug), so this scans whatever's
-// currently saved rather than assuming slug === key. Only five (soon
-// more) rows, so "fetch all, scan" is simpler than a dedicated index.
-async function resolveBySlug(slug: string): Promise<{ key: SubcultureKey; all: Awaited<ReturnType<typeof getAllSubcultureContent>> } | null> {
-  const all = await getAllSubcultureContent();
-  const key = SUBCULTURE_KEYS.find((k) => all[k].urlSlug === slug);
-  return key ? { key, all } : null;
-}
+// Resolves the URL's slug segment to a collection — slugs are
+// admin-editable (SubcultureContent.urlSlug) and collections can be
+// created by admins, so this scans whatever's currently saved rather than
+// assuming slug === key. See resolveCollectionBySlug.
+const resolveBySlug = resolveCollectionBySlug;
 
 export function generateStaticParams() {
   // A build-time hint only — dynamicParams stays enabled (the default),
@@ -33,7 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/collections/[slug
   const { slug } = await params;
   const resolved = await resolveBySlug(slug);
   if (!resolved) return {};
-  const { key, all } = resolved;
+  const { def, all } = resolved;
+  const key = def.key;
 
   const visibility = await getPageVisibility(key);
   // Deliberately not indexed while Hidden — a direct visit still 404s
@@ -73,7 +70,8 @@ export default async function SubcultureCollectionPage({ params }: PageProps<"/c
   // other unknown route (covers both a typo'd URL and a slug that was
   // renamed away from).
   if (!resolved) notFound();
-  const { key, all } = resolved;
+  const { def, defs, all } = resolved;
+  const key = def.key;
 
   const visibility = await getPageVisibility(key);
   // Hidden reads as though the route doesn't exist — same convention
@@ -83,7 +81,7 @@ export default async function SubcultureCollectionPage({ params }: PageProps<"/c
 
   const [allRows, visibilities, session, market, designStudioVisibility] = await Promise.all([
     getCollectionItems(key),
-    getPageVisibilities([...SUBCULTURE_KEYS]),
+    getPageVisibilities(defs.map((d) => d.key)),
     auth(),
     getMarket(),
     getPageVisibility("design-studio"),
@@ -107,13 +105,10 @@ export default async function SubcultureCollectionPage({ params }: PageProps<"/c
 
   const content = all[key];
   const items = rows.map(toCollectionCardData).filter((item) => item !== null);
-  const liveKeys = SUBCULTURE_KEYS.filter((k) => visibilities[k] === "LIVE" && withItems.has(k)) as SubcultureKey[];
-  // Every collection's current public slug, for the cross-collection
-  // footer's links — must read from `all` (this request's live content),
-  // never a collection's fixed code-level `slug` field, which won't
-  // reflect an admin rename.
-  const slugsByKey = Object.fromEntries(SUBCULTURE_KEYS.map((k) => [k, all[k].urlSlug])) as Record<SubcultureKey, string>;
-  const theme = SUBCULTURE_COLLECTIONS[key];
+  const liveCollections = defs
+    .filter((d) => d.key !== key && visibilities[d.key] === "LIVE" && withItems.has(d.key))
+    .map((d) => ({ key: d.key, emoji: d.emoji, shortLabel: d.shortLabel, urlSlug: all[d.key].urlSlug }));
+  const theme = collectionTheme(def);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -139,8 +134,7 @@ export default async function SubcultureCollectionPage({ params }: PageProps<"/c
         theme={theme}
         content={content}
         items={items}
-        liveKeys={liveKeys}
-        slugsByKey={slugsByKey}
+        otherCollections={liveCollections}
         isSignedIn={!!session?.user}
         designStudioEnabled={designStudioVisibility === "LIVE"}
       />

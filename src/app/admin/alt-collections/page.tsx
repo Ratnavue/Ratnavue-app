@@ -2,7 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { getPageVisibilities } from "@/lib/page-visibility";
 import { getAllSubcultureContent } from "@/lib/subculture-content";
 import { getCollectionItems, collectionItemLabel } from "@/lib/subculture-items";
-import { SUBCULTURE_KEYS, type SubcultureKey } from "@/lib/subculture-collections";
+import { getAllCollections } from "@/lib/collections";
+import { SUBCULTURE_LIST } from "@/lib/subculture-collections";
 import { METAL_TYPES } from "@/lib/gem-constants";
 import { SubcultureContentForm } from "@/components/admin/SubcultureContentForm";
 import { BackLink } from "@/components/admin/BackLink";
@@ -16,9 +17,11 @@ function metalTypeLabel(metalType: string): string {
 }
 
 export default async function AdminAltCollectionsPage() {
+  const collections = await getAllCollections();
+  const keys = collections.map((c) => c.key);
   const [contentByCollection, visibilities, gemstoneRows, jewelryRows, items] = await Promise.all([
-    getAllSubcultureContent(),
-    getPageVisibilities([...SUBCULTURE_KEYS]),
+    getAllSubcultureContent(collections),
+    getPageVisibilities(keys),
     prisma.gemstone.findMany({
       select: { id: true, name: true, market: true, caratWeight: true, mineral: { select: { name: true } }, cut: { select: { name: true } } },
       orderBy: { name: "asc" },
@@ -41,12 +44,9 @@ export default async function AdminAltCollectionsPage() {
     specs: `${pieceTypeLabel(j.pieceType)}, ${metalTypeLabel(j.metalType)}${j.metalPurity ? ` ${j.metalPurity}` : ""}`,
   }));
 
-  const itemsByCollection = Object.fromEntries(SUBCULTURE_KEYS.map((key) => [key, [] as { id: string; label: string; featured: boolean }[]])) as Record<
-    SubcultureKey,
-    { id: string; label: string; featured: boolean }[]
-  >;
+  const itemsByCollection: Record<string, { id: string; label: string; featured: boolean }[]> = Object.fromEntries(keys.map((key) => [key, []]));
   for (const item of items) {
-    const key = item.collection as SubcultureKey;
+    const key = item.collection;
     if (!itemsByCollection[key]) continue; // ignore any row whose collection key no longer exists
     itemsByCollection[key].push({ id: item.id, label: collectionItemLabel(item), featured: item.featured });
   }
@@ -54,17 +54,20 @@ export default async function AdminAltCollectionsPage() {
   return (
     <div>
       <BackLink href="/admin" label="Back to Dashboard" />
-      <h1 className="font-serif text-3xl text-charcoal">Alternative Collections</h1>
+      <h1 className="font-serif text-3xl text-charcoal">Collections</h1>
       <p className="mt-1 text-sm text-charcoal/60">
-        Five hidden, subculture-themed landing pages — Goth, Vampire/Gothic Fantasy, Dark Academia, Metal/Rock, and
-        Witchy/Occult. None of these appear in the main site navigation; each is reachable only at its own
-        /collections/&lt;slug&gt; URL once switched Live below.
+        Themed landing pages at /collections/&lt;slug&gt;. Five come built in; create your own with{" "}
+        <strong>+ New collection</strong>, picking one of the five looks for its colours and style. None appear in the
+        main site navigation. A collection shows only once it is switched Live and has at least one published item
+        for that store — otherwise it hides itself.
       </p>
 
       <div className="mt-8">
         <SubcultureContentForm
+          collections={collections}
+          looks={SUBCULTURE_LIST.map((l) => ({ key: l.key, label: l.label, emoji: l.emoji }))}
           contentByCollection={contentByCollection}
-          visibilityByCollection={visibilities as Record<SubcultureKey, "HIDDEN" | "COMING_SOON" | "LIVE">}
+          visibilityByCollection={visibilities as Record<string, "HIDDEN" | "COMING_SOON" | "LIVE">}
           gemstones={gemstones}
           jewelry={jewelry}
           itemsByCollection={itemsByCollection}

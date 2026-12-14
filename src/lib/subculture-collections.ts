@@ -41,7 +41,8 @@ export interface ThematicSection {
 }
 
 export interface SubcultureDef {
-  key: SubcultureKey;
+  /** The look's own key for a built-in collection; an admin-created collection's key otherwise (see collectionTheme). */
+  key: string;
   slug: string;
   label: string;
   shortLabel: string;
@@ -275,3 +276,55 @@ export function isSubcultureKey(value: string): value is SubcultureKey {
 }
 
 export const SUBCULTURE_LIST = SUBCULTURE_KEYS.map((key) => SUBCULTURE_COLLECTIONS[key]);
+
+// ---------- Collections (built-in + admin-created) ----------
+//
+// The five subcultures above are both the built-in collections and the
+// five "looks" (art direction) a collection can wear. An admin can create
+// more collections from /admin/alt-collections: each picks one of these
+// looks for its colours, fonts and decor, and gets its own name, copy,
+// URL, visibility and items. A built-in collection's key is its look's
+// key; an admin-created one gets a stable generated key (`c-…`) that never
+// changes, so PageVisibility, PageContent and SubcultureCollectionItem
+// rows stay keyed the same across renames. The list of admin-created
+// collections is stored in lib/collections.ts.
+
+export interface CollectionDef {
+  key: string;
+  /** Which of the five looks this collection uses. */
+  look: SubcultureKey;
+  label: string;
+  shortLabel: string;
+  emoji: string;
+  /** Admin-created — can be renamed, restyled and deleted. Built-ins can't. */
+  custom: boolean;
+}
+
+export const BUILT_IN_COLLECTIONS: CollectionDef[] = SUBCULTURE_KEYS.map((key) => SUBCULTURE_COLLECTIONS[key]).map((theme, i) => ({
+  key: SUBCULTURE_KEYS[i],
+  look: SUBCULTURE_KEYS[i],
+  label: theme.label,
+  shortLabel: theme.shortLabel,
+  emoji: theme.emoji,
+  custom: false,
+}));
+
+/** The art direction a collection's page renders with. An admin-created
+ * collection borrows its look's colours, fonts and decor but not the
+ * look's editorial extras (named thematic sections, the "gemstones we
+ * love" strip), which were written for that subculture specifically. */
+export function collectionTheme(def: CollectionDef): SubcultureDef {
+  const look = SUBCULTURE_COLLECTIONS[def.look];
+  if (!def.custom) return look;
+  return {
+    ...look,
+    key: def.key,
+    slug: def.key,
+    label: def.label,
+    shortLabel: def.shortLabel,
+    emoji: def.emoji,
+    collectionGridLabel: "The Collection",
+    sections: undefined,
+    preferredGemstones: [],
+  };
+}

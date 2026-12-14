@@ -34,7 +34,7 @@ export type PageVisibilityState = "HIDDEN" | "COMING_SOON" | "LIVE";
 
 /** Defaults to HIDDEN — a page nobody has touched in the admin yet
  * doesn't exist publicly, rather than accidentally shipping live. */
-export async function getPageVisibility(key: PageVisibilityKey): Promise<PageVisibilityState> {
+export async function getPageVisibility(key: PageVisibilityKey | string): Promise<PageVisibilityState> {
   const row = await prisma.pageVisibility.findUnique({ where: { key } });
   return row?.state ?? "HIDDEN";
 }
@@ -42,7 +42,7 @@ export async function getPageVisibility(key: PageVisibilityKey): Promise<PageVis
 /** Batch form for layouts that need several keys at once (e.g. the
  * Navbar deciding which of several teaser links to show) without a
  * request per key. */
-export async function getPageVisibilities(keys: PageVisibilityKey[]): Promise<Record<string, PageVisibilityState>> {
+export async function getPageVisibilities(keys: (PageVisibilityKey | string)[]): Promise<Record<string, PageVisibilityState>> {
   const rows = await prisma.pageVisibility.findMany({ where: { key: { in: keys } } });
   const result: Record<string, PageVisibilityState> = {};
   for (const key of keys) result[key] = "HIDDEN";

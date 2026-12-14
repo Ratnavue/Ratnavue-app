@@ -1,12 +1,12 @@
 import Image from "next/image";
-import type { SubcultureDef, SubcultureKey } from "@/lib/subculture-collections";
+import type { SubcultureDef } from "@/lib/subculture-collections";
 import type { SubcultureContent } from "@/lib/subculture-content";
 import type { CollectionCardData } from "@/lib/subculture-items";
 import { Reveal, RevealGroup, RevealItem } from "@/components/layout/Reveal";
 import { LinkButton } from "@/components/ui/Button";
 import { CollectionDecor } from "@/components/collections/decor/CollectionDecor";
 import { CollectionGrid } from "@/components/collections/CollectionGrid";
-import { CrossCollectionFooter } from "@/components/collections/CrossCollectionFooter";
+import { CrossCollectionFooter, type CrossCollectionLink } from "@/components/collections/CrossCollectionFooter";
 import { CustomJewelryRequestForm } from "@/components/collections/CustomJewelryRequestForm";
 import { cn } from "@/lib/utils";
 import { RichText } from "@/components/ui/RichText";
@@ -23,18 +23,16 @@ export function AlternativeCollectionPage({
   theme,
   content,
   items,
-  liveKeys,
-  slugsByKey,
+  otherCollections,
   isSignedIn,
   designStudioEnabled,
 }: {
   theme: SubcultureDef;
   content: SubcultureContent;
   items: CollectionCardData[];
-  liveKeys: SubcultureKey[];
-  /** Every collection's current public slug (admin-editable — see
-   * SubcultureContent.urlSlug), for the cross-collection footer's links. */
-  slugsByKey: Record<SubcultureKey, string>;
+  /** The other collections that are Live and have items on this
+   * storefront, for the cross-collection footer's links. */
+  otherCollections: CrossCollectionLink[];
   /** Gates the "Commission a Custom Piece" section's form vs. a sign-in
    * prompt — same convention as /sourcing's SourcingForm, since a
    * submitted request needs an account to review/reply against. */
@@ -113,6 +111,7 @@ export function AlternativeCollectionPage({
         {/* Editorial "gemstones we love for this look" strip — copy only,
             not a filter; the grid's own filter derives its options from
             what's actually assigned (see CollectionGrid). */}
+        {theme.preferredGemstones.length > 0 && (
         <Reveal delay={0.1} className="mt-14">
           <p className={cn("text-xs uppercase tracking-[0.3em] opacity-60", theme.bodyClass)}>Gemstones We Love For This Look</p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -123,6 +122,7 @@ export function AlternativeCollectionPage({
             ))}
           </div>
         </Reveal>
+        )}
       </section>
 
       {/* ---------- Banner images ---------- */}
@@ -191,7 +191,7 @@ export function AlternativeCollectionPage({
       </section>
 
       {/* ---------- Cross-collection discovery ---------- */}
-      <CrossCollectionFooter currentKey={theme.key} blurb={content.crossLinkBlurb} liveKeys={liveKeys} slugsByKey={slugsByKey} />
+      <CrossCollectionFooter blurb={content.crossLinkBlurb} collections={otherCollections} />
     </div>
   );
 }

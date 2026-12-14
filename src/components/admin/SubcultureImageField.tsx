@@ -6,7 +6,7 @@ import Image from "next/image";
 import { setSubcultureImage } from "@/actions/subculture-content";
 import { Button } from "@/components/ui/Button";
 import { FieldError, Label } from "@/components/ui/Field";
-import type { SubcultureKey } from "@/lib/subculture-collections";
+
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Same single-image "replace" pattern as ContentImageField.tsx (used for
@@ -21,7 +21,7 @@ export function SubcultureImageField({
   currentSrc,
   aspect = "aspect-video",
 }: {
-  collection: SubcultureKey;
+  collection: string;
   field: "heroImage" | "heroImageMobile" | "backgroundImage" | "ogImage";
   label: string;
   currentSrc: string;
