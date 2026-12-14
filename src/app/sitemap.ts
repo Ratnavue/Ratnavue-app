@@ -3,17 +3,19 @@ import { prisma } from "@/lib/prisma";
 import { getPageVisibilities } from "@/lib/page-visibility";
 import { SUBCULTURE_KEYS } from "@/lib/subculture-collections";
 import { getAllSubcultureContent } from "@/lib/subculture-content";
+import { getCollectionKeysWithItems } from "@/lib/subculture-items";
 import { JEWELRY_AUDIENCES, audienceValuesFor } from "@/lib/jewelry-categories";
 
 const BASE_URL = process.env.AUTH_URL ?? "http://localhost:3000";
 const LK = "/lk";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [gems, jewelry, collectionVisibilities, collectionContent] = await Promise.all([
+  const [gems, jewelry, collectionVisibilities, collectionContent, stockedCollections] = await Promise.all([
     prisma.gemstone.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true, market: true, mineral: { select: { slug: true } } } }),
     prisma.jewelryPiece.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true, market: true, audience: true, pieceType: true } }),
     getPageVisibilities([...SUBCULTURE_KEYS]),
     getAllSubcultureContent(),
+    getCollectionKeysWithItems("intl"),
   ]);
 
   // The five hidden subculture collections: never linked from nav, but —
@@ -22,8 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // per the brief's explicit ask. Hidden ones stay out entirely, same
   // "doesn't exist publicly yet" rule the page itself enforces. Listed by
   // each collection's current, admin-editable urlSlug — never the fixed
-  // internal key, which won't reflect a rename.
-  const collectionRoutes: MetadataRoute.Sitemap = SUBCULTURE_KEYS.filter((key) => collectionVisibilities[key] === "LIVE").map((key) => ({
+  // internal key, which won't reflect a rename. A collection with no
+  // published items 404s, so it stays out too.
+  const collectionRoutes: MetadataRoute.Sitemap = SUBCULTURE_KEYS.filter((key) => collectionVisibilities[key] === "LIVE" && stockedCollections.has(key)).map((key) => ({
     url: `${BASE_URL}/collections/${collectionContent[key].urlSlug}`,
     changeFrequency: "weekly",
     priority: 0.5,

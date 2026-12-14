@@ -89,13 +89,16 @@ export default async function SubcultureCollectionPage({ params }: PageProps<"/c
     getPageVisibility("design-studio"),
   ]);
   // The international and Sri Lanka catalogs never overlap, so a collection
-  // shows only the items that belong to the visitor's own storefront — with
-  // that storefront's prices (rupees on /lk).
-  const rawRows = allRows.filter((row) => (row.gemstone ?? row.jewelry)?.market === market);
-  // A collection nobody has stocked on the Sri Lanka store doesn't exist
-  // there (a plain 404), rather than showing an empty themed page.
-  if (market === "lk" && rawRows.length === 0) notFound();
-  const withItems = market === "lk" ? await getCollectionKeysWithItems(market) : null;
+  // shows only the published items that belong to the visitor's own
+  // storefront — with that storefront's prices (rupees on /lk).
+  const rawRows = allRows.filter((row) => {
+    const item = row.gemstone ?? row.jewelry;
+    return item?.isPublished && item.market === market;
+  });
+  // A collection with nothing to show on this storefront hides itself: a
+  // plain 404 rather than an empty themed page, and no links point to it.
+  if (rawRows.length === 0) notFound();
+  const withItems = await getCollectionKeysWithItems(market);
   const rows = rawRows.map((row) => ({
     ...row,
     gemstone: row.gemstone && priceForMarket(row.gemstone, market),
@@ -104,7 +107,7 @@ export default async function SubcultureCollectionPage({ params }: PageProps<"/c
 
   const content = all[key];
   const items = rows.map(toCollectionCardData).filter((item) => item !== null);
-  const liveKeys = SUBCULTURE_KEYS.filter((k) => visibilities[k] === "LIVE" && (!withItems || withItems.has(k))) as SubcultureKey[];
+  const liveKeys = SUBCULTURE_KEYS.filter((k) => visibilities[k] === "LIVE" && withItems.has(k)) as SubcultureKey[];
   // Every collection's current public slug, for the cross-collection
   // footer's links — must read from `all` (this request's live content),
   // never a collection's fixed code-level `slug` field, which won't
