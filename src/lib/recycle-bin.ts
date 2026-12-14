@@ -14,11 +14,11 @@ type Tx = Prisma.TransactionClient;
 type Row = Record<string, unknown> & { id: string };
 
 // In the order they're put back: whatever a row points at comes first.
-const TABLES = ["supplier", "manualCustomer", "businessDocument", "tradeSale", "stockLot", "stockItem", "stockUse", "tradeReturn", "tradeExpense", "tradePayment", "itemNote", "stoneOut"] as const;
+const TABLES = ["supplier", "artisan", "manualCustomer", "businessDocument", "tradeSale", "stockLot", "stockItem", "stockUse", "tradeReturn", "tradeExpense", "expenseJewelryLink", "tradePayment", "itemNote", "stoneOut"] as const;
 type Table = (typeof TABLES)[number];
 type Snapshot = Partial<Record<Table, Row[]>>;
 
-export const BIN_KINDS = { sale: "Sale", lot: "Lot", stones: "Stones in a lot", expense: "Expense", payment: "Payment", customer: "Customer", supplier: "Supplier", document: "Business document" } as const;
+export const BIN_KINDS = { sale: "Sale", lot: "Lot", stones: "Stones in a lot", expense: "Expense", payment: "Payment", customer: "Customer", supplier: "Supplier", artisan: "Maker", document: "Business document" } as const;
 export type BinKind = keyof typeof BIN_KINDS;
 
 /** The rows of one thing and all that goes with it. Null when it's gone. */
@@ -53,7 +53,13 @@ const SNAPSHOTS: Record<BinKind, (tx: Tx, id: string) => Promise<Snapshot | null
     const { outs, ...row } = item;
     return { stockItem: [row], stoneOut: outs };
   },
-  expense: async (tx, id) => one("tradeExpense", await tx.tradeExpense.findUnique({ where: { id } })),
+  async expense(tx, id) {
+    const expense = await tx.tradeExpense.findUnique({ where: { id }, include: { jewelryLinks: true } });
+    if (!expense) return null;
+    const { jewelryLinks, ...row } = expense;
+    return { tradeExpense: [row], expenseJewelryLink: jewelryLinks };
+  },
+  artisan: async (tx, id) => one("artisan", await tx.artisan.findUnique({ where: { id } })),
   payment: async (tx, id) => one("tradePayment", await tx.tradePayment.findUnique({ where: { id } })),
   customer: async (tx, id) => one("manualCustomer", await tx.manualCustomer.findUnique({ where: { id } })),
   supplier: async (tx, id) => one("supplier", await tx.supplier.findUnique({ where: { id } })),
@@ -67,7 +73,7 @@ interface AnyTable {
   createMany(args: { data: Row[] }): Promise<unknown>;
   findMany(args: { where: { id: { in: string[] } }; select: { id: true } }): Promise<{ id: string }[]>;
 }
-const table = (tx: Tx, name: Table | "user") => tx[name] as unknown as AnyTable;
+const table = (tx: Tx, name: Table | "user" | "jewelryPiece") => tx[name] as unknown as AnyTable;
 
 /** Deletes it and keeps a copy in the bin. False when it was already gone. */
 export async function moveToBin(user: { name?: string | null; email?: string | null }, kind: BinKind, id: string, label: string): Promise<boolean> {
@@ -86,13 +92,15 @@ export async function moveToBin(user: { name?: string | null; email?: string | n
 
 // What a row can point at. Optional links to something since deleted are
 // dropped; without a required one the row can't come back.
-const LINKS: Partial<Record<Table, Record<string, { to: Table | "user"; needed?: string }>>> = {
+// `drop`: the row itself is left out instead (a link to a piece since deleted).
+const LINKS: Partial<Record<Table, Record<string, { to: Table | "user" | "jewelryPiece"; needed?: string; drop?: true }>>> = {
   manualCustomer: { userId: { to: "user" } },
   tradeSale: { customerId: { to: "manualCustomer" } },
   stockLot: { supplierId: { to: "supplier" }, receivedFromSaleId: { to: "tradeSale" } },
   stockItem: { lotId: { to: "stockLot", needed: "The lot it was in has been deleted. Restore that first." } },
   stockUse: { itemId: { to: "stockItem", needed: "The stones that were sold are no longer in their lot. Restore the lot first." } },
-  tradeExpense: { saleId: { to: "tradeSale", needed: "The sale it was on has been deleted. Restore that first." }, lotId: { to: "stockLot", needed: "The lot it was on has been deleted. Restore that first." } },
+  tradeExpense: { saleId: { to: "tradeSale", needed: "The sale it was on has been deleted. Restore that first." }, lotId: { to: "stockLot", needed: "The lot it was on has been deleted. Restore that first." }, artisanId: { to: "artisan" } },
+  expenseJewelryLink: { expenseId: { to: "tradeExpense", drop: true }, jewelryId: { to: "jewelryPiece", drop: true } },
   tradePayment: { saleId: { to: "tradeSale", needed: "The sale it was for has been deleted. Restore that first." }, lotId: { to: "stockLot", needed: "The lot it was for has been deleted. Restore that first." }, returnId: { to: "tradeReturn", needed: "The return it was for has been removed." } },
 };
 
@@ -101,6 +109,8 @@ export interface Restored {
   label: string;
   /** Lots whose contents or costs changed, for syncListingCosts. */
   lotIds: string[];
+  /** Jewelry whose making expenses changed, for syncJewelryCosts. */
+  jewelryIds: string[];
 }
 
 /** Puts it all back. Throws StockError when it can't be, saying why. */
@@ -112,18 +122,23 @@ export async function restoreFromBin(recordId: string): Promise<Restored> {
     const data = record.data as unknown as Snapshot;
 
     for (const name of TABLES) {
-      const rows = data[name] ?? [];
-      if (rows.length === 0) continue;
-      for (const [field, { to, needed }] of Object.entries(LINKS[name] ?? {})) {
+      let rows = data[name] ?? [];
+      for (const [field, { to, needed, drop }] of Object.entries(LINKS[name] ?? {})) {
         const ids = [...new Set(rows.map((r) => r[field]).filter((v): v is string => typeof v === "string"))];
         if (ids.length === 0) continue;
         const found = new Set((await table(tx, to).findMany({ where: { id: { in: ids } }, select: { id: true } })).map((r) => r.id));
+        if (drop) {
+          rows = rows.filter((row) => typeof row[field] !== "string" || found.has(row[field]));
+          continue;
+        }
         for (const row of rows) {
           if (typeof row[field] !== "string" || found.has(row[field])) continue;
           if (needed) throw new StockError(needed);
           row[field] = null;
         }
       }
+      data[name] = rows;
+      if (rows.length === 0) continue;
       if (name === "stockUse") {
         const sources = rows.map((r) => ({ itemId: String(r.itemId), quantity: Number(r.quantity) }));
         await tx.$queryRaw`SELECT "id" FROM "StockItem" WHERE "id" IN (${Prisma.join(sources.map((s) => s.itemId))}) ORDER BY "id" FOR UPDATE`;
@@ -134,7 +149,8 @@ export async function restoreFromBin(recordId: string): Promise<Restored> {
     }
     await tx.deletedRecord.delete({ where: { id: recordId } });
     const lotIds = [...(data.stockLot ?? []).map((r) => r.id), ...[...(data.stockItem ?? []), ...(data.tradeExpense ?? [])].map((r) => r.lotId)].filter((v): v is string => typeof v === "string");
-    return { kind: record.kind as BinKind, label: record.label, lotIds: [...new Set(lotIds)] };
+    const jewelryIds = (data.expenseJewelryLink ?? []).map((r) => String(r.jewelryId));
+    return { kind: record.kind as BinKind, label: record.label, lotIds: [...new Set(lotIds)], jewelryIds: [...new Set(jewelryIds)] };
   });
 }
 

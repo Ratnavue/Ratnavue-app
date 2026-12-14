@@ -12,6 +12,7 @@ import { isLiveStatus, LISTING_STATUSES, type ListingStatus } from "@/lib/item-n
 import { lotPriceBefore } from "@/lib/gem-lot";
 import { parseCostLines, costLinesTotal } from "@/lib/trade-shared";
 import { replaceCostLines } from "@/lib/trade";
+import { piecesSharing, syncJewelryCosts } from "@/lib/making-costs";
 import { replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
 import { parseSources } from "@/lib/stock-shared";
 import { logActivity } from "@/lib/activity";
@@ -94,8 +95,11 @@ async function readLedgerFields(user: CatalogUser, formData: FormData, input: Re
   const problem = sources && (await sourcesProblem(prisma, sources, listing));
   if (problem) return { ok: false, error: problem };
 
+  // A piece with making expenses has its cost worked out too: what's typed
+  // is the rest of it, kept as a line like the costs on top of stones.
+  const making = listing && "jewelryId" in listing ? (await prisma.expenseJewelryLink.count({ where: { jewelryId: listing.jewelryId } })) > 0 : false;
   let { lines } = costs;
-  if (sources?.length && !lines?.length) {
+  if ((sources?.length || making) && !lines?.length) {
     const other = parseCostLines(JSON.stringify([{ label: "Other costs", amount: input.costPrice || 0 }]));
     if (!other.ok) return other;
     lines = other.lines!.filter((l) => l.amount > 0);
@@ -105,10 +109,12 @@ async function readLedgerFields(user: CatalogUser, formData: FormData, input: Re
     ok: true,
     save: async (saved) => {
       if (lines) await replaceCostLines(saved, lines);
-      if (!sources) return;
-      await prisma.$transaction((tx) => replaceStockUses(tx, saved, sources));
-      if (sources.length > 0) await syncListingCosts(saved);
-      revalidatePath("/admin/lots", "layout");
+      if (sources) {
+        await prisma.$transaction((tx) => replaceStockUses(tx, saved, sources));
+        if (sources.length > 0) await syncListingCosts(saved);
+        revalidatePath("/admin/lots", "layout");
+      }
+      if (making && "jewelryId" in saved && !sources?.length) await syncJewelryCosts([saved.jewelryId]);
     },
   };
 }
@@ -522,7 +528,10 @@ export async function deleteJewelry(id: string): Promise<ActionResult> {
     return { ok: false, error: "This piece has order, quote, or auction history and can't be deleted — unpublish it instead." };
   }
 
+  // Its making expenses are then shared by the other pieces alone.
+  const shared = await prisma.expenseJewelryLink.findMany({ where: { jewelryId: id }, select: { expenseId: true } });
   await prisma.jewelryPiece.delete({ where: { id } });
+  await syncJewelryCosts(await piecesSharing(shared.map((l) => l.expenseId)));
   await logActivity(user, `Deleted jewelry ${jewelry.itemNumber} · ${jewelry.name}`);
   revalidatePath("/admin/jewelry");
   revalidatePath("/");

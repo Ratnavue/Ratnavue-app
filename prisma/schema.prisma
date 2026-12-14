@@ -642,6 +642,9 @@ model JewelryPiece {
   socialReviews SocialReview[]
   lotItem     LotItem?
   costLines   ItemCostLine[]
+  // Making expenses (CAD design, casting, polishing...) shared with this
+  // piece; its part of each is in its cost price. See ExpenseJewelryLink.
+  makingCosts ExpenseJewelryLink[]
   stockUses   StockUse[]
   itemNotes   ItemNote[]
   stonesOut   StoneOut[]
@@ -988,11 +991,57 @@ model TradeExpense {
   lotId  String?
   lot    StockLot?  @relation(fields: [lotId], references: [id], onDelete: Cascade)
 
+  // Recorded as a making expense (/admin/making-costs), so it's listed there
+  // even before it's linked to a maker or a piece.
+  isMaking  Boolean  @default(false)
+  // Who it was paid to: a jewelry maker, CAD designer, caster...
+  artisanId String?
+  artisan   Artisan? @relation(fields: [artisanId], references: [id], onDelete: SetNull)
+  // The jewelry pieces it was for, sharing it equally. Never on an expense
+  // that's on a sale or a lot.
+  jewelryLinks ExpenseJewelryLink[]
+
   createdAt DateTime @default(now())
 
   @@index([saleId])
   @@index([lotId])
+  @@index([artisanId])
   @@index([spentAt])
+}
+
+// A jewelry maker, CAD designer, caster, polisher... someone paid for work on
+// pieces. What they were paid is their expenses (TradeExpense.artisanId).
+model Artisan {
+  id      String  @id @default(cuid())
+  name    String
+  role    String?
+  phone   String?
+  email   String?
+  address String?
+  note    String? @db.Text
+
+  expenses TradeExpense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// A making expense shared with a jewelry piece. An expense linked to several
+// pieces (one CAD design for a whole collection) is split equally between
+// them, and each piece's part is in its cost price (lib/making-costs.ts). The
+// expense itself is money out on the day it was paid, so the ledger doesn't
+// count those parts again when a piece sells.
+model ExpenseJewelryLink {
+  id        String       @id @default(cuid())
+  expenseId String
+  expense   TradeExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  jewelryId String
+  jewelry   JewelryPiece @relation(fields: [jewelryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([expenseId, jewelryId])
+  @@index([jewelryId])
 }
 
 // Whoever stock is bought from: a miner, dealer or broker.

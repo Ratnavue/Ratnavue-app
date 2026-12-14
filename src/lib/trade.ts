@@ -4,6 +4,7 @@ import { findMatchingAccount } from "@/lib/manual-customers";
 import { ORDER_MONEY, SOLD_ORDER, getStockBook, replaceStockUses, stockChoices, type ListingRef } from "@/lib/stock";
 import type { StockSource, StockUnit } from "@/lib/stock-shared";
 import { dealBalance } from "@/lib/payments-shared";
+import { MAKING_LINKS, listingCurrency, makingShare } from "@/lib/making-costs-shared";
 import { FOREIGN_CURRENCIES, costLinesTotal, resolveMoney, netLineTotal, type CostLine, type LedgerEntry } from "@/lib/trade-shared";
 
 // The private ledger's database side (see "Private ledger" in
@@ -38,12 +39,15 @@ export async function getLatestRates(): Promise<Record<string, number>> {
 
 /** Everything the gem/jewelry form needs from the ledger. Admin only. */
 export async function getListingLedger(listing?: ListingRef) {
-  const [book, expenseTypes, costLines] = await Promise.all([
+  const [book, expenseTypes, costLines, piece] = await Promise.all([
     getStockBook(),
     getExpenseTypes(),
     listing ? prisma.itemCostLine.findMany({ where: listing, orderBy: { sortOrder: "asc" }, select: { label: true, amount: true } }) : [],
+    listing && "jewelryId" in listing ? prisma.jewelryPiece.findUnique({ where: { id: listing.jewelryId }, select: { market: true, makingCosts: MAKING_LINKS } }) : null,
   ]);
-  return { ...stockChoices(book, listing), lkrPerUsd: book.lkrPerUsd, expenseTypes, costLines };
+  // Worked out from the piece's making expenses: shown, never typed in.
+  const making = piece && piece.makingCosts.length > 0 ? { total: makingShare(piece.makingCosts, listingCurrency(piece.market), book.lkrPerUsd), count: piece.makingCosts.length } : null;
+  return { ...stockChoices(book, listing), lkrPerUsd: book.lkrPerUsd, expenseTypes, costLines, making };
 }
 
 /** The same for a new listing, starting from the stones of the "List" button
@@ -174,7 +178,7 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
         quantity: true,
         order: { select: { ...ORDER_MONEY, id: true, orderNumber: true, paidAt: true } },
         gemstone: { select: LISTING_COSTS },
-        jewelry: { select: LISTING_COSTS },
+        jewelry: { select: { ...LISTING_COSTS, makingCosts: { select: { id: true }, take: 1 } } },
         jewelryVariant: { select: { costPrice: true } },
       },
     }),
@@ -197,8 +201,9 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
     if (line.order.currency === "USD" && !rate) unrated.set(line.order.id, line.order.orderNumber);
     entries.push({ at, currency, kind: "store", amount: toEntry(netLineTotal(line.lineTotal, line.order)) });
     const listing = line.gemstone ?? line.jewelry;
-    if (listing && listing.stockUses.length > 0) {
-      // The lots carry the stones' cost; only its other costs are its own.
+    // The lots carry the stones' cost, and making expenses were money out the
+    // day they were paid: only its other costs are counted here.
+    if (listing && (listing.stockUses.length > 0 || (line.jewelry?.makingCosts.length ?? 0) > 0)) {
       const otherCosts = costLinesTotal(listing.costLines);
       if (otherCosts > 0) entries.push({ at, currency, kind: "goods", amount: toEntry(otherCosts * line.quantity) });
       continue;

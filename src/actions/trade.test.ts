@@ -199,7 +199,7 @@ describe("what's in a lot", () => {
   it("leaves a listing only its other costs once its stones go back", async () => {
     prismaMock.stockUse.findUnique.mockResolvedValue({ gemstoneId: null, jewelryId: "j1" } as never);
     prismaMock.stockUse.count.mockResolvedValue(0);
-    prismaMock.itemCostLine.findMany.mockResolvedValue([{ label: "Gold", amount: 250 }] as never);
+    prismaMock.jewelryPiece.findMany.mockResolvedValue([{ id: "j1", market: "lk", costPrice: 900, costLines: [{ label: "Gold", amount: 250 }], makingCosts: [], _count: { stockUses: 0 } }] as never);
     await trade.removeListingStonesAction("use1");
     expect(prismaMock.jewelryPiece.update).toHaveBeenCalledWith({ where: { id: "j1" }, data: { costPrice: 250 } });
   });

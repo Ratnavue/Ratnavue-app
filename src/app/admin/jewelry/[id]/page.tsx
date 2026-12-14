@@ -10,6 +10,7 @@ import { VariantManager } from "@/components/admin/VariantManager";
 import { getActiveShippingWeightTiers } from "@/lib/shipping";
 import { BackLink } from "@/components/admin/BackLink";
 import { ListingRecords } from "@/components/admin/ledger/ItemRecords";
+import { PieceMaking } from "@/components/admin/ledger/PieceMaking";
 import { getListingLedger } from "@/lib/trade";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
@@ -102,6 +103,11 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
         </div>
       </div>
 
+      {user.role === "ADMIN" && (
+        <div className="max-w-3xl">
+          <PieceMaking piece={piece} />
+        </div>
+      )}
       {user.role === "ADMIN" && <ListingRecords listing={{ jewelryId: piece.id }} />}
     </div>
   );

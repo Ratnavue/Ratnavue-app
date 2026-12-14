@@ -8,6 +8,7 @@ import { actorName, logActivity } from "@/lib/activity";
 import { checkDocumentUpload, deleteDocumentFile } from "@/lib/business-documents";
 import { BIN_KINDS, emptyFromBin, restoreFromBin } from "@/lib/recycle-bin";
 import { StockError, syncListingCosts } from "@/lib/stock";
+import { syncJewelryCosts } from "@/lib/making-costs";
 import { invalid, optionalEmail, optionalText } from "@/lib/validation/trade";
 import type { ActionResult } from "./auth";
 
@@ -51,6 +52,8 @@ export async function restoreAction(id: string): Promise<ActionResult> {
   try {
     const restored = await restoreFromBin(id);
     for (const lotId of restored.lotIds) await syncListingCosts({ lotId });
+    // The pieces a restored making expense is shared with again.
+    await syncJewelryCosts(restored.jewelryIds);
     await logActivity(user, `Restored from the recycle bin: ${BIN_KINDS[restored.kind] ?? "Item"} ${restored.label}`);
   } catch (error) {
     if (error instanceof StockError) return { ok: false, error: error.message };

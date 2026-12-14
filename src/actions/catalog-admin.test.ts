@@ -72,11 +72,24 @@ describe("deleteJewelry", () => {
   it("allows deleting a piece with no history", async () => {
     prismaMock.jewelryPiece.findUnique.mockResolvedValue({ id: "jew-1", _count: { orderItems: 0, quoteRequests: 0, auctions: 0 } } as never);
     prismaMock.jewelryPiece.delete.mockResolvedValue({} as never);
+    prismaMock.expenseJewelryLink.findMany.mockResolvedValue([]);
 
     const result = await deleteJewelry("jew-1");
 
     expect(result).toEqual({ ok: true });
     expect(prismaMock.jewelryPiece.delete).toHaveBeenCalledWith({ where: { id: "jew-1" } });
+  });
+
+  it("gives its part of a shared making expense back to the other pieces", async () => {
+    prismaMock.jewelryPiece.findUnique.mockResolvedValue({ id: "jew-1", _count: { orderItems: 0, quoteRequests: 0, auctions: 0 } } as never);
+    prismaMock.expenseJewelryLink.findMany.mockResolvedValueOnce([{ expenseId: "cad" }] as never).mockResolvedValueOnce([{ jewelryId: "jew-2" }] as never);
+    // After the delete, jew-2 is the only piece left on the 6000 CAD design.
+    prismaMock.jewelryPiece.findMany.mockResolvedValue([
+      { id: "jew-2", market: "lk", costPrice: 3000, costLines: [], makingCosts: [{ expense: { amount: 6000, currency: "LKR", _count: { jewelryLinks: 1 } } }], _count: { stockUses: 0 } },
+    ] as never);
+
+    expect(await deleteJewelry("jew-1")).toEqual({ ok: true });
+    expect(prismaMock.jewelryPiece.update).toHaveBeenCalledWith({ where: { id: "jew-2" }, data: { costPrice: 6000 } });
   });
 });
 

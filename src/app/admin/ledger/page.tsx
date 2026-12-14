@@ -18,6 +18,13 @@ import { asCurrency, expenseRow, expensesByType, ledgerMoney, lotCode, monthlyTo
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
+
+/** "Making · J-000012, J-000013 · paid to Nimal", or null for a general expense. */
+function makingOwner(e: { isMaking: boolean; artisan: { name: string } | null; jewelryLinks: { jewelry: { itemNumber: string } }[] }): string | null {
+  if (!e.isMaking && !e.artisan && e.jewelryLinks.length === 0) return null;
+  const pieces = e.jewelryLinks.length > 3 ? `${e.jewelryLinks.length} pieces` : e.jewelryLinks.map((l) => l.jewelry.itemNumber).join(", ");
+  return ["Making", pieces || "not linked yet", e.artisan && `paid to ${e.artisan.name}`].filter(Boolean).join(" · ");
+}
 const EXPENSES_SHOWN = 50;
 const KIND_FILTERS = [["All", undefined], ["Commission", "COMMISSION"], ["Own goods", "DIRECT"]] as const;
 const CURRENCY_NAMES = { LKR: "Rupees", USD: "Dollars" } as const;
@@ -42,7 +49,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
       where: { spentAt: range },
       orderBy: [{ spentAt: "desc" }, { createdAt: "desc" }],
       take: EXPENSES_SHOWN,
-      include: { sale: { select: { number: true } }, lot: { select: { number: true } } },
+      include: { sale: { select: { number: true } }, lot: { select: { number: true } }, artisan: { select: { name: true } }, jewelryLinks: { select: { jewelry: { select: { itemNumber: true } } } } },
     }),
     prisma.tradeExpense.count({ where: { spentAt: range } }),
     getStockBook(),
@@ -165,14 +172,14 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
       </Panel>
 
       <div id="add-expense" className="scroll-mt-20" />
-      <Panel className="mt-6" title="Add a general expense" hint="Marketing, rent and anything else that isn't for one sale or lot. Tax has its own page." action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link>}>
+      <Panel className="mt-6" title="Add a general expense" hint="Marketing, rent and anything else that isn't for one sale or lot. Tax and making costs (CAD design, casting...) have their own pages." action={<span className="flex gap-3"><Link href="/admin/making-costs" className="text-xs text-gold-deep underline">Making costs</Link><Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link></span>}>
         <ExpenseForm types={expenseTypes} today={today} />
       </Panel>
 
       <Panel className="mt-6" title="All expenses" hint={expenseCount > EXPENSES_SHOWN ? `The latest ${EXPENSES_SHOWN} of ${expenseCount} in this period.` : "In this period, including those on sales and lots."}>
         <ExpenseList
           empty="No expenses in this period."
-          expenses={expenses.map((e) => expenseRow(e, e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : e.taxPeriod ? "Tax" : "General"))}
+          expenses={expenses.map((e) => expenseRow(e, e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : e.taxPeriod ? "Tax" : makingOwner(e) ?? "General"))}
         />
       </Panel>
     </div>

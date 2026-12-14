@@ -46,6 +46,8 @@ const BUSINESS = [
   { href: "/admin/stones-out", label: "Stones Out" },
   { href: "/admin/stock-report", label: "Stock Report" },
   { href: "/admin/suppliers", label: "Suppliers" },
+  { href: "/admin/makers", label: "Makers & Designers" },
+  { href: "/admin/making-costs", label: "Making Costs" },
   { href: "/admin/customers/manual", label: "Manual Customers" },
   { href: "/admin/taxes", label: "Tax Payments" },
   { href: "/admin/expense-types", label: "Expense Types" },

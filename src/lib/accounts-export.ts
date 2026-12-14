@@ -15,7 +15,7 @@ export async function accountsSheets(from: Date, to: Date): Promise<Sheet[]> {
     prisma.tradeSale.findMany({ where: { soldAt: range }, orderBy: [{ soldAt: "asc" }, { number: "asc" }], include: { customer: { select: { name: true } }, expenses: { select: { amount: true } }, receivedLots: { select: { amount: true } }, stockUses: { select: { id: true } }, payments: { select: { amount: true } }, returns: { select: { amount: true } } } }),
     prisma.tradeReturn.findMany({ where: { returnedOn: range }, orderBy: { number: "asc" }, include: { sale: deal } }),
     prisma.tradePayment.findMany({ where: { paidOn: range }, orderBy: [{ paidOn: "asc" }, { createdAt: "asc" }], include: { sale: { select: { ...deal.select, customer: { select: { name: true } } } }, lot: { select: { ...deal.select, supplier: { select: { name: true } } } } } }),
-    prisma.tradeExpense.findMany({ where: { spentAt: range }, orderBy: [{ spentAt: "asc" }, { createdAt: "asc" }], include: { sale: { select: { number: true } }, lot: { select: { number: true } } } }),
+    prisma.tradeExpense.findMany({ where: { spentAt: range }, orderBy: [{ spentAt: "asc" }, { createdAt: "asc" }], include: { sale: { select: { number: true } }, lot: { select: { number: true } }, artisan: { select: { name: true } }, jewelryLinks: { select: { jewelry: { select: { itemNumber: true } } } } } }),
     getStockBook(),
   ]);
   const unsold = await getUnsoldStock(book);
@@ -52,8 +52,8 @@ export async function accountsSheets(from: Date, to: Date): Promise<Sheet[]> {
     },
     {
       name: "Expenses and tax",
-      head: ["Date", "Type", "Amount", "Currency", "For", "Tax period", "Note", "Receipt"],
-      rows: expenses.map((e) => [e.spentAt, e.category, e.amount, e.currency, e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : "General", e.taxPeriod, e.note, e.fileKey ? "Yes" : "No"]),
+      head: ["Date", "Type", "Amount", "Currency", "For", "Paid to", "Jewelry pieces (shared equally)", "Tax period", "Note", "Receipt"],
+      rows: expenses.map((e) => [e.spentAt, e.category, e.amount, e.currency, e.sale ? saleCode(e.sale.number) : e.lot ? lotCode(e.lot.number) : e.isMaking || e.jewelryLinks.length > 0 ? "Making" : "General", e.artisan?.name, e.jewelryLinks.map((l) => l.jewelry.itemNumber).join(", ") || null, e.taxPeriod, e.note, e.fileKey ? "Yes" : "No"]),
     },
     {
       name: "Lots",

@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { latestFxRates } from "@/lib/export-intel/rates";
 import { costLinesTotal, lotCode, lotResult, netLineTotal, saleResult, type LotResult } from "@/lib/trade-shared";
+import { MAKING_LINKS, listingCurrency, makingShare } from "@/lib/making-costs-shared";
 import { convertMoney, dealShares, itemCosts, quantityProblem, type SourceRow, type StockOption, type StockSource } from "@/lib/stock-shared";
 
 // Stock: what's in each lot, what's been taken out, what it cost and what it
@@ -43,7 +44,7 @@ const STOCK_INCLUDE = {
         orderBy: { createdAt: "asc" },
         include: {
           gemstone: { select: LISTING },
-          jewelry: { select: LISTING },
+          jewelry: { select: { ...LISTING, makingCosts: MAKING_LINKS } },
           sale: { select: { id: true, amount: true, costAmount: true, returnedAmount: true, returnedCost: true, currency: true, foreignCurrency: true, exchangeRate: true, expenses: { select: { amount: true } }, receivedLots: { select: { amount: true } } } },
         },
       },
@@ -62,6 +63,11 @@ export interface StockBook {
   lots: StockLotView[];
   lkrPerUsd: number | null;
 }
+
+type ListingRow = NonNullable<UseRow["gemstone"]> | NonNullable<UseRow["jewelry"]>;
+
+/** A jewelry piece's part of its making expenses; nothing for a gem. */
+const makingOf = (row: ListingRow, to: string, lkrPerUsd: number | null) => ("makingCosts" in row ? makingShare(row.makingCosts, to, lkrPerUsd) : 0);
 
 const ownerKey = (u: { gemstoneId: string | null; jewelryId: string | null; saleId: string | null }) => `${u.gemstoneId ?? ""}|${u.jewelryId ?? ""}|${u.saleId ?? ""}`;
 const sameStone = (item: { name: string; unit: string }) => `${item.name.trim().replace(/\s+/g, " ").toLowerCase()}|${item.unit}`;
@@ -123,7 +129,7 @@ export function buildStockBook(rows: readonly LotRow[], lkrPerUsd: number | null
     lkrPerUsd,
     lots: rows.map((lot) => ({
       ...lot,
-      result: lotResult({ ...lot, earnings: lot.stockItems.flatMap((item) => item.uses.flatMap((use) => earningsOf(use, shareOf.get(use.id)!).map((e) => inLotCurrency(e, lot.currency)))) }),
+      result: lotResult({ ...lot, earnings: lot.stockItems.flatMap((item) => item.uses.flatMap((use) => earningsOf(use, shareOf.get(use.id)!, lkrPerUsd).map((e) => inLotCurrency(e, lot.currency)))) }),
       stockItems: lot.stockItems.map((item) => {
         const sold = (prices.get(sameStone(item)) ?? []).map((p) => convertMoney(p.amount, p.currency, lot.currency, p.rate ?? lkrPerUsd)).filter((v) => v !== null && v > 0) as number[];
         const estimate = item.estimatedValue ?? (lot.stockItems.length === 1 ? lot.estimatedValue : null);
@@ -146,15 +152,19 @@ function inLotCurrency(e: Earning, currency: string): { amount: number; currency
 }
 
 /** What one use brought its lot: its share of the sale, after the sale's own
- * expenses or the listing's other costs (setting, cutting...). */
-function earningsOf(use: UseRow, share: number): Earning[] {
+ * expenses or the listing's other costs (setting, cutting, making...). */
+function earningsOf(use: UseRow, share: number, lkrPerUsd: number | null): Earning[] {
   if (use.sale) {
     const r = saleResult(use.sale);
     return [{ amount: (r.money + r.stones - r.expenses) * share, currency: use.sale.currency, rate: dollarRate(use.sale) }];
   }
   const listing = use.gemstone ?? use.jewelry;
-  const otherCosts = costLinesTotal(listing?.costLines ?? []);
-  return (listing?.orderItems ?? []).map((line) => ({ amount: (netLineTotal(line.lineTotal, line.order) - otherCosts * line.quantity) * share, currency: line.order.currency, rate: line.order.exchangeRate }));
+  if (!listing) return [];
+  const otherCosts = costLinesTotal(listing.costLines);
+  return listing.orderItems.map((line) => {
+    const making = makingOf(listing, line.order.currency, line.order.exchangeRate ?? lkrPerUsd) ?? 0;
+    return { amount: (netLineTotal(line.lineTotal, line.order) - (otherCosts + making) * line.quantity) * share, currency: line.order.currency, rate: line.order.exchangeRate };
+  });
 }
 
 export async function getStockBook(): Promise<StockBook> {
@@ -234,19 +244,20 @@ export async function replaceStockUses(tx: Prisma.TransactionClient, owner: Stoc
 // ---------- Cost prices ----------
 
 /** Brings the saved cost price of listings made from stock up to date: their
- * stones' actual cost plus their other costs. For one listing, or all that
- * use a lot (after its cost, expenses or contents change). A cost that can't
- * be told is left empty, never understated. */
+ * stones' actual cost plus their other costs and (jewelry) making expenses.
+ * For one listing, or all that use a lot (after its cost, expenses or
+ * contents change). A cost that can't be told is left empty, never
+ * understated. Jewelry not made from stock: syncJewelryCosts. */
 export async function syncListingCosts(target: ListingRef | { lotId: string }): Promise<void> {
   const book = await getStockBook();
-  const listings = new Map<string, { type: "gemstone" | "jewelry"; row: NonNullable<UseRow["gemstone"]>; stones: number | null; wanted: boolean }>();
+  const listings = new Map<string, { type: "gemstone" | "jewelry"; row: ListingRow; stones: number | null; wanted: boolean }>();
   for (const lot of book.lots) {
     for (const item of lot.stockItems) {
       for (const use of item.uses) {
         const row = use.gemstone ?? use.jewelry;
         if (!row) continue;
         const entry = listings.get(row.id) ?? { type: use.gemstone ? ("gemstone" as const) : ("jewelry" as const), row, stones: 0, wanted: false };
-        const cost = item.unitCost === null ? null : convertMoney(item.unitCost * use.quantity, lot.currency, row.market === "lk" ? "LKR" : "USD", dollarRate(lot) ?? book.lkrPerUsd);
+        const cost = item.unitCost === null ? null : convertMoney(item.unitCost * use.quantity, lot.currency, listingCurrency(row.market), dollarRate(lot) ?? book.lkrPerUsd);
         entry.stones = entry.stones === null || cost === null ? null : entry.stones + cost;
         entry.wanted ||= "lotId" in target ? lot.id === target.lotId : ownedBy(target)(use);
         listings.set(row.id, entry);
@@ -255,7 +266,8 @@ export async function syncListingCosts(target: ListingRef | { lotId: string }): 
   }
   for (const { type, row, stones, wanted } of listings.values()) {
     if (!wanted) continue;
-    const costPrice = stones === null ? null : Math.round((stones + costLinesTotal(row.costLines)) * 100) / 100;
+    const making = makingOf(row, listingCurrency(row.market), book.lkrPerUsd);
+    const costPrice = stones === null || making === null ? null : Math.round((stones + costLinesTotal(row.costLines) + making) * 100) / 100;
     if (costPrice === row.costPrice) continue;
     if (type === "gemstone") await prisma.gemstone.update({ where: { id: row.id }, data: { costPrice } });
     else await prisma.jewelryPiece.update({ where: { id: row.id }, data: { costPrice } });

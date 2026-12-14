@@ -14,7 +14,7 @@ describe("getLedgerEntries", () => {
       { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: 400, costLines: [{ label: "Cutting", amount: 50 }], stockUses: [{ id: "use1" }] }, jewelry: null, jewelryVariant: null },
       { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: 300, costLines: [], stockUses: [] }, jewelry: null, jewelryVariant: null },
       // A variant's own cost wins over the piece's.
-      { lineTotal: 1000, quantity: 2, order, gemstone: null, jewelry: { costPrice: 999, costLines: [], stockUses: [] }, jewelryVariant: { costPrice: 100 } },
+      { lineTotal: 1000, quantity: 2, order, gemstone: null, jewelry: { costPrice: 999, costLines: [], stockUses: [], makingCosts: [] }, jewelryVariant: { costPrice: 100 } },
       { lineTotal: 1000, quantity: 1, order, gemstone: { costPrice: null, costLines: [], stockUses: [] }, jewelry: null, jewelryVariant: null },
     ] as never);
     prismaMock.tradeSale.findMany.mockResolvedValue([{ soldAt: day, kind: "COMMISSION", amount: 8000, costAmount: 0, currency: "LKR" }] as never);
@@ -28,6 +28,20 @@ describe("getLedgerEntries", () => {
     expect(uncosted).toBe(1);
     // Stones received on a sale weren't bought with money.
     expect(prismaMock.stockLot.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ receivedFromSaleId: null }) }));
+  });
+
+  it("never counts a piece's making costs again when it sells", async () => {
+    // Cost price 900: Gold 300 + its part of a CAD design and casting (600),
+    // which were money out when they were paid.
+    prismaMock.orderItem.findMany.mockResolvedValue([
+      { lineTotal: 1000, quantity: 1, order, gemstone: null, jewelry: { costPrice: 900, costLines: [{ label: "Gold", amount: 300 }], stockUses: [], makingCosts: [{ id: "link1" }] }, jewelryVariant: null },
+    ] as never);
+    for (const model of [prismaMock.tradeSale, prismaMock.stockLot, prismaMock.tradeReturn]) model.findMany.mockResolvedValue([]);
+    prismaMock.tradeExpense.findMany.mockResolvedValue([{ spentAt: day, amount: 600, currency: "LKR", category: "CAD design" }] as never);
+
+    const { entries } = await getLedgerEntries(day, day);
+
+    expect(sumEntries(entries)).toMatchObject({ store: 1000, goods: 300, expense: 600, net: 100 });
   });
 
   it("counts a dollar order in rupees once it has that day's rate", async () => {

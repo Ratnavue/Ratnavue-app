@@ -15,6 +15,7 @@ import { StockError, replaceStockUses, sourcesProblem, syncListingCosts, type Li
 import { formatQuantity, parseSources, type StockSource } from "@/lib/stock-shared";
 import { FOREIGN_CURRENCIES, costLinesTotal, ledgerMoney, lotCode, resolveMoney, saleCode } from "@/lib/trade-shared";
 import { findMatchingAccount } from "@/lib/manual-customers";
+import { syncJewelryCosts } from "@/lib/making-costs";
 import type { ActionResult } from "./auth";
 
 // The private ledger (/admin/ledger, /admin/lots, manual customers). ADMIN
@@ -335,12 +336,13 @@ export async function removeListingStonesAction(useId: string): Promise<ActionRe
   await prisma.stockUse.delete({ where: { id: useId } });
   if ((await prisma.stockUse.count({ where: listing })) > 0) {
     await syncListingCosts(listing);
+  } else if ("jewelryId" in listing) {
+    // No stones left to work a cost out from: only its other costs and
+    // making expenses remain.
+    await syncJewelryCosts([listing.jewelryId]);
   } else {
-    // No stones left to work a cost out from: only its other costs remain.
     const lines = await prisma.itemCostLine.findMany({ where: listing, select: { label: true, amount: true } });
-    const costPrice = lines.length > 0 ? costLinesTotal(lines) : null;
-    if ("gemstoneId" in listing) await prisma.gemstone.update({ where: { id: listing.gemstoneId }, data: { costPrice } });
-    else await prisma.jewelryPiece.update({ where: { id: listing.jewelryId }, data: { costPrice } });
+    await prisma.gemstone.update({ where: { id: listing.gemstoneId }, data: { costPrice: lines.length > 0 ? costLinesTotal(lines) : null } });
   }
   refresh();
   return { ok: true };
@@ -375,11 +377,12 @@ export async function createExpenseAction(input: unknown): Promise<ActionResult>
 
 export async function deleteExpenseAction(id: string): Promise<ActionResult> {
   const user = await requireAdmin();
-  const expense = await prisma.tradeExpense.findUnique({ where: { id }, select: { lotId: true, category: true, amount: true, currency: true } });
+  const expense = await prisma.tradeExpense.findUnique({ where: { id }, select: { lotId: true, category: true, amount: true, currency: true, jewelryLinks: { select: { jewelryId: true } } } });
   if (expense) {
     const label = `${expense.category}, ${ledgerMoney(expense.amount, expense.currency)}`;
     await moveToBin(user, "expense", id, label);
     if (expense.lotId) await syncListingCosts({ lotId: expense.lotId });
+    await syncJewelryCosts(expense.jewelryLinks.map((l) => l.jewelryId));
     await logActivity(user, `Deleted an expense: ${label}`, "/admin/recycle-bin");
   }
   refresh();

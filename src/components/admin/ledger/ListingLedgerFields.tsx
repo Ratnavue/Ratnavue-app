@@ -17,6 +17,9 @@ export interface ListingLedger {
   lkrPerUsd: number | null;
   expenseTypes: string[];
   costLines: CostLine[];
+  /** A jewelry piece's part of its making expenses, in its own currency
+   * (total null: one can't be converted yet). Null when it has none. */
+  making: { total: number | null; count: number } | null;
 }
 
 export interface StoneCosts {
@@ -49,7 +52,9 @@ export function StonesField({ ledger, sources, onChange, currency }: { ledger: L
  * stones from stock (`stones`), these are the costs on top of the stones. */
 export function CostPriceField({ currency, initialTotal, ledger, stones, children }: { currency: "LKR" | "USD"; initialTotal: number | null; ledger?: ListingLedger; stones?: StoneCosts; children: React.ReactNode }) {
   const [breakdown, setBreakdown] = useState((ledger?.costLines.length ?? 0) > 0);
-  const [totalValue, setTotalValue] = useState(() => (ledger?.sources.some((s) => s.quantity) ? "" : String(initialTotal ?? "")));
+  const making = ledger?.making ?? null;
+  // A worked-out cost price isn't what's typed here: start empty.
+  const [totalValue, setTotalValue] = useState(() => (ledger?.sources.some((s) => s.quantity) || making ? "" : String(initialTotal ?? "")));
   const [lines, setLines] = useState(() => (ledger?.costLines ?? []).map((l) => ({ label: l.label, amount: String(l.amount) })));
   const sum = costLinesTotal(lines.map((l) => ({ label: l.label, amount: Number(l.amount) || 0 })));
 
@@ -66,9 +71,9 @@ export function CostPriceField({ currency, initialTotal, ledger, stones, childre
   }
 
   return (
-    <div className={breakdown || stones ? "sm:col-span-2" : undefined}>
+    <div className={breakdown || stones || making ? "sm:col-span-2" : undefined}>
       <div className="flex items-baseline justify-between gap-3">
-        <Label htmlFor={breakdown ? undefined : "costPrice"}>{stones ? `Other costs (${currency})` : `Cost Price (${currency})`}</Label>
+        <Label htmlFor={breakdown ? undefined : "costPrice"}>{stones || making ? `Other costs (${currency})` : `Cost Price (${currency})`}</Label>
         {ledger && (
           <button type="button" onClick={breakdown ? startTotal : startBreakdown} className="text-xs text-gold-deep underline">
             {breakdown ? "Enter one total" : "Break it down"}
@@ -106,14 +111,26 @@ export function CostPriceField({ currency, initialTotal, ledger, stones, childre
       {ledger && <input type="hidden" name="costLines" value={breakdown ? JSON.stringify(lines) : "[]"} />}
       {stones ? (
         <>
-          <FieldHint>On top of the stones: metal, setting, cutting and so on. Don&apos;t include the stones themselves.</FieldHint>
+          <FieldHint>{making ? "On top of the stones and the making costs below: metal and so on. Don't include those here." : "On top of the stones: metal, setting, cutting and so on. Don't include the stones themselves."}</FieldHint>
           <dl className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border-subtle bg-surface p-3 text-sm">
-            <TotalCost label="Actual cost" stones={stones.actual} other={otherCosts} currency={currency} unknown="Set the lot's item costs to see this." />
-            <TotalCost label="Predicted cost" stones={stones.predicted} other={otherCosts} currency={currency} unknown="No sale or estimate for these stones yet." />
+            <TotalCost label="Actual cost" stones={stones.actual} other={otherCosts} making={making} currency={currency} unknown="Set the lot's item costs to see this." />
+            <TotalCost label="Predicted cost" stones={stones.predicted} other={otherCosts} making={making} currency={currency} unknown="No sale or estimate for these stones yet." />
           </dl>
           <FieldHint>
             {`Actual is what the stones cost you. Predicted counts them at the best price they've sold for${stones.estimated ? ", or your own estimate where they haven't sold yet" : ""}. The actual cost is saved as the cost price.`}
           </FieldHint>
+        </>
+      ) : making ? (
+        <>
+          <FieldHint>On top of the making costs below (CAD design, casting, polishing...): metal and so on. Don&apos;t include those here.</FieldHint>
+          <dl className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border-subtle bg-surface p-3 text-sm">
+            <MakingCost making={making} currency={currency} />
+            <div>
+              <dt className="text-xs text-charcoal/65">Cost price</dt>
+              <dd className="font-medium text-charcoal">{making.total === null ? "Not known" : ledgerMoney(making.total + otherCosts, currency)}</dd>
+              <dd className="text-xs text-charcoal/65">{making.total === null ? "Needs today's exchange rate." : `Making ${ledgerMoney(making.total, currency)} + other ${ledgerMoney(otherCosts, currency)}`}</dd>
+            </div>
+          </dl>
         </>
       ) : (
         <p className="mt-1 text-xs text-charcoal/45">{children}</p>
@@ -122,12 +139,26 @@ export function CostPriceField({ currency, initialTotal, ledger, stones, childre
   );
 }
 
-function TotalCost({ label, stones, other, currency, unknown }: { label: string; stones: number | null; other: number; currency: string; unknown: string }) {
+function MakingCost({ making, currency }: { making: NonNullable<ListingLedger["making"]>; currency: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-charcoal/65">Making costs</dt>
+      <dd className="font-medium text-charcoal">{making.total === null ? "Not known" : ledgerMoney(making.total, currency)}</dd>
+      <dd className="text-xs text-charcoal/65">{`This piece's part of ${making.count} ${making.count === 1 ? "expense" : "expenses"}, worked out for you`}</dd>
+    </div>
+  );
+}
+
+function TotalCost({ label, stones, other, making, currency, unknown }: { label: string; stones: number | null; other: number; making: ListingLedger["making"]; currency: string; unknown: string }) {
+  const madeFor = making?.total ?? 0;
+  const known = stones !== null && making?.total !== null;
   return (
     <div>
       <dt className="text-xs text-charcoal/65">{label}</dt>
-      <dd className="font-medium text-charcoal">{stones === null ? "Not known" : ledgerMoney(stones + other, currency)}</dd>
-      <dd className="text-xs text-charcoal/65">{stones === null ? unknown : `Stones ${ledgerMoney(stones, currency)} + other ${ledgerMoney(other, currency)}`}</dd>
+      <dd className="font-medium text-charcoal">{known ? ledgerMoney(stones + other + madeFor, currency) : "Not known"}</dd>
+      <dd className="text-xs text-charcoal/65">
+        {stones === null ? unknown : !known ? "Needs today's exchange rate." : [`Stones ${ledgerMoney(stones, currency)}`, making && `making ${ledgerMoney(madeFor, currency)}`, `other ${ledgerMoney(other, currency)}`].filter(Boolean).join(" + ")}
+      </dd>
     </div>
   );
 }

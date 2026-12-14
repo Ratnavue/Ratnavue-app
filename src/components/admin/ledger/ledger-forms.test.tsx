@@ -103,7 +103,7 @@ describe("LotDialog", () => {
 });
 
 describe("CostPriceField", () => {
-  const ledger = { stock: [sapphire], sources: [], lkrPerUsd: 300, expenseTypes: ["Cutting"], costLines: [] };
+  const ledger = { stock: [sapphire], sources: [], lkrPerUsd: 300, expenseTypes: ["Cutting"], costLines: [], making: null };
   const submitted = (c: HTMLElement) => Object.fromEntries(new FormData(c.querySelector("form")!));
 
   it("switches from one total to named costs that add up, and back", () => {
