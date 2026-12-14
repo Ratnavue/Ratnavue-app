@@ -4,9 +4,11 @@ import { prismaMock } from "@/test/prisma-mock";
 import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyOwnCredentials } from "@/lib/reauth";
-import { updateExpenseAction } from "@/actions/trade";
+import { deleteExpenseAction, updateExpenseAction } from "@/actions/trade";
+import { moveToBin } from "@/lib/recycle-bin";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/recycle-bin", () => ({ moveToBin: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true, remaining: 4 })) }));
 vi.mock("@/lib/export-intel/rates", () => ({ latestFxRates: vi.fn(async () => new Map([["LKR", { rate: 300 }]])) }));
@@ -91,5 +93,29 @@ describe("updateExpenseAction", () => {
     expect(await updateExpenseAction("x1", mine, { ...input, amount: "36000" })).toEqual({ ok: true });
     expect(prismaMock.jewelryPiece.update).toHaveBeenCalledWith({ where: { id: "j2" }, data: { costPrice: 16000 } });
     expect(prismaMock.jewelryPiece.update).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("deleteExpenseAction", () => {
+  const expense = { lotId: null, category: "Casting", amount: 5000, currency: "LKR", jewelryLinks: [] };
+
+  it("deletes nothing without the right username and password", async () => {
+    prismaMock.tradeExpense.findUnique.mockResolvedValue(expense as never);
+    expect(await deleteExpenseAction("x1", { username: "owner@shop.lk", password: "wrong" })).toMatchObject({ ok: false });
+    expect(await deleteExpenseAction("x1", { username: "someone@else.lk", password: "right-one" })).toMatchObject({ ok: false });
+    expect(await deleteExpenseAction("x1", undefined as never)).toMatchObject({ ok: false });
+    expect(moveToBin).not.toHaveBeenCalled();
+  });
+
+  it("is for admins only", async () => {
+    signIn("STAFF");
+    await expect(deleteExpenseAction("x1", mine)).rejects.toThrow();
+    expect(moveToBin).not.toHaveBeenCalled();
+  });
+
+  it("moves it to the recycle bin once they're confirmed", async () => {
+    prismaMock.tradeExpense.findUnique.mockResolvedValue(expense as never);
+    expect(await deleteExpenseAction("x1", mine)).toEqual({ ok: true });
+    expect(moveToBin).toHaveBeenCalledWith(expect.anything(), "expense", "x1", "Casting, Rs 5,000");
   });
 });

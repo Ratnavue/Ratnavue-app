@@ -83,7 +83,7 @@ export function ExpenseList({ expenses, empty = "No expenses yet.", types = [] }
           <span className="tabular-nums text-charcoal">{ledgerMoney(x.amount, x.currency)}</span>
           <AttachedFile kind="expense" id={x.id} hasFile={x.hasFile} />
           <EditExpenseButton expense={x.edit} types={types} />
-          <DeleteButton action={() => deleteExpenseAction(x.id)} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}? You can restore it from the recycle bin for 30 days.`} />
+          <DeleteExpenseButton expense={x} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}? You can restore it from the recycle bin for 30 days.`} />
         </li>
       ))}
     </ul>
@@ -163,18 +163,7 @@ export function EditExpenseButton({ expense, types = [], artisans }: { expense: 
             <Input id={`${p}-note`} name="note" maxLength={500} defaultValue={expense.note ?? ""} />
           </div>
 
-          <fieldset className="grid gap-4 rounded-lg border border-border-subtle bg-ivory-soft p-3 sm:col-span-2 sm:grid-cols-2">
-            <legend className="inline-flex items-center gap-1.5 px-1 text-xs font-medium text-charcoal"><Lock size={12} aria-hidden /> Confirm it&apos;s you</legend>
-            <div>
-              <Label htmlFor={`${p}-username`}>Username</Label>
-              <Input id={`${p}-username`} name="username" type="email" autoComplete="username" required placeholder="The email you sign in with" />
-            </div>
-            <div>
-              <Label htmlFor={`${p}-password`}>Password</Label>
-              <Input id={`${p}-password`} name="password" type="password" autoComplete="current-password" required />
-            </div>
-            <div className="sm:col-span-2"><FieldHint>Needed to change an expense. Five wrong tries locks this for 15 minutes.</FieldHint></div>
-          </fieldset>
+          <ConfirmItsYou id={p} hint="Needed to change an expense." />
 
           <FieldError className="sm:col-span-2">{error ?? undefined}</FieldError>
           <div className="flex justify-end gap-2 sm:col-span-2">
@@ -184,6 +173,61 @@ export function EditExpenseButton({ expense, types = [], artisans }: { expense: 
         </form>
       </Modal>
     </>
+  );
+}
+
+/** Delete on an expense: says what goes, and asks for the admin's username
+ * and password again before the server moves it to the recycle bin. */
+export function DeleteExpenseButton({ expense, message }: { expense: { id: string; category: string }; message: string }) {
+  const [open, setOpen] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+  const { run, error, pending } = useLedgerAction();
+  const close = () => {
+    setOpen(false);
+    setFormKey((k) => k + 1);
+  };
+  const p = `delete-${expense.id}`;
+  return (
+    <>
+      <button type="button" className="text-xs text-red-700 underline" onClick={() => setOpen(true)}>Delete</button>
+      <Modal open={open} onClose={close} title={`Delete ${expense.category} expense`}>
+        <form
+          key={formKey}
+          className="grid gap-4 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const { username, password } = formValues(e.currentTarget);
+            run(() => deleteExpenseAction(expense.id, { username, password }), close);
+          }}
+        >
+          <p className="text-sm text-charcoal sm:col-span-2">{message}</p>
+          <ConfirmItsYou id={p} hint="Needed to delete an expense." />
+          <FieldError className="sm:col-span-2">{error ?? undefined}</FieldError>
+          <div className="flex justify-end gap-2 sm:col-span-2">
+            <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+            <Button type="submit" variant="destructive" disabled={pending}>{pending ? "Checking..." : "Delete"}</Button>
+          </div>
+        </form>
+      </Modal>
+    </>
+  );
+}
+
+/** Username and password fields; the server checks them (lib/reauth.ts). */
+function ConfirmItsYou({ id, hint }: { id: string; hint: string }) {
+  return (
+    <fieldset className="grid gap-4 rounded-lg border border-border-subtle bg-ivory-soft p-3 sm:col-span-2 sm:grid-cols-2">
+      <legend className="inline-flex items-center gap-1.5 px-1 text-xs font-medium text-charcoal"><Lock size={12} aria-hidden /> Confirm it&apos;s you</legend>
+      <div>
+        <Label htmlFor={`${id}-username`}>Username</Label>
+        <Input id={`${id}-username`} name="username" type="email" autoComplete="username" required placeholder="The email you sign in with" />
+      </div>
+      <div>
+        <Label htmlFor={`${id}-password`}>Password</Label>
+        <Input id={`${id}-password`} name="password" type="password" autoComplete="current-password" required />
+      </div>
+      <div className="sm:col-span-2"><FieldHint>{hint} Five wrong tries locks this for 15 minutes.</FieldHint></div>
+    </fieldset>
   );
 }
 

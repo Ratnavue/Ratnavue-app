@@ -421,8 +421,12 @@ export async function updateExpenseAction(id: string, credentials: { username: s
   return { ok: true };
 }
 
-export async function deleteExpenseAction(id: string): Promise<ActionResult> {
+/** Moves an expense to the recycle bin, once the admin has given their
+ * username and password again, as for editing one. */
+export async function deleteExpenseAction(id: string, credentials: { username: string; password: string }): Promise<ActionResult> {
   const user = await requireAdmin();
+  const check = await verifyOwnCredentials(user.id, String(credentials?.username ?? ""), String(credentials?.password ?? ""));
+  if (!check.ok) return check;
   const expense = await prisma.tradeExpense.findUnique({ where: { id }, select: { lotId: true, category: true, amount: true, currency: true, jewelryLinks: { select: { jewelryId: true } } } });
   if (expense) {
     const label = `${expense.category}, ${ledgerMoney(expense.amount, expense.currency)}`;

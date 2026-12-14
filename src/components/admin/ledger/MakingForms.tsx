@@ -4,9 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { createMakingExpenseAction, deleteArtisanAction, linkPiecesAction, saveArtisanAction, searchJewelryForExpense, setExpenseArtisanAction, setSplitAction, unlinkPieceAction } from "@/actions/making-costs";
-import { deleteExpenseAction } from "@/actions/trade";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
-import { EditExpenseButton } from "@/components/admin/ledger/Expenses";
+import { DeleteExpenseButton, EditExpenseButton } from "@/components/admin/ledger/Expenses";
 import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
@@ -307,7 +306,7 @@ function MakingExpenseItem({ expense: x, artisans, types, showArtisan }: { expen
         <span className="tabular-nums text-charcoal">{ledgerMoney(x.amount, x.currency)}</span>
         <AttachedFile kind="expense" id={x.id} hasFile={x.hasFile} />
         <EditExpenseButton expense={x.edit} types={types} artisans={artisans} />
-        <DeleteButton action={() => deleteExpenseAction(x.id)} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}? The pieces it's shared with lose their part of it. You can restore it from the recycle bin for 30 days.`} />
+        <DeleteExpenseButton expense={x} message={`Delete this ${x.category} expense of ${ledgerMoney(x.amount, x.currency)}? The pieces it's shared with lose their part of it. You can restore it from the recycle bin for 30 days.`} />
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-2">
         {x.pieces.length === 0 ? (
