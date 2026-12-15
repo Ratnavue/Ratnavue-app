@@ -7,6 +7,7 @@ import { slugify } from "@/lib/utils";
 import { saveCertificateFile, deleteUploadedFile } from "@/lib/media";
 import { gemstoneSchema, jewelrySchema, jewelryVariantSchema } from "@/lib/validation/catalog";
 import { recomputeJewelryAvailability } from "@/lib/orders";
+import { syncVariantStatus } from "@/lib/variant-stock";
 import { parseDraftMedia, attachDraftMedia } from "@/lib/media-gallery";
 import { isLiveStatus, LISTING_STATUSES, type ListingStatus } from "@/lib/item-number";
 import { lotPriceBefore } from "@/lib/gem-lot";
@@ -608,18 +609,18 @@ export async function createJewelryVariant(jewelryId: string, formData: FormData
   const data = parsed.data;
   const lk = piece.market === "lk";
   const sortOrder = await prisma.jewelryVariant.count({ where: { jewelryId } });
-  await prisma.jewelryVariant.create({
+  const created = await prisma.jewelryVariant.create({
     data: {
       jewelryId,
       label: data.label,
       retailPrice: lk ? undefined : data.retailPrice,
       lkrRetailPrice: lk ? data.lkrRetailPrice : undefined,
       costPrice: data.costPrice,
-      stockStatus: data.stockStatus,
+      quantity: data.quantity,
       sortOrder,
     },
   });
-  await recomputeJewelryAvailability(prisma, [jewelryId]);
+  await syncVariantStatus(prisma, [created.id]);
 
   revalidatePath(`/admin/jewelry/${jewelryId}`);
   revalidatePath("/admin/jewelry");
@@ -651,11 +652,11 @@ export async function updateJewelryVariant(variantId: string, jewelryId: string,
     data: {
       label: data.label,
       ...prices,
-      stockStatus: data.stockStatus,
+      quantity: data.quantity,
     },
   });
   await recordPriceChanges(user, { jewelryId: piece.id }, { name: piece.name, market: piece.market, variant: data.label }, variant, prices);
-  await recomputeJewelryAvailability(prisma, [jewelryId]);
+  await syncVariantStatus(prisma, [variantId]);
 
   revalidatePath(`/admin/jewelry/${jewelryId}`);
   revalidatePath("/admin/jewelry");
@@ -667,7 +668,7 @@ export async function deleteJewelryVariant(variantId: string, jewelryId: string)
   const variant = await prisma.jewelryVariant.findUnique({ where: { id: variantId }, include: { _count: { select: { orderItems: true } } } });
   if (!variant) return { ok: false, error: "Variant not found." };
   if (variant._count.orderItems > 0) {
-    return { ok: false, error: "This variant has order history and can't be deleted — mark it Sold instead." };
+    return { ok: false, error: "This variant has order history and can't be deleted — set its units on sale to 0 instead." };
   }
 
   await prisma.jewelryVariant.delete({ where: { id: variantId } });

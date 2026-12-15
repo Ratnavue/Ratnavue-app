@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { buildCheckoutBreakdown } from "@/lib/checkout";
 import { buildPayhereCheckoutFields, payhereCheckoutUrl, type PayhereCheckoutFields } from "@/lib/payhere";
-import { nextOrderNumber, cancelPendingOrder as cancelOrder, recomputeJewelryAvailability } from "@/lib/orders";
+import { nextOrderNumber, cancelPendingOrder as cancelOrder } from "@/lib/orders";
+import { reserveVariantUnits } from "@/lib/variant-stock";
 import { getMarket } from "@/lib/market";
 import { LK_PREFIX } from "@/lib/market-shared";
 import { defaultPaymentMethod, isPaymentMethodLive, resolvePaymentMethods } from "@/lib/payment-methods";
@@ -169,12 +170,8 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         const created = await tx.order.create({ data: orderData });
         const gems = await tx.gemstone.updateMany({ where: { id: { in: gemstoneIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
         const jewels = await tx.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
-        const variantIds = variantItems.map((i) => i.jewelryVariantId!);
-        const variants = variantIds.length > 0
-          ? await tx.jewelryVariant.updateMany({ where: { id: { in: variantIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } })
-          : { count: 0 };
-        if (gems.count !== gemstoneIds.length || jewels.count !== plainJewelryIds.length || variants.count !== variantIds.length) throw new Error("ITEM_UNAVAILABLE");
-        if (variantIds.length > 0) await recomputeJewelryAvailability(tx, variantItems.map((i) => i.jewelryId!));
+        if (gems.count !== gemstoneIds.length || jewels.count !== plainJewelryIds.length) throw new Error("ITEM_UNAVAILABLE");
+        if (variantItems.length > 0) await reserveVariantUnits(tx, created.id);
         return created;
       });
       return { ok: true, method: "WIRE_TRANSFER", orderRecordId: wireOrder.id };
@@ -199,12 +196,8 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         const created = await tx.order.create({ data: orderData });
         const gems = await tx.gemstone.updateMany({ where: { id: { in: gemstoneIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
         const jewels = await tx.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
-        const variantIds = variantItems.map((i) => i.jewelryVariantId!);
-        const variants = variantIds.length > 0
-          ? await tx.jewelryVariant.updateMany({ where: { id: { in: variantIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } })
-          : { count: 0 };
-        if (gems.count !== gemstoneIds.length || jewels.count !== plainJewelryIds.length || variants.count !== variantIds.length) throw new Error("ITEM_UNAVAILABLE");
-        if (variantIds.length > 0) await recomputeJewelryAvailability(tx, variantItems.map((i) => i.jewelryId!));
+        if (gems.count !== gemstoneIds.length || jewels.count !== plainJewelryIds.length) throw new Error("ITEM_UNAVAILABLE");
+        if (variantItems.length > 0) await reserveVariantUnits(tx, created.id);
         return created;
       });
       return { ok: true, method: "COD", orderRecordId: codOrder.id };

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { createNotification } from "@/lib/notifications";
-import { recomputeJewelryAvailability } from "@/lib/orders";
+import { releaseVariantUnits } from "@/lib/variant-stock";
 import { formatPrice } from "@/lib/utils";
 import type { RefundReason, RefundResolution } from "@prisma/client";
 
@@ -88,10 +88,7 @@ export async function resolveRefundRequest(
     const plainJewelryIds = refund.order.items.filter((i) => i.jewelryId && !i.jewelryVariantId).map((i) => i.jewelryId!);
     if (gemstoneIds.length > 0) await prisma.gemstone.updateMany({ where: { id: { in: gemstoneIds } }, data: { stockStatus: "AVAILABLE" } });
     if (plainJewelryIds.length > 0) await prisma.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds } }, data: { stockStatus: "AVAILABLE" } });
-    if (variantItems.length > 0) {
-      await prisma.jewelryVariant.updateMany({ where: { id: { in: variantItems.map((i) => i.jewelryVariantId!) } }, data: { stockStatus: "AVAILABLE" } });
-      await recomputeJewelryAvailability(prisma, variantItems.map((i) => i.jewelryId!));
-    }
+    if (variantItems.length > 0) await releaseVariantUnits(prisma, variantItems, ["SOLD", "RESERVED"]);
   }
 
   await createNotification({

@@ -1,6 +1,7 @@
 import type { OrderStatus, PaymentMethod } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { finalizePaidOrder, cancelPendingOrder, revertOrderToUnpaid, recomputeJewelryAvailability } from "@/lib/orders";
+import { finalizePaidOrder, cancelPendingOrder, revertOrderToUnpaid } from "@/lib/orders";
+import { releaseVariantUnits } from "@/lib/variant-stock";
 import { PAYMENT_EPSILON, balanceDue, isFullyPaid, recordOutstandingBalance, roundMoney, sumPayments } from "@/lib/payment-ledger";
 import { formatPrice } from "@/lib/utils";
 
@@ -45,8 +46,10 @@ type LoadedOrder = NonNullable<Awaited<ReturnType<typeof loadOrder>>>;
 async function soldElsewhere(order: LoadedOrder): Promise<string | null> {
   for (const item of order.items) {
     if (item.jewelryVariantId) {
-      const v = await prisma.jewelryVariant.findUnique({ where: { id: item.jewelryVariantId }, select: { stockStatus: true } });
-      if (v?.stockStatus === "SOLD") return item.label;
+      // Still holding its own unit, or one is left on sale.
+      if (item.variantHold) continue;
+      const v = await prisma.jewelryVariant.findUnique({ where: { id: item.jewelryVariantId }, select: { quantity: true } });
+      if (v && v.quantity < 1) return item.label;
     } else if (item.jewelryId) {
       const j = await prisma.jewelryPiece.findUnique({ where: { id: item.jewelryId }, select: { stockStatus: true } });
       if (j?.stockStatus === "SOLD") return item.label;
@@ -255,8 +258,5 @@ async function releaseItems(order: LoadedOrder, from: "RESERVED" | "SOLD"): Prom
   const plainJewelryIds = order.items.filter((i) => i.jewelryId != null && i.jewelryVariantId == null).map((i) => i.jewelryId!);
   if (gemstoneIds.length > 0) await prisma.gemstone.updateMany({ where: { id: { in: gemstoneIds }, stockStatus: from }, data: { stockStatus: "AVAILABLE" } });
   if (plainJewelryIds.length > 0) await prisma.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: from }, data: { stockStatus: "AVAILABLE" } });
-  if (variantItems.length > 0) {
-    await prisma.jewelryVariant.updateMany({ where: { id: { in: variantItems.map((i) => i.jewelryVariantId!) }, stockStatus: from }, data: { stockStatus: "AVAILABLE" } });
-    await recomputeJewelryAvailability(prisma, variantItems.map((i) => i.jewelryId!));
-  }
+  if (variantItems.length > 0) await releaseVariantUnits(prisma, variantItems, [from]);
 }

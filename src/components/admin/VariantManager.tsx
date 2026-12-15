@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createJewelryVariant, updateJewelryVariant, deleteJewelryVariant } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
-import { Input, Label, Select, FieldError } from "@/components/ui/Field";
+import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
@@ -15,9 +15,19 @@ interface Variant {
   lkrRetailPrice: number | null;
   costPrice: number | null;
   stockStatus: string;
+  quantity: number;
+  reservedCount: number;
+  soldCount: number;
 }
 
-const STOCK_LABELS: Record<string, string> = { AVAILABLE: "Available", RESERVED: "Reserved", SOLD: "Sold" };
+/** "3 on sale · 1 held · 2 sold" — held and sold only when there are any. */
+function stockSummary(v: Variant): string {
+  return [
+    v.quantity > 0 ? `${v.quantity} on sale` : "None on sale",
+    v.reservedCount > 0 && `${v.reservedCount} held for unpaid orders`,
+    v.soldCount > 0 && `${v.soldCount} sold`,
+  ].filter(Boolean).join(" · ");
+}
 
 /** Opt-in style/size variants for one jewelry piece (Size 7, 18-inch
  * chain, ...) — each with its own stock and an optional price override.
@@ -106,12 +116,8 @@ export function VariantManager({ jewelryId, variants, lk, staff = false }: { jew
                 </div>
                 )}
                 <div>
-                  <Label htmlFor={`jv-stock-${v.id}`}>Stock</Label>
-                  <Select id={`jv-stock-${v.id}`} name="stockStatus" defaultValue={v.stockStatus}>
-                    <option value="AVAILABLE">Available</option>
-                    <option value="RESERVED">Reserved</option>
-                    <option value="SOLD">Sold</option>
-                  </Select>
+                  <Label htmlFor={`jv-qty-${v.id}`}>Units on sale</Label>
+                  <Input id={`jv-qty-${v.id}`} name="quantity" type="number" step="1" min="0" defaultValue={v.quantity} required />
                 </div>
                 <div className="flex gap-2 sm:col-span-4">
                   <Button type="submit" size="sm" variant="gold" disabled={pending}>Save</Button>
@@ -122,7 +128,7 @@ export function VariantManager({ jewelryId, variants, lk, staff = false }: { jew
           ) : (
             <li key={v.id} className="flex items-center justify-between rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm">
               <span>
-                {v.label} — {STOCK_LABELS[v.stockStatus] ?? v.stockStatus}
+                {v.label} — {stockSummary(v)}
                 {!staff && (lk ? v.lkrRetailPrice : v.retailPrice) != null && ` · ${currencySymbol}${(lk ? v.lkrRetailPrice : v.retailPrice)!.toLocaleString()}`}
               </span>
               <span className="space-x-3">
@@ -134,10 +140,14 @@ export function VariantManager({ jewelryId, variants, lk, staff = false }: { jew
         )}
       </ul>
 
-      <form action={handleCreate} className="mt-4 grid gap-3 sm:grid-cols-4 sm:items-end">
+      <form action={handleCreate} className="mt-4 grid gap-3 sm:grid-cols-5 sm:items-end">
         <div>
           <Label htmlFor="jv-new-label">Label</Label>
           <Input id="jv-new-label" name="label" placeholder='e.g. "Size 7"' required />
+        </div>
+        <div>
+          <Label htmlFor="jv-new-qty">Units on sale</Label>
+          <Input id="jv-new-qty" name="quantity" type="number" step="1" min="0" defaultValue={1} required />
         </div>
         {!staff && (
         <div>

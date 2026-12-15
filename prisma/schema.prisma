@@ -704,6 +704,14 @@ model JewelryVariant {
   lkrRetailPrice Float?
   costPrice      Float?
 
+  // Units of this variant: on sale now, held for unpaid orders, and sold.
+  // stockStatus is derived from them (lib/variant-stock.ts): AVAILABLE
+  // while any is on sale, else RESERVED while any is held, else SOLD.
+  // Customers buy one unit per order line; the admin sets `quantity`.
+  quantity      Int @default(1)
+  reservedCount Int @default(0)
+  soldCount     Int @default(0)
+
   stockStatus StockStatus @default(AVAILABLE)
   sortOrder   Int         @default(0)
 
@@ -2945,6 +2953,10 @@ model OrderItem {
   // are already a snapshot independent of the variant row.
   jewelryVariantId String?
   jewelryVariant   JewelryVariant? @relation(fields: [jewelryVariantId], references: [id], onDelete: SetNull)
+  // What this line holds of its variant's stock: "RESERVED" (an unpaid
+  // order holding a unit), "SOLD", or null (nothing). Lets a variant with
+  // several units release exactly this order's unit — lib/variant-stock.ts.
+  variantHold String?
 
   label     String
   unitPrice Float

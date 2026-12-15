@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { recordPointsTransaction } from "@/lib/rewards";
-import { recomputeJewelryAvailability } from "@/lib/orders";
+import { releaseVariantUnits } from "@/lib/variant-stock";
 import { roundMoney } from "@/lib/payment-ledger";
 import { settleIfFullyPaid } from "@/lib/payments";
 
@@ -155,10 +155,7 @@ export async function deleteSale(orderId: string): Promise<SaleResult> {
     const held = { in: ["SOLD", "RESERVED"] as ("SOLD" | "RESERVED")[] };
     if (gemstoneIds.length) await tx.gemstone.updateMany({ where: { id: { in: gemstoneIds }, stockStatus: held }, data: { stockStatus: "AVAILABLE" } });
     if (plainJewelryIds.length) await tx.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: held }, data: { stockStatus: "AVAILABLE" } });
-    if (variantItems.length) {
-      await tx.jewelryVariant.updateMany({ where: { id: { in: variantItems.map((i) => i.jewelryVariantId!) }, stockStatus: held }, data: { stockStatus: "AVAILABLE" } });
-      await recomputeJewelryAvailability(tx, variantItems.map((i) => i.jewelryId!));
-    }
+    if (variantItems.length) await releaseVariantUnits(tx, variantItems, ["SOLD", "RESERVED"]);
 
     // Undo every points movement tied to this sale, per account.
     const byUser = await tx.pointsTransaction.groupBy({ by: ["userId"], where: { orderId }, _sum: { amount: true } });

@@ -178,7 +178,8 @@ export const jewelryVariantSchema = z.object({
   retailPrice: optionalMoney,
   costPrice: optionalMoney,
   lkrRetailPrice: optionalMoney,
-  stockStatus: z.enum(["AVAILABLE", "RESERVED", "SOLD"]).default("AVAILABLE"),
+  // Units on sale now. Held and sold units are counted separately.
+  quantity: z.coerce.number().int("Enter a whole number of units.").min(0, "Units can't be negative.").max(100000).default(1),
 });
 
 export type JewelryVariantInput = z.infer<typeof jewelryVariantSchema>;

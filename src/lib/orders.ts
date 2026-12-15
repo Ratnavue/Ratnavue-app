@@ -10,6 +10,7 @@ import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { orderConfirmationEmail, shipmentStatusEmail } from "@/lib/email-templates";
 import { registerTracking } from "@/lib/track17";
 import { withMarket, type Market } from "@/lib/market-shared";
+import { releaseVariantUnits, reserveVariantUnits, sellVariantUnits } from "@/lib/variant-stock";
 import { quoteItemLabel } from "@/lib/cart";
 import { getOrCreateChatThread } from "@/lib/chat";
 import { notifyGemDigAvailable } from "@/lib/gem-dig";
@@ -124,10 +125,7 @@ export async function finalizePaidOrder(
   if (plainJewelryIds.length > 0) {
     await prisma.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds } }, data: { stockStatus: "SOLD" } });
   }
-  if (variantJewelryItems.length > 0) {
-    await prisma.jewelryVariant.updateMany({ where: { id: { in: variantJewelryItems.map((i) => i.jewelryVariantId!) } }, data: { stockStatus: "SOLD" } });
-    await recomputeJewelryAvailability(prisma, variantJewelryItems.map((i) => i.jewelryId!));
-  }
+  if (variantJewelryItems.length > 0) await sellVariantUnits(prisma, variantJewelryItems);
 
   // A walk-in sale (no account) has nothing customer-side to settle:
   // no discount code, points, referral, cart or account notifications.
@@ -308,10 +306,7 @@ export async function cancelPendingOrder(orderId: string, options: { notifyCusto
   if (plainJewelryIds.length > 0) {
     await prisma.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
   }
-  if (variantJewelryItems.length > 0) {
-    await prisma.jewelryVariant.updateMany({ where: { id: { in: variantJewelryItems.map((i) => i.jewelryVariantId!) }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
-    await recomputeJewelryAvailability(prisma, variantJewelryItems.map((i) => i.jewelryId!));
-  }
+  if (variantJewelryItems.length > 0) await releaseVariantUnits(prisma, variantJewelryItems, ["RESERVED"]);
 
   if (options.notifyCustomer ?? true) {
     await notifyOrderCustomer(order, `Order ${order.orderNumber} has been cancelled and its items released.`);
@@ -813,10 +808,7 @@ export async function createOrderFromSourcing(
         const res = await tx.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
         if (res.count !== plainJewelryIds.length) throw new Error("ITEM_UNAVAILABLE");
       }
-      if (variantIds.length > 0) {
-        const res = await tx.jewelryVariant.updateMany({ where: { id: { in: variantIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
-        if (res.count !== variantIds.length) throw new Error("ITEM_UNAVAILABLE");
-      }
+      if (variantIds.length > 0) await reserveVariantUnits(tx, order.id);
       return order;
     });
     orderId = created.id;
@@ -1082,10 +1074,7 @@ export async function createManualSaleOrder(input: {
         const res = await tx.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
         if (res.count !== plainJewelryIds.length) throw new Error("ITEM_UNAVAILABLE");
       }
-      if (variantIds.length > 0) {
-        const res = await tx.jewelryVariant.updateMany({ where: { id: { in: variantIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
-        if (res.count !== variantIds.length) throw new Error("ITEM_UNAVAILABLE");
-      }
+      if (variantIds.length > 0) await reserveVariantUnits(tx, order.id);
       return order;
     });
     orderId = created.id;

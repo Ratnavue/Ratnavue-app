@@ -220,19 +220,21 @@ describe("STAFF with the catalog area — never costs, never price changes", () 
     prismaMock.jewelryVariant.count.mockResolvedValue(1);
     prismaMock.jewelryPiece.update.mockResolvedValue({} as never);
 
-    await updateJewelryVariant("variant-1", "jew-1", formData({ label: "Size 8", stockStatus: "SOLD", retailPrice: "1", costPrice: "1" }));
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([] as never);
+    await updateJewelryVariant("variant-1", "jew-1", formData({ label: "Size 8", quantity: "0", retailPrice: "1", costPrice: "1" }));
 
-    expect(prismaMock.jewelryVariant.update).toHaveBeenCalledWith({ where: { id: "variant-1" }, data: { label: "Size 8", stockStatus: "SOLD" } });
+    expect(prismaMock.jewelryVariant.update).toHaveBeenCalledWith({ where: { id: "variant-1" }, data: { label: "Size 8", quantity: 0 } });
   });
 
   it("a new variant never carries price or cost overrides from staff", async () => {
     staff("intl");
     prismaMock.jewelryPiece.findUnique.mockResolvedValue({ market: "intl" } as never);
     prismaMock.jewelryVariant.count.mockResolvedValue(0);
-    prismaMock.jewelryVariant.create.mockResolvedValue({} as never);
+    prismaMock.jewelryVariant.create.mockResolvedValue({ id: "variant-1" } as never);
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([] as never);
     prismaMock.jewelryPiece.update.mockResolvedValue({} as never);
 
-    await createJewelryVariant("jew-1", formData({ label: "Size 6", stockStatus: "AVAILABLE", retailPrice: "1", costPrice: "1" }));
+    await createJewelryVariant("jew-1", formData({ label: "Size 6", quantity: "2", retailPrice: "1", costPrice: "1" }));
 
     const data = prismaMock.jewelryVariant.create.mock.calls[0][0].data;
     expect(data.retailPrice).toBeUndefined();

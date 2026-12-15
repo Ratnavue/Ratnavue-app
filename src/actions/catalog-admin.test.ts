@@ -155,6 +155,7 @@ describe("createJewelryVariant", () => {
     prismaMock.jewelryPiece.findUnique.mockResolvedValue({ market: "intl" } as never);
     prismaMock.jewelryVariant.count.mockResolvedValueOnce(2); // existing variants -> sortOrder
     prismaMock.jewelryVariant.create.mockResolvedValue({ id: "variant-1" } as never);
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([{ id: "variant-1", jewelryId: "jew-1", quantity: 1, reservedCount: 0 }] as never);
     prismaMock.jewelryVariant.count.mockResolvedValueOnce(3); // recompute's own count
     prismaMock.jewelryPiece.update.mockResolvedValue({} as never);
 
@@ -162,7 +163,7 @@ describe("createJewelryVariant", () => {
 
     expect(result).toEqual({ ok: true });
     expect(prismaMock.jewelryVariant.create).toHaveBeenCalledWith({
-      data: { jewelryId: "jew-1", label: "Size 7", retailPrice: 650, lkrRetailPrice: undefined, costPrice: undefined, stockStatus: "AVAILABLE", sortOrder: 2 },
+      data: { jewelryId: "jew-1", label: "Size 7", retailPrice: 650, lkrRetailPrice: undefined, costPrice: undefined, quantity: 1, sortOrder: 2 },
     });
   });
 
@@ -170,6 +171,7 @@ describe("createJewelryVariant", () => {
     prismaMock.jewelryPiece.findUnique.mockResolvedValue({ market: "lk" } as never);
     prismaMock.jewelryVariant.count.mockResolvedValueOnce(0);
     prismaMock.jewelryVariant.create.mockResolvedValue({ id: "variant-1" } as never);
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([{ id: "variant-1", jewelryId: "jew-1", quantity: 1, reservedCount: 0 }] as never);
     prismaMock.jewelryVariant.count.mockResolvedValueOnce(1);
     prismaMock.jewelryPiece.update.mockResolvedValue({} as never);
 
@@ -196,23 +198,26 @@ describe("updateJewelryVariant", () => {
     prismaMock.jewelryVariant.count.mockResolvedValue(1);
     prismaMock.jewelryPiece.update.mockResolvedValue({} as never);
 
-    const result = await updateJewelryVariant("variant-1", "jew-1", formData({ label: "Size 7", stockStatus: "AVAILABLE" }));
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([{ id: "variant-1", jewelryId: "jew-1", quantity: 3, reservedCount: 0 }] as never);
+    const result = await updateJewelryVariant("variant-1", "jew-1", formData({ label: "Size 7", quantity: "3" }));
 
     expect(result).toEqual({ ok: true });
     expect(prismaMock.jewelryVariant.update).toHaveBeenCalledWith({
       where: { id: "variant-1" },
-      data: { label: "Size 7", retailPrice: null, lkrRetailPrice: null, costPrice: null, stockStatus: "AVAILABLE" },
+      data: { label: "Size 7", retailPrice: null, lkrRetailPrice: null, costPrice: null, quantity: 3 },
     });
   });
 
-  it("recomputes the parent piece's availability after a stock-status edit", async () => {
+  it("marks the variant and its piece sold when its units on sale are set to 0", async () => {
     prismaMock.jewelryVariant.findUnique.mockResolvedValue({ jewelry: { id: "jew-1", market: "intl" } } as never);
     prismaMock.jewelryVariant.update.mockResolvedValue({} as never);
     prismaMock.jewelryVariant.count.mockResolvedValue(0);
     prismaMock.jewelryPiece.update.mockResolvedValue({} as never);
 
-    await updateJewelryVariant("variant-1", "jew-1", formData({ label: "Size 7", stockStatus: "SOLD" }));
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([{ id: "variant-1", jewelryId: "jew-1", quantity: 0, reservedCount: 0 }] as never);
+    await updateJewelryVariant("variant-1", "jew-1", formData({ label: "Size 7", quantity: "0" }));
 
+    expect(prismaMock.jewelryVariant.update).toHaveBeenCalledWith({ where: { id: "variant-1" }, data: { stockStatus: "SOLD" } });
     expect(prismaMock.jewelryPiece.update).toHaveBeenCalledWith({ where: { id: "jew-1" }, data: { stockStatus: "SOLD" } });
   });
 });
