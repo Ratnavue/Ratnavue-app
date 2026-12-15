@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { CollectionPicker, type CollectionPickerData } from "@/components/admin/CollectionPicker";
 import { useRouter } from "next/navigation";
 import { GemVisualizer } from "@/components/gem-visualizer/GemVisualizer";
 import { hueAtPercent, percentAtHue, resolveGemColor } from "@/components/gem-visualizer/color";
@@ -93,9 +94,11 @@ interface GemstoneFormProps {
   lockMarket?: boolean;
   /** Its saved photos and videos, in order, for the page preview. */
   media?: PreviewMedia[];
+  /** The collections it can be put in. ADMIN only: never passed for STAFF. */
+  collections?: CollectionPickerData;
 }
 
-export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origins, certificationLabs, specialties, shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger, media }: GemstoneFormProps) {
+export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origins, certificationLabs, specialties, shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger, media, collections }: GemstoneFormProps) {
   const lockPricing = staff && !!initial;
   const router = useRouter();
   const [market, setMarket] = useState<ListingMarket>((initial?.market as ListingMarket | undefined) ?? defaultMarket ?? "intl");
@@ -511,6 +514,8 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
           Featured (shown in the {lk ? "Sri Lanka" : "international"} home page&apos;s Featured Gemstones section)
         </label>
         )}
+
+        {!staff && collections && <CollectionPicker {...collections} />}
 
         <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Shipping (optional)</p>

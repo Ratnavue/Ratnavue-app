@@ -31,6 +31,8 @@ import { RichText } from "@/components/ui/RichText";
 import { FEATURED_LIMIT, FEATURED_ORDER_BY } from "@/lib/featured-order";
 import { getCachedHomeSocialReviews } from "@/lib/social-reviews";
 import { SocialReviewCard } from "@/components/social/SocialReviewCard";
+import { getCachedHomeCollections } from "@/lib/home-collections";
+import { HomeCollectionsRow } from "@/components/catalog/HomeCollectionsRow";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getMarket();
@@ -81,7 +83,7 @@ export default async function HomePage() {
   const [session, t, tl, tsr] = await Promise.all([auth(), getTranslations("home"), getTranslations("catalog.landing"), getTranslations("socialReviews")]);
   // Each storefront features its own listings only (a listing belongs to one
   // storefront) and has its own home copy (see getHomeContent).
-  const [rawFeaturedGems, rawFeaturedJewelry, content, { gemstonePrices, jewelryPrices }, trustBarMessages, wishlistedIds, { minerals }, stoneCategories, socialReviews] = await Promise.all([
+  const [rawFeaturedGems, rawFeaturedJewelry, content, { gemstonePrices, jewelryPrices }, trustBarMessages, wishlistedIds, { minerals }, stoneCategories, socialReviews, homeCollections] = await Promise.all([
     getFeaturedGemsForMarket(market),
     getFeaturedJewelryForMarket(market),
     getCachedHomeContent(market),
@@ -91,6 +93,7 @@ export default async function HomePage() {
     getMasterData(),
     getGemCategories(market),
     getCachedHomeSocialReviews(market),
+    getCachedHomeCollections(market),
   ]);
   // Each mineral's hue range, for the colour of stones with no named palette entry.
   const hueRangeBySlug = new Map(minerals.map((m) => [m.slug, m]));
@@ -103,6 +106,8 @@ export default async function HomePage() {
   const showFeaturedGems = content.showFeaturedGems && featuredGems.length > 0;
   const showFeaturedJewelry = content.showFeaturedJewelry && featuredJewelry.length > 0;
   const showSocialReviews = content.showSocialReviews && socialReviews.length > 0;
+  // Older saved home content has no showCollections yet: on by default.
+  const showCollections = content.showCollections !== false && homeCollections.length > 0;
 
   return (
     <div className="pb-20 sm:pb-28">
@@ -258,6 +263,22 @@ export default async function HomePage() {
                 </div>
               ))}
             </CardSlider>
+          </Reveal>
+        </section>
+      )}
+
+      {/* ---------- Shop by collection ---------- */}
+      {/* Admin-defined collections (Admin → Collections) that are Live,
+          switched on for the home page and have items on this storefront —
+          see getHomeCollections. Each opens its themed collection page. */}
+      {showCollections && (
+        <section id="collections" className="mx-auto max-w-[120rem] px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12 xl:px-16">
+          <Reveal className="mb-8 sm:mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">{t("collectionsKicker")}</p>
+            <h2 className="mt-3 font-serif text-4xl text-charcoal sm:text-5xl">{t("shopByCollection")}</h2>
+          </Reveal>
+          <Reveal>
+            <HomeCollectionsRow collections={homeCollections} piecesLabel={(count) => tl("pieces", { count })} />
           </Reveal>
         </section>
       )}

@@ -129,6 +129,11 @@ export function HomeContentForm({ initial, market = "intl" }: { initial: HomeCon
             <input type="checkbox" name="showSocialReviews" value="true" defaultChecked={initial.showSocialReviews} className="accent-gold" />
             Show &ldquo;What customers are saying&rdquo; (reviews from Facebook &amp; Instagram, added under Social Reviews)
           </label>
+          <label className="flex items-center gap-2 text-sm text-charcoal/75">
+            <input type="hidden" name="showCollections" value="false" />
+            <input type="checkbox" name="showCollections" value="true" defaultChecked={initial.showCollections} className="accent-gold" />
+            Show &ldquo;Shop by collection&rdquo; (live collections with items, each switched on under Collections)
+          </label>
         </div>
       </section>
 

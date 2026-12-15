@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireStaffArea, requireMarketAccess } from "@/lib/rbac";
+import { syncItemCollections } from "@/lib/collection-membership";
 import { slugify } from "@/lib/utils";
 import { saveCertificateFile, deleteUploadedFile } from "@/lib/media";
 import { gemstoneSchema, jewelrySchema, jewelryVariantSchema } from "@/lib/validation/catalog";
@@ -215,6 +216,7 @@ export async function createGemstone(formData: FormData): Promise<ActionResult> 
   // storage first; attach them now, in the order the admin arranged them.
   await attachDraftMedia({ gemstoneId: gem.id }, parseDraftMedia(formData.get("mediaKeys")), data.name);
   await ledger.save({ gemstoneId: gem.id });
+  await syncItemCollections(user, { gemstoneId: gem.id }, formData);
 
   revalidatePath("/admin/gems");
   return { ok: true, redirectTo: `/admin/gems/${gem.id}` };
@@ -299,6 +301,7 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
     },
   });
   await ledger.save({ gemstoneId: id });
+  await syncItemCollections(user, { gemstoneId: id }, formData);
   await noteChanges(user, { gemstoneId: id }, data.name, existing);
 
   revalidatePath("/admin/gems");
@@ -447,6 +450,7 @@ export async function createJewelry(formData: FormData): Promise<ActionResult> {
 
   await attachDraftMedia({ jewelryId: piece.id }, parseDraftMedia(formData.get("mediaKeys")), data.name);
   await ledger.save({ jewelryId: piece.id });
+  await syncItemCollections(user, { jewelryId: piece.id }, formData);
 
   revalidatePath("/admin/jewelry");
   return { ok: true, redirectTo: `/admin/jewelry/${piece.id}` };
@@ -507,6 +511,7 @@ export async function updateJewelry(id: string, formData: FormData): Promise<Act
     },
   });
   await ledger.save({ jewelryId: id });
+  await syncItemCollections(user, { jewelryId: id }, formData);
   await noteChanges(user, { jewelryId: id }, data.name, existing);
 
   revalidatePath("/admin/jewelry");

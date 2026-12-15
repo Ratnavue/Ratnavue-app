@@ -60,6 +60,9 @@ export interface HomeContent {
   // The "What customers are saying" row of Social Reviews (admin → Social
   // Reviews); hidden while this store has none to show.
   showSocialReviews: boolean;
+  // The "Shop by collection" row — each collection also has its own
+  // "Show on the home page" switch (Admin → Collections).
+  showCollections: boolean;
 }
 
 export const DEFAULT_HOME_CONTENT: HomeContent = {
@@ -100,6 +103,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
   showFeaturedGems: true,
   showFeaturedJewelry: true,
   showSocialReviews: true,
+  showCollections: true,
 };
 
 // The Sri Lanka store's home page (/lk) — its own PageContent row ("lk:home",

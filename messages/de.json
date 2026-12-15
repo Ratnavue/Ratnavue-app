@@ -432,7 +432,9 @@
     "promiseTitle": "Kaufen Sie mit vollem Vertrauen.",
     "promiseBody": "Ein Edelstein ist für die meisten ein Kauf fürs Leben — für jeden Stein und jede Fassung gelten dieselben vier Zusagen.",
     "submitSourcing": "Suchanfrage senden",
-    "openConfigurator": "Konfigurator öffnen"
+    "openConfigurator": "Konfigurator öffnen",
+    "collectionsKicker": "Kuratierte Kollektionen",
+    "shopByCollection": "Nach Kollektion einkaufen"
   },
   "configurator": {
     "kicker": "Gestalte deinen Edelstein",

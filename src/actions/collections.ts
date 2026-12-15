@@ -24,6 +24,7 @@ function revalidateCollections(slugs: string[]) {
   revalidatePath("/admin/alt-collections");
   revalidatePath("/sitemap.xml");
   revalidateTag(SITE_CONFIG_TAG, { expire: 0 });
+  revalidateTag("home-collections", { expire: 0 });
 }
 
 /** Creates a collection. It starts Hidden with no items, so nothing shows

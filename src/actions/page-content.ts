@@ -67,6 +67,7 @@ const homeTextSchema = z.object({
   showFeaturedGems: formBoolean(false),
   showFeaturedJewelry: formBoolean(false),
   showSocialReviews: formBoolean(false),
+  showCollections: formBoolean(false),
 });
 
 export async function updateHomeText(formData: FormData, market: Market = "intl"): Promise<ActionResult> {

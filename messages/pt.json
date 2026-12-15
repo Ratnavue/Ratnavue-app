@@ -432,7 +432,9 @@
     "promiseTitle": "Compre com total confiança.",
     "promiseBody": "Para a maioria das pessoas, uma gema é uma compra para a vida — cada pedra e cada engaste têm os mesmos quatro compromissos.",
     "submitSourcing": "Enviar um pedido de pesquisa",
-    "openConfigurator": "Abrir o configurador"
+    "openConfigurator": "Abrir o configurador",
+    "collectionsKicker": "Coleções selecionadas",
+    "shopByCollection": "Comprar por coleção"
   },
   "configurator": {
     "kicker": "Crie sua Gema",

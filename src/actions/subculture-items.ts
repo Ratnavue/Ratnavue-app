@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/rbac";
 import { getCollectionDef } from "@/lib/collections";
@@ -15,6 +15,7 @@ async function revalidateCollection(key: string) {
   if (content) revalidatePath(`/collections/${content.urlSlug}`);
   revalidatePath("/admin/alt-collections");
   revalidatePath("/sitemap.xml");
+  revalidateTag("home-collections", { expire: 0 });
 }
 
 export async function addCollectionItem(input: {

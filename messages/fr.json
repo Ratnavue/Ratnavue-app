@@ -432,7 +432,9 @@
     "promiseTitle": "Achetez en toute confiance.",
     "promiseBody": "Pour la plupart, une gemme est l'achat d'une vie — chaque pierre et chaque monture sont couvertes par les mêmes quatre engagements.",
     "submitSourcing": "Envoyer une demande de recherche",
-    "openConfigurator": "Ouvrir le configurateur"
+    "openConfigurator": "Ouvrir le configurateur",
+    "collectionsKicker": "Collections choisies",
+    "shopByCollection": "Acheter par collection"
   },
   "configurator": {
     "kicker": "Concevez votre Gemme",

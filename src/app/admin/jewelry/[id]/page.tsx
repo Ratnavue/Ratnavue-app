@@ -20,6 +20,7 @@ import Link from "next/link";
 import { ScaledThankYouCard } from "@/components/admin/ThankYouCard";
 import { getCardBusiness, getThankYouTemplates } from "@/lib/thank-you-cards";
 import { pickTemplate } from "@/lib/thank-you-cards-shared";
+import { getCollectionPickerData } from "@/lib/collection-membership";
 
 export default async function EditJewelryPage({ params }: PageProps<"/admin/jewelry/[id]">) {
   const { id } = await params;
@@ -43,6 +44,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
   // never reach a STAFF member's browser, not even hidden.
   const initial = staff ? { ...piece, costPrice: null } : piece;
   const ledger = user.role === "ADMIN" ? await getListingLedger({ jewelryId: id }) : undefined;
+  const collections = user.role === "ADMIN" ? await getCollectionPickerData({ jewelryId: id }) : undefined;
   const variants = staff ? piece.variants.map((v) => ({ ...v, costPrice: null })) : piece.variants;
   const [{ templates, defaultId }, cardBusiness] = await Promise.all([getThankYouTemplates(), getCardBusiness()]);
   // Today's card: a seasonal template when one is in season, else the default.
@@ -68,7 +70,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
       <ListingViewsPanel jewelryId={piece.id} />
 
       <div className="mt-6">
-        <JewelryForm initial={initial} media={piece.media.map((m) => ({ url: m.url, type: m.type }))} shippingWeightTiers={shippingWeightTiers} staff={staff} ledger={ledger} />
+        <JewelryForm initial={initial} media={piece.media.map((m) => ({ url: m.url, type: m.type }))} shippingWeightTiers={shippingWeightTiers} staff={staff} ledger={ledger} collections={collections} />
       </div>
 
       <div className="mt-10 max-w-2xl border-t border-border-subtle pt-8">

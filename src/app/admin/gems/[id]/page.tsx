@@ -10,6 +10,7 @@ import { CertificateManager } from "@/components/admin/CertificateManager";
 import { BackLink } from "@/components/admin/BackLink";
 import { ListingRecords } from "@/components/admin/ledger/ItemRecords";
 import { getListingLedger } from "@/lib/trade";
+import { getCollectionPickerData } from "@/lib/collection-membership";
 import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
@@ -29,6 +30,7 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
   // Cost price never reaches a STAFF member's browser, not even hidden.
   const initial = staff ? { ...gem, costPrice: null } : gem;
   const ledger = user.role === "ADMIN" ? await getListingLedger({ gemstoneId: id }) : undefined;
+  const collections = user.role === "ADMIN" ? await getCollectionPickerData({ gemstoneId: id }) : undefined;
 
   return (
     <div>
@@ -61,6 +63,7 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
           media={gem.media.map((m) => ({ url: m.url, type: m.type }))}
           staff={staff}
           ledger={ledger}
+          collections={collections}
         />
       </div>
 

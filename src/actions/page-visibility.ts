@@ -24,6 +24,8 @@ export async function setPageVisibility(key: PageVisibilityKey | string, state: 
   });
   // The root layout caches page visibilities (see lib/site-config-cache.ts).
   revalidateTag(SITE_CONFIG_TAG, { expire: 0 });
+  // A collection going live or hidden adds it to or drops it from the home page.
+  revalidateTag("home-collections", { expire: 0 });
 
   // Every route this could plausibly affect — cheap to over-revalidate a
   // handful of paths versus wiring a key-to-path map for so few entries.

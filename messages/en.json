@@ -432,7 +432,9 @@
     "promiseTitle": "Buy with complete confidence.",
     "promiseBody": "A gemstone is a once-in-a-lifetime purchase for most people who make one — every stone and setting is backed by the same four commitments.",
     "submitSourcing": "Submit a Sourcing Request",
-    "openConfigurator": "Open the Configurator"
+    "openConfigurator": "Open the Configurator",
+    "collectionsKicker": "Curated collections",
+    "shopByCollection": "Shop by collection"
   },
   "configurator": {
     "kicker": "Design Your Gem",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { CollectionPicker, type CollectionPickerData } from "@/components/admin/CollectionPicker";
 import { useRouter } from "next/navigation";
 import { createJewelry, updateJewelry, deleteJewelry } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -57,9 +58,11 @@ interface JewelryFormProps {
   lockMarket?: boolean;
   /** Its saved photos and videos, in order, for the page preview. */
   media?: PreviewMedia[];
+  /** The collections it can be put in. ADMIN only: never passed for STAFF. */
+  collections?: CollectionPickerData;
 }
 
-export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger, media }: JewelryFormProps) {
+export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff = false, lockMarket = false, ledger, media, collections }: JewelryFormProps) {
   const lockPricing = staff && !!initial;
   const router = useRouter();
   const [market, setMarket] = useState<ListingMarket>((initial?.market as ListingMarket | undefined) ?? defaultMarket ?? "intl");
@@ -267,6 +270,8 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         Featured (shown in the {lk ? "Sri Lanka" : "international"} home page&apos;s Featured Jewelry section)
       </label>
       )}
+
+      {!staff && collections && <CollectionPicker {...collections} />}
 
       <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Shipping (optional)</p>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { updateSubcultureText, updateSubcultureSlug } from "@/actions/subculture-content";
+import { updateSubcultureText, updateSubcultureSlug, setCollectionShowOnHome } from "@/actions/subculture-content";
 import { createCollection, updateCollection, deleteCollection } from "@/actions/collections";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Textarea, Label, FieldError } from "@/components/ui/Field";
@@ -142,6 +142,7 @@ export function SubcultureContentForm({
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
         <PageVisibilityControl key={tab} pageKey={tab} currentState={visibilityByCollection[tab]} />
+        <ShowOnHomeToggle key={`home-${tab}`} collection={tab} initial={content.showOnHome} />
       </div>
 
       <div className="mt-8 border-t border-border-subtle pt-8">
@@ -189,6 +190,45 @@ export function SubcultureContentForm({
           <SubcultureItemsManager key={tab} collection={tab} gemstones={gemstones} jewelry={jewelry} items={itemsByCollection[tab]} />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Whether this collection is listed in the home page's "Shop by collection" row. */
+function ShowOnHomeToggle({ collection, initial }: { collection: string; initial: boolean }) {
+  const router = useRouter();
+  const [checked, setChecked] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useBusyState(false);
+
+  async function toggle(next: boolean) {
+    setChecked(next);
+    setError(null);
+    setPending(true);
+    try {
+      const result = await setCollectionShowOnHome(collection, next);
+      if (!result.ok) {
+        setChecked(!next);
+        setError(result.error);
+      } else router.refresh();
+    } catch {
+      setChecked(!next);
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 border-t border-border-subtle pt-4">
+      <label className="flex items-center gap-2 text-sm text-charcoal/80">
+        <input type="checkbox" checked={checked} disabled={pending} onChange={(e) => toggle(e.target.checked)} className="accent-gold" />
+        Show on the home page
+      </label>
+      <p className="mt-1 text-xs text-charcoal/50">
+        Listed in the home page&apos;s &ldquo;Shop by collection&rdquo; row while it&apos;s Live and has items on that store.
+      </p>
+      <FieldError>{error ?? undefined}</FieldError>
     </div>
   );
 }

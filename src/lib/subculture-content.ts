@@ -59,6 +59,9 @@ export interface SubcultureContent {
   seoTitle: string;
   seoDescription: string;
   ogImage: string;
+
+  /** Listed in the home page's Collections row (when it's live and has items). */
+  showOnHome: boolean;
 }
 
 const BASE_DEFAULTS: Omit<SubcultureContent, "urlSlug" | "heroKicker" | "heroHeading" | "heroSubtext" | "heroCtaLabel" | "introKicker" | "introHeading" | "introBody" | "seoTitle" | "seoDescription" | "crossLinkBlurb"> = {
@@ -70,6 +73,7 @@ const BASE_DEFAULTS: Omit<SubcultureContent, "urlSlug" | "heroKicker" | "heroHea
   bannerImages: [],
   lifestyleImages: [],
   ogImage: "",
+  showOnHome: true,
 };
 
 export const DEFAULT_SUBCULTURE_CONTENT: Record<SubcultureKey, SubcultureContent> = {

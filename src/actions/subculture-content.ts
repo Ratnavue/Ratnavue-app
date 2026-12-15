@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/rbac";
 import { saveUploadedMedia } from "@/lib/media";
 import {
@@ -28,6 +28,20 @@ async function revalidateCollection(key: string) {
   const content = await getSubcultureContent(key);
   revalidatePath(`/collections/${content.urlSlug}`);
   revalidatePath("/admin/alt-collections");
+  // The home page's Collections row shows each collection's name and image.
+  revalidateTag("home-collections", { expire: 0 });
+}
+
+// ---------- Home page ----------
+
+export async function setCollectionShowOnHome(key: string, show: boolean): Promise<ActionResult> {
+  await requireAdmin();
+  if (!(await getCollectionDef(key))) return { ok: false, error: "Unknown collection." };
+  await saveSubcultureContent(key, { showOnHome: show });
+  await revalidateCollection(key);
+  revalidatePath("/");
+  revalidatePath("/lk");
+  return { ok: true };
 }
 
 const textSchema = z.object({
