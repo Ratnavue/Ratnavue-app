@@ -52,6 +52,8 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
+      // Units on sale per variant, for the Stock column.
+      include: { variants: { select: { id: true, label: true, quantity: true }, orderBy: { sortOrder: "asc" } } },
     }),
     prisma.jewelryPiece.count({ where }),
   ]);
@@ -143,7 +145,15 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
                       ? piece.lkrRetailPrice != null ? formatPrice(piece.lkrRetailPrice, "LKR") : "—"
                       : piece.retailPrice != null ? formatPrice(piece.retailPrice) : "—"}
                   </td>
-                  <td data-label="Stock" className={CARD_SECOND}><StockBadge status={piece.stockStatus} /></td>
+                  <td data-label="Stock" className={CARD_SECOND}>
+                    <StockBadge status={piece.stockStatus} />
+                    {piece.variants.length > 0 && (
+                      <div className="mt-1 text-xs text-charcoal/65">
+                        <p className="font-medium text-charcoal/80">{piece.variants.reduce((n, v) => n + v.quantity, 0)} left</p>
+                        <p>{piece.variants.map((v) => `${v.label}: ${v.quantity}`).join(" · ")}</p>
+                      </div>
+                    )}
+                  </td>
                   <td data-label="Listing" className={CARD_TD}><ListingStatusBadge status={piece.listingStatus} /></td>
                   <td data-label="Visitors (30d)" className={`${CARD_TD} text-charcoal/70`}>{(visitorCounts.get(piece.id) ?? 0).toLocaleString()}</td>
                 </tr>
