@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "@/components/ui/MarketLink";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Trash2 } from "lucide-react";
-import { removeRetailCartItem } from "@/actions/retail-cart";
+import { Loader2, Minus, Plus, Trash2 } from "lucide-react";
+import { removeRetailCartItem, setRetailCartItemQuantity } from "@/actions/retail-cart";
 import { formatPrice, cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useCurrency } from "@/components/providers/MarketProvider";
@@ -24,6 +24,9 @@ interface Item {
    * surprise until the customer tries to pay. See buildCheckoutBreakdown
    * for the same check enforced server-side. */
   unavailable: boolean;
+  /** Units on sale, for a jewelry variant — the only kind of item a
+   * customer can buy more than one of. Undefined for one-of-a-kind items. */
+  maxQuantity?: number;
 }
 
 export function RetailCartItemRow({ item }: { item: Item }) {
@@ -58,6 +61,25 @@ export function RetailCartItemRow({ item }: { item: Item }) {
     });
   }
 
+  function changeQuantity(quantity: number) {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await setRetailCartItemQuantity(item.id, quantity);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        router.refresh();
+      } catch {
+        setError("Something went wrong. Please try again.");
+      }
+    });
+  }
+
+  const max = item.maxQuantity;
+  const tooMany = max !== undefined && item.quantity > max;
+
   return (
     <div
       className={cn(
@@ -85,11 +107,37 @@ export function RetailCartItemRow({ item }: { item: Item }) {
           on a phone-width viewport. Stays inline, pushed to the right
           edge, from sm: up. */}
       <div className="flex w-full basis-full items-center justify-end gap-4 sm:w-auto sm:basis-auto">
+        {max !== undefined && !item.unavailable && (
+          <div className="flex items-center rounded-full border border-border-subtle">
+            <button
+              type="button"
+              aria-label={t("decrease")}
+              disabled={pending || item.quantity <= 1}
+              onClick={() => changeQuantity(item.quantity - 1)}
+              className="p-2 text-charcoal/65 hover:text-charcoal disabled:opacity-30"
+            >
+              <Minus size={14} />
+            </button>
+            <span className="min-w-6 text-center text-sm text-charcoal" aria-live="polite">{item.quantity}</span>
+            <button
+              type="button"
+              aria-label={t("increase")}
+              disabled={pending || item.quantity >= max}
+              onClick={() => changeQuantity(item.quantity + 1)}
+              className="p-2 text-charcoal/65 hover:text-charcoal disabled:opacity-30"
+            >
+              <Plus size={14} />
+            </button>
+          </div>
+        )}
         <button type="button" title={t("remove")} disabled={pending} onClick={remove} className="text-charcoal/65 hover:text-red-700 disabled:cursor-wait">
           {pending ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
         </button>
         <p className="w-20 shrink-0 text-right font-serif text-charcoal sm:w-24">{formatPrice(item.unitPrice * item.quantity, currency)}</p>
       </div>
+      {tooMany && !item.unavailable && (
+        <p className="w-full basis-full text-right text-xs text-red-700">{t("onlyAvailable", { count: max })}</p>
+      )}
       {error && <p className="w-full basis-full text-right text-xs text-red-700">{error}</p>}
     </div>
   );

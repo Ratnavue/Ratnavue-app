@@ -42,7 +42,9 @@ export default async function RetailCartPage() {
   // parent piece's stockStatus is only a derived "any variant left"
   // summary once it has any (see lib/orders.ts's recompute).
   const itemStockStatus = (item: (typeof cart.items)[number]) => item.jewelryVariant?.stockStatus ?? item.gemstone?.stockStatus ?? item.jewelry?.stockStatus;
-  const hasUnavailableItem = cart.items.some((item) => itemStockStatus(item) !== "AVAILABLE");
+  // A variant can have several units; asking for more than are on sale blocks checkout too.
+  const tooMany = (item: (typeof cart.items)[number]) => !!item.jewelryVariant && item.quantity > item.jewelryVariant.quantity;
+  const hasUnavailableItem = cart.items.some((item) => itemStockStatus(item) !== "AVAILABLE" || tooMany(item));
   const hasNonPromoItemWithCost = cart.items.some((item) => {
     const isPromotional = item.gemstoneId ? promotions.gemstonePrices.has(item.gemstoneId) : item.jewelryId ? promotions.jewelryPrices.has(item.jewelryId) : false;
     const costPrice = item.jewelryVariant?.costPrice ?? item.gemstone?.costPrice ?? item.jewelry?.costPrice ?? null;
@@ -79,6 +81,7 @@ export default async function RetailCartPage() {
                   href: item.gemstone ? `/gems/${item.gemstone.slug}` : `/jewelry/${item.jewelry!.slug}`,
                   imageUrl: (item.gemstone?.media[0]?.url) ?? (item.jewelry?.media[0]?.url),
                   unavailable: itemStockStatus(item) !== "AVAILABLE",
+                  maxQuantity: item.jewelryVariant?.quantity,
                 }}
               />
             ))}

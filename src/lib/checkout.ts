@@ -133,6 +133,11 @@ export async function buildCheckoutBreakdown(input: {
     const subject = unavailable.join(", ");
     throw new Error(`${subject} ${unavailable.length === 1 ? "is" : "are"} no longer available — please remove ${unavailable.length === 1 ? "it" : "them"} from your cart to continue.`);
   }
+  // A variant can have several units: the cart can't ask for more than are on sale.
+  const short = cart.items.find((item) => item.jewelryVariant && item.quantity > item.jewelryVariant.quantity);
+  if (short?.jewelryVariant) {
+    throw new Error(`Only ${short.jewelryVariant.quantity} of ${short.jewelry?.name ?? "an item"} — ${short.jewelryVariant.label} ${short.jewelryVariant.quantity === 1 ? "is" : "are"} left — please lower the quantity in your cart to continue.`);
+  }
 
   // A piece with no rupee price can't be bought on the Sri Lanka store
   // (it's "Request a Quote" there) — normally it can't get into an LK cart

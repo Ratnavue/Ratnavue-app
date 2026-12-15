@@ -49,7 +49,7 @@ async function soldElsewhere(order: LoadedOrder): Promise<string | null> {
       // Still holding its own unit, or one is left on sale.
       if (item.variantHold) continue;
       const v = await prisma.jewelryVariant.findUnique({ where: { id: item.jewelryVariantId }, select: { quantity: true } });
-      if (v && v.quantity < 1) return item.label;
+      if (v && v.quantity < item.quantity) return item.label;
     } else if (item.jewelryId) {
       const j = await prisma.jewelryPiece.findUnique({ where: { id: item.jewelryId }, select: { stockStatus: true } });
       if (j?.stockStatus === "SOLD") return item.label;

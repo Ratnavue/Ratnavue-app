@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { prismaMock } from "@/test/prisma-mock";
-import { applyRetailDiscountCode, addToRetailCart, addBundleToCart } from "@/actions/retail-cart";
+import { applyRetailDiscountCode, addToRetailCart, addBundleToCart, setRetailCartItemQuantity } from "@/actions/retail-cart";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getMarket } from "@/lib/market";
 
@@ -94,34 +94,93 @@ describe("addToRetailCart", () => {
   it("uses the chosen variant's own price override over the piece's base price", async () => {
     prismaMock.jewelryPiece.findUnique.mockResolvedValue({
       id: "jewelry-1", market: "intl", retailPrice: 500, lkrRetailPrice: null, stockStatus: "AVAILABLE",
-      variants: [{ id: "variant-1", label: "18K, Size 9", retailPrice: 650, lkrRetailPrice: null, costPrice: null, stockStatus: "AVAILABLE" }],
+      variants: [{ id: "variant-1", label: "18K, Size 9", retailPrice: 650, lkrRetailPrice: null, costPrice: null, stockStatus: "AVAILABLE", quantity: 1 }],
     } as never);
-    prismaMock.retailCartItem.upsert.mockResolvedValue({ id: "item-1" } as never);
+    prismaMock.retailCartItem.findUnique.mockResolvedValue(null);
+    prismaMock.retailCartItem.create.mockResolvedValue({ id: "item-1" } as never);
 
     const result = await addToRetailCart({ jewelryId: "jewelry-1", jewelryVariantId: "variant-1" });
 
     expect(result).toEqual({ ok: true });
-    expect(prismaMock.retailCartItem.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { cartId_jewelryId_jewelryVariantId: { cartId: "cart-1", jewelryId: "jewelry-1", jewelryVariantId: "variant-1" } },
-        create: expect.objectContaining({ jewelryVariantId: "variant-1", unitPrice: 650 }),
-      }),
-    );
+    expect(prismaMock.retailCartItem.findUnique).toHaveBeenCalledWith({
+      where: { cartId_jewelryId_jewelryVariantId: { cartId: "cart-1", jewelryId: "jewelry-1", jewelryVariantId: "variant-1" } },
+    });
+    expect(prismaMock.retailCartItem.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ jewelryVariantId: "variant-1", quantity: 1, unitPrice: 650 }),
+    });
+  });
+
+  it("adds one more of a variant already in the cart, while more are on sale", async () => {
+    prismaMock.jewelryPiece.findUnique.mockResolvedValue({
+      id: "jewelry-1", market: "intl", retailPrice: 500, lkrRetailPrice: null, stockStatus: "AVAILABLE",
+      variants: [{ id: "variant-1", label: "Size 7", retailPrice: null, lkrRetailPrice: null, costPrice: null, stockStatus: "AVAILABLE", quantity: 3 }],
+    } as never);
+    prismaMock.retailCartItem.findUnique.mockResolvedValue({ id: "item-1", quantity: 2 } as never);
+    prismaMock.retailCartItem.update.mockResolvedValue({} as never);
+
+    const result = await addToRetailCart({ jewelryId: "jewelry-1", jewelryVariantId: "variant-1" });
+
+    expect(result).toEqual({ ok: true });
+    expect(prismaMock.retailCartItem.update).toHaveBeenCalledWith({ where: { id: "item-1" }, data: { quantity: 3, unitPrice: 500 } });
+  });
+
+  it("refuses to add more of a variant than are on sale", async () => {
+    prismaMock.jewelryPiece.findUnique.mockResolvedValue({
+      id: "jewelry-1", market: "intl", retailPrice: 500, lkrRetailPrice: null, stockStatus: "AVAILABLE",
+      variants: [{ id: "variant-1", label: "Size 7", retailPrice: null, lkrRetailPrice: null, costPrice: null, stockStatus: "AVAILABLE", quantity: 2 }],
+    } as never);
+    prismaMock.retailCartItem.findUnique.mockResolvedValue({ id: "item-1", quantity: 2 } as never);
+
+    const result = await addToRetailCart({ jewelryId: "jewelry-1", jewelryVariantId: "variant-1" });
+
+    expect(result).toEqual({ ok: false, error: "All 2 available are already in your cart." });
+    expect(prismaMock.retailCartItem.update).not.toHaveBeenCalled();
   });
 
   it("falls back to the piece's base price when the chosen variant has no override", async () => {
     prismaMock.jewelryPiece.findUnique.mockResolvedValue({
       id: "jewelry-1", market: "intl", retailPrice: 500, lkrRetailPrice: null, stockStatus: "AVAILABLE",
-      variants: [{ id: "variant-1", label: "Size 7", retailPrice: null, lkrRetailPrice: null, costPrice: null, stockStatus: "AVAILABLE" }],
+      variants: [{ id: "variant-1", label: "Size 7", retailPrice: null, lkrRetailPrice: null, costPrice: null, stockStatus: "AVAILABLE", quantity: 1 }],
     } as never);
-    prismaMock.retailCartItem.upsert.mockResolvedValue({ id: "item-1" } as never);
+    prismaMock.retailCartItem.findUnique.mockResolvedValue(null);
+    prismaMock.retailCartItem.create.mockResolvedValue({ id: "item-1" } as never);
 
     const result = await addToRetailCart({ jewelryId: "jewelry-1", jewelryVariantId: "variant-1" });
 
     expect(result).toEqual({ ok: true });
-    expect(prismaMock.retailCartItem.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ create: expect.objectContaining({ unitPrice: 500 }) }),
-    );
+    expect(prismaMock.retailCartItem.create).toHaveBeenCalledWith({ data: expect.objectContaining({ unitPrice: 500 }) });
+  });
+});
+
+describe("setRetailCartItemQuantity", () => {
+  const line = (onSale: number) => ({ id: "item-1", cart: { userId: "user-1" }, jewelryVariant: { id: "variant-1", quantity: onSale } });
+
+  it("sets a variant line's quantity within the units on sale", async () => {
+    prismaMock.retailCartItem.findUnique.mockResolvedValue(line(3) as never);
+    prismaMock.retailCartItem.update.mockResolvedValue({} as never);
+
+    expect(await setRetailCartItemQuantity("item-1", 3)).toEqual({ ok: true });
+    expect(prismaMock.retailCartItem.update).toHaveBeenCalledWith({ where: { id: "item-1" }, data: { quantity: 3 } });
+  });
+
+  it("refuses more than are on sale, or fewer than one", async () => {
+    prismaMock.retailCartItem.findUnique.mockResolvedValue(line(2) as never);
+
+    expect(await setRetailCartItemQuantity("item-1", 3)).toEqual({ ok: false, error: "Only 2 available." });
+    expect(await setRetailCartItemQuantity("item-1", 0)).toEqual({ ok: false, error: "Choose at least one." });
+    expect(prismaMock.retailCartItem.update).not.toHaveBeenCalled();
+  });
+
+  it("keeps one-of-a-kind items at one", async () => {
+    prismaMock.retailCartItem.findUnique.mockResolvedValue({ id: "item-1", cart: { userId: "user-1" }, jewelryVariant: null } as never);
+
+    expect(await setRetailCartItemQuantity("item-1", 2)).toEqual({ ok: false, error: "Only one of this item is available." });
+  });
+
+  it("refuses another customer's cart line", async () => {
+    prismaMock.retailCartItem.findUnique.mockResolvedValue({ ...line(5), cart: { userId: "someone-else" } } as never);
+
+    expect(await setRetailCartItemQuantity("item-1", 2)).toEqual({ ok: false, error: "Item not found." });
   });
 });
 

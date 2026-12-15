@@ -62,13 +62,20 @@ export async function addToRetailCart(input: { gemstoneId?: string; jewelryId?: 
     }
 
     if (jewelryVariantId) {
-      // The compound unique key requires every field non-null — usable
-      // directly here since a variant purchase always has one.
-      await prisma.retailCartItem.upsert({
+      // A variant can have several units, so adding it again adds one more
+      // — up to however many are on sale.
+      const onSale = item.variants.find((v) => v.id === jewelryVariantId)!.quantity;
+      const existing = await prisma.retailCartItem.findUnique({
         where: { cartId_jewelryId_jewelryVariantId: { cartId: cart.id, jewelryId: input.jewelryId!, jewelryVariantId } },
-        create: { cartId: cart.id, jewelryId: input.jewelryId, jewelryVariantId, quantity: 1, unitPrice },
-        update: { quantity: 1, unitPrice },
       });
+      if (existing && existing.quantity >= onSale) {
+        return { ok: false, error: onSale === 1 ? "The only one available is already in your cart." : `All ${onSale} available are already in your cart.` };
+      }
+      if (existing) {
+        await prisma.retailCartItem.update({ where: { id: existing.id }, data: { quantity: existing.quantity + 1, unitPrice } });
+      } else {
+        await prisma.retailCartItem.create({ data: { cartId: cart.id, jewelryId: input.jewelryId, jewelryVariantId, quantity: 1, unitPrice } });
+      }
     } else {
       // A plain (non-varianted) piece's line always has jewelryVariantId =
       // null, which Prisma's compound-unique input can't express (it
@@ -106,6 +113,24 @@ export async function addBundleToCart(bundleId: string): Promise<ActionResult> {
     const result = await addToRetailCart({ gemstoneId: item.gemstoneId ?? undefined, jewelryId: item.jewelryId ?? undefined });
     if (!result.ok) return result;
   }
+  return { ok: true };
+}
+
+/** Changes how many of a variant a cart line is for — between 1 and the
+ * units on sale. Other items are one-of-a-kind and always 1. */
+export async function setRetailCartItemQuantity(itemId: string, quantity: number): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user) return { ok: false, error: "Sign in required." };
+  if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, error: "Choose at least one." };
+
+  const item = await prisma.retailCartItem.findUnique({ where: { id: itemId }, include: { cart: true, jewelryVariant: true } });
+  if (!item || item.cart.userId !== session.user.id) return { ok: false, error: "Item not found." };
+  if (!item.jewelryVariant) return { ok: false, error: "Only one of this item is available." };
+  const onSale = item.jewelryVariant.quantity;
+  if (quantity > onSale) return { ok: false, error: onSale === 0 ? "This option is no longer available." : `Only ${onSale} available.` };
+
+  await prisma.retailCartItem.update({ where: { id: itemId }, data: { quantity } });
+  revalidatePath("/account/retail-cart");
   return { ok: true };
 }
 
