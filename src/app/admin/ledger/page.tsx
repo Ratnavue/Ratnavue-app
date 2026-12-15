@@ -16,6 +16,7 @@ import { getUnpaidLots, getUnpaidSales, toMoney } from "@/lib/trade-payments";
 import { moneyByCurrency } from "@/lib/payments-shared";
 import { asCurrency, expenseRow, expensesByType, ledgerMoney, lotCode, monthlyTotals, parsePeriod, periodPresets, saleCode, sumEntries, todayInColombo, type LedgerEntry } from "@/lib/trade-shared";
 import { cn } from "@/lib/utils";
+import { costGroupOf, costGroupOrder, expenseTotalsByGroup, type CostTypeGroup } from "@/lib/cost-types-shared";
 
 const PAGE_SIZE = 20;
 
@@ -120,6 +121,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
           stones={stonesReceived.filter((s) => asCurrency(s.currency) === currency)}
           from={period.fromDate}
           to={period.toDate}
+          expenseTypes={expenseTypes}
         />
       ))}
       {uncosted > 0 && (
@@ -187,13 +189,14 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
   );
 }
 
-function CurrencySection({ currency, showName, entries, stones, from, to }: {
+function CurrencySection({ currency, showName, entries, stones, from, to, expenseTypes }: {
   currency: "LKR" | "USD";
   showName: boolean;
   entries: LedgerEntry[];
   stones: { amount: number; stockItems: { quantity: number; unit: StockUnit }[] }[];
   from: Date;
   to: Date;
+  expenseTypes: CostTypeGroup[];
 }) {
   const totals = sumEntries(entries);
   const months = monthlyTotals(entries, from, to);
@@ -205,11 +208,21 @@ function CurrencySection({ currency, showName, entries, stones, from, to }: {
     { label: "Own goods", value: totals.direct },
     { label: "Commission", value: totals.commission },
   ].filter((s) => s.value > 0);
+  // Expenses by cost group (Admin → Cost Types), beside the stock bought.
+  const expenseEntries = entries.filter((e) => e.kind === "expense");
+  const expenseGroups = expenseTotalsByGroup(
+    expenseEntries.map((e) => ({ category: e.label ?? "Other", taxPeriod: e.tax ? "tax" : null, amount: e.amount, currency })),
+    expenseTypes,
+  );
   const costs = [
     { label: "Lots bought", value: totals.stock },
     { label: "Cost of goods", value: totals.goods },
-    ...expensesByType(entries.filter((e) => e.kind === "expense")),
+    ...expenseGroups.map((g) => ({ label: g.group, value: g.amounts.reduce((n, a) => n + a.amount, 0) })),
   ].filter((s) => s.value > 0);
+  const groupOf = costGroupOf(expenseTypes);
+  const byType = expensesByType(expenseEntries).map((t) => ({ ...t, group: groupOf({ category: t.label, taxPeriod: expenseEntries.some((e) => e.label === t.label && e.tax) ? "tax" : null }) }));
+  const groupOrder = costGroupOrder(expenseTypes);
+  byType.sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) || b.value - a.value);
 
   return (
     <section className="mt-6" aria-label={CURRENCY_NAMES[currency]}>
@@ -256,7 +269,25 @@ function CurrencySection({ currency, showName, entries, stones, from, to }: {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Panel title="Where money came from"><BarChart wide data={sources} valueLabel={money} /></Panel>
-        <Panel title="Where money went"><BarChart wide data={costs} valueLabel={money} /></Panel>
+        <Panel title="Where money went" hint="Expenses are shown by cost group.">
+          <BarChart wide data={costs} valueLabel={money} />
+          {byType.length > 0 && (
+            <details className="mt-4 text-sm">
+              <summary className="cursor-pointer text-xs text-gold-deep underline">Show expenses by type</summary>
+              <table className="mt-3 w-full text-sm tabular-nums">
+                <tbody className="divide-y divide-border-subtle">
+                  {byType.map((t, i) => (
+                    <tr key={t.label}>
+                      <td className="py-1.5 pr-4 text-xs text-charcoal/55">{i === 0 || byType[i - 1].group !== t.group ? t.group : ""}</td>
+                      <td className="py-1.5 pr-4 text-charcoal">{t.label}</td>
+                      <td className="py-1.5 text-right text-charcoal">{money(t.value)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          )}
+        </Panel>
       </div>
     </section>
   );

@@ -187,7 +187,7 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
     prisma.tradeSale.findMany({ where: { soldAt: range }, select: { soldAt: true, kind: true, amount: true, costAmount: true, currency: true } }),
     // Stones received on a sale weren't paid for with money.
     prisma.stockLot.findMany({ where: { acquiredAt: range, receivedFromSaleId: null }, select: { acquiredAt: true, amount: true, currency: true } }),
-    prisma.tradeExpense.findMany({ where: { spentAt: range }, select: { spentAt: true, amount: true, currency: true, category: true } }),
+    prisma.tradeExpense.findMany({ where: { spentAt: range }, select: { spentAt: true, amount: true, currency: true, category: true, taxPeriod: true } }),
     prisma.tradeReturn.findMany({ where: { returnedOn: range }, select: { returnedOn: true, amount: true, cost: true, sale: { select: { kind: true, currency: true, foreignCurrency: true, exchangeRate: true } } } }),
   ]);
 
@@ -225,6 +225,6 @@ export async function getLedgerEntries(from: Date, to: Date): Promise<{ entries:
     if (r.cost > 0) entries.push({ at: r.returnedOn, currency: sale.currency, kind: "goods", amount: -r.cost });
   }
   for (const l of lots) if (l.amount > 0) entries.push({ at: l.acquiredAt, currency: l.currency, kind: "stock", amount: l.amount });
-  for (const e of expenses) entries.push({ at: e.spentAt, currency: e.currency, kind: "expense", amount: e.amount, label: e.category });
+  for (const e of expenses) entries.push({ at: e.spentAt, currency: e.currency, kind: "expense", amount: e.amount, label: e.category, tax: !!e.taxPeriod });
   return { entries, uncosted, unrated: [...unrated].map(([id, orderNumber]) => ({ id, orderNumber })) };
 }

@@ -207,6 +207,8 @@ export interface LedgerEntry {
   amount: number;
   currency: string;
   label?: string;
+  /** An expense that is a tax payment (counted under "Tax", not its type's group). */
+  tax?: boolean;
 }
 
 const MONEY_IN: readonly EntryKind[] = ["store", "direct", "commission"];
