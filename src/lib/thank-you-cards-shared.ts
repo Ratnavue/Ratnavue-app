@@ -14,6 +14,7 @@ export type CardThemeKey = keyof typeof CARD_THEMES;
 export const CARD_THEME_KEYS = Object.keys(CARD_THEMES) as CardThemeKey[];
 
 export const CARD_LAYOUTS = {
+  "full-photo": "Full photo, note on the right",
   "photo-left": "Photo on the left",
   "photo-right": "Photo on the right",
   "no-photo": "No photo, centred",
@@ -28,6 +29,20 @@ export const CARD_BORDERS = {
 } as const;
 export type CardBorder = keyof typeof CARD_BORDERS;
 export const CARD_BORDER_KEYS = Object.keys(CARD_BORDERS) as CardBorder[];
+
+/** The card is drawn at A6 (148 × 105 mm) and scaled up to fill larger
+ * paper — every size here has nearly the same shape. */
+export const CARD_WIDTH_MM = 148;
+export const CARD_HEIGHT_MM = 105;
+
+export const PAPER_SIZES = {
+  a6: { label: "A6 card — 148 × 105 mm", widthMm: 148, heightMm: 105 },
+  "5x7": { label: "5 × 7 in card — 178 × 127 mm", widthMm: 177.8, heightMm: 127 },
+  a5: { label: "A5 — 210 × 148 mm", widthMm: 210, heightMm: 148 },
+  a4: { label: "A4 — 297 × 210 mm", widthMm: 297, heightMm: 210 },
+} as const;
+export type PaperSize = keyof typeof PAPER_SIZES;
+export const PAPER_SIZE_KEYS = Object.keys(PAPER_SIZES) as PaperSize[];
 
 export interface ThankYouTemplate {
   id: string;

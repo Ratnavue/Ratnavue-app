@@ -43,6 +43,7 @@ export default async function OrderThankYouCardPage({ params }: PageProps<"/admi
       backHref={`/admin/orders/${id}`}
       backLabel={`Back to order ${order.orderNumber}`}
       canDesign={session?.user?.role === "ADMIN"}
+      fileName={`thank-you-${order.orderNumber}`}
     />
   );
 }

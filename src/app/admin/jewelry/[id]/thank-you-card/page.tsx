@@ -11,7 +11,7 @@ export default async function JewelryThankYouCardPage({ params }: PageProps<"/ad
   const [piece, user, { templates, defaultId }, business] = await Promise.all([
     prisma.jewelryPiece.findUnique({
       where: { id },
-      select: { name: true, market: true, media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
+      select: { name: true, slug: true, market: true, media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
     }),
     auth().then((s) => s?.user),
     getThankYouTemplates(),
@@ -29,6 +29,7 @@ export default async function JewelryThankYouCardPage({ params }: PageProps<"/ad
       backHref={`/admin/jewelry/${id}`}
       backLabel={`Back to ${piece.name}`}
       canDesign={user.role === "ADMIN"}
+      fileName={`thank-you-${piece.slug}`}
     />
   );
 }
