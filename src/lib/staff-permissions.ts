@@ -6,7 +6,7 @@ export type StaffArea = (typeof STAFF_AREAS)[number];
 export const STAFF_AREA_LABELS: Record<StaffArea, { label: string; short: string; description: string }> = {
   dashboard: { label: "Dashboard & analytics", short: "Dashboard", description: "See the dashboard and the revenue and order analytics for their store(s). Profit, cost prices, points, referrals and other business-wide figures stay admin-only." },
   orders: { label: "Orders", short: "Orders", description: "Mark bank transfers paid, add tracking, revert a payment, chat on an order." },
-  catalog: { label: "Gems & Jewelry", short: "Gems & Jewelry", description: "Add and edit listings, photos, stock and visibility. No deleting, featuring, cost price, or price changes on existing items." },
+  catalog: { label: "Gems & Jewelry", short: "Gems & Jewelry", description: "Add and edit listings, photos, stock and visibility, put items in collections and set their order. No deleting, featuring, cost price, or price changes on existing items." },
   content: { label: "Home & About pages, social profiles & reviews", short: "Home, About & Social", description: "Edit the text, images and slideshow on the home page (limited to their store) and the About page, and add, edit or hide their store's social profiles and social reviews (not delete). Not promotions, payment instructions, page visibility or pricing." },
   requests: { label: "Messages, quotes & sourcing", short: "Messages & requests", description: "Reply to chats and work quote and sourcing requests. These have no store, so they aren't limited by market." },
   reviews: { label: "Review moderation", short: "Reviews", description: "Approve or reject customer reviews." },
@@ -18,7 +18,7 @@ const AREA_PATHS: Record<StaffArea, string[]> = {
   // staffAreaForPath, since as a prefix it would swallow every admin page.
   dashboard: ["/admin/analytics"],
   orders: ["/admin/orders"],
-  catalog: ["/admin/gems", "/admin/jewelry"],
+  catalog: ["/admin/gems", "/admin/jewelry", "/admin/collection-order"],
   content: ["/admin/content"],
   requests: ["/admin/messages", "/admin/quotes", "/admin/sourcing", "/admin/support", "/admin/design-studio"],
   reviews: ["/admin/reviews"],
@@ -69,7 +69,7 @@ export function staffNavLinks(permissions: readonly string[]): { href: string; l
   }
   if (permissions.includes("orders")) links.push({ href: "/admin/orders", label: "Orders" });
   if (permissions.includes("catalog")) {
-    links.push({ href: "/admin/gems", label: "Gemstones" }, { href: "/admin/jewelry", label: "Jewelry" });
+    links.push({ href: "/admin/gems", label: "Gemstones" }, { href: "/admin/jewelry", label: "Jewelry" }, { href: "/admin/collection-order", label: "Collection Order" });
   }
   if (permissions.includes("content")) {
     links.push({ href: "/admin/content/home", label: "Home Page" }, { href: "/admin/content/about", label: "About Page" }, { href: "/admin/content/social", label: "Social Profiles" }, { href: "/admin/content/social-reviews", label: "Social Reviews" });

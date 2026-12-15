@@ -7,6 +7,9 @@ describe("staffAreaForPath", () => {
     expect(staffAreaForPath("/admin/orders/abc")).toBe("orders");
     expect(staffAreaForPath("/admin/gems/new")).toBe("catalog");
     expect(staffAreaForPath("/admin/jewelry/abc")).toBe("catalog");
+    expect(staffAreaForPath("/admin/collection-order")).toBe("catalog");
+    // Managing collections themselves stays admin-only.
+    expect(staffAreaForPath("/admin/alt-collections")).toBeNull();
     expect(staffAreaForPath("/admin/quotes/abc")).toBe("requests");
     expect(staffAreaForPath("/admin/design-studio")).toBe("requests");
     expect(staffAreaForPath("/admin/support/user-1")).toBe("requests");
@@ -65,6 +68,7 @@ describe("staffCanAccessPath / firstStaffPath / nav", () => {
     expect(staffNavLinks(["catalog", "requests"]).map((l) => l.href)).toEqual([
       "/admin/gems",
       "/admin/jewelry",
+      "/admin/collection-order",
       "/admin/messages",
       "/admin/quotes",
       "/admin/sourcing",

@@ -15,7 +15,8 @@ export function CollectionPicker({ options, selected, canManage }: CollectionPic
       <input type="hidden" name="collectionsField" value="1" />
       <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Collections</p>
       <p className="mt-1 text-xs text-charcoal/50">
-        Shows this item on each ticked collection&apos;s page, and on the home page&apos;s Collections row.
+        Shows this item on each ticked collection&apos;s page, and on the home page&apos;s Collections row.{" "}
+        <Link href="/admin/collection-order" className="text-gold-deep underline">Change the order</Link>
         {/* Managing collections themselves is admin-only. */}
         {canManage && (
           <>
