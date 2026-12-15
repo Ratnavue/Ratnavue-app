@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { FieldHint, Input, Label } from "@/components/ui/Field";
 import { ExpenseTypeInput, ExpenseTypeOptions } from "@/components/admin/ledger/shared";
@@ -59,6 +59,19 @@ export function CostPriceField({ currency, initialTotal, ledger, stones, childre
   const sum = costLinesTotal(lines.map((l) => ({ label: l.label, amount: Number(l.amount) || 0 })));
 
   const otherCosts = breakdown ? sum : Number(totalValue) || 0;
+  const otherEntered = breakdown ? lines.some((l) => l.amount) : totalValue.trim() !== "";
+  // The full cost price the server saves: stones (actual) + making + other.
+  const fullCost: number | null = stones
+    ? stones.actual === null || making?.total === null
+      ? null
+      : stones.actual + (making?.total ?? 0) + otherCosts
+    : making
+      ? making.total === null
+        ? null
+        : making.total + otherCosts
+      : otherEntered
+        ? otherCosts
+        : null;
 
   function startBreakdown() {
     // Carry the total already entered into the first line.
@@ -135,6 +148,85 @@ export function CostPriceField({ currency, initialTotal, ledger, stones, childre
       ) : (
         <p className="mt-1 text-xs text-charcoal/45">{children}</p>
       )}
+      <ProfitSummary cost={fullCost} currency={currency} />
+    </div>
+  );
+}
+
+const PRICE_FIELDS = {
+  USD: { reference: "price", retail: "retailPrice" },
+  LKR: { reference: "lkrPrice", retail: "lkrRetailPrice" },
+} as const;
+
+function readNumber(form: HTMLFormElement, name: string): number | null | undefined {
+  const el = form.elements.namedItem(name);
+  if (!(el instanceof HTMLInputElement)) return undefined; // the form has no such field (e.g. a lot's retail price)
+  const n = Number(el.value);
+  return el.value.trim() === "" || !Number.isFinite(n) ? null : n;
+}
+
+/** Live profit on the reference and retail prices — read from the form as
+ * they're typed — against the full cost price. Admin only: rendered inside
+ * CostPriceField, which staff never see. */
+function ProfitSummary({ cost, currency }: { cost: number | null; currency: "LKR" | "USD" }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [prices, setPrices] = useState<{ reference?: number | null; retail?: number | null }>({});
+
+  useEffect(() => {
+    const form = ref.current?.closest("form");
+    if (!form) return;
+    const names = PRICE_FIELDS[currency];
+    let frame = 0;
+    // Read after React has applied the change, not during the event.
+    const read = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setPrices({ reference: readNumber(form, names.reference), retail: readNumber(form, names.retail) }));
+    };
+    read();
+    form.addEventListener("input", read);
+    form.addEventListener("change", read);
+    return () => {
+      cancelAnimationFrame(frame);
+      form.removeEventListener("input", read);
+      form.removeEventListener("change", read);
+    };
+  }, [currency]);
+
+  const rows = [
+    { label: "Reference price", price: prices.reference },
+    { label: "Retail price", price: prices.retail },
+  ].filter((r) => r.price !== undefined);
+
+  return (
+    <div ref={ref} className="mt-3 rounded-lg border border-border-subtle bg-surface p-3">
+      <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Profit</p>
+      {cost === null ? (
+        <p className="mt-1 text-xs text-charcoal/55">Enter a cost price to see the profit.</p>
+      ) : (
+        <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+          {rows.map(({ label, price }) => {
+            const profit = price == null ? null : price - cost;
+            const margin = profit === null || !price ? null : (profit / price) * 100;
+            return (
+              <div key={label}>
+                <dt className="text-xs text-charcoal/65">On {label.toLowerCase()}</dt>
+                {profit === null ? (
+                  <dd className="text-charcoal/45">No {label.toLowerCase()}</dd>
+                ) : (
+                  <>
+                    <dd className={profit < 0 ? "font-medium text-red-700" : "font-medium text-green-700"}>
+                      {profit < 0 ? "−" : ""}
+                      {ledgerMoney(Math.abs(profit), currency)}
+                    </dd>
+                    {margin !== null && <dd className="text-xs text-charcoal/65">{margin.toFixed(1)}% of the price</dd>}
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </dl>
+      )}
+      {cost !== null && <p className="mt-2 text-xs text-charcoal/45">Price − cost price ({ledgerMoney(cost, currency)}). Internal only.</p>}
     </div>
   );
 }
