@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { saveThankYouTemplate, deleteThankYouTemplate, setDefaultThankYouTemplate } from "@/actions/thank-you-cards";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label, Textarea, FieldError } from "@/components/ui/Field";
@@ -148,17 +149,22 @@ export function ThankYouCardDesigner({
         >
           + New template
         </button>
-        <select
-          aria-label="Start from a seasonal design"
-          value=""
-          onChange={(e) => fromPreset(e.target.value)}
-          className="rounded-full border border-dashed border-gold bg-transparent px-4 py-2 text-sm text-gold-deep hover:border-charcoal/40"
-        >
-          <option value="">+ Seasonal design…</option>
-          {SEASONAL_PRESETS.map((p) => (
-            <option key={p.key} value={p.key}>{p.label}</option>
-          ))}
-        </select>
+        {/* Styled like the "+ New template" pill beside it: no native arrow
+            or padding, so it lines up at the same height. */}
+        <span className="relative inline-flex">
+          <select
+            aria-label="Start from a seasonal design"
+            value=""
+            onChange={(e) => fromPreset(e.target.value)}
+            className="field-sizing-content cursor-pointer appearance-none rounded-full border border-dashed border-gold bg-transparent py-2 pl-4 pr-9 text-sm leading-5 text-gold transition-colors hover:border-charcoal/40"
+          >
+            <option value="">+ Seasonal design</option>
+            {SEASONAL_PRESETS.map((p) => (
+              <option key={p.key} value={p.key}>{p.label}</option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gold" />
+        </span>
       </div>
 
       <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_auto]">
@@ -295,7 +301,7 @@ function SeasonField({ season, onChange }: { season: CardSeason | null; onChange
 
 function MonthDayPicker({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const [m, d] = value.split("-").map(Number);
-  const cls = "rounded-md border border-border-subtle bg-white px-2 py-1 text-sm";
+  const cls = "rounded-md border border-border-subtle bg-surface px-2 py-1 text-sm text-charcoal";
   return (
     <span className="inline-flex gap-1">
       <select aria-label={`${label} (day)`} value={d} onChange={(e) => onChange(toMonthDay(m, Number(e.target.value)))} className={cls}>
