@@ -7,14 +7,15 @@ import { ExpenseTypesManager } from "@/components/admin/ledger/Expenses";
 export const dynamic = "force-dynamic";
 
 export default async function ExpenseTypesPage() {
-  const types = await prisma.expenseType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } });
+  const types = await prisma.expenseType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, groupName: true } });
   return (
     <div>
       <BackLink href="/admin/ledger" label="Back to Ledger" />
-      <h1 className="font-serif text-3xl text-charcoal">Expense types</h1>
+      <h1 className="font-serif text-3xl text-charcoal">Cost types</h1>
       <p className="mb-5 mt-1 max-w-prose text-sm text-charcoal/65">
-        Suggested when you add an expense to a sale, a lot or the business, and when you break down what a stone cost.
-        Renaming or removing one doesn&apos;t change what&apos;s already recorded.
+        The choices in every cost dropdown: expenses (general, on a sale or lot, making costs) and a listing&apos;s cost
+        breakdown, grouped as below. Add your own under any group. Renaming one renames it on what&apos;s already
+        recorded too; removing one only takes it off the list.
       </p>
       <ExpenseTypesManager types={types} />
     </div>

@@ -16,6 +16,7 @@ import { formatQuantities, formatQuantity } from "@/lib/stock-shared";
 import { PaymentsPanel } from "@/components/admin/ledger/PaymentsPanel";
 import { ItemNotes } from "@/components/admin/ledger/ItemRecords";
 import { IMPORT_COSTS, stageLabel } from "@/lib/payments-shared";
+import { withCostGroup } from "@/lib/cost-types-shared";
 import { getExpenseTypes, getLatestRates, getSupplierOptions } from "@/lib/trade";
 import { expenseRow, expensesByType, foreignNote, ledgerDate, ledgerMoney, lotCode, netLineTotal, saleCode, toDateInput, todayInColombo } from "@/lib/trade-shared";
 
@@ -142,7 +143,7 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
       {!lot.receivedFromSale && lot.amount > 0 && <PaymentsPanel kind="lot" deal={lot} today={today} />}
 
       <Panel className="mt-6" title="Expenses on this lot" hint="Shipping, customs, travel, cutting and so on. They're part of what each stone cost.">
-        <ExpenseForm types={lot.shipmentStage ? [...new Set([...IMPORT_COSTS, ...expenseTypes])] : expenseTypes} today={today} lotId={lot.id} />
+        <ExpenseForm types={lot.shipmentStage ? withCostGroup(expenseTypes, { group: "Import", names: IMPORT_COSTS }) : expenseTypes} today={today} lotId={lot.id} />
         <div className="mt-5">
           <ExpenseList expenses={lot.expenses.map((e) => expenseRow(e))} types={expenseTypes} />
         </div>

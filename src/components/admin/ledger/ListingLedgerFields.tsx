@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { FieldHint, Input, Label } from "@/components/ui/Field";
-import { ExpenseTypeInput, ExpenseTypeOptions } from "@/components/admin/ledger/shared";
+import { CostTypeSelect } from "@/components/admin/ledger/shared";
+import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { StockSourceRows } from "@/components/admin/ledger/StockSourceRows";
 import { sourcesCost, type SourceRow, type StockOption } from "@/lib/stock-shared";
 import { costLinesTotal, ledgerMoney, type CostLine } from "@/lib/trade-shared";
@@ -15,7 +16,7 @@ export interface ListingLedger {
   /** The stones this listing already uses. */
   sources: SourceRow[];
   lkrPerUsd: number | null;
-  expenseTypes: string[];
+  expenseTypes: CostTypeGroup[];
   costLines: CostLine[];
   /** A jewelry piece's part of its making expenses, in its own currency
    * (total null: one can't be converted yet). Null when it has none. */
@@ -95,13 +96,12 @@ export function CostPriceField({ currency, initialTotal, ledger, stones, childre
       </div>
       {breakdown && ledger ? (
         <div className="rounded-lg border border-border-subtle bg-surface p-3">
-          <ExpenseTypeOptions types={ledger.expenseTypes} />
           <div className="space-y-2">
             {lines.map((line, i) => {
               const set = (patch: Partial<typeof line>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
               return (
                 <div key={i} className="flex gap-2">
-                  <ExpenseTypeInput aria-label={`Cost ${i + 1} name`} value={line.label} onChange={(e) => set({ label: e.target.value })} placeholder="E.g. Cutting" />
+                  <CostTypeSelect aria-label={`Cost ${i + 1} type`} value={line.label} onChange={(e) => set({ label: e.target.value })} types={ledger.expenseTypes} />
                   <Input aria-label={`Cost ${i + 1} amount`} type="number" min="0" step="0.01" className="max-w-36" value={line.amount} onChange={(e) => set({ amount: e.target.value })} placeholder="0" />
                   <button type="button" aria-label={`Remove cost ${i + 1}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="rounded p-2 text-charcoal/50 hover:bg-charcoal/10 hover:text-red-700">
                     <X size={16} />

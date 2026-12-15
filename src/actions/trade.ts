@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_COST_GROUP, isCostGroup } from "@/lib/cost-types-shared";
 import { requireAdmin } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { SHIPMENT_STAGE_KEYS, dealCurrency } from "@/lib/payments-shared";
@@ -104,7 +105,7 @@ function refresh() {
   revalidatePath("/admin/ledger", "layout");
   revalidatePath("/admin/lots", "layout");
   revalidatePath("/admin/customers", "layout");
-  for (const path of ["/admin", "/admin/expense-types", "/admin/owed", "/admin/taxes", "/admin/stock-report"]) revalidatePath(path);
+  for (const path of ["/admin", "/admin/expense-types", "/admin/expenses", "/admin/owed", "/admin/taxes", "/admin/stock-report"]) revalidatePath(path);
   revalidatePath("/admin/suppliers", "layout");
   revalidatePath("/admin/gems", "layout");
   revalidatePath("/admin/jewelry", "layout");
@@ -445,28 +446,45 @@ async function nameTaken(name: string, exceptId?: string): Promise<boolean> {
   return !!(await prisma.expenseType.findFirst({ where: { name: { equals: name, mode: "insensitive" }, ...(exceptId ? { id: { not: exceptId } } : {}) }, select: { id: true } }));
 }
 
-export async function createExpenseTypeAction(name: string): Promise<ActionResult> {
+export async function createExpenseTypeAction(name: string, group: string = DEFAULT_COST_GROUP): Promise<ActionResult> {
   await requireAdmin();
   const parsed = typeName.safeParse(name);
   if (!parsed.success) return invalid(parsed.error);
-  if (await nameTaken(parsed.data)) return { ok: false, error: "That expense type already exists." };
+  if (!isCostGroup(group)) return { ok: false, error: "Pick a group for it." };
+  if (await nameTaken(parsed.data)) return { ok: false, error: "That cost type already exists." };
   const last = await prisma.expenseType.aggregate({ _max: { sortOrder: true } });
-  await prisma.expenseType.create({ data: { name: parsed.data, sortOrder: (last._max.sortOrder ?? -1) + 1 } });
+  await prisma.expenseType.create({ data: { name: parsed.data, groupName: group, sortOrder: (last._max.sortOrder ?? -1) + 1 } });
   refresh();
   return { ok: true };
 }
 
+export async function setExpenseTypeGroupAction(id: string, group: string): Promise<ActionResult> {
+  await requireAdmin();
+  if (!isCostGroup(group)) return { ok: false, error: "Pick a group for it." };
+  await prisma.expenseType.update({ where: { id }, data: { groupName: group } });
+  refresh();
+  return { ok: true };
+}
+
+/** Renames the type everywhere: on the list, and on every expense and
+ * listing cost line recorded with it (tax payments have their own list). */
 export async function renameExpenseTypeAction(id: string, name: string): Promise<ActionResult> {
   await requireAdmin();
   const parsed = typeName.safeParse(name);
   if (!parsed.success) return invalid(parsed.error);
-  if (await nameTaken(parsed.data, id)) return { ok: false, error: "That expense type already exists." };
-  await prisma.expenseType.update({ where: { id }, data: { name: parsed.data } });
+  if (await nameTaken(parsed.data, id)) return { ok: false, error: "That cost type already exists." };
+  const before = await prisma.expenseType.findUnique({ where: { id }, select: { name: true } });
+  if (!before) return { ok: false, error: "That cost type no longer exists." };
+  await prisma.$transaction([
+    prisma.expenseType.update({ where: { id }, data: { name: parsed.data } }),
+    prisma.tradeExpense.updateMany({ where: { category: before.name, taxPeriod: null }, data: { category: parsed.data } }),
+    prisma.itemCostLine.updateMany({ where: { label: before.name }, data: { label: parsed.data } }),
+  ]);
   refresh();
   return { ok: true };
 }
 
-/** Only takes it off the list: expenses already recorded keep their name. */
+/** Only takes it off the list: costs already recorded keep their name. */
 export async function deleteExpenseTypeAction(id: string): Promise<ActionResult> {
   await requireAdmin();
   await prisma.expenseType.deleteMany({ where: { id } });

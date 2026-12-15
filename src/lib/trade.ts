@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { groupCostTypes, type CostTypeGroup } from "@/lib/cost-types-shared";
 import { latestFxRates } from "@/lib/export-intel/rates";
 import { findMatchingAccount } from "@/lib/manual-customers";
 import { ORDER_MONEY, SOLD_ORDER, getStockBook, replaceStockUses, stockChoices, type ListingRef } from "@/lib/stock";
@@ -21,9 +22,10 @@ export async function getSupplierOptions(): Promise<{ id: string; label: string 
   return suppliers.map((s) => ({ id: s.id, label: [s.name, s.role ?? s.phone].filter(Boolean).join(" · ") }));
 }
 
-export async function getExpenseTypes(): Promise<string[]> {
-  const types = await prisma.expenseType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { name: true } });
-  return types.map((t) => t.name);
+/** The admin's cost types, grouped for the dropdowns (see lib/cost-types-shared.ts). */
+export async function getExpenseTypes(): Promise<CostTypeGroup[]> {
+  const types = await prisma.expenseType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { name: true, groupName: true } });
+  return groupCostTypes(types);
 }
 
 /** Rupees for one unit of each foreign currency, from the latest stored

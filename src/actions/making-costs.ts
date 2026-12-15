@@ -49,6 +49,7 @@ const makingExpenseSchema = z.object({
 function refresh() {
   revalidatePath("/admin/makers", "layout");
   revalidatePath("/admin/making-costs");
+  revalidatePath("/admin/expenses");
   revalidatePath("/admin/ledger", "layout");
   revalidatePath("/admin/jewelry", "layout");
   revalidatePath("/admin");

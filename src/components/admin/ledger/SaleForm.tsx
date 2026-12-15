@@ -4,7 +4,8 @@ import { useState } from "react";
 import { createTradeSaleAction, updateTradeSaleAction } from "@/actions/trade";
 import { Input, Label, Select, Textarea, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
-import { AddRow, ExpenseTypeInput, ExpenseTypeOptions, RemoveRow, UnitSelect, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import { AddRow, CostTypeSelect, RemoveRow, UnitSelect, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { CurrencyFields, inRupees } from "@/components/admin/ledger/CurrencyFields";
 import { FirstPaymentFields, PAID_IN_FULL, firstPaymentInput } from "@/components/admin/ledger/Payments";
 import { StockSourceRows } from "@/components/admin/ledger/StockSourceRows";
@@ -48,7 +49,7 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
   latestRates: Record<string, number>;
   /** The stones it starts with. */
   sources?: SourceRow[];
-  expenseTypes: string[];
+  expenseTypes: CostTypeGroup[];
   today: string;
   initial?: SaleInitial;
   defaultCustomerId?: string;
@@ -100,7 +101,6 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
 
   return (
     <form onSubmit={handleSubmit} className="max-w-3xl space-y-5">
-      <ExpenseTypeOptions types={expenseTypes} />
 
       <section className={`${card} grid gap-4 sm:grid-cols-2`}>
         <div>
@@ -203,7 +203,7 @@ export function SaleForm({ customers, stock, lkrPerUsd, latestRates, sources: in
                 const set = (patch: Partial<typeof blankExpense>) => setExpenses(expenses.map((r, j) => (j === i ? { ...r, ...patch } : r)));
                 return (
                   <div key={i} className="grid grid-cols-2 items-start gap-2 sm:grid-cols-[1fr_8rem_1fr_auto]">
-                    <ExpenseTypeInput aria-label="Expense type" required value={row.category} onChange={(e) => set({ category: e.target.value })} />
+                    <CostTypeSelect aria-label="Expense type" required value={row.category} onChange={(e) => set({ category: e.target.value })} types={expenseTypes} />
                     <Input aria-label="Expense amount" type="number" min="0" step="0.01" required value={row.amount} onChange={(e) => set({ amount: e.target.value })} placeholder="Amount" />
                     <Input aria-label="Expense note" value={row.note} onChange={(e) => set({ note: e.target.value })} placeholder="Note (optional)" />
                     <RemoveRow onClick={() => setExpenses(expenses.filter((_, j) => j !== i))} />

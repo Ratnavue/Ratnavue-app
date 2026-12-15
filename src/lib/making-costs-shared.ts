@@ -1,3 +1,4 @@
+import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { convertMoney } from "@/lib/stock-shared";
 import { ledgerMoney, type EditableExpense } from "@/lib/trade-shared";
 
@@ -22,8 +23,6 @@ export interface MakingExpenseRow {
   edit: EditableExpense;
 }
 
-/** Offered beside the admin's own expense types on the making forms. */
-export const MAKING_TYPES = ["CAD design", "Casting", "Polishing", "Stone setting", "Plating", "Engraving", "Repair"] as const;
 
 /** Suggestions for what a maker does. Any other can be typed. */
 export const ARTISAN_ROLES = ["Jewelry maker", "CAD designer", "Caster", "Polisher", "Stone setter", "Engraver", "Plater"] as const;
@@ -77,8 +76,8 @@ export function makingShare(links: readonly { jewelryId: string; expense: Shared
 /** The currency a piece's prices and cost are in. */
 export const listingCurrency = (market: string): "LKR" | "USD" => (market === "lk" ? "LKR" : "USD");
 
-/** The admin's types first, then the usual making ones they don't have. */
-export function makingTypeOptions(types: readonly string[]): string[] {
-  const have = new Set(types.map((t) => t.toLowerCase()));
-  return [...types, ...MAKING_TYPES.filter((t) => !have.has(t.toLowerCase()))];
+/** The cost types with the making cluster first, for the making forms. */
+export function makingTypeOptions(types: readonly CostTypeGroup[]): CostTypeGroup[] {
+  return [...types.filter((g) => g.group === MAKING_GROUP), ...types.filter((g) => g.group !== MAKING_GROUP)];
 }
+const MAKING_GROUP = "Making & materials";

@@ -37,7 +37,7 @@ export default async function MakerPage({ params }: PageProps<"/admin/makers/[id
         <Stat label="Pieces worked on" value={String(pieces.size)} hint="Linked to their expenses" />
       </div>
 
-      <Panel className="mt-6" title="Record a payment to them" hint="Its type comes from your expense types. Share it with the pieces it was for, now or later.">
+      <Panel className="mt-6" title="Record a payment to them" hint="Its type comes from your cost types. Share it with the pieces it was for, now or later.">
         <MakingExpenseForm types={makingTypeOptions(types)} today={todayInColombo()} artisans={artisans} defaultArtisanId={maker.id} />
       </Panel>
 

@@ -41,6 +41,7 @@ const NAV = [
 const BUSINESS = [
   { href: "/admin/quick", label: "Quick Actions" },
   { href: "/admin/ledger", label: "Performance & Ledger" },
+  { href: "/admin/expenses", label: "Expenses" },
   { href: "/admin/owed", label: "Money Owed" },
   { href: "/admin/lots", label: "Lots" },
   { href: "/admin/stones-out", label: "Stones Out" },
@@ -50,7 +51,7 @@ const BUSINESS = [
   { href: "/admin/making-costs", label: "Making Costs" },
   { href: "/admin/customers/manual", label: "Manual Customers" },
   { href: "/admin/taxes", label: "Tax Payments" },
-  { href: "/admin/expense-types", label: "Expense Types" },
+  { href: "/admin/expense-types", label: "Cost Types" },
   { href: "/admin/documents", label: "Business Documents" },
   { href: "/admin/business-profile", label: "Business Profile" },
   { href: "/admin/thank-you-cards", label: "Thank-you Cards" },

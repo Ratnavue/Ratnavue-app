@@ -47,7 +47,9 @@ describe("a piece's part of its making expenses", () => {
   });
 
   it("offers the usual making types the admin hasn't added", () => {
-    expect(makingTypeOptions(["Casting", "Marketing"])).toEqual(["Casting", "Marketing", "CAD design", "Polishing", "Stone setting", "Plating", "Engraving", "Repair"]);
+    const travel = { group: "Running the business", names: ["Travel"] };
+    const making = { group: "Making & materials", names: ["CAD design", "Casting & polishing"] };
+    expect(makingTypeOptions([travel, making])).toEqual([making, travel]);
   });
 });
 

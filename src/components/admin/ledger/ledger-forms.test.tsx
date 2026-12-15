@@ -16,6 +16,11 @@ vi.mock("@/components/providers/ConfirmProvider", () => ({ useConfirm: () => vi.
 vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn() }));
 
 const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } });
+/** Picks an option in a searchable dropdown (components/ui/SearchableSelect). */
+const choose = (name: string, option: string) => {
+  fireEvent.focus(screen.getByRole("combobox", { name }));
+  fireEvent.mouseDown(screen.getByRole("option", { name: option }));
+};
 
 const sapphire: StockOption = { id: "sapphire", lotId: "lot1", lotLabel: "LOT-0001 · Mixed", name: "Blue sapphire", unit: "PCS", available: 6, currency: "LKR", unitCost: 1000, costRate: null, topPrice: 2500, topFrom: "sale" };
 const noStock = { stock: [], lkrPerUsd: 300, latestRates: { USD: 332.1 } };
@@ -28,7 +33,7 @@ describe("SaleForm", () => {
 
   it("sends the money, stones and expenses, shows the profit, then opens the sale", async () => {
     vi.mocked(createTradeSaleAction).mockResolvedValue({ ok: true, redirectTo: "/admin/ledger/s1" });
-    const { container } = render(<SaleForm customers={[]} {...noStock} expenseTypes={["Travel"]} today="2026-12-07" />);
+    const { container } = render(<SaleForm customers={[]} {...noStock} expenseTypes={[{ group: "Running the business", names: ["Travel"] }]} today="2026-12-07" />);
     type(screen.getByLabelText("What was sold"), "Yellow sapphire");
     type(screen.getByLabelText("Money received"), "8000");
     fireEvent.click(screen.getByText("Add stones"));
@@ -36,7 +41,7 @@ describe("SaleForm", () => {
     // An estimate is for reference: it doesn't change the profit below.
     type(screen.getByLabelText("Estimated value"), "30000");
     fireEvent.click(screen.getByText("Add an expense"));
-    type(screen.getByLabelText("Expense type"), "Travel");
+    choose("Expense type", "Travel");
     type(screen.getByLabelText("Expense amount"), "500");
     expect(screen.getByText("Rs 7,500")).toBeInTheDocument();
 
@@ -103,20 +108,23 @@ describe("LotDialog", () => {
 });
 
 describe("CostPriceField", () => {
-  const ledger = { stock: [sapphire], sources: [], lkrPerUsd: 300, expenseTypes: ["Cutting"], costLines: [], making: null };
+  const ledger = { stock: [sapphire], sources: [], lkrPerUsd: 300, expenseTypes: [{ group: "Stones & gem work", names: ["Stone purchase", "Cutting & polishing"] }], costLines: [], making: null };
   const submitted = (c: HTMLElement) => Object.fromEntries(new FormData(c.querySelector("form")!));
 
-  it("switches from one total to named costs that add up, and back", () => {
+  it("switches from one total to typed costs that add up, and back", () => {
     const { container } = render(<form><CostPriceField currency="LKR" initialTotal={5000} ledger={ledger}>Hint</CostPriceField></form>);
     expect(submitted(container)).toEqual({ costPrice: "5000", costLines: "[]" });
 
     fireEvent.click(screen.getByText("Break it down"));
-    type(screen.getByLabelText("Cost 1 name"), "Rough");
+    // The types are a dropdown of the cost types, grouped by cluster.
+    fireEvent.focus(screen.getByRole("combobox", { name: "Cost 1 type" }));
+    expect(screen.getByText("Stones & gem work")).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole("option", { name: "Stone purchase" }));
     fireEvent.click(screen.getByText("Add a cost"));
-    type(screen.getByLabelText("Cost 2 name"), "My own name");
+    choose("Cost 2 type", "Cutting & polishing");
     type(screen.getByLabelText("Cost 2 amount"), "800");
     expect(screen.getByText("Rs 5,800")).toBeInTheDocument();
-    expect(submitted(container)).toEqual({ costPrice: "5800", costLines: JSON.stringify([{ label: "Rough", amount: "5000" }, { label: "My own name", amount: "800" }]) });
+    expect(submitted(container)).toEqual({ costPrice: "5800", costLines: JSON.stringify([{ label: "Stone purchase", amount: "5000" }, { label: "Cutting & polishing", amount: "800" }]) });
 
     fireEvent.click(screen.getByText("Enter one total"));
     expect(submitted(container)).toEqual({ costPrice: "5800", costLines: "[]" });
@@ -151,8 +159,9 @@ describe("CostPriceField", () => {
     expect(screen.getByLabelText("Other costs (LKR)")).toHaveValue(null);
   });
 
-  it("opens on the breakdown a listing already has", () => {
-    render(<CostPriceField currency="USD" initialTotal={350} ledger={{ ...ledger, costLines: [{ label: "Rough", amount: 350 }] }}>Hint</CostPriceField>);
-    expect(screen.getByLabelText("Cost 1 name")).toHaveValue("Rough");
+  it("opens on the breakdown a listing already has, keeping a type no longer on the list", () => {
+    render(<CostPriceField currency="USD" initialTotal={350} ledger={{ ...ledger, costLines: [{ label: "Cutting & polishing", amount: 300 }, { label: "Rough", amount: 50 }] }}>Hint</CostPriceField>);
+    expect(screen.getByRole("combobox", { name: "Cost 1 type" })).toHaveValue("Cutting & polishing");
+    expect(screen.getByRole("combobox", { name: "Cost 2 type" })).toHaveValue("Rough (not on the list)");
   });
 });

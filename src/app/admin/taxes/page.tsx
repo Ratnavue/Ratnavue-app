@@ -5,7 +5,8 @@ import { Panel } from "@/components/admin/ledger/Panel";
 import { moneyByCurrency } from "@/lib/payments-shared";
 import { expenseRow, todayInColombo } from "@/lib/trade-shared";
 
-const TAXES = ["Income tax", "VAT", "SSCL", "Withholding tax", "Customs duty", "Local council tax"];
+// Tax payments pick from their own list, not the cost types.
+const TAXES = [{ group: "Tax", names: ["Income tax", "VAT", "SSCL", "Withholding tax", "Customs duty", "Local council tax"] }];
 
 export default async function TaxesPage() {
   const taxes = await prisma.tradeExpense.findMany({ where: { taxPeriod: { not: null } }, orderBy: [{ spentAt: "desc" }, { createdAt: "desc" }] });

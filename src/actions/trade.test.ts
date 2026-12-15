@@ -280,6 +280,22 @@ describe("expenses", () => {
     expect((await trade.createExpenseTypeAction("travel")).ok).toBe(false);
     expect(prismaMock.expenseType.create).not.toHaveBeenCalled();
   });
+
+  it("adds a type under its group, and refuses a made-up group", async () => {
+    prismaMock.expenseType.findFirst.mockResolvedValue(null);
+    prismaMock.expenseType.aggregate.mockResolvedValue({ _max: { sortOrder: 4 } } as never);
+    expect((await trade.createExpenseTypeAction("Gem show stall", "Selling & marketing")).ok).toBe(true);
+    expect(prismaMock.expenseType.create).toHaveBeenCalledWith({ data: { name: "Gem show stall", groupName: "Selling & marketing", sortOrder: 5 } });
+    expect((await trade.createExpenseTypeAction("Other thing", "Snacks")).ok).toBe(false);
+  });
+
+  it("renames a type on what is already recorded too, but not on tax payments", async () => {
+    prismaMock.expenseType.findFirst.mockResolvedValue(null);
+    prismaMock.expenseType.findUnique.mockResolvedValue({ name: "Packaging" } as never);
+    expect((await trade.renameExpenseTypeAction("t1", "Boxes & packaging")).ok).toBe(true);
+    expect(prismaMock.tradeExpense.updateMany).toHaveBeenCalledWith({ where: { category: "Packaging", taxPeriod: null }, data: { category: "Boxes & packaging" } });
+    expect(prismaMock.itemCostLine.updateMany).toHaveBeenCalledWith({ where: { label: "Packaging" }, data: { label: "Boxes & packaging" } });
+  });
 });
 
 describe("merging a manual customer", () => {

@@ -172,7 +172,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
       </Panel>
 
       <div id="add-expense" className="scroll-mt-20" />
-      <Panel className="mt-6" title="Add a general expense" hint="Marketing, rent and anything else that isn't for one sale or lot. Tax and making costs (CAD design, casting...) have their own pages." action={<span className="flex gap-3"><Link href="/admin/making-costs" className="text-xs text-gold-deep underline">Making costs</Link><Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link></span>}>
+      <Panel className="mt-6" title="Add a general expense" hint="Marketing, rent and anything else that isn't for one sale or lot. Tax and making costs (CAD design, casting...) have their own pages." action={<span className="flex gap-3"><Link href="/admin/making-costs" className="text-xs text-gold-deep underline">Making costs</Link><Link href="/admin/expenses" className="text-xs text-gold-deep underline">Expenses page</Link><Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit cost types</Link></span>}>
         <ExpenseForm types={expenseTypes} today={today} />
       </Panel>
 

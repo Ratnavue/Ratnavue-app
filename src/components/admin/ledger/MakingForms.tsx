@@ -6,7 +6,8 @@ import { X } from "lucide-react";
 import { createMakingExpenseAction, deleteArtisanAction, linkPiecesAction, saveArtisanAction, searchJewelryForExpense, setExpenseArtisanAction, setSplitAction, unlinkPieceAction } from "@/actions/making-costs";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
 import { DeleteExpenseButton, EditExpenseButton } from "@/components/admin/ledger/Expenses";
-import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import { CostTypeSelect, DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
@@ -173,7 +174,7 @@ function SplitRows({ total, currency, pieces, amounts, onChange }: { total: numb
 
 /** A making expense. With `piece`, it's for that piece alone (casting,
  * polishing...); otherwise any pieces can be chosen, or none yet. */
-export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisanId = "" }: { types: string[]; today: string; artisans: Option[]; piece?: Option & { currency: "LKR" | "USD" }; defaultArtisanId?: string }) {
+export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisanId = "" }: { types: CostTypeGroup[]; today: string; artisans: Option[]; piece?: Option & { currency: "LKR" | "USD" }; defaultArtisanId?: string }) {
   const { setFile, progress, saveWithFile } = useFileSave();
   const { run, error, pending } = useLedgerAction();
   const [formKey, setFormKey] = useState(0);
@@ -204,10 +205,9 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
         });
       }}
     >
-      <ExpenseTypeOptions types={types} />
       <div>
         <Label htmlFor="making-category">Type</Label>
-        <ExpenseTypeInput id="making-category" name="category" required placeholder={piece ? "E.g. Casting" : "E.g. CAD design"} />
+        <CostTypeSelect id="making-category" name="category" required defaultValue="" types={types} />
       </div>
       <div>
         <Label htmlFor="making-amount">{piece ? "Amount" : "Total amount"}</Label>
@@ -279,7 +279,7 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
 // ---------- Listing making expenses ----------
 
 /** Each expense with the pieces sharing it and each one's part. */
-export function MakingExpenseList({ expenses, artisans, types = [], empty = "No making expenses yet.", showArtisan = true }: { expenses: MakingExpenseRow[]; artisans: Option[]; types?: string[]; empty?: string; showArtisan?: boolean }) {
+export function MakingExpenseList({ expenses, artisans, types = [], empty = "No making expenses yet.", showArtisan = true }: { expenses: MakingExpenseRow[]; artisans: Option[]; types?: CostTypeGroup[]; empty?: string; showArtisan?: boolean }) {
   if (expenses.length === 0) return <p className="text-sm text-charcoal/60">{empty}</p>;
   return (
     <ul className="divide-y divide-border-subtle">
@@ -288,7 +288,7 @@ export function MakingExpenseList({ expenses, artisans, types = [], empty = "No 
   );
 }
 
-function MakingExpenseItem({ expense: x, artisans, types, showArtisan }: { expense: MakingExpenseRow; artisans: Option[]; types: string[]; showArtisan: boolean }) {
+function MakingExpenseItem({ expense: x, artisans, types, showArtisan }: { expense: MakingExpenseRow; artisans: Option[]; types: CostTypeGroup[]; showArtisan: boolean }) {
   const [linking, setLinking] = useState(false);
   const [splitting, setSplitting] = useState(false);
   // Every part set, and they no longer add up (a piece with a set part was

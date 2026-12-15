@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 import { Lock } from "lucide-react";
-import { createExpenseAction, createExpenseTypeAction, deleteExpenseAction, deleteExpenseTypeAction, renameExpenseTypeAction, updateExpenseAction } from "@/actions/trade";
+import { createExpenseAction, createExpenseTypeAction, deleteExpenseAction, deleteExpenseTypeAction, renameExpenseTypeAction, setExpenseTypeGroupAction, updateExpenseAction } from "@/actions/trade";
 import { Input, Label, Select, FieldError, FieldHint } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
-import { DeleteButton, ExpenseTypeInput, ExpenseTypeOptions, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import { CostTypeSelect, DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
+import { COST_GROUPS, type CostTypeGroup } from "@/lib/cost-types-shared";
 import { ledgerMoney, type EditableExpense, type ExpenseRow } from "@/lib/trade-shared";
 
 /** Adds an expense to a sale, to a lot, or (neither) a general one. `tax`
  * asks which period it's for, which is what makes it a tax payment. */
-export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { types: string[]; today: string; saleId?: string; lotId?: string; tax?: boolean }) {
+export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { types: CostTypeGroup[]; today: string; saleId?: string; lotId?: string; tax?: boolean }) {
   const { setFile, progress, saveWithFile } = useFileSave();
   const { run, error, pending } = useLedgerAction();
   const [formKey, setFormKey] = useState(0);
@@ -31,10 +32,9 @@ export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { type
         });
       }}
     >
-      <ExpenseTypeOptions types={types} />
       <div>
         <Label htmlFor="expense-category">Type</Label>
-        <ExpenseTypeInput id="expense-category" name="category" required placeholder={tax ? "E.g. Income tax" : general ? "E.g. Marketing" : "E.g. Travel"} />
+        <CostTypeSelect id="expense-category" name="category" required defaultValue="" types={types} />
       </div>
       {tax && (
         <div>
@@ -72,7 +72,7 @@ export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { type
   );
 }
 
-export function ExpenseList({ expenses, empty = "No expenses yet.", types = [] }: { expenses: ExpenseRow[]; empty?: string; types?: string[] }) {
+export function ExpenseList({ expenses, empty = "No expenses yet.", types = [] }: { expenses: ExpenseRow[]; empty?: string; types?: CostTypeGroup[] }) {
   if (expenses.length === 0) return <p className="text-sm text-charcoal/60">{empty}</p>;
   return (
     <ul className="divide-y divide-border-subtle">
@@ -93,7 +93,7 @@ export function ExpenseList({ expenses, empty = "No expenses yet.", types = [] }
 /** Edit on an expense. Saving asks for the admin's username and password
  * again; the server checks them before changing anything. With `artisans`,
  * who it was paid to can be changed too. */
-export function EditExpenseButton({ expense, types = [], artisans }: { expense: EditableExpense; types?: string[]; artisans?: { id: string; label: string }[] }) {
+export function EditExpenseButton({ expense, types = [], artisans }: { expense: EditableExpense; types?: CostTypeGroup[]; artisans?: { id: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const { run, error, pending } = useLedgerAction();
@@ -116,10 +116,9 @@ export function EditExpenseButton({ expense, types = [], artisans }: { expense: 
             run(() => updateExpenseAction(expense.id, { username, password }, v), close);
           }}
         >
-          <ExpenseTypeOptions types={types} />
           <div>
             <Label htmlFor={`${p}-category`}>Type</Label>
-            <ExpenseTypeInput id={`${p}-category`} name="category" required defaultValue={expense.category} />
+            <CostTypeSelect id={`${p}-category`} name="category" required defaultValue={expense.category} types={types} />
           </div>
           {expense.taxPeriod !== null && (
             <div>
@@ -231,40 +230,66 @@ function ConfirmItsYou({ id, hint }: { id: string; hint: string }) {
   );
 }
 
-export function ExpenseTypesManager({ types }: { types: { id: string; name: string }[] }) {
+/** The cost types, clustered: add one under a group, rename one (which
+ * renames it on what's already recorded too), move it to another group or
+ * take it off the list. */
+export function ExpenseTypesManager({ types }: { types: { id: string; name: string; groupName: string }[] }) {
   const { run, error, pending } = useLedgerAction();
   const [name, setName] = useState("");
+  const [group, setGroup] = useState<string>(COST_GROUPS[0]);
+  const groups = [...COST_GROUPS, ...new Set(types.map((t) => t.groupName).filter((g) => !(COST_GROUPS as readonly string[]).includes(g)))];
   return (
-    <div className="max-w-xl">
+    <div className="max-w-2xl">
       <form
-        className="flex gap-2"
+        className="flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => createExpenseTypeAction(name), () => setName(""));
+          run(() => createExpenseTypeAction(name, group), () => setName(""));
         }}
       >
-        <Input aria-label="New expense type" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="E.g. Packaging" />
+        <Input aria-label="New cost type" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="E.g. Gem show stall" className="min-w-48 flex-1" />
+        <Select aria-label="Its group" value={group} onChange={(e) => setGroup(e.target.value)} className="w-auto">
+          {COST_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+        </Select>
         <Button type="submit" size="sm" variant="gold" disabled={pending}>Add</Button>
       </form>
       <FieldError>{error ?? undefined}</FieldError>
-      <ul className="mt-5 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface px-4">
-        {types.map((t) => <ExpenseTypeRow key={t.id} type={t} />)}
-        {types.length === 0 && <li className="py-6 text-center text-sm text-charcoal/60">No expense types yet.</li>}
-      </ul>
+      {groups.map((g) => {
+        const inGroup = types.filter((t) => t.groupName === g);
+        if (inGroup.length === 0) return null;
+        return (
+          <section key={g} className="mt-6">
+            <p className="text-xs font-semibold uppercase tracking-wide text-charcoal/60">{g}</p>
+            <ul className="mt-2 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface px-4">
+              {inGroup.map((t) => <ExpenseTypeRow key={t.id} type={t} />)}
+            </ul>
+          </section>
+        );
+      })}
+      {types.length === 0 && <p className="mt-5 rounded-xl border border-border-subtle bg-surface py-6 text-center text-sm text-charcoal/60">No cost types yet.</p>}
     </div>
   );
 }
 
-function ExpenseTypeRow({ type }: { type: { id: string; name: string } }) {
+function ExpenseTypeRow({ type }: { type: { id: string; name: string; groupName: string } }) {
   const { run, error, pending } = useLedgerAction();
   const [name, setName] = useState<string | null>(null);
   return (
     <li className="py-2.5 text-sm">
       {name === null ? (
-        <div className="flex items-center gap-3">
-          <span className="flex-1 text-charcoal">{type.name}</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="min-w-0 flex-1 text-charcoal">{type.name}</span>
+          <Select
+            aria-label={`Group of ${type.name}`}
+            value={type.groupName}
+            disabled={pending}
+            onChange={(e) => run(() => setExpenseTypeGroupAction(type.id, e.target.value))}
+            className="w-auto py-1 text-xs"
+          >
+            {COST_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+          </Select>
           <button type="button" className="text-xs text-gold-deep underline" onClick={() => setName(type.name)}>Rename</button>
-          <DeleteButton action={() => deleteExpenseTypeAction(type.id)} message={`Take "${type.name}" off the list? Expenses already recorded keep it.`} label="Remove" />
+          <DeleteButton action={() => deleteExpenseTypeAction(type.id)} message={`Take "${type.name}" off the list? Costs already recorded keep it.`} label="Remove" />
         </div>
       ) : (
         <form

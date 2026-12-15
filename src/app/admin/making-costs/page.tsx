@@ -66,7 +66,7 @@ export default async function MakingCostsPage({ searchParams }: PageProps<"/admi
         className="mt-6"
         title="Add a making expense"
         hint="Enter the whole amount once. It's divided between the pieces you link, now or later: equally, or set an amount for each."
-        action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit expense types</Link>}
+        action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit cost types</Link>}
       >
         <MakingExpenseForm types={makingTypeOptions(types)} today={today} artisans={artisans} />
       </Panel>

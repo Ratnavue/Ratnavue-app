@@ -1246,6 +1246,8 @@ model BusinessProfile {
 model ExpenseType {
   id        String   @id @default(cuid())
   name      String   @unique
+  // Its cluster in the dropdown: one of COST_GROUPS (lib/cost-types-shared.ts).
+  groupName String   @default("Running the business")
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
 }

@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { Input, Select } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Field";
 import type { ActionResult } from "@/actions/auth";
+import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 /** Runs a ledger action: pending and error state, then either goes where the
@@ -41,22 +42,26 @@ export function useLedgerAction() {
   return { run, error, pending };
 }
 
-const EXPENSE_TYPES_LIST = "ledger-expense-types";
-
-/** The admin's expense types, as suggestions for every ExpenseTypeInput on
- * the page. Suggestions only: a one-off name can simply be typed. */
-export function ExpenseTypeOptions({ types }: { types: string[] }) {
+/**
+ * Picks a cost type from the admin's list (Admin → Cost Types), grouped by
+ * cluster. A value no longer on the list (an old record's, or a type taken
+ * off it since) stays selectable, marked as such, so editing that record
+ * doesn't silently change what it was for.
+ */
+export function CostTypeSelect({ types, value, defaultValue, ...props }: Omit<React.ComponentProps<typeof Select>, "children"> & { types: readonly CostTypeGroup[] }) {
+  const current = String(value ?? defaultValue ?? "");
+  const known = types.some((g) => g.names.includes(current));
   return (
-    <datalist id={EXPENSE_TYPES_LIST}>
-      {types.map((t) => (
-        <option key={t} value={t} />
+    <Select value={value} defaultValue={defaultValue} {...props}>
+      <option value="" disabled>Choose a type…</option>
+      {current && !known && <option value={current}>{`${current} (not on the list)`}</option>}
+      {types.map((g) => (
+        <optgroup key={g.group} label={g.group}>
+          {g.names.map((n) => <option key={n} value={n}>{n}</option>)}
+        </optgroup>
       ))}
-    </datalist>
+    </Select>
   );
-}
-
-export function ExpenseTypeInput(props: React.ComponentProps<typeof Input>) {
-  return <Input list={EXPENSE_TYPES_LIST} maxLength={80} autoComplete="off" placeholder="E.g. Travel" {...props} />;
 }
 
 export function DeleteButton({ action, message, label = "Delete" }: { action: () => Promise<ActionResult>; message: string; label?: string }) {
