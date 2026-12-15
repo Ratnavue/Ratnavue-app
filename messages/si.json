@@ -303,6 +303,7 @@
     "viewOptions": "විකල්ප බලන්න",
     "chooseOption": "කරත්තයට එකතු කිරීමට ඉහත විකල්පයක් තෝරන්න.",
     "variantSold": "විකුණා අවසන්",
+    "unitsLeft": "ඉතිරි {count}",
     "variantReserved": "වෙන්කර ඇත",
     "social": {
       "title": "සමාජ මාධ්‍යවල බලන්න",

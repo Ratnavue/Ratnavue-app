@@ -12,6 +12,8 @@ interface Variant {
   retailPrice: number | null;
   lkrRetailPrice: number | null;
   stockStatus: string;
+  /** Units on sale right now. */
+  quantity: number;
 }
 
 /** Shown instead of a plain AddToCartButton once a jewelry piece has any
@@ -47,6 +49,7 @@ export function JewelryVariantPicker({ jewelryId, variants, basePrice }: { jewel
             >
               <span className="block font-medium">{v.label}</span>
               {price != null && <span className="block text-xs text-charcoal/60">{formatPrice(price, currency)}</span>}
+              {available && <span className="block text-xs text-gold-deep">{t("unitsLeft", { count: v.quantity })}</span>}
               {!available && <span className="block text-xs">{t(v.stockStatus === "SOLD" ? "variantSold" : "variantReserved")}</span>}
             </button>
           );

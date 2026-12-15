@@ -303,6 +303,7 @@
     "viewOptions": "Ver Opciones",
     "chooseOption": "Elija una opción arriba para añadirla a su carrito.",
     "variantSold": "Vendido",
+    "unitsLeft": "Quedan {count}",
     "variantReserved": "Reservado",
     "social": {
       "title": "Míralo en redes sociales",
