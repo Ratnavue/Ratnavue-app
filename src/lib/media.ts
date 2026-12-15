@@ -11,6 +11,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { storageClient, MEDIA_BUCKET } from "@/lib/supabase";
 import { writeCached, deleteCached } from "@/lib/media-cache";
+import { PHOTO_MAX_BYTES, PHOTO_MAX_EDGE, PHOTO_QUALITIES } from "@/lib/media-limits";
 
 // All uploads go to Supabase Storage (not local disk) so a file uploaded
 // through the admin panel is readable from any environment that has these
@@ -172,11 +173,18 @@ export async function saveUploadedMedia(file: File): Promise<SavedMedia> {
 
   if (isImage) {
     const filename = `${id}.webp`;
-    const optimized = await sharp(buffer)
-      .rotate()
-      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 82 })
-      .toBuffer();
+    // Same limits as the browser-side compression (lib/client-image.ts):
+    // up to 4000px, stepping the quality down until it's under 4MB.
+    let optimized: Buffer | null = null;
+    for (const quality of PHOTO_QUALITIES) {
+      optimized = await sharp(buffer)
+        .rotate()
+        .resize({ width: PHOTO_MAX_EDGE, height: PHOTO_MAX_EDGE, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: Math.round(quality * 100) })
+        .toBuffer();
+      if (optimized.length <= PHOTO_MAX_BYTES) break;
+    }
+    if (!optimized || optimized.length > PHOTO_MAX_BYTES) throw new Error("This image is too detailed to store under 4MB — please try a different photo.");
     const url = await upload(filename, optimized, "image/webp");
     return { url, type: "IMAGE" };
   }
@@ -198,7 +206,8 @@ export async function saveUploadedMedia(file: File): Promise<SavedMedia> {
 
 // Supabase's per-object limit on the free tier is 50MB.
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+// Photos are served whole by the media route, so they stay under its limit (see lib/media-limits.ts).
+export const MAX_IMAGE_BYTES = PHOTO_MAX_BYTES;
 
 const DIRECT_IMAGE_EXT: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg" };
 const DIRECT_VIDEO_EXT: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };

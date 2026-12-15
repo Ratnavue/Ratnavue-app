@@ -188,8 +188,8 @@ export function ThankYouCardPrinter({
                 </button>
               )}
               <p className="mt-1 text-xs text-charcoal/50">
-                Listing photos are stored at up to 1600 px. A file chosen here stays on this computer and is used at its
-                full size.
+                Listing photos uploaded now are kept at up to 4000 px (older ones at 1600 px). A file chosen here stays
+                on this computer and is used at its full size.
               </p>
             </div>
           )}
