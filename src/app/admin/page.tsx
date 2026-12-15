@@ -7,6 +7,8 @@ import { getAuctionDisplayState } from "@/lib/auctions";
 import { moneyByCurrency } from "@/lib/payments-shared";
 import { getOwedRows } from "@/lib/trade-payments";
 import { todayInColombo } from "@/lib/trade-shared";
+import { getExpenseTypes } from "@/lib/trade";
+import { expenseTotalsByGroup } from "@/lib/cost-types-shared";
 
 // One page for two audiences. An ADMIN sees everything. A STAFF member with
 // the "dashboard" area sees only the figures for their own store(s), and
@@ -24,6 +26,12 @@ export default async function AdminDashboardPage() {
   const scopeLabel = scoped === "lk" ? "Sri Lanka store" : scoped === "intl" ? "International store" : "both stores";
 
   const showRequests = can("requests");
+  // This month and last, by the business's calendar (Sri Lanka).
+  const today = todayInColombo();
+  const [year, month] = today.split("-").map(Number);
+  const thisMonth = new Date(Date.UTC(year, month - 1, 1));
+  const lastMonth = new Date(Date.UTC(year, month - 2, 1));
+  const ymd = (d: Date) => d.toISOString().slice(0, 10);
   const [gemCount, jewelryCount, soldGems, pendingOrders, newQuotes, newSourcing, customerCount, recentQuotes, recentSourcing, closedActiveAuctions, owed, stonesOut] = await Promise.all([
     prisma.gemstone.count({ where: inMarket }),
     prisma.jewelryPiece.count({ where: inMarket }),
@@ -42,6 +50,18 @@ export default async function AdminDashboardPage() {
     isAdmin ? getOwedRows() : null,
     isAdmin ? prisma.stoneOut.findMany({ where: { backOn: null }, select: { dueOn: true } }) : [],
   ]);
+  // Expense totals are business-wide money: admins only.
+  const [expenseTypes, recentExpenses] = isAdmin
+    ? await Promise.all([
+        getExpenseTypes(),
+        prisma.tradeExpense.findMany({ where: { spentAt: { gte: lastMonth } }, select: { category: true, taxPeriod: true, amount: true, currency: true, spentAt: true } }),
+      ])
+    : [[], []];
+  const expensesNow = expenseTotalsByGroup(recentExpenses.filter((e) => e.spentAt >= thisMonth), expenseTypes);
+  const expensesBefore = expenseTotalsByGroup(recentExpenses.filter((e) => e.spentAt < thisMonth), expenseTypes);
+  const expenseGroups = [...new Set([...expensesNow, ...expensesBefore].map((g) => g.group))];
+  const amountsOf = (list: typeof expensesNow, group: string) => list.find((g) => g.group === group)?.amounts ?? [];
+  const monthName = (d: Date) => d.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
   const awaitingConfirmation = closedActiveAuctions.filter((a) => getAuctionDisplayState(a) === "AWAITING_CONFIRMATION").length;
   const startOfToday = Date.parse(`${todayInColombo()}T00:00:00Z`);
   const late = (rows: { dueOn: Date | null }[]) => rows.filter((r) => r.dueOn && r.dueOn.getTime() < startOfToday).length;
@@ -68,6 +88,48 @@ export default async function AdminDashboardPage() {
           <MoneyCard label="Owed to you" value={sum(owed.toMe)} late={late(owed.toMe)} href="/admin/owed" />
           <MoneyCard label="You owe" value={sum([...owed.toSuppliers, ...owed.toGiveBack])} late={late(owed.toSuppliers)} href="/admin/owed" />
           <MoneyCard label="Stones out" value={String(stonesOut.length)} late={late(stonesOut)} href="/admin/stones-out" />
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="mt-4 rounded-xl border border-border-subtle bg-surface p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-serif text-lg text-charcoal">Expenses by group</p>
+            <Link href={`/admin/expenses?${new URLSearchParams({ from: ymd(thisMonth), to: today })}`} className="text-xs text-charcoal/65 underline">
+              Details
+            </Link>
+          </div>
+          {expenseGroups.length === 0 ? (
+            <p className="mt-3 text-sm text-charcoal/65">
+              No expenses in {monthName(lastMonth)} or {monthName(thisMonth)} yet. <Link href="/admin/expenses" className="text-gold-deep underline">Add one</Link>
+            </p>
+          ) : (
+            <table className="mt-3 w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs uppercase tracking-wide text-charcoal/55">
+                  <th className="pb-2 font-medium">Group</th>
+                  <th className="pb-2 text-right font-medium">{monthName(thisMonth)} so far</th>
+                  <th className="pb-2 text-right font-medium">{monthName(lastMonth)}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {expenseGroups.map((group) => (
+                  <tr key={group}>
+                    <td className="py-2 text-charcoal">{group}</td>
+                    <td className="py-2 text-right tabular-nums text-charcoal">{moneyOrDash(amountsOf(expensesNow, group))}</td>
+                    <td className="py-2 text-right tabular-nums text-charcoal/65">{moneyOrDash(amountsOf(expensesBefore, group))}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-charcoal/20 font-medium">
+                  <td className="pt-2 text-charcoal">Total</td>
+                  <td className="pt-2 text-right tabular-nums text-charcoal">{moneyOrDash(expensesNow.flatMap((g) => g.amounts))}</td>
+                  <td className="pt-2 text-right tabular-nums text-charcoal/65">{moneyOrDash(expensesBefore.flatMap((g) => g.amounts))}</td>
+                </tr>
+              </tfoot>
+            </table>
+          )}
         </div>
       )}
 
@@ -112,6 +174,11 @@ export default async function AdminDashboardPage() {
       )}
     </div>
   );
+}
+
+/** "Rs 12,000 + $40", or a dash for nothing. */
+function moneyOrDash(amounts: { amount: number; currency: string }[]): string {
+  return amounts.length === 0 ? "—" : moneyByCurrency(amounts);
 }
 
 function MoneyCard({ label, value, late, href }: { label: string; value: string; late: number; href: string }) {

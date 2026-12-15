@@ -50,3 +50,38 @@ export function withCostGroup(types: readonly CostTypeGroup[], extra: CostTypeGr
   const taken = new Set(extra.names.map((n) => n.toLowerCase()));
   return [extra, ...types.map((g) => ({ ...g, names: g.names.filter((n) => !taken.has(n.toLowerCase())) })).filter((g) => g.names.length > 0)];
 }
+
+export const TAX_GROUP = "Tax";
+export const UNLISTED_GROUP = "Not on the list";
+
+/** Which group an expense counts under: its type's cluster, "Tax" for a
+ * tax payment, or "Not on the list" for a type since taken off the list. */
+export function costGroupOf(types: readonly CostTypeGroup[]): (e: { category: string; taxPeriod: string | null }) => string {
+  const byName = new Map(types.flatMap((g) => g.names.map((n) => [n, g.group] as const)));
+  return (e) => (e.taxPeriod ? TAX_GROUP : (byName.get(e.category) ?? UNLISTED_GROUP));
+}
+
+/** The order groups are listed in: the clusters, then tax, then the rest. */
+export function costGroupOrder(types: readonly CostTypeGroup[]): string[] {
+  return [...types.map((g) => g.group), TAX_GROUP, UNLISTED_GROUP];
+}
+
+/** Expenses totalled by group, each total kept per currency (never
+ * converted), in costGroupOrder. Groups with nothing are left out. */
+export function expenseTotalsByGroup(
+  expenses: readonly { category: string; taxPeriod: string | null; amount: number; currency: string }[],
+  types: readonly CostTypeGroup[],
+): { group: string; amounts: { amount: number; currency: string }[] }[] {
+  const groupOf = costGroupOf(types);
+  const totals = new Map<string, Map<string, number>>();
+  for (const e of expenses) {
+    const group = groupOf(e);
+    const byCurrency = totals.get(group) ?? new Map<string, number>();
+    byCurrency.set(e.currency, (byCurrency.get(e.currency) ?? 0) + e.amount);
+    totals.set(group, byCurrency);
+  }
+  const order = costGroupOrder(types);
+  return [...totals]
+    .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
+    .map(([group, byCurrency]) => ({ group, amounts: [...byCurrency].map(([currency, amount]) => ({ currency, amount: Math.round(amount * 100) / 100 })) }));
+}

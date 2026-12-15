@@ -4,6 +4,7 @@ import { BackLink } from "@/components/admin/BackLink";
 import { ExpenseForm, ExpenseList } from "@/components/admin/ledger/Expenses";
 import { Panel } from "@/components/admin/ledger/Panel";
 import { getExpenseTypes } from "@/lib/trade";
+import { costGroupOf, costGroupOrder } from "@/lib/cost-types-shared";
 import { expenseRow, ledgerMoney, parsePeriod, periodPresets, todayInColombo } from "@/lib/trade-shared";
 import { cn } from "@/lib/utils";
 
@@ -30,11 +31,11 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/admin/e
   ]);
 
   // Totals: currency → group → type.
-  const groupOf = new Map(types.flatMap((g) => g.names.map((n) => [n, g.group] as const)));
-  const order = [...types.map((g) => g.group), "Tax", "Not on the list"];
+  const groupOf = costGroupOf(types);
+  const order = costGroupOrder(types);
   const totals = new Map<string, Map<string, Map<string, number>>>();
   for (const e of all) {
-    const group = e.taxPeriod ? "Tax" : (groupOf.get(e.category) ?? "Not on the list");
+    const group = groupOf(e);
     const byGroup = totals.get(e.currency) ?? new Map<string, Map<string, number>>();
     const byType = byGroup.get(group) ?? new Map<string, number>();
     byType.set(e.category, (byType.get(e.category) ?? 0) + e.amount);
