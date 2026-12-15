@@ -15,7 +15,7 @@ export default async function NewJewelryPage({ searchParams }: PageProps<"/admin
   const defaultMarket = scopedMarket ?? (sp.market === "lk" ? "lk" : "intl");
   // ?lot= and ?item= come from a lot's "Register jewelry" button.
   const ledger = user.role === "ADMIN" ? await getNewListingLedger(sp) : undefined;
-  const collections = user.role === "ADMIN" ? await getCollectionPickerData() : undefined;
+  const collections = await getCollectionPickerData();
 
   return (
     <div>

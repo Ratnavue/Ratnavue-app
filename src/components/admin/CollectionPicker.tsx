@@ -8,15 +8,21 @@ export interface CollectionPickerData {
 
 /** Tick the collections a gemstone or jewelry piece belongs to — saved with
  * the rest of its form (see lib/collection-membership.ts). */
-export function CollectionPicker({ options, selected }: CollectionPickerData) {
+export function CollectionPicker({ options, selected, canManage }: CollectionPickerData & { canManage: boolean }) {
   return (
     <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
       {/* Tells the server this form had the picker, so an empty one means "in none". */}
       <input type="hidden" name="collectionsField" value="1" />
       <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Collections</p>
       <p className="mt-1 text-xs text-charcoal/50">
-        Shows this item on each ticked collection&apos;s page, and on the home page&apos;s Collections row.{" "}
-        <Link href="/admin/alt-collections" className="text-gold-deep underline">Create or edit collections</Link>
+        Shows this item on each ticked collection&apos;s page, and on the home page&apos;s Collections row.
+        {/* Managing collections themselves is admin-only. */}
+        {canManage && (
+          <>
+            {" "}
+            <Link href="/admin/alt-collections" className="text-gold-deep underline">Create or edit collections</Link>
+          </>
+        )}
       </p>
       {options.length === 0 ? (
         <p className="mt-2 text-sm text-charcoal/60">No collections yet.</p>

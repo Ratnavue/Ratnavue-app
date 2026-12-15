@@ -44,7 +44,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
   // never reach a STAFF member's browser, not even hidden.
   const initial = staff ? { ...piece, costPrice: null } : piece;
   const ledger = user.role === "ADMIN" ? await getListingLedger({ jewelryId: id }) : undefined;
-  const collections = user.role === "ADMIN" ? await getCollectionPickerData({ jewelryId: id }) : undefined;
+  const collections = await getCollectionPickerData({ jewelryId: id });
   const variants = staff ? piece.variants.map((v) => ({ ...v, costPrice: null })) : piece.variants;
   const [{ templates, defaultId }, cardBusiness] = await Promise.all([getThankYouTemplates(), getCardBusiness()]);
   // Today's card: a seasonal template when one is in season, else the default.

@@ -30,7 +30,7 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
   // Cost price never reaches a STAFF member's browser, not even hidden.
   const initial = staff ? { ...gem, costPrice: null } : gem;
   const ledger = user.role === "ADMIN" ? await getListingLedger({ gemstoneId: id }) : undefined;
-  const collections = user.role === "ADMIN" ? await getCollectionPickerData({ gemstoneId: id }) : undefined;
+  const collections = await getCollectionPickerData({ gemstoneId: id });
 
   return (
     <div>

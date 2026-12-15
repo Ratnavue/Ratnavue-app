@@ -213,6 +213,21 @@ describe("STAFF with the catalog area — never costs, never price changes", () 
     expect(data.costPrice).toBe(2600);
   });
 
+  it("staff can put the item they are editing in a collection from its form", async () => {
+    staff("intl");
+    prismaMock.jewelryPiece.findUnique.mockResolvedValue({ ...existingGem } as never);
+    prismaMock.jewelryPiece.update.mockResolvedValue({} as never);
+    prismaMock.pageContent.findMany.mockResolvedValue([]);
+    prismaMock.subcultureCollectionItem.findMany.mockResolvedValue([]);
+    prismaMock.subcultureCollectionItem.count.mockResolvedValue(2);
+    const fd = formData({ name: "Ring", pieceType: "RING", metalType: "GOLD" });
+    fd.set("collectionsField", "1");
+    fd.append("collections", "goth-dark-romantic");
+
+    expect(await updateJewelry("jew-1", fd)).toEqual({ ok: true });
+    expect(prismaMock.subcultureCollectionItem.create).toHaveBeenCalledWith({ data: { collection: "goth-dark-romantic", jewelryId: "jew-1", sortOrder: 2 } });
+  });
+
   it("a variant edit changes the label and stock but never touches its prices", async () => {
     staff("intl");
     prismaMock.jewelryVariant.findUnique.mockResolvedValue({ jewelry: { id: "jew-1", market: "intl" } } as never);

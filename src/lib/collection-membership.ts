@@ -6,7 +6,10 @@ import type { CollectionPickerData } from "@/components/admin/CollectionPicker";
 
 // Which collections one gemstone or jewelry piece is in, as picked on its
 // own create/edit form (the Collections admin page edits the same rows from
-// the collection's side). ADMIN only, like the rest of collection editing.
+// the collection's side). Open to anyone who can save the item's form —
+// ADMIN, or STAFF with the catalog area and access to the item's store
+// (the catalog actions check that before calling syncItemCollections).
+// Creating, editing and deleting collections themselves stays ADMIN only.
 
 export type CollectionTarget = { gemstoneId: string } | { jewelryId: string };
 
@@ -29,10 +32,11 @@ export async function getCollectionPickerData(target?: CollectionTarget): Promis
 /**
  * Puts the item in exactly the collections ticked on its form: adds it to
  * the end of newly ticked ones, takes it out of unticked ones. Does nothing
- * when the form had no picker (STAFF) or the user isn't an ADMIN.
+ * when the submitted form had no picker on it. The caller has already
+ * checked the user may edit this item.
  */
-export async function syncItemCollections(user: { role: string }, target: CollectionTarget, formData: FormData): Promise<void> {
-  if (user.role !== "ADMIN" || formData.get(COLLECTIONS_FIELD_MARKER) !== "1") return;
+export async function syncItemCollections(target: CollectionTarget, formData: FormData): Promise<void> {
+  if (formData.get(COLLECTIONS_FIELD_MARKER) !== "1") return;
   const defs = await getAllCollections();
   const known = new Set(defs.map((d) => d.key));
   const wanted = new Set(formData.getAll("collections").map(String).filter((k) => known.has(k)));

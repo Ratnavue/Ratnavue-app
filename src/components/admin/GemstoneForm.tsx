@@ -94,7 +94,7 @@ interface GemstoneFormProps {
   lockMarket?: boolean;
   /** Its saved photos and videos, in order, for the page preview. */
   media?: PreviewMedia[];
-  /** The collections it can be put in. ADMIN only: never passed for STAFF. */
+  /** The collections it can be put in (ADMIN and STAFF alike). */
   collections?: CollectionPickerData;
 }
 
@@ -515,7 +515,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         </label>
         )}
 
-        {!staff && collections && <CollectionPicker {...collections} />}
+        {collections && <CollectionPicker {...collections} canManage={!staff} />}
 
         <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Shipping (optional)</p>
