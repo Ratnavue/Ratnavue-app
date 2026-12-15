@@ -16,6 +16,9 @@ import { ItemQrPanel } from "@/components/admin/ItemQrPanel";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { ProductSocialLinksSection } from "@/components/admin/ProductSocialLinksSection";
 import { ListingViewsPanel } from "@/components/admin/ListingViewsPanel";
+import Link from "next/link";
+import { ScaledThankYouCard } from "@/components/admin/ThankYouCard";
+import { getCardBusiness, getThankYouTemplates } from "@/lib/thank-you-cards";
 
 export default async function EditJewelryPage({ params }: PageProps<"/admin/jewelry/[id]">) {
   const { id } = await params;
@@ -40,6 +43,9 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
   const initial = staff ? { ...piece, costPrice: null } : piece;
   const ledger = user.role === "ADMIN" ? await getListingLedger({ jewelryId: id }) : undefined;
   const variants = staff ? piece.variants.map((v) => ({ ...v, costPrice: null })) : piece.variants;
+  const [{ templates, defaultId }, cardBusiness] = await Promise.all([getThankYouTemplates(), getCardBusiness()]);
+  const cardTemplate = templates.find((t) => t.id === defaultId) ?? templates[0];
+  const cardPhoto = piece.media.find((m) => m.type === "IMAGE")?.url ?? null;
   const links = staff ? piece.gemstones.map((l) => ({ ...l, gemstone: l.gemstone && { ...l.gemstone, costPrice: null } })) : piece.gemstones;
 
   return (
@@ -100,6 +106,23 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
         </p>
         <div className="mt-4">
           <VariantManager jewelryId={piece.id} variants={variants} lk={piece.market === "lk"} staff={staff} />
+        </div>
+      </div>
+
+      <div className="mt-10 max-w-3xl border-t border-border-subtle pt-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <p className="font-serif text-xl text-charcoal">Thank-you Card</p>
+          <div className="flex gap-4 text-sm">
+            <Link href={`/admin/jewelry/${piece.id}/thank-you-card`} className="text-gold-deep underline">Print a card</Link>
+            {user.role === "ADMIN" && <Link href="/admin/thank-you-cards" className="text-gold-deep underline">Design templates</Link>}
+          </div>
+        </div>
+        <p className="mt-1 text-sm text-charcoal/60">
+          How the {cardTemplate.name} card looks for this piece (sample customer &ldquo;Amaya&rdquo;). Orders with this
+          piece print it from the order&apos;s Thank-you card button.
+        </p>
+        <div className="mt-4 overflow-x-auto rounded-xl bg-charcoal/5 p-5">
+          <ScaledThankYouCard scale={0.8} template={cardTemplate} business={cardBusiness} recipientName="Amaya" items={[{ name: piece.name, imageUrl: cardPhoto }]} />
         </div>
       </div>
 

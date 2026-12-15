@@ -53,6 +53,7 @@ const BUSINESS = [
   { href: "/admin/expense-types", label: "Expense Types" },
   { href: "/admin/documents", label: "Business Documents" },
   { href: "/admin/business-profile", label: "Business Profile" },
+  { href: "/admin/thank-you-cards", label: "Thank-you Cards" },
   { href: "/admin/backup", label: "Backup & Excel" },
   { href: "/admin/activity", label: "Activity" },
   { href: "/admin/recycle-bin", label: "Recycle Bin" },

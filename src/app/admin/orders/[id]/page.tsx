@@ -99,6 +99,9 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/admin/orders/${order.id}/thank-you-card`} className="mr-1 rounded-full border border-gold px-3 py-1 text-xs text-gold-deep hover:bg-gold/10">
+            Thank-you card
+          </Link>
           {/* Changing the customer, prices or deleting lives on the Sales page
               (password-protected) — same rule as lib/sales.ts's SALE_WHERE. */}
           {!isStaff && (["PAID", "SHIPPED", "DELIVERED"].includes(order.status) || (order.manualSale && order.status !== "CANCELLED")) && (
