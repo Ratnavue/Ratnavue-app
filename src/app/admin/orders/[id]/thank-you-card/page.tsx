@@ -14,6 +14,7 @@ export default async function OrderThankYouCardPage({ params }: PageProps<"/admi
       where: { id },
       select: {
         orderNumber: true,
+        createdAt: true,
         market: true,
         shipName: true,
         user: { select: { name: true } },
@@ -44,6 +45,8 @@ export default async function OrderThankYouCardPage({ params }: PageProps<"/admi
       backLabel={`Back to order ${order.orderNumber}`}
       canDesign={session?.user?.role === "ADMIN"}
       fileName={`thank-you-${order.orderNumber}`}
+      cardDate={order.createdAt.toISOString()}
+      cardDateLabel="order's"
     />
   );
 }

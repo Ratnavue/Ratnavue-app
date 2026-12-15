@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { cn } from "@/lib/utils";
-import { CARD_THEMES, fillCardText, type CardLayout, type ThankYouTemplate } from "@/lib/thank-you-cards-shared";
+import { CARD_THEMES, fillCardText, type CardDecoration, type CardLayout, type ThankYouTemplate } from "@/lib/thank-you-cards-shared";
 
 export interface CardBusiness {
   name: string;
@@ -134,11 +134,110 @@ export function ThankYouCard({ template, business, recipientName, items, photoUr
         </>
       )}
 
+      {template.decoration !== "none" && <CardOrnaments kind={template.decoration} colors={[c.accent, c.line]} skipLeftOf={full ? 92 : 0} />}
+
       <div className={cn("absolute inset-[8mm] flex gap-[6mm]", full && "left-[78mm]")}>
         {layout === "photo-left" && sidePhoto}
         {note}
         {layout === "photo-right" && sidePhoto}
       </div>
+    </div>
+  );
+}
+
+// Where ornaments sit: centre (mm), size (mm), turn (deg). Clustered in the
+// corners and along the top edge, in the margin round the note, so they
+// never cover the words. Drawn as inline SVG so the PNG/PDF export keeps
+// them sharp at any size.
+const ORNAMENT_SPOTS: { x: number; y: number; s: number; r: number }[] = [
+  { x: 137.5, y: 6.5, s: 5.2, r: -8 },
+  { x: 128, y: 3.4, s: 3, r: 14 },
+  { x: 143.5, y: 15, s: 3, r: 20 },
+  { x: 119, y: 4, s: 2.2, r: 0 },
+  { x: 109, y: 3.2, s: 2.8, r: -12 },
+  { x: 138, y: 98.5, s: 4.4, r: 10 },
+  { x: 128.5, y: 102, s: 2.6, r: -15 },
+  { x: 144, y: 89, s: 2.4, r: 0 },
+  { x: 10.5, y: 98.5, s: 4, r: -10 },
+  { x: 20, y: 102, s: 2.4, r: 8 },
+  { x: 4.2, y: 89, s: 2.6, r: 0 },
+  { x: 10.5, y: 6.5, s: 3.4, r: 15 },
+  { x: 20, y: 3.4, s: 2.2, r: 0 },
+];
+
+function OrnamentShape({ kind }: { kind: Exclude<CardDecoration, "none"> }) {
+  switch (kind) {
+    case "snowflakes":
+      return (
+        <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none">
+          {[0, 60, 120].map((a) => (
+            <g key={a} transform={`rotate(${a} 12 12)`}>
+              <path d="M12 1v22M12 5l-3-3M12 5l3-3M12 19l-3 3M12 19l3 3" />
+            </g>
+          ))}
+        </g>
+      );
+    case "stars":
+      return <path fill="currentColor" d="M12 0l2.3 9.7L24 12l-9.7 2.3L12 24l-2.3-9.7L0 12l9.7-2.3z" />;
+    case "hearts":
+      return <path fill="currentColor" d="M12 21.5s-8-5-10.3-9.6C-.1 8.2 2.1 3.5 6.4 3.5c2.4 0 4 1.3 5.6 3.4 1.6-2.1 3.2-3.4 5.6-3.4 4.3 0 6.5 4.7 4.7 8.4C20 16.5 12 21.5 12 21.5z" />;
+    case "blossoms":
+      return (
+        <g fill="currentColor">
+          {[0, 72, 144, 216, 288].map((a) => (
+            <ellipse key={a} cx="12" cy="6.2" rx="4" ry="5.6" transform={`rotate(${a} 12 12)`} opacity="0.85" />
+          ))}
+          <circle cx="12" cy="12" r="2.6" fill="#fff" opacity="0.75" />
+        </g>
+      );
+    case "lanterns":
+      return (
+        <g fill="currentColor">
+          <rect x="9" y="1" width="6" height="2.4" rx="0.8" />
+          <path d="M5 8.5C5 4.5 8 3.4 12 3.4s7 1.1 7 5.1v7c0 4-3 5.1-7 5.1s-7-1.1-7-5.1z" />
+          <path d="M12 3.4v17.2M8.5 4.2c-1.5 3-1.5 13.6 0 15.6M15.5 4.2c1.5 3 1.5 13.6 0 15.6" stroke="#fff" strokeOpacity="0.35" strokeWidth="0.7" fill="none" />
+          <path d="M12 20.6v3.4M10.6 21v2.6M13.4 21v2.6" stroke="currentColor" strokeWidth="0.8" />
+        </g>
+      );
+    case "lamps":
+      return (
+        <g fill="currentColor">
+          <path d="M12 1.2c2.2 2.8 3 4.8 3 6.4a3 3 0 0 1-6 0c0-1.6.8-3.6 3-6.4z" opacity="0.9" />
+          <path d="M1.5 13h21c-.8 5.3-5 8.6-10.5 8.6S2.3 18.3 1.5 13z" />
+          <path d="M8 21.4h8l-1 2.1H9z" />
+        </g>
+      );
+  }
+}
+
+function CardOrnaments({ kind, colors, skipLeftOf }: { kind: Exclude<CardDecoration, "none">; colors: [string, string]; skipLeftOf: number }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {ORNAMENT_SPOTS.filter((o) => o.x > skipLeftOf).map((o, i) => {
+        const hangs = kind === "lanterns" && o.y < 20;
+        const s = o.s * (hangs ? 1.7 : 1.5);
+        return (
+          <div key={i}>
+            {/* Lanterns hang on a thread from the card's top edge. */}
+            {hangs && <span className="absolute w-px" style={{ left: `${o.x}mm`, top: 0, height: `${o.y - s / 2 + 0.2}mm`, backgroundColor: colors[1] }} />}
+            <svg
+              viewBox="0 0 24 24"
+              className="absolute"
+              style={{
+                left: `${o.x - s / 2}mm`,
+                top: `${o.y - s / 2}mm`,
+                width: `${s}mm`,
+                height: `${s}mm`,
+                color: colors[i % 2],
+                opacity: 0.85,
+                transform: hangs ? undefined : `rotate(${o.r}deg)`,
+              }}
+            >
+              <OrnamentShape kind={kind} />
+            </svg>
+          </div>
+        );
+      })}
     </div>
   );
 }

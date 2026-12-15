@@ -19,6 +19,7 @@ import { ListingViewsPanel } from "@/components/admin/ListingViewsPanel";
 import Link from "next/link";
 import { ScaledThankYouCard } from "@/components/admin/ThankYouCard";
 import { getCardBusiness, getThankYouTemplates } from "@/lib/thank-you-cards";
+import { pickTemplate } from "@/lib/thank-you-cards-shared";
 
 export default async function EditJewelryPage({ params }: PageProps<"/admin/jewelry/[id]">) {
   const { id } = await params;
@@ -44,7 +45,8 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
   const ledger = user.role === "ADMIN" ? await getListingLedger({ jewelryId: id }) : undefined;
   const variants = staff ? piece.variants.map((v) => ({ ...v, costPrice: null })) : piece.variants;
   const [{ templates, defaultId }, cardBusiness] = await Promise.all([getThankYouTemplates(), getCardBusiness()]);
-  const cardTemplate = templates.find((t) => t.id === defaultId) ?? templates[0];
+  // Today's card: a seasonal template when one is in season, else the default.
+  const cardTemplate = pickTemplate(templates, defaultId, new Date()).template;
   const cardPhoto = piece.media.find((m) => m.type === "IMAGE")?.url ?? null;
   const links = staff ? piece.gemstones.map((l) => ({ ...l, gemstone: l.gemstone && { ...l.gemstone, costPrice: null } })) : piece.gemstones;
 

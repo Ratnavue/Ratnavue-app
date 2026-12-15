@@ -5,7 +5,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/rbac";
 import { getThankYouTemplates, saveThankYouTemplates } from "@/lib/thank-you-cards";
-import { CARD_BORDER_KEYS, CARD_LAYOUT_KEYS, CARD_THEME_KEYS, type ThankYouTemplate } from "@/lib/thank-you-cards-shared";
+import { CARD_BORDER_KEYS, CARD_DECORATION_KEYS, CARD_LAYOUT_KEYS, CARD_THEME_KEYS, isMonthDay, type ThankYouTemplate } from "@/lib/thank-you-cards-shared";
 import type { ActionResult } from "./auth";
 
 const MAX_TEMPLATES = 30;
@@ -15,6 +15,13 @@ const templateSchema = z.object({
   theme: z.enum(CARD_THEME_KEYS as [string, ...string[]]),
   layout: z.enum(CARD_LAYOUT_KEYS as [string, ...string[]]),
   border: z.enum(CARD_BORDER_KEYS as [string, ...string[]]),
+  decoration: z.enum(CARD_DECORATION_KEYS as [string, ...string[]]),
+  season: z
+    .object({
+      from: z.string().refine(isMonthDay, "Pick a real start date for the season."),
+      to: z.string().refine(isMonthDay, "Pick a real end date for the season."),
+    })
+    .nullable(),
   heading: z.string().trim().max(40, "Keep the heading under 40 characters."),
   greeting: z.string().trim().max(60),
   message: z.string().trim().min(1, "Write a message.").max(500, "Keep the message under 500 characters so it fits the card."),

@@ -30,6 +30,8 @@ export default async function JewelryThankYouCardPage({ params }: PageProps<"/ad
       backLabel={`Back to ${piece.name}`}
       canDesign={user.role === "ADMIN"}
       fileName={`thank-you-${piece.slug}`}
+      cardDate={new Date().toISOString()}
+      cardDateLabel="today's"
     />
   );
 }

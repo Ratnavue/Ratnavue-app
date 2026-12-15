@@ -6,7 +6,18 @@ import { Download, ImagePlus, Loader2, Printer } from "lucide-react";
 import { Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { ThankYouCard, photoBoxMm, type CardBusiness } from "@/components/admin/ThankYouCard";
-import { CARD_THEMES, CARD_WIDTH_MM, PAPER_SIZES, PAPER_SIZE_KEYS, PLACEHOLDER_HELP, type PaperSize, type ThankYouTemplate } from "@/lib/thank-you-cards-shared";
+import {
+  CARD_THEMES,
+  CARD_TIME_ZONE,
+  CARD_WIDTH_MM,
+  PAPER_SIZES,
+  PAPER_SIZE_KEYS,
+  PLACEHOLDER_HELP,
+  formatSeason,
+  pickTemplate,
+  type PaperSize,
+  type ThankYouTemplate,
+} from "@/lib/thank-you-cards-shared";
 import { MIN_PRINT_DPI, cardPdf, cardPng, download, planExport, printCard, renderCard } from "@/lib/card-export";
 
 const CSS_PX_PER_MM = 96 / 25.4;
@@ -29,6 +40,8 @@ export function ThankYouCardPrinter({
   backLabel,
   canDesign,
   fileName,
+  cardDate,
+  cardDateLabel,
 }: {
   templates: ThankYouTemplate[];
   defaultId: string;
@@ -41,8 +54,13 @@ export function ThankYouCardPrinter({
   canDesign: boolean;
   /** Download name, without extension. */
   fileName: string;
+  /** ISO date that picks a seasonal template (the order's date, or today). */
+  cardDate: string;
+  /** What that date is, e.g. "order placed" or "today". */
+  cardDateLabel: string;
 }) {
-  const [templateId, setTemplateId] = useState(defaultId);
+  const picked = pickTemplate(templates, defaultId, new Date(cardDate));
+  const [templateId, setTemplateId] = useState(picked.template.id);
   const base = templates.find((t) => t.id === templateId) ?? templates[0];
   const [name, setName] = useState(initialName);
   // Per-card wording; null = the template's own.
@@ -148,9 +166,18 @@ export function ThankYouCardPrinter({
               }}
             >
               {templates.map((t) => (
-                <option key={t.id} value={t.id}>{t.id === defaultId ? `${t.name} (default)` : t.name}</option>
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                  {t.id === defaultId ? " (default)" : ""}
+                  {t.season ? ` · ${formatSeason(t.season)}` : ""}
+                </option>
               ))}
             </Select>
+            <p className="mt-1 text-xs text-charcoal/55">
+              {picked.seasonal
+                ? `Picked for the season: ${picked.template.name}, as the ${cardDateLabel} date is ${new Date(cardDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: CARD_TIME_ZONE })}.`
+                : `No seasonal template covers the ${cardDateLabel} date, so the default is used.`}
+            </p>
             {canDesign && (
               <Link href="/admin/thank-you-cards" className="mt-1 inline-block text-xs text-gold-deep underline">
                 Design templates

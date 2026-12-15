@@ -10,12 +10,21 @@ import { ScaledThankYouCard, type CardBusiness } from "@/components/admin/ThankY
 import {
   CARD_BORDERS,
   CARD_BORDER_KEYS,
+  CARD_DECORATIONS,
+  CARD_DECORATION_KEYS,
   CARD_LAYOUTS,
   CARD_LAYOUT_KEYS,
   CARD_THEMES,
   CARD_THEME_KEYS,
   DEFAULT_TEMPLATE,
+  MONTH_NAMES,
   PLACEHOLDER_HELP,
+  SEASONAL_PRESETS,
+  daysInMonth,
+  formatSeason,
+  pickTemplate,
+  toMonthDay,
+  type CardSeason,
   type ThankYouTemplate,
 } from "@/lib/thank-you-cards-shared";
 import { cn } from "@/lib/utils";
@@ -47,12 +56,25 @@ export function ThankYouCardDesigner({
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useBusyState(false);
   const isNew = selectedId === NEW || !current;
+  // What a card printed today would use, for the note above the tabs.
+  const [today] = useState(() => new Date());
+  const todays = pickTemplate(templates, defaultId, today);
 
   function select(id: string) {
     setSelectedId(id);
     setError(null);
     setSaved(false);
     setDraft(id === NEW ? { ...DEFAULT_TEMPLATE, id: NEW, name: "New template" } : (templates.find((t) => t.id === id) ?? DEFAULT_TEMPLATE));
+  }
+
+  /** Starts a new template from a seasonal preset (saved only on Create). */
+  function fromPreset(key: string) {
+    const preset = SEASONAL_PRESETS.find((p) => p.key === key);
+    if (!preset) return;
+    setSelectedId(NEW);
+    setError(null);
+    setSaved(false);
+    setDraft({ ...preset.template, id: NEW });
   }
 
   function set<K extends keyof ThankYouTemplate>(key: K, value: ThankYouTemplate[K]) {
@@ -96,6 +118,10 @@ export function ThankYouCardDesigner({
 
   return (
     <div>
+      <p className="mb-4 text-sm text-charcoal/65">
+        Cards printed today use <span className="font-medium text-charcoal">{todays.template.name}</span>
+        {todays.seasonal ? ` — it's in season (${formatSeason(todays.template.season!)}).` : " — the default, as no seasonal template is in season."}
+      </p>
       <div className="flex flex-wrap gap-2">
         {templates.map((t) => (
           <button
@@ -109,6 +135,7 @@ export function ThankYouCardDesigner({
           >
             {t.name}
             {t.id === defaultId && <span className="ml-1.5 text-xs opacity-70">(default)</span>}
+            {t.season && <span className="ml-1.5 text-xs opacity-70">· {formatSeason(t.season)}</span>}
           </button>
         ))}
         <button
@@ -121,6 +148,17 @@ export function ThankYouCardDesigner({
         >
           + New template
         </button>
+        <select
+          aria-label="Start from a seasonal design"
+          value=""
+          onChange={(e) => fromPreset(e.target.value)}
+          className="rounded-full border border-dashed border-gold bg-transparent px-4 py-2 text-sm text-gold-deep hover:border-charcoal/40"
+        >
+          <option value="">+ Seasonal design…</option>
+          {SEASONAL_PRESETS.map((p) => (
+            <option key={p.key} value={p.key}>{p.label}</option>
+          ))}
+        </select>
       </div>
 
       <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_auto]">
@@ -155,9 +193,12 @@ export function ThankYouCardDesigner({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <SeasonField season={draft.season} onChange={(v) => set("season", v)} />
+
+          <div className="grid gap-4 sm:grid-cols-3">
             <ChoiceGroup label="Layout" value={draft.layout} options={CARD_LAYOUT_KEYS.map((k) => [k, CARD_LAYOUTS[k]])} onChange={(v) => set("layout", v)} />
             <ChoiceGroup label="Border" value={draft.border} options={CARD_BORDER_KEYS.map((k) => [k, CARD_BORDERS[k]])} onChange={(v) => set("border", v)} />
+            <ChoiceGroup label="Decoration" value={draft.decoration} options={CARD_DECORATION_KEYS.map((k) => [k, CARD_DECORATIONS[k]])} onChange={(v) => set("decoration", v)} />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -217,6 +258,61 @@ export function ThankYouCardDesigner({
         </div>
       </div>
     </div>
+  );
+}
+
+/** "Use automatically from … to …", or off. */
+function SeasonField({ season, onChange }: { season: CardSeason | null; onChange: (v: CardSeason | null) => void }) {
+  return (
+    <div className="rounded-lg border border-border-subtle bg-surface p-3">
+      <label className="flex items-center gap-2 text-sm text-charcoal/80">
+        <input
+          type="checkbox"
+          checked={season !== null}
+          onChange={(e) => onChange(e.target.checked ? { from: "12-01", to: "12-26" } : null)}
+          className="accent-gold"
+        />
+        Use this card automatically during a season
+      </label>
+      {season && (
+        <>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-charcoal/75">
+            <span>From</span>
+            <MonthDayPicker value={season.from} onChange={(from) => onChange({ ...season, from })} label="Season starts" />
+            <span>to</span>
+            <MonthDayPicker value={season.to} onChange={(to) => onChange({ ...season, to })} label="Season ends" />
+          </div>
+          <p className="mt-2 text-xs text-charcoal/50">
+            Every year, cards for orders placed in this window use this template (cards printed from a piece use
+            today&apos;s date). If windows overlap, the shorter one wins. Festivals that follow the moon move each year,
+            so check their dates.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function MonthDayPicker({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const [m, d] = value.split("-").map(Number);
+  const cls = "rounded-md border border-border-subtle bg-white px-2 py-1 text-sm";
+  return (
+    <span className="inline-flex gap-1">
+      <select aria-label={`${label} (day)`} value={d} onChange={(e) => onChange(toMonthDay(m, Number(e.target.value)))} className={cls}>
+        {Array.from({ length: daysInMonth(m) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+      <select
+        aria-label={`${label} (month)`}
+        value={m}
+        onChange={(e) => {
+          const month = Number(e.target.value);
+          onChange(toMonthDay(month, Math.min(d, daysInMonth(month))));
+        }}
+        className={cls}
+      >
+        {MONTH_NAMES.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
+      </select>
+    </span>
   );
 }
 
