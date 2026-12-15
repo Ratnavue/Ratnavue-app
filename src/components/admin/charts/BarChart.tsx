@@ -3,14 +3,15 @@
 // Width-percentage divs rather than literal <svg> rects: they reflow
 // naturally at any container width, which a fixed SVG viewBox would need
 // extra work for.
-// `wide` gives labels and values more room, for names and rupee amounts.
-export function BarChart({ data, valueLabel, wide = false }: { data: { label: string; value: number }[]; valueLabel?: (v: number) => string; wide?: boolean }) {
+// `wide` gives labels and values more room, for names and rupee amounts;
+// `longLabels` more again, for labels like "Running the business".
+export function BarChart({ data, valueLabel, wide = false, longLabels = false }: { data: { label: string; value: number }[]; valueLabel?: (v: number) => string; wide?: boolean; longLabels?: boolean }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
     <div className="space-y-2.5">
       {data.map((d) => (
         <div key={d.label} className="flex items-center gap-3 text-sm">
-          <span title={d.label} className={`${wide ? "w-32" : "w-24"} shrink-0 truncate text-charcoal/65`}>{d.label}</span>
+          <span title={d.label} className={`${longLabels ? "w-28 leading-tight sm:w-44 sm:truncate" : `${wide ? "w-32" : "w-24"} truncate`} shrink-0 text-charcoal/65`}>{d.label}</span>
           <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ivory-soft">
             <div className="h-full rounded-full bg-gold" style={{ width: `${(d.value / max) * 100}%` }} />
           </div>

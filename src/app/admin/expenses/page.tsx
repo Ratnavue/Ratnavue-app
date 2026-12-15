@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { ExpenseForm, ExpenseList } from "@/components/admin/ledger/Expenses";
 import { Panel } from "@/components/admin/ledger/Panel";
+import { BarChart } from "@/components/admin/charts/BarChart";
 import { getExpenseTypes } from "@/lib/trade";
 import { costGroupOf, costGroupOrder } from "@/lib/cost-types-shared";
 import { expenseRow, ledgerMoney, parsePeriod, periodPresets, todayInColombo } from "@/lib/trade-shared";
@@ -84,7 +85,16 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/admin/e
                   <span>{currency === "USD" ? "In dollars" : "In rupees"}</span>
                   <span>{ledgerMoney([...byGroup.values()].reduce((n, m) => n + sum(m), 0), currency)}</span>
                 </p>
-                <dl className="mt-3 space-y-4 text-sm">
+                {/* One bar per group, largest first; the list below breaks each into its types. */}
+                <div className="mt-4">
+                  <BarChart
+                    wide
+                    longLabels
+                    data={[...byGroup].map(([group, byType]) => ({ label: group, value: Math.round(sum(byType) * 100) / 100 })).sort((a, b) => b.value - a.value)}
+                    valueLabel={(v) => ledgerMoney(v, currency)}
+                  />
+                </div>
+                <dl className="mt-5 space-y-4 border-t border-border-subtle pt-4 text-sm">
                   {[...byGroup].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([group, byType]) => (
                     <div key={group}>
                       <dt className="flex justify-between font-medium text-charcoal">

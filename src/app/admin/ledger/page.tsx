@@ -270,7 +270,7 @@ function CurrencySection({ currency, showName, entries, stones, from, to, expens
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Panel title="Where money came from"><BarChart wide data={sources} valueLabel={money} /></Panel>
         <Panel title="Where money went" hint="Expenses are shown by cost group.">
-          <BarChart wide data={costs} valueLabel={money} />
+          <BarChart wide longLabels data={costs} valueLabel={money} />
           {byType.length > 0 && (
             <details className="mt-4 text-sm">
               <summary className="cursor-pointer text-xs text-gold-deep underline">Show expenses by type</summary>
