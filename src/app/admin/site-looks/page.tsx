@@ -13,7 +13,7 @@ export default async function SiteLooksPage({ searchParams }: PageProps<"/admin/
       <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Seasonal Looks &amp; Effects</h1>
       <p className="mt-1 max-w-prose text-sm text-charcoal/65">
-        Dress the whole store for a season: falling snow, leaves or flowers, a decoration, a colour and a greeting. Dates are Sri Lanka time. If two looks are on at once, the one that started later shows. For special prices, use{" "}
+        Dress the whole store for a season: falling snow, leaves or flowers, a decoration, a colour and a greeting. Dates are Sri Lanka time. Only one look can be on at a time: turning one on turns the others off. For special prices, use{" "}
         <Link href={market === "lk" ? "/admin/promotions?market=lk" : "/admin/promotions"} className="text-gold-deep underline">Seasonal Promotions</Link>.
       </p>
       <MarketTabs basePath="/admin/site-looks" current={market} />

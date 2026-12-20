@@ -16,7 +16,7 @@ import { ledgerDate } from "@/lib/trade-shared";
 
 type Draft = Omit<SiteLook, "id">;
 
-const BLANK: Draft = { ...DEFAULT_TUNING, name: "", enabled: true, from: null, to: null, effects: ["snow"], pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, tintChrome: false, greeting: null, greetingLink: true };
+const BLANK: Draft = { ...DEFAULT_TUNING, name: "", enabled: false, from: null, to: null, effects: ["snow"], pages: "all", plays: "always", onPhones: true, decoration: null, accent: null, tintChrome: false, greeting: null, greetingLink: true };
 
 function fromTheme(key: SeasonalThemeKey, today: string): Draft {
   const t = SEASONAL_THEMES[key];
@@ -76,10 +76,17 @@ function LookRow({ look, status, market, onEdit }: { look: SiteLook; status: Loo
       <p className="mt-1 text-sm text-charcoal/75">{period(look)}</p>
       <p className="mt-1 text-sm text-charcoal/65">{parts.join(" · ")}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button
+          type="button"
+          size="sm"
+          variant={look.enabled ? "outline" : "gold"}
+          disabled={pending}
+          title={look.enabled ? undefined : "Turns any other look in this store off"}
+          onClick={() => run(() => setSiteLookEnabled(market, look.id, !look.enabled))}
+        >
+          {pending ? "Saving..." : look.enabled ? "Turn off" : "Turn on"}
+        </Button>
         <button type="button" className="text-xs text-gold-deep underline" onClick={onEdit}>Edit</button>
-        <button type="button" disabled={pending} className="text-xs text-gold-deep underline disabled:opacity-50" onClick={() => run(() => setSiteLookEnabled(market, look.id, !look.enabled))}>
-          {look.enabled ? "Turn off" : "Turn on"}
-        </button>
         <button type="button" disabled={pending} className="text-xs text-gold-deep underline disabled:opacity-50" onClick={() => run(() => copySiteLook(market, look.id))}>
           Copy to {MARKETS[market === "lk" ? "intl" : "lk"].label}
         </button>
@@ -225,7 +232,7 @@ function LookEditor({ id, initial, market, onClose }: { id: string | null; initi
           {draft.greeting && <div className="mt-2"><Check checked={draft.greetingLink} onChange={(greetingLink) => set({ greetingLink })}>Link it to the promotions page when that page is on</Check></div>}
         </div>
 
-        <div className="border-t border-border-subtle pt-4 sm:col-span-2"><Check checked={draft.enabled} onChange={(enabled) => set({ enabled })}>Turned on</Check></div>
+        {id === null && <p className="border-t border-border-subtle pt-4 text-sm text-charcoal/65 sm:col-span-2">A new look starts off. Turn it on from the list when you&apos;re ready; that turns any other look in this store off.</p>}
         <FieldError className="sm:col-span-2">{error ?? undefined}</FieldError>
         <div className="flex justify-end gap-2 sm:col-span-2">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>

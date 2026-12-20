@@ -12,6 +12,9 @@ import type { SiteLook } from "@/lib/site-looks-shared";
 import type { ActionResult } from "./auth";
 
 // What each store wears for a season (/admin/site-looks). ADMIN only.
+// At most one look per store is on at a time: a new look (or a copy from
+// the other store) starts off, editing a look never changes whether it's
+// on, and turning one on turns every other look in that store off.
 
 const MAX_LOOKS = 60;
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
@@ -23,7 +26,6 @@ const day = z.preprocess(
 const lookSchema = z
   .object({
     name: z.string().trim().min(1, "Give it a name.").max(100, "That name is too long."),
-    enabled: z.boolean(),
     from: day,
     to: day,
     effects: z.array(z.enum(EFFECT_KEYS)).max(2, "Choose at most two effects.").transform((e) => [...new Set(e)]),
@@ -61,10 +63,10 @@ export async function saveSiteLook(market: Market, id: string | null, input: unk
   const looks = await getSiteLooks(market);
   if (!id) {
     if (looks.length >= MAX_LOOKS) return { ok: false, error: "That's the most looks a store can have. Delete one first." };
-    return store(market, [...looks, { id: randomUUID(), ...parsed.data }]);
+    return store(market, [...looks, { id: randomUUID(), ...parsed.data, enabled: false }]);
   }
   if (!looks.some((l) => l.id === id)) return { ok: false, error: "That look was deleted." };
-  return store(market, looks.map((l) => (l.id === id ? { id, ...parsed.data } : l)));
+  return store(market, looks.map((l) => (l.id === id ? { id, ...parsed.data, enabled: l.enabled } : l)));
 }
 
 export async function setSiteLookEnabled(market: Market, id: string, enabled: boolean): Promise<ActionResult> {
@@ -72,11 +74,14 @@ export async function setSiteLookEnabled(market: Market, id: string, enabled: bo
   marketSchema.parse(market);
   const looks = await getSiteLooks(market);
   if (!looks.some((l) => l.id === id)) return { ok: false, error: "That look was deleted." };
-  return store(market, looks.map((l) => (l.id === id ? { ...l, enabled: enabled === true } : l)));
+  // Turning one on turns the rest off, so only one look is ever on.
+  const on = enabled === true;
+  return store(market, looks.map((l) => (l.id === id ? { ...l, enabled: on } : on ? { ...l, enabled: false } : l)));
 }
 
-/** Copies a look from this store to the other one, as it is (dates and on/off
- * too), and goes there. From then on the two are separate. */
+/** Copies a look from this store to the other one, as it is but turned off
+ * (that store may already have a look on), and goes there. From then on
+ * the two are separate. */
 export async function copySiteLook(market: Market, id: string): Promise<ActionResult> {
   await requireAdmin();
   marketSchema.parse(market);
@@ -89,7 +94,7 @@ export async function copySiteLook(market: Market, id: string): Promise<ActionRe
     return { ok: false, error: `${MARKETS[other].label} already has a look called "${look.name}". Rename or delete that one first.` };
   }
   if (others.length >= MAX_LOOKS) return { ok: false, error: `${MARKETS[other].label} has the most looks a store can have. Delete one there first.` };
-  await store(other, [...others, { ...look, id: randomUUID() }]);
+  await store(other, [...others, { ...look, id: randomUUID(), enabled: false }]);
   return { ok: true, redirectTo: `/admin/site-looks?market=${other}` };
 }
 
