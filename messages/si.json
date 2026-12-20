@@ -504,5 +504,14 @@
     "reject": "අවශ්‍ය ඒවා පමණි",
     "settings": "කුකී සැකසුම්",
     "privacyLink": "රහස්‍යතා ප්‍රතිපත්තිය"
+  },
+  "sale": {
+    "save": "{amount} ඉතිරි කරන්න",
+    "savePercent": "{amount} ඉතිරි කරන්න ({percent}% අඩුවෙන්)",
+    "saleLabel": "{theme} වට්ටම්",
+    "endsIn": "වට්ටම අවසන් වීමට",
+    "ended": "මෙම වට්ටම අවසන්",
+    "countdown": "දින {d} පැය {h} මි. {m} තත්. {s}",
+    "countdownNoDays": "පැය {h} මි. {m} තත්. {s}"
   }
 }

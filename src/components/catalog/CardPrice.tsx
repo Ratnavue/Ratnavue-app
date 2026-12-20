@@ -3,6 +3,7 @@
 import { cn, formatPrice } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useCurrency } from "@/components/providers/MarketProvider";
+import { savingsOf } from "@/lib/promotion-sale";
 
 interface CardPriceProps {
   price?: number | null;
@@ -33,15 +34,21 @@ interface CardPriceProps {
 export function CardPrice({ price, showPrice, retailPrice, promoPrice, priceBefore, priceClassName, quoteClassName }: CardPriceProps) {
   const currency = useCurrency();
   const t = useTranslations("catalog");
+  const tSale = useTranslations("sale");
   const displayPrice = retailPrice ?? price;
   const displayable = retailPrice != null || !!showPrice;
 
   if (promoPrice != null) {
-    const showRegular = displayable && displayPrice != null && displayPrice > promoPrice;
+    const savings = displayable ? savingsOf(displayPrice, promoPrice) : null;
     return (
       <div className={cn("flex flex-wrap items-baseline gap-x-2", priceClassName)}>
         <span className="font-serif text-gold-deep">{formatPrice(promoPrice, currency)}</span>
-        {showRegular && <span className="text-[0.85em] text-charcoal/65 line-through">{formatPrice(displayPrice!, currency)}</span>}
+        {savings && <span className="text-[0.85em] text-charcoal/65 line-through">{formatPrice(displayPrice!, currency)}</span>}
+        {savings && (
+          <span className="basis-full text-[0.7em] font-medium text-green-700">
+            {tSale("save", { amount: formatPrice(savings.amount, currency) })}
+          </span>
+        )}
       </div>
     );
   }

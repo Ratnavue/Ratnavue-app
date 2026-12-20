@@ -3,6 +3,7 @@ import { prismaMock } from "@/test/prisma-mock";
 import { isSriLanka, buildCheckoutBreakdown } from "@/lib/checkout";
 import { getActivePromotionMaps } from "@/lib/promotion-items";
 import { resolveShippingRate } from "@/lib/shipping";
+import type { PromotionDeal } from "@/lib/promotion-sale";
 
 vi.mock("@/lib/promotion-items", () => ({ getActivePromotionMaps: vi.fn() }));
 vi.mock("@/lib/shipping", () => ({ resolveShippingRate: vi.fn() }));
@@ -56,6 +57,18 @@ function jewelryCartItem(overrides: Record<string, unknown> = {}) {
   };
 }
 
+const noPromotion = { themeLabel: null, endsAt: null, gemstonePrices: new Map(), jewelryPrices: new Map(), gemstoneDeals: new Map(), jewelryDeals: new Map() };
+
+function promotionWith(entries: { gem?: [string, PromotionDeal]; jewelry?: [string, PromotionDeal] }) {
+  const gemstoneDeals = new Map(entries.gem ? [entries.gem] : []);
+  const jewelryDeals = new Map(entries.jewelry ? [entries.jewelry] : []);
+  return {
+    themeLabel: "Sale", endsAt: null, gemstoneDeals, jewelryDeals,
+    gemstonePrices: new Map([...gemstoneDeals].map(([id, d]) => [id, d.price])),
+    jewelryPrices: new Map([...jewelryDeals].map(([id, d]) => [id, d.price])),
+  };
+}
+
 describe("buildCheckoutBreakdown", () => {
   beforeEach(() => {
     prismaMock.commerceSettings.findUnique.mockResolvedValue(commerceFixture as never);
@@ -65,7 +78,7 @@ describe("buildCheckoutBreakdown", () => {
       maxRedeemPercentOfOrder: 50, referralMinOrderValue: 50, referralReferrerBonusPoints: 500,
       referralRefereeBonusPoints: 250, pointsEnabled: true, referralsEnabled: true, updatedAt: new Date(),
     } as never);
-    vi.mocked(getActivePromotionMaps).mockResolvedValue({ themeLabel: null, gemstonePrices: new Map(), jewelryPrices: new Map() });
+    vi.mocked(getActivePromotionMaps).mockResolvedValue(noPromotion);
     vi.mocked(resolveShippingRate).mockResolvedValue({ zoneLabel: "Rest of World", rateLKR: 3000 });
     prismaMock.bundle.findMany.mockResolvedValue([]);
   });
@@ -136,11 +149,44 @@ describe("buildCheckoutBreakdown", () => {
   it("does not apply the birthday discount to a promotional item, even when eligible", async () => {
     prismaMock.retailCart.findUnique.mockResolvedValue({ items: [gemCartItem()], pointsToRedeem: 0, discountCode: null } as never);
     prismaMock.user.findUniqueOrThrow.mockResolvedValue({ ...userFixture, dateOfBirth: new Date(new Date().getFullYear() - 30, new Date().getMonth(), 15) } as never);
-    vi.mocked(getActivePromotionMaps).mockResolvedValue({ themeLabel: "Sale", gemstonePrices: new Map([["gem-1", 90]]), jewelryPrices: new Map() });
+    vi.mocked(getActivePromotionMaps).mockResolvedValue(promotionWith({ gem: ["gem-1", { price: 90, percentOff: null, basePrice: 100 }] }));
 
     const result = await buildCheckoutBreakdown({ userId: "user-1", shippingCountry: "United States" });
 
     expect(result.birthdayDiscount).toBe(0);
+  });
+
+  it("charges a hand-picked promotional price instead of the regular price", async () => {
+    prismaMock.retailCart.findUnique.mockResolvedValue({ items: [gemCartItem()], pointsToRedeem: 0, discountCode: null } as never);
+    vi.mocked(getActivePromotionMaps).mockResolvedValue(promotionWith({ gem: ["gem-1", { price: 90, percentOff: null, basePrice: 100 }] }));
+
+    const result = await buildCheckoutBreakdown({ userId: "user-1", shippingCountry: "United States" });
+
+    expect(result.items[0].unitPrice).toBe(90);
+    expect(result.subtotal).toBe(90);
+  });
+
+  it("re-applies a sale-wide percentage to the live price, in rupees on /lk", async () => {
+    // Cached card price was worked out on an older price; checkout uses the live 30000.
+    prismaMock.retailCart.findUnique.mockResolvedValue({ items: [gemCartItem()], pointsToRedeem: 0, discountCode: null } as never);
+    vi.mocked(getActivePromotionMaps).mockResolvedValue(promotionWith({ gem: ["gem-1", { price: 20000, percentOff: 25, basePrice: 26667 }] }));
+
+    const result = await buildCheckoutBreakdown({ userId: "user-1", shippingCountry: "Sri Lanka", market: "lk" });
+
+    expect(result.items[0].unitPrice).toBe(22500);
+  });
+
+  it("takes the same proportion off a jewelry variant's own price for a hand-picked deal", async () => {
+    prismaMock.retailCart.findUnique.mockResolvedValue({
+      items: [jewelryCartItem({ jewelryVariantId: "v-1", quantity: 2, jewelryVariant: { id: "v-1", label: "Size 7", stockStatus: "AVAILABLE", quantity: 5, retailPrice: 600, lkrRetailPrice: null, costPrice: null } })],
+      pointsToRedeem: 0, discountCode: null,
+    } as never);
+    vi.mocked(getActivePromotionMaps).mockResolvedValue(promotionWith({ jewelry: ["jewelry-1", { price: 400, percentOff: null, basePrice: 500 }] }));
+
+    const result = await buildCheckoutBreakdown({ userId: "user-1", shippingCountry: "United States" });
+
+    expect(result.items[0].unitPrice).toBe(480);
+    expect(result.items[0].lineTotal).toBe(960);
   });
 
   it("applies a USD discount code on the international store", async () => {

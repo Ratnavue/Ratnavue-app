@@ -6,6 +6,7 @@ import { updateSeasonalThemeCopy, setActiveSeasonalTheme } from "@/actions/page-
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { PromotionItemsManager } from "@/components/admin/PromotionItemsManager";
+import { SeasonalSaleEditor } from "@/components/admin/SeasonalSaleEditor";
 import { SEASONAL_THEMES, SEASONAL_THEME_KEYS, THEME_GROUPS, type SeasonalThemeCopy, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import type { SeasonalContent } from "@/lib/page-content";
 import { cn } from "@/lib/utils";
@@ -39,12 +40,14 @@ export function SeasonalContentForm({
   gemstones,
   jewelry,
   itemsByTheme,
+  minerals,
   market = "intl",
 }: {
   initial: SeasonalContent;
   gemstones: ItemOption[];
   jewelry: ItemOption[];
   itemsByTheme: Record<SeasonalThemeKey, PromotedItem[]>;
+  minerals: { id: string; name: string }[];
   market?: Market;
 }) {
   const livePath = market === "lk" ? "/lk/promotions" : "/promotions";
@@ -122,6 +125,18 @@ export function SeasonalContentForm({
               reset to that theme's own saved values, not the previous
               tab's. */}
           <SeasonalThemeCopyEditor key={tab} theme={tab} initial={initial.themes[tab]} market={market} />
+        </div>
+      </div>
+
+      <div className="mt-10 border-t border-border-subtle pt-8">
+        <p className="font-serif text-lg text-charcoal">Sale &amp; Countdown</p>
+        <p className="mt-1 text-sm text-charcoal/60">
+          Take a percentage off everything or chosen categories, and set the day the sale ends. Shoppers see the
+          original price struck through, how much they save, and a countdown; the cart and checkout charge the
+          sale price.
+        </p>
+        <div className="mt-4">
+          <SeasonalSaleEditor key={tab} theme={tab} initial={initial.sales[tab]} minerals={minerals} isActiveTheme={activeTheme === tab} market={market} />
         </div>
       </div>
 

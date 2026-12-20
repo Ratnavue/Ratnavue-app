@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getCommerceSettings } from "@/lib/commerce-settings";
 import { resolveShippingRate } from "@/lib/shipping";
 import { getActivePromotionMaps } from "@/lib/promotion-items";
+import { dealFor, promotionalUnitPrice } from "@/lib/promotion-sale";
 import { isBirthdayEligible } from "@/lib/birthday-promo";
 import { resolvePointsRedemption } from "@/lib/rewards";
 import type { Market } from "@/lib/market-shared";
@@ -166,19 +167,19 @@ export async function buildCheckoutBreakdown(input: {
   const items: CheckoutLineItem[] = cart.items.map((item) => {
     const product = item.gemstone ?? item.jewelry;
     const variant = item.jewelryVariant;
-    const unitPrice = lk
+    const regularUnitPrice = lk
       ? (variant?.lkrRetailPrice ?? product!.lkrRetailPrice!)
       : (variant?.retailPrice ?? product?.retailPrice ?? item.unitPrice);
+    // The live seasonal sale is what the customer pays — the same price the
+    // card and product page show (see promotionalUnitPrice).
+    const deal = dealFor(promotions, item);
+    const unitPrice = promotionalUnitPrice(deal, regularUnitPrice, { isVariant: !!variant, market });
     const name = item.gemstone?.name ?? item.jewelry?.name ?? "Item";
     const label = variant ? `${name} — ${variant.label}` : name;
     const lineTotal = unitPrice * item.quantity;
     subtotal += lineTotal;
 
-    const isPromotional = item.gemstoneId
-      ? promotions.gemstonePrices.has(item.gemstoneId)
-      : item.jewelryId
-        ? promotions.jewelryPrices.has(item.jewelryId)
-        : false;
+    const isPromotional = deal != null;
     // costPrice is recorded in the listing's own currency (rupees for a Sri
     // Lanka listing, dollars for an international one), so it lines up with
     // the price without any conversion.

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSeasonalContent } from "@/lib/page-content";
 import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import { MarketTabs, parseAdminMarket } from "@/components/admin/MarketTabs";
-import { getPromotionItems, promotionItemLabel } from "@/lib/promotion-items";
+import { getPromotionItems, promotionItemLabel, regularDisplayPrice } from "@/lib/promotion-items";
 import { METAL_TYPES } from "@/lib/gem-constants";
 import { SEASONAL_THEME_KEYS, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import { SeasonalContentForm } from "@/components/admin/SeasonalContentForm";
@@ -22,7 +22,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
   const market = parseAdminMarket((await searchParams).market);
   const lk = market === "lk";
   const visibilityKey = marketVisibilityKey("seasonal", market);
-  const [content, visibility, gemstoneRows, jewelryRows, promoItems] = await Promise.all([
+  const [content, visibility, gemstoneRows, jewelryRows, promoItems, minerals] = await Promise.all([
     getSeasonalContent(market),
     getPageVisibility(visibilityKey),
     // Only the items that belong to this store — the catalogs don't overlap, so
@@ -50,6 +50,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
     // together and slice per tab client-side than round-trip on every
     // tab switch, same reasoning the per-theme copy already follows.
     getPromotionItems(undefined, market),
+    prisma.mineral.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
   ]);
 
   // Current price + a one-line spec summary for each item, so an admin
@@ -83,7 +84,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
       id: item.id,
       label: promotionItemLabel(item),
       promoPrice: item.promoPrice,
-      regularPrice: product?.showPrice ? (lk ? product.lkrPrice : product.price) : null,
+      regularPrice: product ? regularDisplayPrice(product, market) : null,
     });
   }
 
@@ -119,7 +120,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
       <div className="mt-8 border-t border-border-subtle pt-8">
         <p className="font-serif text-xl text-charcoal">Themes &amp; Collections</p>
         <div className="mt-4">
-          <SeasonalContentForm key={market} initial={content} gemstones={gemstones} jewelry={jewelry} itemsByTheme={itemsByTheme} market={market} />
+          <SeasonalContentForm key={market} initial={content} gemstones={gemstones} jewelry={jewelry} itemsByTheme={itemsByTheme} minerals={minerals} market={market} />
         </div>
       </div>
     </div>

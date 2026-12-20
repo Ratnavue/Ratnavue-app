@@ -7,7 +7,10 @@ import Link from "@/components/ui/MarketLink";
 import { ArrowLeft } from "lucide-react";
 import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import { getSeasonalContent } from "@/lib/page-content";
-import { getPromotionItems, promotionItemLabel } from "@/lib/promotion-items";
+import { getPromotionItems, promotionItemLabel, regularDisplayPrice } from "@/lib/promotion-items";
+import { hasSaleEnded, saleEndsAt } from "@/lib/promotion-sale";
+import { SaleCountdown } from "@/components/promotions/SaleCountdown";
+import { LinkButton } from "@/components/ui/Button";
 import { SEASONAL_THEMES, themeLook, themeName } from "@/lib/seasonal-themes";
 import { PromotionBackdrop } from "@/components/seasonal/PromotionBackdrop";
 import { PromotionItemCard } from "@/components/promotions/PromotionItemCard";
@@ -20,7 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
   // An empty collection redirects to /promotions (see the page below) — and
   // because the page streams, that redirect happens client-side after a 200.
   // Keep it out of the index so the empty URL never ranks on its own.
-  if ((await getPromotionItems(content.activeTheme, market)).length === 0) return { robots: { index: false, follow: true } };
+  const sale = content.sales[content.activeTheme];
+  const empty = sale.scope === "none" && (await getPromotionItems(content.activeTheme, market)).length === 0;
+  if (empty || hasSaleEnded(saleEndsAt(sale.endsOn))) return { robots: { index: false, follow: true } };
   const label = themeName(SEASONAL_THEMES[content.activeTheme]);
   return pageMetadata({
     title: fill(PAGE_SEO.promotionsCollection.title, { label }),
@@ -45,7 +50,13 @@ export default async function PromotionsCollectionPage() {
   // Reachable directly (a bookmarked link, back-button after an admin
   // clears the collection) even when /promotions' own button wouldn't
   // currently show — same "nothing here to show" redirect as Coming Soon.
-  if (items.length === 0) await redirectInMarket("/promotions");
+  // A sale-wide percentage counts as something to shop too, even with no
+  // hand-picked items. Once the sale has ended there's nothing on sale.
+  const sale = content.sales[content.activeTheme];
+  const endsAt = saleEndsAt(sale.endsOn);
+  const saleGems = sale.scope === "all" || (sale.scope === "categories" && sale.mineralIds.length > 0);
+  const saleJewelry = sale.scope === "all" || (sale.scope === "categories" && sale.pieceTypes.length > 0);
+  if ((items.length === 0 && !saleGems && !saleJewelry) || hasSaleEnded(endsAt)) await redirectInMarket("/promotions");
 
   return (
     // No forced min-h-dvh here — this is a content page, not a hero, so
@@ -69,6 +80,18 @@ export default async function PromotionsCollectionPage() {
           <h1 className={`mt-3 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>
             Featured at a Special Price
           </h1>
+          {endsAt && <SaleCountdown endsAt={endsAt.toISOString()} className={`mt-4 justify-center ${look.body}`} />}
+          {(saleGems || saleJewelry) && (
+            <div className="mt-6">
+              <p className={`text-lg ${look.body}`}>
+                {sale.percentOff}% off {sale.scope === "all" ? "everything" : "selected pieces"} for a limited time.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                {saleGems && <LinkButton href="/gems?promotional=1" variant="gold">Shop sale gemstones</LinkButton>}
+                {saleJewelry && <LinkButton href="/jewelry?promotional=1" variant="gold">Shop sale jewelry</LinkButton>}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Centered flex-wrap with fixed-ish card widths, not a strict
@@ -82,7 +105,7 @@ export default async function PromotionsCollectionPage() {
             const media = item.gemstone?.media ?? item.jewelry?.media ?? [];
             const product = item.gemstone ?? item.jewelry;
             const href = item.gemstone ? `/gems/${item.gemstone.slug}` : `/jewelry/${item.jewelry!.slug}`;
-            const regularPrice = product?.showPrice ? (market === "lk" ? product.lkrPrice : product.price) : null;
+            const regularPrice = product ? regularDisplayPrice(product, market) : null;
             return (
               <div key={item.id} className="w-[46%] min-w-[150px] sm:w-56 lg:w-64">
                 <PromotionItemCard

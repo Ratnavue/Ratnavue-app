@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { AddToCartButton } from "@/components/catalog/AddToCartButton";
 import { useCurrency, useMarket } from "@/components/providers/MarketProvider";
 import { formatPrice, cn } from "@/lib/utils";
+import { promotionalUnitPrice, type PromotionDeal } from "@/lib/promotion-sale";
 
 interface Variant {
   id: string;
@@ -20,7 +21,19 @@ interface Variant {
  * variants — a customer has to pick one (size, style, ...) before adding
  * to cart; the selected variant's own price override, if it has one,
  * replaces the piece's base price shown alongside each option. */
-export function JewelryVariantPicker({ jewelryId, variants, basePrice }: { jewelryId: string; variants: Variant[]; basePrice: number | null }) {
+export function JewelryVariantPicker({
+  jewelryId,
+  variants,
+  basePrice,
+  deal,
+}: {
+  jewelryId: string;
+  variants: Variant[];
+  basePrice: number | null;
+  /** The piece's deal in the live seasonal sale — each variant shows the
+   * same sale price checkout will charge for it. */
+  deal?: PromotionDeal;
+}) {
   const t = useTranslations("product");
   const market = useMarket();
   const currency = useCurrency();
@@ -48,7 +61,17 @@ export function JewelryVariantPicker({ jewelryId, variants, basePrice }: { jewel
               )}
             >
               <span className="block font-medium">{v.label}</span>
-              {price != null && <span className="block text-xs text-charcoal/60">{formatPrice(price, currency)}</span>}
+              {price != null && (() => {
+                const sale = promotionalUnitPrice(deal, price, { isVariant: true, market });
+                return sale < price ? (
+                  <span className="block text-xs">
+                    <span className="text-gold-deep">{formatPrice(sale, currency)}</span>{" "}
+                    <s className="text-charcoal/50">{formatPrice(price, currency)}</s>
+                  </span>
+                ) : (
+                  <span className="block text-xs text-charcoal/60">{formatPrice(price, currency)}</span>
+                );
+              })()}
               {available && <span className="block text-xs text-gold-deep">{t("unitsLeft", { count: v.quantity })}</span>}
               {!available && <span className="block text-xs">{t(v.stockStatus === "SOLD" ? "variantSold" : "variantReserved")}</span>}
             </button>

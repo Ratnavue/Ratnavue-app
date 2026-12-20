@@ -11,6 +11,8 @@ import { SEASONAL_THEMES, themeLook } from "@/lib/seasonal-themes";
 import { PromotionBackdrop } from "@/components/seasonal/PromotionBackdrop";
 import { LinkButton } from "@/components/ui/Button";
 import { RichText } from "@/components/ui/RichText";
+import { SaleCountdown } from "@/components/promotions/SaleCountdown";
+import { hasSaleEnded, saleEndsAt } from "@/lib/promotion-sale";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getMarket();
@@ -40,6 +42,13 @@ export default async function PromotionsPage() {
   // live right now. Just a count here — the full collection (with photos
   // and pricing) lives on its own page, /promotions/collection.
   const itemCount = isComingSoon ? 0 : await countPromotionItems(content.activeTheme, market);
+  // The sale's end date stops every sale price on its own (see
+  // getActivePromotionMaps); the page stays up, saying so, until an admin
+  // switches it off.
+  const sale = content.sales[content.activeTheme];
+  const endsAt = saleEndsAt(sale.endsOn);
+  const saleEnded = hasSaleEnded(endsAt);
+  const hasSomethingToShop = itemCount > 0 || sale.scope !== "none";
 
   return (
     // min-h-dvh (not a fixed height) — fills exactly one screen on both
@@ -62,7 +71,13 @@ export default async function PromotionsPage() {
             admin typed by hand — and only shown at all once there's
             actually something in this theme's collection to send
             someone to. */}
-        {!isComingSoon && itemCount > 0 && (
+        {!isComingSoon && saleEnded && (
+          <p className={`mt-8 text-sm font-medium ${look.body}`}>This sale has ended. Thank you for shopping with us.</p>
+        )}
+        {!isComingSoon && !saleEnded && endsAt && (
+          <SaleCountdown endsAt={endsAt.toISOString()} className={`mt-6 justify-center ${look.body}`} />
+        )}
+        {!isComingSoon && !saleEnded && hasSomethingToShop && (
           <div className="mt-8">
             <LinkButton href="/promotions/collection" variant="gold" size="lg">
               {copy.ctaLabel}

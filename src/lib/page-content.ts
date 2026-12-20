@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { parseSaleSettings, type SaleSettings } from "@/lib/promotion-sale";
 import { SEASONAL_THEMES, SEASONAL_THEME_KEYS, type SeasonalThemeCopy, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import { marketKey, type Market } from "@/lib/market-shared";
 
@@ -174,6 +175,9 @@ export const DEFAULT_LK_PAYMENTS_CONTENT: CartContent = {
 export interface SeasonalContent {
   activeTheme: SeasonalThemeKey;
   themes: Record<SeasonalThemeKey, SeasonalThemeCopy>;
+  /** Each theme's sale: percent off, what it covers, and its end date (see
+   * lib/promotion-sale.ts). A theme never saved has DEFAULT_SALE_SETTINGS. */
+  sales: Record<SeasonalThemeKey, SaleSettings>;
 }
 
 // getPageContent's shallow merge (below) is right for flat fields but
@@ -188,7 +192,10 @@ export async function getSeasonalContent(market: Market = "intl"): Promise<Seaso
     SEASONAL_THEME_KEYS.map((key) => [key, { ...SEASONAL_THEMES[key].copy, ...saved.themes?.[key] }]),
   ) as Record<SeasonalThemeKey, SeasonalThemeCopy>;
   const activeTheme = saved.activeTheme && SEASONAL_THEME_KEYS.includes(saved.activeTheme) ? saved.activeTheme : "autumn";
-  return { activeTheme, themes };
+  const sales = Object.fromEntries(
+    SEASONAL_THEME_KEYS.map((key) => [key, parseSaleSettings(saved.sales?.[key])]),
+  ) as Record<SeasonalThemeKey, SaleSettings>;
+  return { activeTheme, themes, sales };
 }
 
 // The About page moved to a block-based drag-and-drop CMS builder — its

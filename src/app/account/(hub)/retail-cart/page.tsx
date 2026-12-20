@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/MarketLink";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getRetailCartWithItems, retailCartItemLabel, retailCartSubtotal, retailCartUnitPrice } from "@/lib/retail-cart";
+import { getRetailCartWithItems, retailCartItemLabel, retailCartLinePrice, retailCartSubtotal } from "@/lib/retail-cart";
 import { getCommerceSettings } from "@/lib/commerce-settings";
 import { getLoyaltySettings } from "@/lib/loyalty-settings";
 import { getMarket } from "@/lib/market";
@@ -32,7 +32,9 @@ export default async function RetailCartPage() {
     getLoyaltySettings(),
   ]);
 
-  const subtotal = retailCartSubtotal(cart.items.map((item) => ({ unitPrice: retailCartUnitPrice(item, market), quantity: item.quantity })));
+  // The live seasonal sale price, if any — what checkout will charge.
+  const linePrice = (item: (typeof cart.items)[number]) => retailCartLinePrice(item, market, promotions);
+  const subtotal = retailCartSubtotal(cart.items.map((item) => ({ unitPrice: linePrice(item).unitPrice, quantity: item.quantity })));
   // Same currency-native convention as LoyaltySettings' LKR-specific rates —
   // each store's threshold is its own field, never converted from the other.
   const freeShippingThreshold = market === "lk" ? commerceSettings.freeShippingThresholdLkr : commerceSettings.freeShippingThresholdUsd;
@@ -46,7 +48,7 @@ export default async function RetailCartPage() {
   const tooMany = (item: (typeof cart.items)[number]) => !!item.jewelryVariant && item.quantity > item.jewelryVariant.quantity;
   const hasUnavailableItem = cart.items.some((item) => itemStockStatus(item) !== "AVAILABLE" || tooMany(item));
   const hasNonPromoItemWithCost = cart.items.some((item) => {
-    const isPromotional = item.gemstoneId ? promotions.gemstonePrices.has(item.gemstoneId) : item.jewelryId ? promotions.jewelryPrices.has(item.jewelryId) : false;
+    const isPromotional = item.gemstoneId ? promotions.gemstoneDeals.has(item.gemstoneId) : item.jewelryId ? promotions.jewelryDeals.has(item.jewelryId) : false;
     const costPrice = item.jewelryVariant?.costPrice ?? item.gemstone?.costPrice ?? item.jewelry?.costPrice ?? null;
     return !isPromotional && costPrice != null;
   });
@@ -76,7 +78,7 @@ export default async function RetailCartPage() {
                 item={{
                   id: item.id,
                   quantity: item.quantity,
-                  unitPrice: retailCartUnitPrice(item, market),
+                  ...linePrice(item),
                   label: retailCartItemLabel(item),
                   href: item.gemstone ? `/gems/${item.gemstone.slug}` : `/jewelry/${item.jewelry!.slug}`,
                   imageUrl: (item.gemstone?.media[0]?.url) ?? (item.jewelry?.media[0]?.url),

@@ -5,6 +5,7 @@ import type { Market } from "@/lib/market-shared";
 import { getSeasonalContent } from "@/lib/page-content";
 import { SEASONAL_THEMES, themeName, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import { SITE_CONFIG_TAG } from "@/lib/site-config-cache";
+import { hasSaleEnded, percentOffPrice, saleEndsAt, type PromotionDeal } from "@/lib/promotion-sale";
 
 // Shared between the public /promotions page and the admin manager so
 // the two can't drift out of sync with what a promoted item's card
@@ -40,66 +41,141 @@ export async function countPromotionItems(theme: SeasonalThemeKey, market: Marke
 export interface ActivePromotion {
   promoPrice: number;
   themeLabel: string;
+  /** ISO time the sale ends, for the countdown; null when it has no end date. */
+  endsAt: string | null;
 }
 
 export interface ActivePromotionMaps {
-  /** null when nothing is actually live right now (Hidden/Coming Soon) —
-   * distinct from "Live, but this particular theme's collection happens
-   * to be empty," which is a live promotion with empty maps. */
+  /** null when nothing is actually live right now (Hidden/Coming Soon, or
+   * past its end date) — distinct from "Live, but nothing in it," which is
+   * a live promotion with empty maps. */
   themeLabel: string | null;
+  endsAt: string | null;
+  /** The sale price to show for each promoted item. */
   gemstonePrices: Map<string, number>;
   jewelryPrices: Map<string, number>;
+  /** The deal behind each price — what checkout applies to a cart line
+   * (see promotionalUnitPrice in lib/promotion-sale.ts). */
+  gemstoneDeals: Map<string, PromotionDeal>;
+  jewelryDeals: Map<string, PromotionDeal>;
+}
+
+interface RawDeal extends PromotionDeal {
+  gemstoneId: string | null;
+  jewelryId: string | null;
+}
+
+interface PricedRow {
+  showPrice: boolean;
+  price: number | null;
+  retailPrice: number | null;
+  lkrPrice: number | null;
+  lkrRetailPrice: number | null;
+}
+
+const priceSelect = { showPrice: true, price: true, retailPrice: true, lkrPrice: true, lkrRetailPrice: true } as const;
+
+/** The regular price a shopper sees for an item in a market — the retail
+ * price, else the public quote-reference price, else none (quote only).
+ * Same precedence CardPrice/ProductPrice use. */
+export function regularDisplayPrice(row: PricedRow, market: Market): number | null {
+  const retail = market === "lk" ? row.lkrRetailPrice : row.retailPrice;
+  const quote = market === "lk" ? row.lkrPrice : row.price;
+  return retail ?? (row.showPrice ? quote : null);
 }
 
 /**
  * The one place that decides "what's actually on promotion right now" —
  * used for the catalog's "Promotional" filter, for badging/pricing
- * individual catalog cards, and (via getActivePromotion below) a single
- * product's own detail page. Requires the seasonal page itself to be
- * Live (Hidden or Coming Soon means nothing is really "on sale" yet,
- * even if an admin has already staged items into some theme's
- * collection behind the scenes) and only ever reflects the *active*
- * theme's collection — never a different theme's, even if that one also
- * happens to include the same item. Each market runs its own promotion
- * (own visibility, active theme and item list — see PromotionItem.market),
- * and promo prices are in that market's currency.
+ * catalog cards, a product's own page (via getActivePromotion), the cart,
+ * and checkout, which charges these prices. Requires the seasonal page to
+ * be Live and before the active theme's end date, and only ever reflects
+ * the *active* theme. Two sources, merged: the theme's hand-picked
+ * PromotionItems (their own fixed price), and its sale-wide percentage off
+ * (everything, or chosen gem/jewelry types) for every other priced item.
+ * Each market runs its own promotion, in its own currency.
  */
 // Only the raw (plain-object, serializable) fetch is cached — a Map isn't
 // a safe thing to return from unstable_cache, so getActivePromotionMaps
-// below rebuilds its two Maps from this on every call instead. Called from
-// the home page, both catalog listings, and every product detail page, so
-// this was a real, repeated cost (3 sequential DB round trips) on every
-// one of those loads before this; tagged into the same SITE_CONFIG_TAG the
-// seasonal visibility/content it reads from already invalidates on an
-// admin edit (see actions/page-content.ts's revalidateHome/
-// setActiveSeasonalTheme and actions/page-visibility.ts), plus
-// actions/promotion-items.ts's own CRUD on the item list itself.
+// rebuilds its Maps from this on every call, and checks the end date there
+// too, so a sale stops at its end time rather than up to a minute later.
+// Tagged into SITE_CONFIG_TAG, which every promotion/seasonal admin edit
+// invalidates. A regular-price edit shows on the card within the minute;
+// checkout re-applies a percentage to the live price regardless.
 const getActivePromotionRaw = unstable_cache(
-  async (market: Market): Promise<{ themeLabel: string | null; items: { gemstoneId: string | null; jewelryId: string | null; promoPrice: number }[] }> => {
+  async (market: Market): Promise<{ themeLabel: string | null; endsAt: string | null; items: RawDeal[] }> => {
     const visibility = await getPageVisibility(marketVisibilityKey("seasonal", market));
-    if (visibility !== "LIVE") return { themeLabel: null, items: [] };
+    if (visibility !== "LIVE") return { themeLabel: null, endsAt: null, items: [] };
 
     const content = await getSeasonalContent(market);
-    const items = await prisma.promotionItem.findMany({
+    const sale = content.sales[content.activeTheme];
+    const endsAt = saleEndsAt(sale.endsOn)?.toISOString() ?? null;
+
+    const picked = await prisma.promotionItem.findMany({
       where: { theme: content.activeTheme, market },
-      select: { gemstoneId: true, jewelryId: true, promoPrice: true },
+      select: { gemstoneId: true, jewelryId: true, promoPrice: true, gemstone: { select: priceSelect }, jewelry: { select: priceSelect } },
     });
-    return { themeLabel: themeName(SEASONAL_THEMES[content.activeTheme]), items };
+    const items: RawDeal[] = picked.map((p) => {
+      const product = p.gemstone ?? p.jewelry;
+      return { gemstoneId: p.gemstoneId, jewelryId: p.jewelryId, price: p.promoPrice, percentOff: null, basePrice: product ? regularDisplayPrice(product, market) : null };
+    });
+
+    if (sale.scope !== "none") {
+      const all = sale.scope === "all";
+      const pickedGems = new Set(picked.map((p) => p.gemstoneId).filter(Boolean));
+      const pickedJewelry = new Set(picked.map((p) => p.jewelryId).filter(Boolean));
+      const [gems, pieces] = await Promise.all([
+        all || sale.mineralIds.length > 0
+          ? prisma.gemstone.findMany({ where: { market, isPublished: true, ...(all ? {} : { mineralId: { in: sale.mineralIds } }) }, select: { id: true, ...priceSelect } })
+          : [],
+        all || sale.pieceTypes.length > 0
+          ? prisma.jewelryPiece.findMany({ where: { market, isPublished: true, ...(all ? {} : { pieceType: { in: sale.pieceTypes as never[] } }) }, select: { id: true, ...priceSelect } })
+          : [],
+      ]);
+      // Only items with a price to take the percentage off — a quote-only
+      // item has nothing to discount. A hand-picked price wins over this.
+      for (const g of gems) {
+        const base = regularDisplayPrice(g, market);
+        if (base == null || pickedGems.has(g.id)) continue;
+        items.push({ gemstoneId: g.id, jewelryId: null, price: percentOffPrice(base, sale.percentOff, market), percentOff: sale.percentOff, basePrice: base });
+      }
+      for (const j of pieces) {
+        const base = regularDisplayPrice(j, market);
+        if (base == null || pickedJewelry.has(j.id)) continue;
+        items.push({ gemstoneId: null, jewelryId: j.id, price: percentOffPrice(base, sale.percentOff, market), percentOff: sale.percentOff, basePrice: base });
+      }
+    }
+
+    return { themeLabel: themeName(SEASONAL_THEMES[content.activeTheme]), endsAt, items };
   },
-  ["active-promotion-raw"],
+  ["active-promotion-raw-v2"],
   { revalidate: 60, tags: [SITE_CONFIG_TAG] },
 );
 
 export async function getActivePromotionMaps(market: Market = "intl"): Promise<ActivePromotionMaps> {
-  const { themeLabel, items } = await getActivePromotionRaw(market);
+  const raw = await getActivePromotionRaw(market);
+  const ended = hasSaleEnded(raw.endsAt);
 
-  const gemstonePrices = new Map<string, number>();
-  const jewelryPrices = new Map<string, number>();
-  for (const item of items) {
-    if (item.gemstoneId) gemstonePrices.set(item.gemstoneId, item.promoPrice);
-    if (item.jewelryId) jewelryPrices.set(item.jewelryId, item.promoPrice);
+  const maps: ActivePromotionMaps = {
+    themeLabel: ended ? null : raw.themeLabel,
+    endsAt: ended ? null : raw.endsAt,
+    gemstonePrices: new Map(),
+    jewelryPrices: new Map(),
+    gemstoneDeals: new Map(),
+    jewelryDeals: new Map(),
+  };
+  if (ended) return maps;
+  for (const { gemstoneId, jewelryId, ...deal } of raw.items) {
+    if (gemstoneId) {
+      maps.gemstonePrices.set(gemstoneId, deal.price);
+      maps.gemstoneDeals.set(gemstoneId, deal);
+    }
+    if (jewelryId) {
+      maps.jewelryPrices.set(jewelryId, deal.price);
+      maps.jewelryDeals.set(jewelryId, deal);
+    }
   }
-  return { themeLabel, gemstonePrices, jewelryPrices };
+  return maps;
 }
 
 /** Called from a single product's own detail page — see
@@ -111,5 +187,5 @@ export async function getActivePromotion(input: { gemstoneId?: string; jewelryId
   const promoPrice = input.gemstoneId ? maps.gemstonePrices.get(input.gemstoneId) : maps.jewelryPrices.get(input.jewelryId!);
   if (promoPrice == null) return null;
 
-  return { promoPrice, themeLabel: maps.themeLabel };
+  return { promoPrice, themeLabel: maps.themeLabel, endsAt: maps.endsAt };
 }

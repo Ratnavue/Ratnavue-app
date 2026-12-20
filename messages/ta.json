@@ -504,5 +504,14 @@
     "reject": "தேவையானவை மட்டும்",
     "settings": "குக்கீ அமைப்புகள்",
     "privacyLink": "தனியுரிமைக் கொள்கை"
+  },
+  "sale": {
+    "save": "{amount} சேமியுங்கள்",
+    "savePercent": "{amount} சேமியுங்கள் ({percent}% தள்ளுபடி)",
+    "saleLabel": "{theme} விற்பனை",
+    "endsIn": "சலுகை முடிய",
+    "ended": "இந்த சலுகை முடிந்தது",
+    "countdown": "{d} நா {h} மணி {m} நி {s} வி",
+    "countdownNoDays": "{h} மணி {m} நி {s} வி"
   }
 }

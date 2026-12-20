@@ -67,7 +67,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
 
   if (!piece || !piece.isPublished) notFound();
 
-  const [promotion, relatedJewelry, { jewelryPrices }, trustBarMessages, wishlistedIds, bundles, reviewSummary, socialLinks, socialProfiles] = await Promise.all([
+  const [promotion, relatedJewelry, { jewelryPrices, jewelryDeals }, trustBarMessages, wishlistedIds, bundles, reviewSummary, socialLinks, socialProfiles] = await Promise.all([
     getActivePromotion({ jewelryId: piece.id }, market),
     getRelatedJewelry(piece, 4, market),
     getActivePromotionMaps(market),
@@ -182,7 +182,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
               <div className="mt-8">
                 {session?.user ? (
                   piece.variants.length > 0 ? (
-                    <JewelryVariantPicker jewelryId={piece.id} variants={piece.variants} basePrice={piece.retailPrice} />
+                    <JewelryVariantPicker jewelryId={piece.id} variants={piece.variants} basePrice={piece.retailPrice} deal={jewelryDeals.get(piece.id)} />
                   ) : (
                     <AddToCartButton jewelryId={piece.id} />
                   )

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { Market } from "@/lib/market-shared";
+import { dealFor, promotionalUnitPrice, type PromotionDeal } from "@/lib/promotion-sale";
 
 // One persistent retail cart per user (unlike the wholesale Cart, which
 // cycles OPEN -> SUBMITTED and starts a fresh one each time) — a retail
@@ -59,6 +60,19 @@ export function retailCartUnitPrice(
   const variantLive = item.jewelryVariant ? (market === "lk" ? item.jewelryVariant.lkrRetailPrice : item.jewelryVariant.retailPrice) : null;
   const live = variantLive ?? (market === "lk" ? product?.lkrRetailPrice : product?.retailPrice);
   return live ?? item.unitPrice;
+}
+
+/** The line's per-unit price with the live seasonal sale applied (pass
+ * getActivePromotionMaps' result), plus the regular price it came down
+ * from — the same price buildCheckoutBreakdown charges. */
+export function retailCartLinePrice(
+  item: Parameters<typeof retailCartUnitPrice>[0] & { gemstoneId: string | null; jewelryId: string | null },
+  market: Market,
+  promotions: { gemstoneDeals: Map<string, PromotionDeal>; jewelryDeals: Map<string, PromotionDeal> },
+): { unitPrice: number; regularUnitPrice: number } {
+  const regularUnitPrice = retailCartUnitPrice(item, market);
+  const unitPrice = promotionalUnitPrice(dealFor(promotions, item), regularUnitPrice, { isVariant: !!item.jewelryVariant, market });
+  return { unitPrice, regularUnitPrice };
 }
 
 export function retailCartSubtotal(items: { unitPrice: number; quantity: number }[]): number {

@@ -504,5 +504,14 @@
     "reject": "Só os necessários",
     "settings": "Definições de cookies",
     "privacyLink": "Política de privacidade"
+  },
+  "sale": {
+    "save": "Poupe {amount}",
+    "savePercent": "Poupe {amount} ({percent}% de desconto)",
+    "saleLabel": "Promoção de {theme}",
+    "endsIn": "A promoção termina em",
+    "ended": "Esta promoção terminou",
+    "countdown": "{d}d {h}h {m}m {s}s",
+    "countdownNoDays": "{h}h {m}m {s}s"
   }
 }

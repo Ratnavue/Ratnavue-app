@@ -504,5 +504,14 @@
     "reject": "Nur notwendige",
     "settings": "Cookie-Einstellungen",
     "privacyLink": "Datenschutzerklärung"
+  },
+  "sale": {
+    "save": "Sie sparen {amount}",
+    "savePercent": "Sie sparen {amount} ({percent}% Rabatt)",
+    "saleLabel": "{theme}-Sale",
+    "endsIn": "Angebot endet in",
+    "ended": "Dieses Angebot ist beendet",
+    "countdown": "{d} T. {h} Std. {m} Min. {s} Sek.",
+    "countdownNoDays": "{h} Std. {m} Min. {s} Sek."
   }
 }

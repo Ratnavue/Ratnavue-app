@@ -15,6 +15,9 @@ interface Item {
   id: string;
   quantity: number;
   unitPrice: number;
+  /** The price before the seasonal sale; struck through beside unitPrice
+   * when it's higher. */
+  regularUnitPrice?: number;
   label: string;
   href: string;
   imageUrl?: string;
@@ -79,6 +82,7 @@ export function RetailCartItemRow({ item }: { item: Item }) {
 
   const max = item.maxQuantity;
   const tooMany = max !== undefined && item.quantity > max;
+  const onSale = item.regularUnitPrice != null && item.regularUnitPrice > item.unitPrice;
 
   return (
     <div
@@ -98,7 +102,10 @@ export function RetailCartItemRow({ item }: { item: Item }) {
         {item.unavailable ? (
           <p className="mt-0.5 text-sm font-medium text-red-700">{t("unavailable")}</p>
         ) : (
-          <p className="mt-0.5 text-sm text-charcoal/60">{t("each", { price: formatPrice(item.unitPrice, currency) })}</p>
+          <p className="mt-0.5 text-sm text-charcoal/60">
+            {onSale && <s className="mr-1.5 text-charcoal/45">{formatPrice(item.regularUnitPrice!, currency)}</s>}
+            <span className={cn(onSale && "text-gold-deep")}>{t("each", { price: formatPrice(item.unitPrice, currency) })}</span>
+          </p>
         )}
       </div>
       {/* Wraps to its own full-width row on narrow screens (basis-full),

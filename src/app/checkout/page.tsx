@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirectInMarket, getMarket } from "@/lib/market";
 import { MARKETS } from "@/lib/market-shared";
 import { auth } from "@/lib/auth";
-import { getRetailCartWithItems, retailCartSubtotal, retailCartUnitPrice } from "@/lib/retail-cart";
+import { getRetailCartWithItems, retailCartLinePrice, retailCartSubtotal } from "@/lib/retail-cart";
+import { getActivePromotionMaps } from "@/lib/promotion-items";
 import { buildCheckoutBreakdown, type CheckoutBreakdown } from "@/lib/checkout";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { formatPrice } from "@/lib/utils";
@@ -29,7 +30,8 @@ export default async function CheckoutPage() {
   const hasUnavailableItem = cart.items.some((item) => (item.gemstone?.stockStatus ?? item.jewelry?.stockStatus) !== "AVAILABLE");
   if (hasUnavailableItem) await redirectInMarket("/account/retail-cart");
 
-  const lines = cart.items.map((item) => ({ item, unitPrice: retailCartUnitPrice(item, market) }));
+  const promotions = await getActivePromotionMaps(market);
+  const lines = cart.items.map((item) => ({ item, ...retailCartLinePrice(item, market, promotions) }));
   const subtotal = retailCartSubtotal(lines.map(({ item, unitPrice }) => ({ unitPrice, quantity: item.quantity })));
   const [t, tPage, paymentMethodOverrides] = await Promise.all([getTranslations("checkout"), getTranslations("checkoutPage"), getPaymentMethodOverrides()]);
   const resolvedMethods = resolvePaymentMethods(paymentMethodOverrides);
@@ -57,10 +59,13 @@ export default async function CheckoutPage() {
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
         <p className="text-xs uppercase tracking-wide text-charcoal/65">{t("summary.title")}</p>
         <div className="mt-2 space-y-1">
-          {lines.map(({ item, unitPrice }) => (
+          {lines.map(({ item, unitPrice, regularUnitPrice }) => (
             <div key={item.id} className="flex justify-between gap-4 text-sm text-charcoal/75">
               <span className="min-w-0">{(item.gemstone?.name ?? item.jewelry?.name ?? "Item")} × {item.quantity}</span>
-              <span>{formatPrice(unitPrice * item.quantity, currency)}</span>
+              <span className="flex shrink-0 items-baseline gap-2">
+                {regularUnitPrice > unitPrice && <s className="text-xs text-charcoal/50">{formatPrice(regularUnitPrice * item.quantity, currency)}</s>}
+                <span>{formatPrice(unitPrice * item.quantity, currency)}</span>
+              </span>
             </div>
           ))}
         </div>

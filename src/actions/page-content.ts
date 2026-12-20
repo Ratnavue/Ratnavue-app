@@ -6,6 +6,7 @@ import { SITE_CONFIG_TAG } from "@/lib/site-config-cache";
 import { requireAdmin, requireStaffArea, requireMarketAccess } from "@/lib/rbac";
 import { saveUploadedMedia } from "@/lib/media";
 import { savePageContent, getSeasonalContent, getHomeContent, LK_PAYMENTS_KEY } from "@/lib/page-content";
+import { MAX_PERCENT_OFF, parseSaleSettings, saleEndsAt, type SaleSettings } from "@/lib/promotion-sale";
 import { marketKey, type Market } from "@/lib/market-shared";
 import type { AboutRow } from "@/lib/about-blocks";
 import { aboutRowsSchema } from "@/lib/about-blocks-schema";
@@ -277,6 +278,31 @@ export async function updateSeasonalThemeCopy(theme: SeasonalThemeKey, formData:
   const current = await getSeasonalContent(market);
   await savePageContent(marketKey("seasonal", market), { ...current, themes: { ...current.themes, [theme]: parsed.data } });
   // The root layout caches the seasonal settings (see lib/site-config-cache.ts).
+  revalidateTag(SITE_CONFIG_TAG, { expire: 0 });
+  revalidatePath(market === "lk" ? "/lk/promotions" : "/promotions");
+  revalidatePath("/admin/promotions");
+  return { ok: true };
+}
+
+// A theme's sale: percent off, what it covers (everything or chosen gem
+// and jewelry types) and its last day — see lib/promotion-sale.ts. Takes
+// effect on prices, the cart and checkout the moment its theme is the
+// active one and the page is Live.
+export async function updateSeasonalSale(theme: SeasonalThemeKey, input: SaleSettings, market: Market = "intl"): Promise<ActionResult> {
+  await requireAdmin();
+  if (!SEASONAL_THEME_KEYS.includes(theme)) return { ok: false, error: "Unknown theme." };
+  const pct = Number(input.percentOff);
+  if (input.scope !== "none" && (!Number.isFinite(pct) || pct < 1 || pct > MAX_PERCENT_OFF)) {
+    return { ok: false, error: `Enter a discount between 1% and ${MAX_PERCENT_OFF}%.` };
+  }
+  if (input.endsOn && !saleEndsAt(input.endsOn)) return { ok: false, error: "Pick a valid end date." };
+  const sale = parseSaleSettings(input);
+  if (sale.scope === "categories" && sale.mineralIds.length === 0 && sale.pieceTypes.length === 0) {
+    return { ok: false, error: "Tick at least one gem type or jewelry type, or choose Everything." };
+  }
+
+  const current = await getSeasonalContent(market);
+  await savePageContent(marketKey("seasonal", market), { ...current, sales: { ...current.sales, [theme]: sale } });
   revalidateTag(SITE_CONFIG_TAG, { expire: 0 });
   revalidatePath(market === "lk" ? "/lk/promotions" : "/promotions");
   revalidatePath("/admin/promotions");

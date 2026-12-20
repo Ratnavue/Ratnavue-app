@@ -6,6 +6,8 @@ import { Gem } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { PromotionBadge } from "@/components/catalog/CardPrice";
 import { useCurrency } from "@/components/providers/MarketProvider";
+import { useTranslations } from "next-intl";
+import { savingsOf } from "@/lib/promotion-sale";
 
 interface PromotionItemCardProps {
   name: string;
@@ -22,6 +24,8 @@ interface PromotionItemCardProps {
 
 export function PromotionItemCard({ name, href, imageUrl, promoPrice, regularPrice }: PromotionItemCardProps) {
   const currency = useCurrency();
+  const t = useTranslations("sale");
+  const savings = savingsOf(regularPrice, promoPrice);
   return (
     <Link
       href={href}
@@ -47,10 +51,13 @@ export function PromotionItemCard({ name, href, imageUrl, promoPrice, regularPri
         <p className="truncate font-serif text-lg text-charcoal">{name}</p>
         <div className="mt-2 flex items-baseline gap-2">
           <p className="font-serif text-lg text-gold-deep">{formatPrice(promoPrice, currency)}</p>
-          {regularPrice != null && regularPrice > promoPrice && (
-            <p className="text-sm text-charcoal/65 line-through">{formatPrice(regularPrice, currency)}</p>
-          )}
+          {savings && <p className="text-sm text-charcoal/65 line-through">{formatPrice(regularPrice!, currency)}</p>}
         </div>
+        {savings && (
+          <p className="mt-1 text-xs font-medium text-green-700">
+            {t("savePercent", { amount: formatPrice(savings.amount, currency), percent: savings.percent })}
+          </p>
+        )}
       </div>
     </Link>
   );
