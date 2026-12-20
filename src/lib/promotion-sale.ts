@@ -43,7 +43,6 @@ export interface PromotionPopupData {
   dismissKey: string;
   kicker: string;
   heading: string;
-  tint: string;
   offer: { kind: "percent"; percent: number; everything: boolean } | { kind: "special" };
   endsAt: string | null;
 }

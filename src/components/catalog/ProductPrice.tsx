@@ -41,7 +41,7 @@ export function ProductPrice({ price, showPrice, retailPrice, promotion }: Produ
           </span>
         </div>
         {savings && (
-          <p className="mt-1 text-sm font-medium text-green-700">
+          <p className="mt-1 text-sm font-medium text-gold-deep">
             {t("savePercent", { amount: formatPrice(savings.amount, currency), percent: savings.percent })}
           </p>
         )}

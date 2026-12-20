@@ -13,7 +13,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * ActivePromotionMaps.endsAt). Ticks every second and refreshes the page
  * once the sale ends, so prices drop back to regular without a reload —
  * the server stops applying them at the same moment. */
-export function SaleCountdown({ endsAt, className, showIcon = true }: { endsAt: string; className?: string; showIcon?: boolean }) {
+export function SaleCountdown({
+  endsAt,
+  className,
+  showIcon = true,
+  variant = "inline",
+}: {
+  endsAt: string;
+  className?: string;
+  showIcon?: boolean;
+  /** "tiles": days/hours/minutes/seconds in four soft boxes, in the store's accent. */
+  variant?: "inline" | "tiles";
+}) {
   const router = useRouter();
   const t = useTranslations("sale");
   const target = new Date(endsAt).getTime();
@@ -41,6 +52,29 @@ export function SaleCountdown({ endsAt, className, showIcon = true }: { endsAt: 
   if (ended) return <p className={cn("text-sm", className)}>{t("ended")}</p>;
 
   const { days, hours, minutes, seconds } = msToCountdownParts(target - now);
+
+  if (variant === "tiles") {
+    const tiles = [
+      { value: days, label: t("unitDays") },
+      { value: hours, label: t("unitHours") },
+      { value: minutes, label: t("unitMinutes") },
+      { value: seconds, label: t("unitSeconds") },
+    ];
+    return (
+      <div className={className} role="timer" aria-live="off">
+        <p className="text-[11px] uppercase tracking-[0.25em] text-charcoal/55">{t("endsIn")}</p>
+        <div className="mt-2.5 grid grid-cols-4 gap-2">
+          {tiles.map((tile) => (
+            <div key={tile.label} className="rounded-2xl bg-gold/10 px-1 py-3 ring-1 ring-gold/20">
+              <p className="font-serif text-2xl leading-none text-charcoal lining-nums tabular-nums sm:text-3xl">{pad(tile.value)}</p>
+              <p className="mt-1.5 text-[10px] uppercase tracking-widest text-charcoal/55">{tile.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   const time = days > 0
     ? t("countdown", { d: days, h: pad(hours), m: pad(minutes), s: pad(seconds) })
     : t("countdownNoDays", { h: pad(hours), m: pad(minutes), s: pad(seconds) });

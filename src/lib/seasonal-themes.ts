@@ -99,7 +99,10 @@ export const themeName = (theme: SeasonalThemeDef) => theme.name ?? theme.label;
 /** The promotions page in a theme's colours. A light theme is a wash over the
  * page's own background, so it follows the visitor's light or dark mode. */
 export function themeLook(theme: SeasonalThemeDef): { heading: string; body: string; background: CSSProperties; kicker: CSSProperties } {
-  const mix = (percent: number, over: string) => `color-mix(in srgb, ${theme.tint} ${percent}%, ${over})`;
+  // Washed in the store's accent (--color-gold, which the active seasonal
+  // look recolours), not the theme's own tint — the two would otherwise
+  // clash (a red Christmas page under an emerald Christmas look).
+  const mix = (percent: number, over: string) => `color-mix(in srgb, var(--color-gold) ${percent}%, ${over})`;
   return theme.isDark
     ? {
         heading: "text-cream",

@@ -173,7 +173,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           dismissKey: `rv_promo_popup:${market}:${seasonalContent.activeTheme}:${activeSale.endsOn ?? "open"}:${session?.user?.id ?? "guest"}`,
           kicker: activeCopy.kicker,
           heading: activeCopy.heading,
-          tint: SEASONAL_THEMES[seasonalContent.activeTheme].tint,
           offer:
             activeSale.scope !== "none" && activeSale.priceSource === "percent"
               ? { kind: "percent", percent: activeSale.percentOff, everything: activeSale.scope === "all" }

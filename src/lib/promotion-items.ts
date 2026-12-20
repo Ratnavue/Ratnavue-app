@@ -4,7 +4,7 @@ import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import type { Market } from "@/lib/market-shared";
 import { getSeasonalContent } from "@/lib/page-content";
 import { SEASONAL_THEMES, themeName, type SeasonalThemeKey } from "@/lib/seasonal-themes";
-import { SITE_CONFIG_TAG } from "@/lib/site-config-cache";
+import { PROMOTION_PRICES_TAG, SITE_CONFIG_TAG } from "@/lib/site-config-cache";
 import { hasSaleEnded, percentOffPrice, referenceSalePrice, saleEndsAt, type PromotionDeal } from "@/lib/promotion-sale";
 
 // Shared between the public /promotions page and the admin manager so
@@ -100,8 +100,9 @@ export function regularDisplayPrice(row: PricedRow, market: Market): number | nu
 // rebuilds its Maps from this on every call, and checks the end date there
 // too, so a sale stops at its end time rather than up to a minute later.
 // Tagged into SITE_CONFIG_TAG, which every promotion/seasonal admin edit
-// invalidates. A regular-price edit shows on the card within the minute;
-// checkout re-applies a percentage to the live price regardless.
+// invalidates, and PROMOTION_PRICES_TAG, which every catalog item create/
+// edit/delete invalidates (actions/catalog-admin.ts) — a sale price comes
+// from the item's own prices, so those edits have to show straight away.
 const getActivePromotionRaw = unstable_cache(
   async (market: Market): Promise<{ themeLabel: string | null; endsAt: string | null; items: RawDeal[] }> => {
     const visibility = await getPageVisibility(marketVisibilityKey("seasonal", market));
@@ -158,7 +159,7 @@ const getActivePromotionRaw = unstable_cache(
     return { themeLabel: themeName(SEASONAL_THEMES[content.activeTheme]), endsAt, items };
   },
   ["active-promotion-raw-v2"],
-  { revalidate: 60, tags: [SITE_CONFIG_TAG] },
+  { revalidate: 60, tags: [SITE_CONFIG_TAG, PROMOTION_PRICES_TAG] },
 );
 
 export async function getActivePromotionMaps(market: Market = "intl"): Promise<ActivePromotionMaps> {
@@ -185,6 +186,49 @@ export async function getActivePromotionMaps(market: Market = "intl"): Promise<A
     }
   }
   return maps;
+}
+
+export interface SaleCard {
+  id: string;
+  name: string;
+  href: string;
+  imageUrl: string | null;
+  promoPrice: number;
+  regularPrice: number | null;
+}
+
+/** Everything in the live sale that can be bought right now (published,
+ * available), as cards for /promotions/collection: hand-picked items and
+ * the sale-wide rule alike, biggest saving first. `limit` per kind; the
+ * totals say how many more the catalog's Promotional filter would show. */
+export async function getSaleCollection(market: Market, limit = 24): Promise<{ gems: SaleCard[]; gemTotal: number; jewelry: SaleCard[]; jewelryTotal: number }> {
+  const maps = await getActivePromotionMaps(market);
+  const gemIds = [...maps.gemstonePrices.keys()];
+  const jewelryIds = [...maps.jewelryPrices.keys()];
+  const select = {
+    id: true, slug: true, name: true, ...priceSelect,
+    media: { where: { type: "IMAGE" as const }, orderBy: { sortOrder: "asc" as const }, take: 1, select: { url: true } },
+  };
+  const where = (ids: string[]) => ({ id: { in: ids }, market, isPublished: true, stockStatus: "AVAILABLE" as const });
+  const [gems, pieces] = await Promise.all([
+    gemIds.length ? prisma.gemstone.findMany({ where: where(gemIds), select }) : [],
+    jewelryIds.length ? prisma.jewelryPiece.findMany({ where: where(jewelryIds), select }) : [],
+  ]);
+  const cards = (rows: typeof gems, prices: Map<string, number>, base: string): SaleCard[] =>
+    rows
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        href: `${base}/${row.slug}`,
+        imageUrl: row.media[0]?.url ?? null,
+        promoPrice: prices.get(row.id)!,
+        regularPrice: regularDisplayPrice(row, market),
+      }))
+      .sort((a, b) => saving(b) - saving(a) || a.name.localeCompare(b.name));
+  const saving = (c: SaleCard) => (c.regularPrice && c.regularPrice > c.promoPrice ? (c.regularPrice - c.promoPrice) / c.regularPrice : 0);
+  const gemCards = cards(gems, maps.gemstonePrices, "/gems");
+  const jewelryCards = cards(pieces, maps.jewelryPrices, "/jewelry");
+  return { gems: gemCards.slice(0, limit), gemTotal: gemCards.length, jewelry: jewelryCards.slice(0, limit), jewelryTotal: jewelryCards.length };
 }
 
 /** Called from a single product's own detail page — see

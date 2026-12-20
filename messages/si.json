@@ -519,6 +519,10 @@
     "offerSpecial": "සීමිත කාලයක් සඳහා විශේෂ මිල",
     "popupCta": "වට්ටම් බලන්න",
     "popupLater": "පසුව",
-    "close": "වසන්න"
+    "close": "වසන්න",
+    "unitDays": "දින",
+    "unitHours": "පැය",
+    "unitMinutes": "මිනි.",
+    "unitSeconds": "තත්."
   }
 }

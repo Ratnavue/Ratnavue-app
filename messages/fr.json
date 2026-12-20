@@ -519,6 +519,10 @@
     "offerSpecial": "Prix spéciaux pour une durée limitée",
     "popupCta": "Voir les offres",
     "popupLater": "Plus tard",
-    "close": "Fermer"
+    "close": "Fermer",
+    "unitDays": "Jours",
+    "unitHours": "Heures",
+    "unitMinutes": "Min",
+    "unitSeconds": "Sec"
   }
 }

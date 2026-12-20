@@ -12,7 +12,7 @@ import { savingsOf } from "@/lib/promotion-sale";
 interface PromotionItemCardProps {
   name: string;
   href: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   promoPrice: number;
   // Only shown struck through when the underlying item has opted into
   // public pricing (showPrice) and its regular price is actually higher
@@ -29,7 +29,7 @@ export function PromotionItemCard({ name, href, imageUrl, promoPrice, regularPri
   return (
     <Link
       href={href}
-      className="group block overflow-hidden rounded-xl border border-border-subtle bg-surface transition-shadow hover:shadow-lg"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-xl"
     >
       <div className="relative aspect-square bg-ivory-soft">
         {imageUrl ? (
@@ -45,16 +45,20 @@ export function PromotionItemCard({ name, href, imageUrl, promoPrice, regularPri
             <Gem size={48} strokeWidth={1} />
           </div>
         )}
-        <PromotionBadge className="absolute left-3 top-3" />
+        {savings ? (
+          <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-xs font-semibold text-night shadow-sm">−{savings.percent}%</span>
+        ) : (
+          <PromotionBadge className="absolute left-3 top-3" />
+        )}
       </div>
-      <div className="p-4">
-        <p className="truncate font-serif text-lg text-charcoal">{name}</p>
-        <div className="mt-2 flex items-baseline gap-2">
+      <div className="flex flex-1 flex-col p-4">
+        <p className="line-clamp-2 min-h-[2.5em] font-serif text-base leading-snug text-charcoal sm:text-lg">{name}</p>
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3">
           <p className="font-serif text-lg text-gold-deep">{formatPrice(promoPrice, currency)}</p>
           {savings && <p className="text-sm text-charcoal/65 line-through">{formatPrice(regularPrice!, currency)}</p>}
         </div>
         {savings && (
-          <p className="mt-1 text-xs font-medium text-green-700">
+          <p className="mt-1 text-xs font-medium text-gold-deep">
             {t("savePercent", { amount: formatPrice(savings.amount, currency), percent: savings.percent })}
           </p>
         )}

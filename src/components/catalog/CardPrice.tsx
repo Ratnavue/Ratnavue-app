@@ -45,7 +45,7 @@ export function CardPrice({ price, showPrice, retailPrice, promoPrice, priceBefo
         <span className="font-serif text-gold-deep">{formatPrice(promoPrice, currency)}</span>
         {savings && <span className="text-[0.85em] text-charcoal/65 line-through">{formatPrice(displayPrice!, currency)}</span>}
         {savings && (
-          <span className="basis-full text-[0.7em] font-medium text-green-700">
+          <span className="basis-full text-[0.7em] font-medium text-gold-deep">
             {tSale("save", { amount: formatPrice(savings.amount, currency) })}
           </span>
         )}

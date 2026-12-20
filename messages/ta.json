@@ -519,6 +519,10 @@
     "offerSpecial": "குறுகிய காலத்திற்கு சிறப்பு விலைகள்",
     "popupCta": "விற்பனையைப் பாருங்கள்",
     "popupLater": "பிறகு",
-    "close": "மூடு"
+    "close": "மூடு",
+    "unitDays": "நாள்",
+    "unitHours": "மணி",
+    "unitMinutes": "நிமி.",
+    "unitSeconds": "விநா."
   }
 }

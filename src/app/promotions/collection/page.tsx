@@ -4,10 +4,10 @@ import { PAGE_SEO, fill } from "@/lib/seo-copy";
 import { notFound } from "next/navigation";
 import { getMarket, redirectInMarket } from "@/lib/market";
 import Link from "@/components/ui/MarketLink";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import { getSeasonalContent } from "@/lib/page-content";
-import { getPromotionItems, promotionItemLabel, regularDisplayPrice } from "@/lib/promotion-items";
+import { getPromotionItems, getSaleCollection, type SaleCard } from "@/lib/promotion-items";
 import { hasSaleEnded, saleEndsAt } from "@/lib/promotion-sale";
 import { SaleCountdown } from "@/components/promotions/SaleCountdown";
 import { LinkButton } from "@/components/ui/Button";
@@ -46,80 +46,76 @@ export default async function PromotionsCollectionPage() {
   const content = await getSeasonalContent(market);
   const theme = SEASONAL_THEMES[content.activeTheme];
   const look = themeLook(theme);
-  const items = await getPromotionItems(content.activeTheme, market);
-  // Reachable directly (a bookmarked link, back-button after an admin
-  // clears the collection) even when /promotions' own button wouldn't
-  // currently show — same "nothing here to show" redirect as Coming Soon.
-  // A sale-wide percentage counts as something to shop too, even with no
-  // hand-picked items. Once the sale has ended there's nothing on sale.
+  const copy = content.themes[content.activeTheme];
   const sale = content.sales[content.activeTheme];
   const endsAt = saleEndsAt(sale.endsOn);
-  const saleGems = sale.scope === "all" || (sale.scope === "categories" && sale.mineralIds.length > 0);
-  const saleJewelry = sale.scope === "all" || (sale.scope === "categories" && sale.pieceTypes.length > 0);
-  if ((items.length === 0 && !saleGems && !saleJewelry) || hasSaleEnded(endsAt)) await redirectInMarket("/promotions");
+  // Everything on sale and in stock — hand-picked items and the sale-wide
+  // rule alike (see getSaleCollection). Nothing to show, or the sale is
+  // over: back to the hero, which says so.
+  const { gems, gemTotal, jewelry, jewelryTotal } = await getSaleCollection(market);
+  if ((gemTotal === 0 && jewelryTotal === 0) || hasSaleEnded(endsAt)) await redirectInMarket("/promotions");
+
+  const offer =
+    sale.scope !== "none" && sale.priceSource === "percent"
+      ? `${sale.percentOff}% off ${sale.scope === "all" ? "everything" : "selected pieces"}`
+      : "Special prices for a limited time";
 
   return (
-    // No forced min-h-dvh here — this is a content page, not a hero, so
-    // its height follows the actual collection (a min-h-dvh with two
-    // cards left the animated background stretching across a mostly
-    // empty screen, which read as broken rather than intentional). The
-    // background still covers however tall that content turns out to be.
     <div className="relative overflow-hidden" style={look.background}>
       <PromotionBackdrop theme={content.activeTheme} />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-28 pt-28 sm:px-8 sm:pt-32">
-        <Link
-          href="/promotions"
-          className={`inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline ${look.body}`}
-        >
+      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
+        <Link href="/promotions" className={`inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline ${look.body}`}>
           <ArrowLeft size={14} /> Back
         </Link>
 
-        <div className="mt-6 text-center">
-          <p className="text-xs uppercase tracking-[0.35em]" style={look.kicker}>{themeName(theme)} Collection</p>
-          <h1 className={`mt-3 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>
-            Featured at a Special Price
-          </h1>
-          {endsAt && <SaleCountdown endsAt={endsAt.toISOString()} className={`mt-4 justify-center ${look.body}`} />}
-          {(saleGems || saleJewelry) && (
-            <div className="mt-6">
-              <p className={`text-lg ${look.body}`}>
-                {sale.priceSource === "reference" ? "Special prices on" : `${sale.percentOff}% off`} {sale.scope === "all" ? "everything" : "selected pieces"} for a limited time.
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-3">
-                {saleGems && <LinkButton href="/gems?promotional=1" variant="gold">Shop sale gemstones</LinkButton>}
-                {saleJewelry && <LinkButton href="/jewelry?promotional=1" variant="gold">Shop sale jewelry</LinkButton>}
-              </div>
+        <header className="mx-auto mt-6 max-w-2xl text-center">
+          <p className="text-xs uppercase tracking-[0.35em]" style={look.kicker}>{themeName(theme)} Sale</p>
+          <h1 className={`mt-3 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>{copy.heading}</h1>
+        </header>
+
+        {/* The offer and countdown on a card of the site's own surface, so it
+            reads the same on a dark or light seasonal hero. */}
+        <div className="mx-auto mt-8 max-w-md rounded-3xl border border-gold/25 bg-surface/95 p-6 text-center shadow-[0_24px_60px_-28px_rgba(0,0,0,0.5)] backdrop-blur">
+          <p className="inline-flex rounded-full bg-gold/10 px-4 py-1.5 text-sm font-medium text-gold-deep ring-1 ring-gold/20">{offer}</p>
+          {endsAt && <SaleCountdown endsAt={endsAt.toISOString()} variant="tiles" className="mt-5" />}
+          {(gemTotal > 0 && jewelryTotal > 0) && (
+            <div className="mt-5 flex justify-center gap-2 text-sm">
+              <a href="#sale-gemstones" className="rounded-full px-3 py-1.5 text-charcoal/70 ring-1 ring-border-subtle transition-colors hover:text-charcoal hover:ring-gold/40">Gemstones · {gemTotal}</a>
+              <a href="#sale-jewelry" className="rounded-full px-3 py-1.5 text-charcoal/70 ring-1 ring-border-subtle transition-colors hover:text-charcoal hover:ring-gold/40">Jewelry · {jewelryTotal}</a>
             </div>
           )}
         </div>
 
-        {/* Centered flex-wrap with fixed-ish card widths, not a strict
-            grid — a strict grid left two or three cards stranded in the
-            first column(s) with a wide empty track beside them. This
-            centers whatever number of cards there are as its own group,
-            and still wraps into tidy rows once there are enough to fill
-            them. */}
-        <div className="mt-12 flex flex-wrap justify-center gap-6">
-          {items.map((item) => {
-            const media = item.gemstone?.media ?? item.jewelry?.media ?? [];
-            const product = item.gemstone ?? item.jewelry;
-            const href = item.gemstone ? `/gems/${item.gemstone.slug}` : `/jewelry/${item.jewelry!.slug}`;
-            const regularPrice = product ? regularDisplayPrice(product, market) : null;
-            return (
-              <div key={item.id} className="w-[46%] min-w-[150px] sm:w-56 lg:w-64">
-                <PromotionItemCard
-                  name={promotionItemLabel(item)}
-                  href={href}
-                  imageUrl={media[0]?.url}
-                  promoPrice={item.promoPrice}
-                  regularPrice={regularPrice}
-                />
-              </div>
-            );
-          })}
-        </div>
+        <SaleSection id="sale-gemstones" title="Gemstones" cards={gems} total={gemTotal} viewAllHref="/gems?promotional=1" headingClass={look.heading} bodyClass={look.body} />
+        <SaleSection id="sale-jewelry" title="Jewelry" cards={jewelry} total={jewelryTotal} viewAllHref="/jewelry?promotional=1" headingClass={look.heading} bodyClass={look.body} />
       </div>
     </div>
+  );
+}
+
+function SaleSection({ id, title, cards, total, viewAllHref, headingClass, bodyClass }: { id: string; title: string; cards: SaleCard[]; total: number; viewAllHref: string; headingClass: string; bodyClass: string }) {
+  if (cards.length === 0) return null;
+  return (
+    <section id={id} className="mt-16 scroll-mt-28">
+      <div className="flex items-end justify-between gap-4">
+        <h2 className={`font-serif text-3xl ${headingClass}`}>{title}</h2>
+        {total > cards.length && (
+          <Link href={viewAllHref} className={`inline-flex items-center gap-1 text-sm underline-offset-4 hover:underline ${bodyClass}`}>
+            View all {total} <ArrowRight size={14} />
+          </Link>
+        )}
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+        {cards.map((card) => (
+          <PromotionItemCard key={card.id} name={card.name} href={card.href} imageUrl={card.imageUrl} promoPrice={card.promoPrice} regularPrice={card.regularPrice} />
+        ))}
+      </div>
+      {total > cards.length && (
+        <div className="mt-8 text-center">
+          <LinkButton href={viewAllHref} variant="gold">View all {total} sale {title.toLowerCase()}</LinkButton>
+        </div>
+      )}
+    </section>
   );
 }
