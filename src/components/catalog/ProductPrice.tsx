@@ -6,6 +6,7 @@ import type { ActivePromotion } from "@/lib/promotion-items";
 import { useTranslations } from "next-intl";
 import { savingsOf } from "@/lib/promotion-sale";
 import { SaleCountdown } from "@/components/promotions/SaleCountdown";
+import { localizedThemeName } from "@/lib/seasonal-i18n";
 
 interface ProductPriceProps {
   price: number | null;
@@ -26,6 +27,7 @@ interface ProductPriceProps {
 export function ProductPrice({ price, showPrice, retailPrice, promotion }: ProductPriceProps) {
   const currency = useCurrency();
   const t = useTranslations("sale");
+  const themes = useTranslations("seasonalThemes");
   const displayPrice = retailPrice ?? price;
   const displayable = retailPrice != null || showPrice;
 
@@ -37,7 +39,7 @@ export function ProductPrice({ price, showPrice, retailPrice, promotion }: Produ
           <p className="font-serif text-2xl text-gold-deep">{formatPrice(promotion.promoPrice, currency)}</p>
           {savings && <p className="text-lg text-charcoal/65 line-through">{formatPrice(displayPrice!, currency)}</p>}
           <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gold-deep">
-            {t("saleLabel", { theme: promotion.themeLabel })}
+            {t("saleLabel", { theme: promotion.themeKey ? localizedThemeName(promotion.themeKey, themes) : promotion.themeLabel })}
           </span>
         </div>
         {savings && (

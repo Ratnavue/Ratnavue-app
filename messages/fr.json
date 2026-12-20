@@ -524,5 +524,318 @@
     "unitHours": "Heures",
     "unitMinutes": "Min",
     "unitSeconds": "Sec"
+  },
+  "promotions": {
+    "back": "Retour",
+    "saleKicker": "Soldes {theme}",
+    "gemstones": "Pierres précieuses",
+    "jewelry": "Bijoux",
+    "viewAll": "Voir les {count}",
+    "viewAllGems": "Voir les {count} pierres en promotion",
+    "viewAllJewelry": "Voir les {count} bijoux en promotion",
+    "endedTitle": "Cette offre est terminée",
+    "endedBody": "Merci pour vos achats. Toute notre collection reste ouverte.",
+    "browseGems": "Voir les pierres",
+    "comingSoonKicker": "Bientôt",
+    "comingSoonHeading": "Quelque chose de saisonnier arrive.",
+    "comingSoonBody": "Revenez bientôt pour une collection à durée limitée.",
+    "backHome": "Retour à Ratnavue",
+    "badge": "Promotion"
+  },
+  "seasonalThemes": {
+    "spring": {
+      "name": "Printemps",
+      "kicker": "Nouveautés",
+      "heading": "Éclore avec la saison",
+      "body": "Des tailles fraîches et des teintes douces au fil de la saison : découvrez la sélection de printemps tant qu'elle est là.",
+      "cta": "Voir les nouveautés du printemps"
+    },
+    "summer": {
+      "name": "Été",
+      "kicker": "Éclat d'été",
+      "heading": "Des pierres ensoleillées, prêtes à porter",
+      "body": "Des saphirs éclatants et de l'or chaud pour les longues soirées d'été : une sélection, pour un temps limité.",
+      "cta": "Voir la sélection d'été"
+    },
+    "autumn": {
+      "name": "Automne",
+      "kicker": "Temps limité",
+      "heading": "Une saison de couleurs",
+      "body": "Des pierres et bijoux de Ceylan choisis à la main pour la saison : découvrez la collection tant qu'elle est là.",
+      "cta": "Voir la collection"
+    },
+    "winter": {
+      "name": "Hiver",
+      "kicker": "Sélection d'hiver",
+      "heading": "Des cadeaux qui comptent",
+      "body": "Des bleus frais et un éclat glacé pour la saison : une sélection prête à offrir.",
+      "cta": "Voir les cadeaux d'hiver"
+    },
+    "avurudu": {
+      "name": "Avurudu",
+      "kicker": "Offres d'Avurudu",
+      "heading": "Une nouvelle année, un nouvel éclat",
+      "body": "Célébrez le Nouvel An cinghalais et tamoul avec des pierres et bijoux de Ceylan choisis pour la saison des cadeaux.",
+      "cta": "Voir les offres du Nouvel An"
+    },
+    "vesak": {
+      "name": "Vesak",
+      "kicker": "Vesak",
+      "heading": "Une saison de lumière",
+      "body": "Une sélection paisible de pierres de Ceylan, partagée dans un esprit de bonté et de générosité.",
+      "cta": "Voir la collection"
+    },
+    "poson": {
+      "name": "Poson",
+      "kicker": "Poson",
+      "heading": "Calme, lumière et grâce",
+      "body": "Des pierres de Ceylan aux tons doux, réunies pour la saison de Poson.",
+      "cta": "Voir la collection"
+    },
+    "perahera": {
+      "name": "Esala Perahera",
+      "kicker": "Saison d'Esala",
+      "heading": "Or, feu et héritage",
+      "body": "Des pièces à la richesse de la procession : couleurs profondes, or chaud et pierres de Ceylan.",
+      "cta": "Voir la sélection héritage"
+    },
+    "pongal": {
+      "name": "Thai Pongal",
+      "kicker": "Thai Pongal",
+      "heading": "L'or des récoltes",
+      "body": "Des pierres éclatantes et de l'or chaud pour partager la joie de la récolte.",
+      "cta": "Voir les cadeaux de Pongal"
+    },
+    "lkIndependence": {
+      "name": "Fête de l'Indépendance",
+      "kicker": "Fiers de Ceylan",
+      "heading": "L'île aux pierres précieuses",
+      "body": "Célébrez avec des pierres de l'île elle-même, dans toutes les couleurs qui font la renommée de Ceylan.",
+      "cta": "Voir les pierres de Ceylan"
+    },
+    "newYear": {
+      "name": "Nouvel An",
+      "kicker": "Bonne année",
+      "heading": "Commencez l'année en beauté",
+      "body": "Commencez comme vous voulez continuer, avec une pièce qui marque le moment.",
+      "cta": "Voir la sélection du Nouvel An"
+    },
+    "lunarNewYear": {
+      "name": "Nouvel An lunaire",
+      "kicker": "Nouvel An lunaire",
+      "heading": "La chance à chaque facette",
+      "body": "Des rouges profonds et de l'or éclatant, choisis pour la chance, la famille et la prospérité.",
+      "cta": "Voir les cadeaux porte-bonheur"
+    },
+    "songkran": {
+      "name": "Songkran",
+      "kicker": "Songkran",
+      "heading": "Frais comme l'eau",
+      "body": "Des bleus frais et des pierres limpides pour un nouveau départ lumineux.",
+      "cta": "Voir la sélection de Songkran"
+    },
+    "nowruz": {
+      "name": "Norouz",
+      "kicker": "Norouz",
+      "heading": "Un jour nouveau, en pleine floraison",
+      "body": "Des verts, des fleurs et de la lumière : des pierres pour le premier jour du printemps.",
+      "cta": "Voir les cadeaux de Norouz"
+    },
+    "japaneseNewYear": {
+      "name": "Nouvel An japonais",
+      "kicker": "Oshogatsu",
+      "heading": "Un début tout en grâce",
+      "body": "Des lignes épurées et des couleurs calmes pour accueillir la nouvelle année.",
+      "cta": "Voir la sélection du Nouvel An"
+    },
+    "islamicNewYear": {
+      "name": "Nouvel An islamique",
+      "kicker": "Une nouvelle année",
+      "heading": "Paix et lumière nouvelle",
+      "body": "Une sélection paisible de pierres de Ceylan pour une nouvelle année de bénédictions.",
+      "cta": "Voir la collection"
+    },
+    "roshHashanah": {
+      "name": "Roch Hachana",
+      "kicker": "Chana Tova",
+      "heading": "Pour une douce nouvelle année",
+      "body": "Des tons miel et des pierres éclatantes pour souhaiter le meilleur.",
+      "cta": "Voir les cadeaux du Nouvel An"
+    },
+    "christmas": {
+      "name": "Noël",
+      "kicker": "Joyeux Noël",
+      "heading": "Le cadeau qu'ils n'oublieront jamais",
+      "body": "Des pierres de Ceylan et des bijoux raffinés, prêts à se glisser sous le sapin.",
+      "cta": "Voir les cadeaux de Noël"
+    },
+    "halloween": {
+      "name": "Halloween",
+      "kicker": "Un brin maléfique",
+      "heading": "Un éclat plus sombre",
+      "body": "Des rouges profonds, des pierres fumées et une élégance nocturne : une sélection Halloween limitée, toute la saison.",
+      "cta": "Voir la sélection Halloween"
+    },
+    "deepavali": {
+      "name": "Deepavali",
+      "kicker": "Fête des lumières",
+      "heading": "Que la lumière brille",
+      "body": "De l'or rayonnant et des pierres vives pour la fête des lumières.",
+      "cta": "Voir les cadeaux de Deepavali"
+    },
+    "ramadan": {
+      "name": "Ramadan",
+      "kicker": "Ramadan Kareem",
+      "heading": "Sous le croissant de lune",
+      "body": "Une sélection attentionnée pour un mois de réflexion et de générosité.",
+      "cta": "Voir la collection"
+    },
+    "eid": {
+      "name": "Aïd",
+      "kicker": "Aïd Moubarak",
+      "heading": "Des cadeaux pour un Aïd joyeux",
+      "body": "Des verts émeraude et de l'or éclatant, pour ceux avec qui vous célébrez.",
+      "cta": "Voir les cadeaux de l'Aïd"
+    },
+    "holi": {
+      "name": "Holi",
+      "kicker": "Joyeuse Holi",
+      "heading": "Toutes les couleurs à la fois",
+      "body": "Ceylan se décline en toutes les couleurs. Aujourd'hui aussi.",
+      "cta": "Acheter par couleur"
+    },
+    "easter": {
+      "name": "Pâques",
+      "kicker": "Joyeuses Pâques",
+      "heading": "Un petit trésor",
+      "body": "Des pastels doux et un éclat frais, pierres cachées comprises.",
+      "cta": "Voir les cadeaux de Pâques"
+    },
+    "hanukkah": {
+      "name": "Hanoukka",
+      "kicker": "Joyeux Hanoukka",
+      "heading": "Huit nuits de lumière",
+      "body": "Des bleus saphir et un éclat argenté, un pour chaque nuit.",
+      "cta": "Voir les cadeaux de Hanoukka"
+    },
+    "thanksgiving": {
+      "name": "Thanksgiving",
+      "kicker": "Avec gratitude",
+      "heading": "Dire merci, avec élégance",
+      "body": "Des pierres chaleureuses et une lumière dorée pour ceux qui comptent pour vous.",
+      "cta": "Voir les cadeaux de remerciement"
+    },
+    "midAutumn": {
+      "name": "Fête de la mi-automne",
+      "kicker": "Fête de la Lune",
+      "heading": "À la lumière de la pleine lune",
+      "body": "Des pierres au clair de lune et l'or des lanternes pour une soirée ensemble.",
+      "cta": "Voir la sélection clair de lune"
+    },
+    "stPatricks": {
+      "name": "Saint-Patrick",
+      "kicker": "Porte-bonheur",
+      "heading": "Tout en vert",
+      "body": "Émeraudes, tsavorites et tous les verts porte-bonheur.",
+      "cta": "Voir les pierres vertes"
+    },
+    "carnival": {
+      "name": "Carnaval",
+      "kicker": "Carnaval",
+      "heading": "Prêt pour le défilé",
+      "body": "Des couleurs vives, des formes audacieuses et aucune raison de se retenir.",
+      "cta": "Voir les pièces audacieuses"
+    },
+    "usIndependence": {
+      "name": "Quatre Juillet",
+      "kicker": "Quatre Juillet",
+      "heading": "Rouge, blanc et éclatant",
+      "body": "Rubis, saphirs blancs et bleus pour une fête d'été.",
+      "cta": "Voir la sélection de juillet"
+    },
+    "valentines": {
+      "name": "Saint-Valentin",
+      "kicker": "Avec amour",
+      "heading": "Dites-le avec une pierre précieuse",
+      "body": "Pour celui ou celle qui a votre cœur : rubis, saphirs roses et plus encore.",
+      "cta": "Voir les cadeaux de Saint-Valentin"
+    },
+    "womensDay": {
+      "name": "Journée de la femme",
+      "kicker": "Pour elle",
+      "heading": "La force, portée avec élégance",
+      "body": "Célébrez une femme que vous admirez, ou faites-vous plaisir.",
+      "cta": "Voir la sélection"
+    },
+    "mothersDay": {
+      "name": "Fête des mères",
+      "kicker": "Pour maman",
+      "heading": "Aussi précieuse qu'elle",
+      "body": "Un cadeau qu'elle portera chaque jour en pensant à vous.",
+      "cta": "Voir les cadeaux de la fête des mères"
+    },
+    "fathersDay": {
+      "name": "Fête des pères",
+      "kicker": "Pour papa",
+      "heading": "Solide, fiable, intemporel",
+      "body": "Chevalières, saphirs bleu profond et pièces faites pour durer.",
+      "cta": "Voir les cadeaux de la fête des pères"
+    },
+    "wedding": {
+      "name": "Mariage",
+      "kicker": "Saison des mariages",
+      "heading": "Pour le grand jour, et tous ceux qui suivent",
+      "body": "Pierres de fiançailles, alliances et cadeaux pour les mariés.",
+      "cta": "Voir les bijoux de mariage"
+    },
+    "graduation": {
+      "name": "Remise de diplômes",
+      "kicker": "Félicitations",
+      "heading": "Ils l'ont bien mérité",
+      "body": "Célébrez la réussite avec un cadeau qui dure aussi longtemps que le diplôme.",
+      "cta": "Voir les cadeaux de diplôme"
+    },
+    "anniversary": {
+      "name": "Anniversaire",
+      "kicker": "Notre anniversaire",
+      "heading": "Merci d'être là",
+      "body": "Une fête pour ceux qui portent nos pierres, avec des prix spéciaux à la hauteur.",
+      "cta": "Voir la fête"
+    },
+    "grandOpening": {
+      "name": "Grande ouverture",
+      "kicker": "Nouvelle ouverture",
+      "heading": "Venez découvrir les nouveautés",
+      "body": "Nouvelles pierres, nouvelles pièces et prix d'ouverture.",
+      "cta": "Voir les nouveautés"
+    },
+    "gemFestival": {
+      "name": "Festival des pierres",
+      "kicker": "Festival des pierres",
+      "heading": "Directement de l'île",
+      "body": "Saphirs, spinelles, grenats et trouvailles plus rares, réunis en un seul endroit.",
+      "cta": "Explorer les pierres"
+    },
+    "midYear": {
+      "name": "Mi-année",
+      "kicker": "Offres de mi-année",
+      "heading": "À mi-parcours, tout en éclat",
+      "body": "Une sélection de pierres et de bijoux à prix spéciaux.",
+      "cta": "Voir les offres"
+    },
+    "blackFriday": {
+      "name": "Black Friday",
+      "kicker": "Black Friday",
+      "heading": "Une offre rare",
+      "body": "Des prix spéciaux sur une sélection de pierres et de bijoux, dans la limite des stocks.",
+      "cta": "Voir le Black Friday"
+    },
+    "singlesDay": {
+      "name": "11.11",
+      "kicker": "11.11",
+      "heading": "Un cadeau de vous à vous",
+      "body": "Pas besoin d'occasion. Des prix spéciaux pour une journée rien que pour vous.",
+      "cta": "Voir le 11.11"
+    }
   }
 }

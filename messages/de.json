@@ -524,5 +524,318 @@
     "unitHours": "Std.",
     "unitMinutes": "Min.",
     "unitSeconds": "Sek."
+  },
+  "promotions": {
+    "back": "Zurück",
+    "saleKicker": "{theme}-Sale",
+    "gemstones": "Edelsteine",
+    "jewelry": "Schmuck",
+    "viewAll": "Alle {count} ansehen",
+    "viewAllGems": "Alle {count} reduzierten Edelsteine ansehen",
+    "viewAllJewelry": "Alle {count} reduzierten Schmuckstücke ansehen",
+    "endedTitle": "Dieses Angebot ist beendet",
+    "endedBody": "Vielen Dank für Ihren Einkauf. Unsere gesamte Kollektion ist jederzeit für Sie da.",
+    "browseGems": "Edelsteine ansehen",
+    "comingSoonKicker": "Demnächst",
+    "comingSoonHeading": "Etwas Saisonales ist unterwegs.",
+    "comingSoonBody": "Schauen Sie bald wieder vorbei – eine Kollektion für kurze Zeit.",
+    "backHome": "Zurück zu Ratnavue",
+    "badge": "Angebot"
+  },
+  "seasonalThemes": {
+    "spring": {
+      "name": "Frühling",
+      "kicker": "Neuheiten",
+      "heading": "Blühen Sie auf",
+      "body": "Frische Schliffe und zarte Farbtöne zum Jahreszeitenwechsel – entdecken Sie die Frühlingsauswahl, solange sie verfügbar ist.",
+      "cta": "Frühlingsneuheiten entdecken"
+    },
+    "summer": {
+      "name": "Sommer",
+      "kicker": "Sommerglanz",
+      "heading": "Sonnige Steine, bereit zum Tragen",
+      "body": "Leuchtende Saphire und warmes Gold für lange Sommerabende – eine kuratierte Auswahl, nur für kurze Zeit.",
+      "cta": "Zur Sommerauswahl"
+    },
+    "autumn": {
+      "name": "Herbst",
+      "kicker": "Nur für kurze Zeit",
+      "heading": "Eine Saison voller Farbe",
+      "body": "Handverlesene Ceylon-Edelsteine und Schmuck, zusammengestellt für die Saison – entdecken Sie die Kollektion, solange sie da ist.",
+      "cta": "Zur Kollektion"
+    },
+    "winter": {
+      "name": "Winter",
+      "kicker": "Winterauswahl",
+      "heading": "Geschenke, die von Herzen kommen",
+      "body": "Kühles Blau und eisige Brillanz für die kommende Saison – eine kuratierte Auswahl, bereit zum Verschenken.",
+      "cta": "Wintergeschenke entdecken"
+    },
+    "avurudu": {
+      "name": "Avurudu",
+      "kicker": "Avurudu-Angebote",
+      "heading": "Ein neues Jahr, ein neues Funkeln",
+      "body": "Feiern Sie das singhalesische und tamilische Neujahr mit Ceylon-Edelsteinen und Schmuck, ausgewählt für die Zeit des Schenkens.",
+      "cta": "Neujahrsangebote entdecken"
+    },
+    "vesak": {
+      "name": "Vesak",
+      "kicker": "Vesak",
+      "heading": "Eine Zeit des Lichts",
+      "body": "Eine stille Auswahl an Ceylon-Edelsteinen, geteilt im Geist der Güte und des Gebens.",
+      "cta": "Kollektion ansehen"
+    },
+    "poson": {
+      "name": "Poson",
+      "kicker": "Poson",
+      "heading": "Ruhe, Licht und Anmut",
+      "body": "Sanft getönte Ceylon-Edelsteine, zusammengestellt für die Poson-Zeit.",
+      "cta": "Kollektion ansehen"
+    },
+    "perahera": {
+      "name": "Esala Perahera",
+      "kicker": "Esala-Saison",
+      "heading": "Gold, Feuer und Tradition",
+      "body": "Stücke mit der Pracht der Prozession: tiefe Farben, warmes Gold und Steine aus Ceylon.",
+      "cta": "Zur Heritage-Auswahl"
+    },
+    "pongal": {
+      "name": "Thai Pongal",
+      "kicker": "Thai Pongal",
+      "heading": "Erntegold",
+      "body": "Leuchtende Steine und warmes Gold, um die Freude der Ernte zu teilen.",
+      "cta": "Pongal-Geschenke entdecken"
+    },
+    "lkIndependence": {
+      "name": "Unabhängigkeitstag",
+      "kicker": "Stolz auf Ceylon",
+      "heading": "Die Insel der Edelsteine",
+      "body": "Feiern Sie mit Steinen von der Insel selbst, in jeder Farbe, für die Ceylon bekannt ist.",
+      "cta": "Ceylon-Steine entdecken"
+    },
+    "newYear": {
+      "name": "Neujahr",
+      "kicker": "Frohes neues Jahr",
+      "heading": "Beginnen Sie das Jahr strahlend",
+      "body": "Starten Sie so, wie Sie weitermachen möchten – mit einem Stück, das den Moment festhält.",
+      "cta": "Zur Neujahrsauswahl"
+    },
+    "lunarNewYear": {
+      "name": "Mondneujahr",
+      "kicker": "Mondneujahr",
+      "heading": "Glück in jeder Facette",
+      "body": "Sattes Rot und leuchtendes Gold, ausgewählt für Glück, Familie und Wohlstand.",
+      "cta": "Glücksgeschenke entdecken"
+    },
+    "songkran": {
+      "name": "Songkran",
+      "kicker": "Songkran",
+      "heading": "Frisch wie Wasser",
+      "body": "Kühles Blau und klare Steine für einen hellen, frischen Neubeginn.",
+      "cta": "Zur Songkran-Auswahl"
+    },
+    "nowruz": {
+      "name": "Nowruz",
+      "kicker": "Nowruz",
+      "heading": "Ein neuer Tag in voller Blüte",
+      "body": "Grün, Blüten und Licht: Edelsteine für den ersten Frühlingstag.",
+      "cta": "Nowruz-Geschenke entdecken"
+    },
+    "japaneseNewYear": {
+      "name": "Japanisches Neujahr",
+      "kicker": "Oshogatsu",
+      "heading": "Ein anmutiger Anfang",
+      "body": "Klare Linien und ruhige Farben, um das neue Jahr zu begrüßen.",
+      "cta": "Zur Neujahrsauswahl"
+    },
+    "islamicNewYear": {
+      "name": "Islamisches Neujahr",
+      "kicker": "Ein neues Jahr",
+      "heading": "Frieden und neues Licht",
+      "body": "Eine ruhige Auswahl an Ceylon-Steinen für ein gesegnetes neues Jahr.",
+      "cta": "Kollektion ansehen"
+    },
+    "roshHashanah": {
+      "name": "Rosch Haschana",
+      "kicker": "Schana Tova",
+      "heading": "Für ein süßes neues Jahr",
+      "body": "Honigfarbene Töne und leuchtende Steine, um jemandem Gutes zu wünschen.",
+      "cta": "Neujahrsgeschenke entdecken"
+    },
+    "christmas": {
+      "name": "Weihnachten",
+      "kicker": "Frohe Weihnachten",
+      "heading": "Das Geschenk, das sie nie vergessen",
+      "body": "Ceylon-Edelsteine und feiner Schmuck, bereit für den Platz unter dem Baum.",
+      "cta": "Weihnachtsgeschenke entdecken"
+    },
+    "halloween": {
+      "name": "Halloween",
+      "kicker": "Etwas Unheimliches",
+      "heading": "Ein dunklerer Glanz",
+      "body": "Tiefes Rot, rauchige Steine und Eleganz nach Einbruch der Dunkelheit – eine limitierte Halloween-Auswahl für die ganze Saison.",
+      "cta": "Zur Halloween-Auswahl"
+    },
+    "deepavali": {
+      "name": "Deepavali",
+      "kicker": "Fest der Lichter",
+      "heading": "Lass es leuchten",
+      "body": "Glühendes Gold und lebhafte Steine für das Fest der Lichter.",
+      "cta": "Deepavali-Geschenke entdecken"
+    },
+    "ramadan": {
+      "name": "Ramadan",
+      "kicker": "Ramadan Kareem",
+      "heading": "Unter dem Halbmond",
+      "body": "Eine durchdachte Auswahl für einen Monat der Besinnung und Großzügigkeit.",
+      "cta": "Kollektion ansehen"
+    },
+    "eid": {
+      "name": "Eid",
+      "kicker": "Eid Mubarak",
+      "heading": "Geschenke für ein fröhliches Eid",
+      "body": "Smaragdgrün und leuchtendes Gold für die Menschen, mit denen Sie feiern.",
+      "cta": "Eid-Geschenke entdecken"
+    },
+    "holi": {
+      "name": "Holi",
+      "kicker": "Frohes Holi",
+      "heading": "Alle Farben auf einmal",
+      "body": "Ceylon gibt es in jeder Farbe. Den heutigen Tag auch.",
+      "cta": "Nach Farbe shoppen"
+    },
+    "easter": {
+      "name": "Ostern",
+      "kicker": "Frohe Ostern",
+      "heading": "Eine kleine Kostbarkeit",
+      "body": "Zarte Pastelltöne und frisches Funkeln – versteckte Schätze inklusive.",
+      "cta": "Ostergeschenke entdecken"
+    },
+    "hanukkah": {
+      "name": "Chanukka",
+      "kicker": "Frohes Chanukka",
+      "heading": "Acht Nächte des Lichts",
+      "body": "Saphirblau und silberner Glanz, eines für jede Nacht.",
+      "cta": "Chanukka-Geschenke entdecken"
+    },
+    "thanksgiving": {
+      "name": "Thanksgiving",
+      "kicker": "Mit Dank",
+      "heading": "Danke sagen, wunderschön",
+      "body": "Warme Steine und goldenes Licht für die Menschen, für die Sie dankbar sind.",
+      "cta": "Dankeschön-Geschenke entdecken"
+    },
+    "midAutumn": {
+      "name": "Mondfest",
+      "kicker": "Mondfest",
+      "heading": "Im Licht des Vollmonds",
+      "body": "Mondbeschienene Steine und Laternengold für einen gemeinsamen Abend.",
+      "cta": "Zur Mondlicht-Auswahl"
+    },
+    "stPatricks": {
+      "name": "St. Patrick's Day",
+      "kicker": "Glück gehabt",
+      "heading": "Ganz in Grün",
+      "body": "Smaragde, Tsavorite und jedes Glücksgrün dazwischen.",
+      "cta": "Grüne Steine entdecken"
+    },
+    "carnival": {
+      "name": "Karneval",
+      "kicker": "Karneval",
+      "heading": "Bereit für die Parade",
+      "body": "Kräftige Farben, kühne Formen und kein Grund zur Zurückhaltung.",
+      "cta": "Statement-Stücke entdecken"
+    },
+    "usIndependence": {
+      "name": "Vierter Juli",
+      "kicker": "Vierter Juli",
+      "heading": "Rot, Weiß und brillant",
+      "body": "Rubine, weiße Saphire und Blautöne für eine Sommerfeier.",
+      "cta": "Zur Juli-Auswahl"
+    },
+    "valentines": {
+      "name": "Valentinstag",
+      "kicker": "In Liebe",
+      "heading": "Sag es mit einem Edelstein",
+      "body": "Für den Menschen, der Ihr Herz hat: Rubine, rosa Saphire und mehr.",
+      "cta": "Valentinsgeschenke entdecken"
+    },
+    "womensDay": {
+      "name": "Frauentag",
+      "kicker": "Für sie",
+      "heading": "Stärke, wunderschön getragen",
+      "body": "Feiern Sie eine Frau, die Sie bewundern – oder gönnen Sie sich selbst etwas.",
+      "cta": "Zur Auswahl"
+    },
+    "mothersDay": {
+      "name": "Muttertag",
+      "kicker": "Für Mama",
+      "heading": "So kostbar wie sie",
+      "body": "Ein Geschenk, das sie jeden Tag trägt und dabei an Sie denkt.",
+      "cta": "Muttertagsgeschenke entdecken"
+    },
+    "fathersDay": {
+      "name": "Vatertag",
+      "kicker": "Für Papa",
+      "heading": "Solide, verlässlich, zeitlos",
+      "body": "Siegelringe, tiefblaue Saphire und Stücke für die Ewigkeit.",
+      "cta": "Vatertagsgeschenke entdecken"
+    },
+    "wedding": {
+      "name": "Hochzeit",
+      "kicker": "Hochzeitssaison",
+      "heading": "Für den großen Tag und jeden danach",
+      "body": "Verlobungssteine, Eheringe und Geschenke für das Paar.",
+      "cta": "Hochzeitsschmuck entdecken"
+    },
+    "graduation": {
+      "name": "Abschluss",
+      "kicker": "Herzlichen Glückwunsch",
+      "heading": "Sie haben es sich verdient",
+      "body": "Feiern Sie den Erfolg mit etwas, das so lange hält wie der Abschluss.",
+      "cta": "Abschlussgeschenke entdecken"
+    },
+    "anniversary": {
+      "name": "Jubiläum",
+      "kicker": "Unser Jubiläum",
+      "heading": "Danke, dass Sie da sind",
+      "body": "Ein Fest für die Menschen, die unsere Steine tragen – mit passenden Sonderpreisen.",
+      "cta": "Zum Jubiläum"
+    },
+    "grandOpening": {
+      "name": "Neueröffnung",
+      "kicker": "Jetzt geöffnet",
+      "heading": "Entdecken Sie das Neue",
+      "body": "Neue Steine, neue Stücke und Eröffnungspreise.",
+      "cta": "Neuheiten entdecken"
+    },
+    "gemFestival": {
+      "name": "Edelsteinfestival",
+      "kicker": "Edelsteinfestival",
+      "heading": "Direkt von der Insel",
+      "body": "Saphire, Spinelle, Granate und seltenere Funde, alles an einem Ort.",
+      "cta": "Edelsteine entdecken"
+    },
+    "midYear": {
+      "name": "Jahresmitte",
+      "kicker": "Angebote zur Jahresmitte",
+      "heading": "Halbzeit, voller Glanz",
+      "body": "Ausgewählte Edelsteine und Schmuck zu Sonderpreisen.",
+      "cta": "Zu den Angeboten"
+    },
+    "blackFriday": {
+      "name": "Black Friday",
+      "kicker": "Black Friday",
+      "heading": "Ein seltenes Angebot",
+      "body": "Sonderpreise auf ausgewählte Steine und Schmuck, solange der Vorrat reicht.",
+      "cta": "Zum Black Friday"
+    },
+    "singlesDay": {
+      "name": "11.11",
+      "kicker": "11.11",
+      "heading": "Ein Geschenk von Ihnen für Sie",
+      "body": "Kein Anlass nötig. Sonderpreise für einen Tag, an dem Sie sich verwöhnen.",
+      "cta": "Zum 11.11"
+    }
   }
 }

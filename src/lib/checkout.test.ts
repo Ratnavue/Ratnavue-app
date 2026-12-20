@@ -57,13 +57,13 @@ function jewelryCartItem(overrides: Record<string, unknown> = {}) {
   };
 }
 
-const noPromotion = { themeLabel: null, endsAt: null, gemstonePrices: new Map(), jewelryPrices: new Map(), gemstoneDeals: new Map(), jewelryDeals: new Map() };
+const noPromotion = { themeLabel: null, themeKey: null, endsAt: null, gemstonePrices: new Map(), jewelryPrices: new Map(), gemstoneDeals: new Map(), jewelryDeals: new Map() };
 
 function promotionWith(entries: { gem?: [string, PromotionDeal]; jewelry?: [string, PromotionDeal] }) {
   const gemstoneDeals = new Map(entries.gem ? [entries.gem] : []);
   const jewelryDeals = new Map(entries.jewelry ? [entries.jewelry] : []);
   return {
-    themeLabel: "Sale", endsAt: null, gemstoneDeals, jewelryDeals,
+    themeLabel: "Sale", themeKey: "christmas", endsAt: null, gemstoneDeals, jewelryDeals,
     gemstonePrices: new Map([...gemstoneDeals].map(([id, d]) => [id, d.price])),
     jewelryPrices: new Map([...jewelryDeals].map(([id, d]) => [id, d.price])),
   };

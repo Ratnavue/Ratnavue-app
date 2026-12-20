@@ -41,6 +41,8 @@ export async function countPromotionItems(theme: SeasonalThemeKey, market: Marke
 export interface ActivePromotion {
   promoPrice: number;
   themeLabel: string;
+  /** The theme key, so the label can be shown in the visitor's language. */
+  themeKey: string;
   /** ISO time the sale ends, for the countdown; null when it has no end date. */
   endsAt: string | null;
 }
@@ -50,6 +52,7 @@ export interface ActivePromotionMaps {
    * past its end date) — distinct from "Live, but nothing in it," which is
    * a live promotion with empty maps. */
   themeLabel: string | null;
+  themeKey: string | null;
   endsAt: string | null;
   /** The sale price to show for each promoted item. */
   gemstonePrices: Map<string, number>;
@@ -104,9 +107,9 @@ export function regularDisplayPrice(row: PricedRow, market: Market): number | nu
 // edit/delete invalidates (actions/catalog-admin.ts) — a sale price comes
 // from the item's own prices, so those edits have to show straight away.
 const getActivePromotionRaw = unstable_cache(
-  async (market: Market): Promise<{ themeLabel: string | null; endsAt: string | null; items: RawDeal[] }> => {
+  async (market: Market): Promise<{ themeLabel: string | null; themeKey: string | null; endsAt: string | null; items: RawDeal[] }> => {
     const visibility = await getPageVisibility(marketVisibilityKey("seasonal", market));
-    if (visibility !== "LIVE") return { themeLabel: null, endsAt: null, items: [] };
+    if (visibility !== "LIVE") return { themeLabel: null, themeKey: null, endsAt: null, items: [] };
 
     const content = await getSeasonalContent(market);
     const sale = content.sales[content.activeTheme];
@@ -156,9 +159,9 @@ const getActivePromotionRaw = unstable_cache(
       }
     }
 
-    return { themeLabel: themeName(SEASONAL_THEMES[content.activeTheme]), endsAt, items };
+    return { themeLabel: themeName(SEASONAL_THEMES[content.activeTheme]), themeKey: content.activeTheme, endsAt, items };
   },
-  ["active-promotion-raw-v2"],
+  ["active-promotion-raw-v3"],
   { revalidate: 60, tags: [SITE_CONFIG_TAG, PROMOTION_PRICES_TAG] },
 );
 
@@ -168,6 +171,7 @@ export async function getActivePromotionMaps(market: Market = "intl"): Promise<A
 
   const maps: ActivePromotionMaps = {
     themeLabel: ended ? null : raw.themeLabel,
+    themeKey: ended ? null : raw.themeKey,
     endsAt: ended ? null : raw.endsAt,
     gemstonePrices: new Map(),
     jewelryPrices: new Map(),
@@ -240,5 +244,5 @@ export async function getActivePromotion(input: { gemstoneId?: string; jewelryId
   const promoPrice = input.gemstoneId ? maps.gemstonePrices.get(input.gemstoneId) : maps.jewelryPrices.get(input.jewelryId!);
   if (promoPrice == null) return null;
 
-  return { promoPrice, themeLabel: maps.themeLabel, endsAt: maps.endsAt };
+  return { promoPrice, themeLabel: maps.themeLabel, themeKey: maps.themeKey ?? "", endsAt: maps.endsAt };
 }

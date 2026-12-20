@@ -524,5 +524,318 @@
     "unitHours": "Horas",
     "unitMinutes": "Min",
     "unitSeconds": "Seg"
+  },
+  "promotions": {
+    "back": "Voltar",
+    "saleKicker": "Promoção de {theme}",
+    "gemstones": "Gemas",
+    "jewelry": "Joias",
+    "viewAll": "Ver todas as {count}",
+    "viewAllGems": "Ver todas as {count} gemas em promoção",
+    "viewAllJewelry": "Ver todas as {count} joias em promoção",
+    "endedTitle": "Esta promoção terminou",
+    "endedBody": "Obrigado por comprar connosco. A nossa coleção completa está sempre aberta.",
+    "browseGems": "Ver gemas",
+    "comingSoonKicker": "Em breve",
+    "comingSoonHeading": "Algo sazonal está a caminho.",
+    "comingSoonBody": "Volte em breve para uma coleção por tempo limitado.",
+    "backHome": "Voltar à Ratnavue",
+    "badge": "Promoção"
+  },
+  "seasonalThemes": {
+    "spring": {
+      "name": "Primavera",
+      "kicker": "Novidades",
+      "heading": "Floresça com a estação",
+      "body": "Lapidações frescas e tons suaves que chegam com a mudança de estação: descubra a seleção de primavera enquanto dura.",
+      "cta": "Ver novidades da primavera"
+    },
+    "summer": {
+      "name": "Verão",
+      "kicker": "Brilho de verão",
+      "heading": "Pedras ensolaradas, prontas a usar",
+      "body": "Safiras vivas e ouro quente para as longas noites de verão: uma seleção especial, por tempo limitado.",
+      "cta": "Ver a seleção de verão"
+    },
+    "autumn": {
+      "name": "Outono",
+      "kicker": "Tempo limitado",
+      "heading": "Uma estação de cor",
+      "body": "Gemas e joias do Ceilão escolhidas à mão para a estação: descubra a coleção enquanto está disponível.",
+      "cta": "Ver a coleção"
+    },
+    "winter": {
+      "name": "Inverno",
+      "kicker": "Seleção de inverno",
+      "heading": "Presentes que valem a pena",
+      "body": "Azuis frescos e um brilho gelado para a estação: uma seleção especial, pronta a oferecer.",
+      "cta": "Ver presentes de inverno"
+    },
+    "avurudu": {
+      "name": "Avurudu",
+      "kicker": "Ofertas de Avurudu",
+      "heading": "Um ano novo, um novo brilho",
+      "body": "Celebre o Ano Novo cingalês e tâmil com gemas e joias do Ceilão escolhidas para a época de dar.",
+      "cta": "Ver ofertas de Ano Novo"
+    },
+    "vesak": {
+      "name": "Vesak",
+      "kicker": "Vesak",
+      "heading": "Uma estação de luz",
+      "body": "Uma seleção serena de gemas do Ceilão, partilhada com espírito de bondade e generosidade.",
+      "cta": "Ver a coleção"
+    },
+    "poson": {
+      "name": "Poson",
+      "kicker": "Poson",
+      "heading": "Calma, luz e graça",
+      "body": "Gemas do Ceilão de tons suaves, reunidas para a época de Poson.",
+      "cta": "Ver a coleção"
+    },
+    "perahera": {
+      "name": "Esala Perahera",
+      "kicker": "Época de Esala",
+      "heading": "Ouro, fogo e tradição",
+      "body": "Peças com a riqueza da procissão: cor profunda, ouro quente e pedras do Ceilão.",
+      "cta": "Ver a seleção tradicional"
+    },
+    "pongal": {
+      "name": "Thai Pongal",
+      "kicker": "Thai Pongal",
+      "heading": "Ouro da colheita",
+      "body": "Pedras vivas e ouro quente para partilhar a alegria da colheita.",
+      "cta": "Ver presentes de Pongal"
+    },
+    "lkIndependence": {
+      "name": "Dia da Independência",
+      "kicker": "Orgulho do Ceilão",
+      "heading": "A ilha das gemas",
+      "body": "Celebre com pedras da própria ilha, em todas as cores pelas quais o Ceilão é conhecido.",
+      "cta": "Ver pedras do Ceilão"
+    },
+    "newYear": {
+      "name": "Ano Novo",
+      "kicker": "Feliz Ano Novo",
+      "heading": "Comece o ano a brilhar",
+      "body": "Comece como quer continuar, com uma peça que marca o momento.",
+      "cta": "Ver a seleção de Ano Novo"
+    },
+    "lunarNewYear": {
+      "name": "Ano Novo Lunar",
+      "kicker": "Ano Novo Lunar",
+      "heading": "Sorte em cada faceta",
+      "body": "Vermelhos intensos e ouro vivo, escolhidos para a sorte, a família e a prosperidade.",
+      "cta": "Ver presentes da sorte"
+    },
+    "songkran": {
+      "name": "Songkran",
+      "kicker": "Songkran",
+      "heading": "Fresco como a água",
+      "body": "Azuis frescos e pedras límpidas para um recomeço luminoso.",
+      "cta": "Ver a seleção de Songkran"
+    },
+    "nowruz": {
+      "name": "Nowruz",
+      "kicker": "Nowruz",
+      "heading": "Um novo dia em plena flor",
+      "body": "Verdes, flores e luz: gemas para o primeiro dia da primavera.",
+      "cta": "Ver presentes de Nowruz"
+    },
+    "japaneseNewYear": {
+      "name": "Ano Novo japonês",
+      "kicker": "Oshogatsu",
+      "heading": "Um começo gracioso",
+      "body": "Linhas limpas e cores serenas para dar as boas-vindas ao novo ano.",
+      "cta": "Ver a seleção de Ano Novo"
+    },
+    "islamicNewYear": {
+      "name": "Ano Novo islâmico",
+      "kicker": "Um novo ano",
+      "heading": "Paz e nova luz",
+      "body": "Uma seleção serena de pedras do Ceilão para um novo ano de bênçãos.",
+      "cta": "Ver a coleção"
+    },
+    "roshHashanah": {
+      "name": "Rosh Hashaná",
+      "kicker": "Shaná Tová",
+      "heading": "Por um doce ano novo",
+      "body": "Tons de mel e pedras vivas para desejar o melhor a alguém.",
+      "cta": "Ver presentes de Ano Novo"
+    },
+    "christmas": {
+      "name": "Natal",
+      "kicker": "Feliz Natal",
+      "heading": "O presente que nunca vão esquecer",
+      "body": "Gemas do Ceilão e joalharia fina, prontas para ficar debaixo da árvore.",
+      "cta": "Ver presentes de Natal"
+    },
+    "halloween": {
+      "name": "Halloween",
+      "kicker": "Algo sinistro",
+      "heading": "Um brilho mais sombrio",
+      "body": "Vermelhos profundos, pedras fumadas e elegância noturna: uma seleção limitada de Halloween durante toda a estação.",
+      "cta": "Ver a seleção de Halloween"
+    },
+    "deepavali": {
+      "name": "Deepavali",
+      "kicker": "Festival das luzes",
+      "heading": "Deixe brilhar",
+      "body": "Ouro radiante e pedras vivas para o festival das luzes.",
+      "cta": "Ver presentes de Deepavali"
+    },
+    "ramadan": {
+      "name": "Ramadão",
+      "kicker": "Ramadão Kareem",
+      "heading": "Sob a lua crescente",
+      "body": "Uma seleção pensada para um mês de reflexão e generosidade.",
+      "cta": "Ver a coleção"
+    },
+    "eid": {
+      "name": "Eid",
+      "kicker": "Eid Mubarak",
+      "heading": "Presentes para um Eid feliz",
+      "body": "Verdes esmeralda e ouro vivo, para quem celebra consigo.",
+      "cta": "Ver presentes de Eid"
+    },
+    "holi": {
+      "name": "Holi",
+      "kicker": "Feliz Holi",
+      "heading": "Todas as cores de uma vez",
+      "body": "O Ceilão tem todas as cores. Hoje também.",
+      "cta": "Comprar por cor"
+    },
+    "easter": {
+      "name": "Páscoa",
+      "kicker": "Feliz Páscoa",
+      "heading": "Um pequeno tesouro",
+      "body": "Pastéis suaves e brilho fresco, com gemas escondidas incluídas.",
+      "cta": "Ver presentes de Páscoa"
+    },
+    "hanukkah": {
+      "name": "Hanukkah",
+      "kicker": "Feliz Hanukkah",
+      "heading": "Oito noites de luz",
+      "body": "Azuis safira e brilho prateado, um para cada noite.",
+      "cta": "Ver presentes de Hanukkah"
+    },
+    "thanksgiving": {
+      "name": "Dia de Ação de Graças",
+      "kicker": "Com gratidão",
+      "heading": "Agradeça com beleza",
+      "body": "Pedras quentes e luz dourada para as pessoas a quem agradece.",
+      "cta": "Ver presentes de agradecimento"
+    },
+    "midAutumn": {
+      "name": "Festival do Meio do Outono",
+      "kicker": "Festival da Lua",
+      "heading": "À luz da lua cheia",
+      "body": "Pedras de luar e ouro de lanterna para uma noite a dois.",
+      "cta": "Ver a seleção ao luar"
+    },
+    "stPatricks": {
+      "name": "Dia de São Patrício",
+      "kicker": "Com sorte",
+      "heading": "Vista-se de verde",
+      "body": "Esmeraldas, tsavoritas e todos os verdes da sorte.",
+      "cta": "Ver pedras verdes"
+    },
+    "carnival": {
+      "name": "Carnaval",
+      "kicker": "Carnaval",
+      "heading": "Pronto para o desfile",
+      "body": "Muita cor, formas ousadas e nenhuma razão para se conter.",
+      "cta": "Ver peças marcantes"
+    },
+    "usIndependence": {
+      "name": "Quatro de Julho",
+      "kicker": "Quatro de Julho",
+      "heading": "Vermelho, branco e brilhante",
+      "body": "Rubis, safiras brancas e azuis para uma celebração de verão.",
+      "cta": "Ver a seleção de julho"
+    },
+    "valentines": {
+      "name": "Dia dos Namorados",
+      "kicker": "Com amor",
+      "heading": "Diga-o com uma gema",
+      "body": "Para quem tem o seu coração: rubis, safiras cor-de-rosa e mais.",
+      "cta": "Ver presentes do Dia dos Namorados"
+    },
+    "womensDay": {
+      "name": "Dia da Mulher",
+      "kicker": "Para ela",
+      "heading": "Força, usada com beleza",
+      "body": "Celebre uma mulher que admira, ou ofereça-se um mimo.",
+      "cta": "Ver a seleção"
+    },
+    "mothersDay": {
+      "name": "Dia da Mãe",
+      "kicker": "Para a mãe",
+      "heading": "Tão preciosa como ela",
+      "body": "Um presente que ela usará todos os dias, pensando em si.",
+      "cta": "Ver presentes do Dia da Mãe"
+    },
+    "fathersDay": {
+      "name": "Dia do Pai",
+      "kicker": "Para o pai",
+      "heading": "Sólido, fiável, intemporal",
+      "body": "Anéis de sinete, safiras azul-profundo e peças feitas para durar.",
+      "cta": "Ver presentes do Dia do Pai"
+    },
+    "wedding": {
+      "name": "Casamento",
+      "kicker": "Época de casamentos",
+      "heading": "Para o grande dia e todos os que se seguem",
+      "body": "Pedras de noivado, alianças e presentes para o casal.",
+      "cta": "Ver joias de casamento"
+    },
+    "graduation": {
+      "name": "Formatura",
+      "kicker": "Parabéns",
+      "heading": "Eles merecem",
+      "body": "Assinale a conquista com algo que dure tanto como o diploma.",
+      "cta": "Ver presentes de formatura"
+    },
+    "anniversary": {
+      "name": "Aniversário",
+      "kicker": "O nosso aniversário",
+      "heading": "Obrigado por estar aqui",
+      "body": "Uma celebração de quem usa as nossas pedras, com preços especiais à altura.",
+      "cta": "Ver a celebração"
+    },
+    "grandOpening": {
+      "name": "Grande inauguração",
+      "kicker": "Já abrimos",
+      "heading": "Venha ver as novidades",
+      "body": "Novas pedras, novas peças e preços de inauguração.",
+      "cta": "Ver novidades"
+    },
+    "gemFestival": {
+      "name": "Festival de gemas",
+      "kicker": "Festival de gemas",
+      "heading": "Diretamente da ilha",
+      "body": "Safiras, espinelas, granadas e achados mais raros, tudo num só lugar.",
+      "cta": "Explorar as gemas"
+    },
+    "midYear": {
+      "name": "Meio do ano",
+      "kicker": "Ofertas de meio do ano",
+      "heading": "A meio caminho, com todo o brilho",
+      "body": "Gemas e joias selecionadas a preços especiais.",
+      "cta": "Ver as ofertas"
+    },
+    "blackFriday": {
+      "name": "Black Friday",
+      "kicker": "Black Friday",
+      "heading": "Uma oferta rara",
+      "body": "Preços especiais em pedras e joias selecionadas, enquanto durarem.",
+      "cta": "Ver a Black Friday"
+    },
+    "singlesDay": {
+      "name": "11.11",
+      "kicker": "11.11",
+      "heading": "Um presente de si para si",
+      "body": "Não é preciso ocasião. Preços especiais para um dia de mimos.",
+      "cta": "Ver o 11.11"
+    }
   }
 }

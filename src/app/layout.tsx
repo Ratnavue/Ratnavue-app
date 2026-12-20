@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { Cormorant_Garamond, Inter, Noto_Sans_Sinhala, Noto_Serif_Sinhala, Noto_Sans_Tamil, Noto_Serif_Tamil } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +16,7 @@ import { getActiveCustomLocales } from "@/lib/locales";
 import { resolvePaymentMethods, paymentMethodsFor } from "@/lib/payment-methods";
 import { getPaymentMethodOverrides } from "@/lib/payment-method-settings";
 import { SEASONAL_THEMES } from "@/lib/seasonal-themes";
+import { localizedTheme } from "@/lib/seasonal-i18n";
 import { hasSaleEnded, saleEndsAt, type PromotionPopupData } from "@/lib/promotion-sale";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { MainWrapper } from "@/components/layout/MainWrapper";
@@ -166,7 +167,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // dismiss key carries who is looking, so signing in shows it again.
   const activeSale = seasonalContent.sales[seasonalContent.activeTheme];
   const saleEnd = saleEndsAt(activeSale.endsOn);
-  const activeCopy = seasonalContent.themes[seasonalContent.activeTheme];
+  // The predefined copy in the visitor's language; an admin's own wording as typed.
+  const activeCopy = localizedTheme(seasonalContent.activeTheme, seasonalContent.themes[seasonalContent.activeTheme], await getTranslations("seasonalThemes"));
   const promotionPopup: PromotionPopupData | null =
     visibilities[seasonalKey] === "LIVE" && activeSale.popup && !hasSaleEnded(saleEnd)
       ? {

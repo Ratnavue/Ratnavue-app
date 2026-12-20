@@ -13,13 +13,15 @@ import { RichText } from "@/components/ui/RichText";
 import { ArrowRight } from "lucide-react";
 import { SaleOfferCard, saleOfferLabel } from "@/components/promotions/SaleOfferCard";
 import { hasSaleEnded, saleEndsAt } from "@/lib/promotion-sale";
+import { localizedTheme } from "@/lib/seasonal-i18n";
+import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getMarket();
   const visibility = await getPageVisibility(marketVisibilityKey("seasonal", market));
   if (visibility === "HIDDEN") return {};
   const content = await getSeasonalContent(market);
-  const copy = content.themes[content.activeTheme];
+  const copy = localizedTheme(content.activeTheme, content.themes[content.activeTheme], await getTranslations("seasonalThemes"));
   if (visibility === "COMING_SOON") return pageMetadata(PAGE_SEO.promotionsComingSoon);
   return pageMetadata({ title: copy.heading, description: metaDescription(copy.body, MAX_PAGE_DESCRIPTION_LENGTH) });
 }
@@ -31,8 +33,9 @@ export default async function PromotionsPage() {
   // no hint of what's coming, matching a page an admin hasn't touched yet.
   if (visibility === "HIDDEN") notFound();
 
-  const content = await getSeasonalContent(market);
-  const copy = content.themes[content.activeTheme];
+  const [content, themeT, t, saleT] = await Promise.all([getSeasonalContent(market), getTranslations("seasonalThemes"), getTranslations("promotions"), getTranslations("sale")]);
+  // The predefined copy in the visitor's language; an admin's own wording as typed.
+  const copy = localizedTheme(content.activeTheme, content.themes[content.activeTheme], themeT);
   const theme = SEASONAL_THEMES[content.activeTheme];
   const look = themeLook(theme);
   const isComingSoon = visibility === "COMING_SOON";
@@ -58,26 +61,26 @@ export default async function PromotionsPage() {
 
       <div className="relative z-10 mx-auto max-w-xl px-5 py-24 text-center sm:px-8">
         <p className="text-xs uppercase tracking-[0.35em]" style={look.kicker}>
-          {isComingSoon ? "Coming Soon" : copy.kicker}
+          {isComingSoon ? t("comingSoonKicker") : copy.kicker}
         </p>
         <h1 className={`mt-4 font-serif text-4xl leading-tight sm:text-5xl ${look.heading}`}>
-          {isComingSoon ? "Something seasonal is on its way." : copy.heading}
+          {isComingSoon ? t("comingSoonHeading") : copy.heading}
         </h1>
-        <RichText text={isComingSoon ? "Check back soon for a limited-time collection." : copy.body} className={`mt-5 ${look.body}`} />
+        <RichText text={isComingSoon ? t("comingSoonBody") : copy.body} className={`mt-5 ${look.body}`} />
         {/* The same offer card as /promotions/collection: offer, countdown
             tiles and a button to the collection — only when something is
             actually on sale. Once the sale ends, a card saying so instead. */}
         {!isComingSoon && saleEnded && (
           <div className="mx-auto mt-10 max-w-md rounded-3xl border border-gold/25 bg-surface/95 p-6 text-center shadow-[0_24px_60px_-28px_rgba(0,0,0,0.5)] backdrop-blur">
-            <p className="font-serif text-2xl text-charcoal">This sale has ended</p>
-            <p className="mt-2 text-sm text-charcoal/65">Thank you for shopping with us. Our full collection is always open.</p>
+            <p className="font-serif text-2xl text-charcoal">{t("endedTitle")}</p>
+            <p className="mt-2 text-sm text-charcoal/65">{t("endedBody")}</p>
             <Link href="/gems" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-gold-deep underline-offset-4 hover:underline">
-              Browse gemstones <ArrowRight size={14} aria-hidden />
+              {t("browseGems")} <ArrowRight size={14} aria-hidden />
             </Link>
           </div>
         )}
         {!isComingSoon && !saleEnded && hasSomethingToShop && (
-          <SaleOfferCard offer={saleOfferLabel(sale)} endsAt={endsAt} className="mt-10">
+          <SaleOfferCard offer={saleOfferLabel(sale, saleT)} endsAt={endsAt} className="mt-10">
             <Link
               href="/promotions/collection"
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-medium text-night shadow-[0_12px_30px_-12px_var(--color-gold)] transition-colors hover:bg-gold-soft"
@@ -90,7 +93,7 @@ export default async function PromotionsPage() {
         {isComingSoon && (
           <div className="mt-8">
             <Link href="/" className={`text-sm underline underline-offset-4 ${look.body}`}>
-              Back to Ratnavue
+              {t("backHome")}
             </Link>
           </div>
         )}

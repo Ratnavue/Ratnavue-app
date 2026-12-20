@@ -524,5 +524,318 @@
     "unitHours": "Hours",
     "unitMinutes": "Mins",
     "unitSeconds": "Secs"
+  },
+  "promotions": {
+    "back": "Back",
+    "saleKicker": "{theme} Sale",
+    "gemstones": "Gemstones",
+    "jewelry": "Jewelry",
+    "viewAll": "View all {count}",
+    "viewAllGems": "View all {count} sale gemstones",
+    "viewAllJewelry": "View all {count} sale jewelry pieces",
+    "endedTitle": "This sale has ended",
+    "endedBody": "Thank you for shopping with us. Our full collection is always open.",
+    "browseGems": "Browse gemstones",
+    "comingSoonKicker": "Coming Soon",
+    "comingSoonHeading": "Something seasonal is on its way.",
+    "comingSoonBody": "Check back soon for a limited-time collection.",
+    "backHome": "Back to Ratnavue",
+    "badge": "Promotion"
+  },
+  "seasonalThemes": {
+    "spring": {
+      "name": "Spring",
+      "kicker": "New Arrivals",
+      "heading": "Bloom Into the Season",
+      "body": "Fresh cuts and soft hues, arriving as the season turns — browse the spring edit while it lasts.",
+      "cta": "Shop Spring Arrivals"
+    },
+    "summer": {
+      "name": "Summer",
+      "kicker": "Summer Radiance",
+      "heading": "Sunlit Stones, Ready to Wear",
+      "body": "Bright sapphires and warm gold, made for long summer evenings — a curated edit, here for a limited time.",
+      "cta": "Shop the Summer Edit"
+    },
+    "autumn": {
+      "name": "Autumn",
+      "kicker": "Limited Time",
+      "heading": "A Season of Colour",
+      "body": "Hand-selected Ceylon gemstones and jewelry, curated for the season — browse the collection while it's here.",
+      "cta": "Shop the Collection"
+    },
+    "winter": {
+      "name": "Winter",
+      "kicker": "Winter Edit",
+      "heading": "Gifts Worth Giving",
+      "body": "Cool blues and icy brilliance for the season ahead — a curated selection, ready for gifting.",
+      "cta": "Shop Winter Gifts"
+    },
+    "avurudu": {
+      "name": "Avurudu",
+      "kicker": "Avurudu Offers",
+      "heading": "A New Year, A New Sparkle",
+      "body": "Welcome the Sinhala and Tamil New Year with Ceylon gemstones and jewelry chosen for the season of giving.",
+      "cta": "Shop New Year Offers"
+    },
+    "vesak": {
+      "name": "Vesak",
+      "kicker": "Vesak",
+      "heading": "A Season of Light",
+      "body": "A quiet selection of Ceylon gemstones, shared in the spirit of kindness and giving.",
+      "cta": "View the Collection"
+    },
+    "poson": {
+      "name": "Poson",
+      "kicker": "Poson",
+      "heading": "Calm, Light and Grace",
+      "body": "Soft-toned Ceylon gemstones, gathered for the Poson season.",
+      "cta": "View the Collection"
+    },
+    "perahera": {
+      "name": "Esala Perahera",
+      "kicker": "Esala Season",
+      "heading": "Gold, Fire and Heritage",
+      "body": "Pieces with the richness of the procession: deep colour, warm gold and Ceylon stones.",
+      "cta": "Shop the Heritage Edit"
+    },
+    "pongal": {
+      "name": "Thai Pongal",
+      "kicker": "Thai Pongal",
+      "heading": "Harvest Gold",
+      "body": "Bright stones and warm gold to share in the joy of the harvest.",
+      "cta": "Shop Pongal Gifts"
+    },
+    "lkIndependence": {
+      "name": "Independence Day",
+      "kicker": "Proudly Ceylon",
+      "heading": "The Island of Gems",
+      "body": "Celebrate with stones from the island itself, in every colour Ceylon is known for.",
+      "cta": "Shop Ceylon Stones"
+    },
+    "newYear": {
+      "name": "New Year",
+      "kicker": "Happy New Year",
+      "heading": "Begin the Year Brilliantly",
+      "body": "Start as you mean to go on, with a piece that marks the moment.",
+      "cta": "Shop the New Year Edit"
+    },
+    "lunarNewYear": {
+      "name": "Lunar New Year",
+      "kicker": "Lunar New Year",
+      "heading": "Fortune in Every Facet",
+      "body": "Rich reds and bright gold, chosen for luck, family and prosperity.",
+      "cta": "Shop Lucky Gifts"
+    },
+    "songkran": {
+      "name": "Songkran",
+      "kicker": "Songkran",
+      "heading": "Fresh as Water",
+      "body": "Cool blues and clear stones for a bright, fresh start.",
+      "cta": "Shop the Songkran Edit"
+    },
+    "nowruz": {
+      "name": "Nowruz",
+      "kicker": "Nowruz",
+      "heading": "A New Day, In Full Bloom",
+      "body": "Greens, blossoms and light: gemstones for the first day of spring.",
+      "cta": "Shop Nowruz Gifts"
+    },
+    "japaneseNewYear": {
+      "name": "Japanese New Year",
+      "kicker": "Oshogatsu",
+      "heading": "A Graceful Beginning",
+      "body": "Clean lines and quiet colour to welcome the new year.",
+      "cta": "Shop the New Year Edit"
+    },
+    "islamicNewYear": {
+      "name": "Islamic New Year",
+      "kicker": "A New Year",
+      "heading": "Peace and New Light",
+      "body": "A calm selection of Ceylon stones for a new year of blessings.",
+      "cta": "View the Collection"
+    },
+    "roshHashanah": {
+      "name": "Rosh Hashanah",
+      "kicker": "Shana Tova",
+      "heading": "For a Sweet New Year",
+      "body": "Honeyed tones and bright stones to wish someone well.",
+      "cta": "Shop New Year Gifts"
+    },
+    "christmas": {
+      "name": "Christmas",
+      "kicker": "Merry Christmas",
+      "heading": "The Gift They'll Never Forget",
+      "body": "Ceylon gemstones and fine jewelry, ready to sit under the tree.",
+      "cta": "Shop Christmas Gifts"
+    },
+    "halloween": {
+      "name": "Halloween",
+      "kicker": "Something Wicked",
+      "heading": "A Darker Kind of Sparkle",
+      "body": "Deep reds, smoky stones, and after-dark elegance — a limited Halloween edit, here through the season.",
+      "cta": "Shop the Halloween Edit"
+    },
+    "deepavali": {
+      "name": "Deepavali",
+      "kicker": "Festival of Lights",
+      "heading": "Let It Shine",
+      "body": "Glowing gold and vivid stones for the festival of lights.",
+      "cta": "Shop Deepavali Gifts"
+    },
+    "ramadan": {
+      "name": "Ramadan",
+      "kicker": "Ramadan Kareem",
+      "heading": "Under the Crescent Moon",
+      "body": "A thoughtful selection for a month of reflection and generosity.",
+      "cta": "View the Collection"
+    },
+    "eid": {
+      "name": "Eid",
+      "kicker": "Eid Mubarak",
+      "heading": "Gifts for a Joyful Eid",
+      "body": "Emerald greens and bright gold, for the people you celebrate with.",
+      "cta": "Shop Eid Gifts"
+    },
+    "holi": {
+      "name": "Holi",
+      "kicker": "Happy Holi",
+      "heading": "Every Colour at Once",
+      "body": "Ceylon comes in every colour. So should today.",
+      "cta": "Shop by Colour"
+    },
+    "easter": {
+      "name": "Easter",
+      "kicker": "Happy Easter",
+      "heading": "A Little Something Precious",
+      "body": "Soft pastels and fresh sparkle, hidden gems included.",
+      "cta": "Shop Easter Gifts"
+    },
+    "hanukkah": {
+      "name": "Hanukkah",
+      "kicker": "Happy Hanukkah",
+      "heading": "Eight Nights of Light",
+      "body": "Sapphire blues and silver brightness, one for each night.",
+      "cta": "Shop Hanukkah Gifts"
+    },
+    "thanksgiving": {
+      "name": "Thanksgiving",
+      "kicker": "With Thanks",
+      "heading": "Say Thank You, Beautifully",
+      "body": "Warm stones and golden light for the people you're grateful for.",
+      "cta": "Shop Thank-You Gifts"
+    },
+    "midAutumn": {
+      "name": "Mid-Autumn Festival",
+      "kicker": "Moon Festival",
+      "heading": "By the Light of the Full Moon",
+      "body": "Moonlit stones and lantern gold for an evening together.",
+      "cta": "Shop the Moonlight Edit"
+    },
+    "stPatricks": {
+      "name": "St Patrick's Day",
+      "kicker": "Feeling Lucky",
+      "heading": "Go Green",
+      "body": "Emeralds, tsavorites and every lucky green in between.",
+      "cta": "Shop Green Stones"
+    },
+    "carnival": {
+      "name": "Carnival",
+      "kicker": "Carnival",
+      "heading": "Dress for the Parade",
+      "body": "Big colour, bold shapes and no reason to hold back.",
+      "cta": "Shop Statement Pieces"
+    },
+    "usIndependence": {
+      "name": "Fourth of July",
+      "kicker": "Fourth of July",
+      "heading": "Red, White and Brilliant",
+      "body": "Rubies, white sapphires and blues for a summer celebration.",
+      "cta": "Shop the July Edit"
+    },
+    "valentines": {
+      "name": "Valentine's Day",
+      "kicker": "With Love",
+      "heading": "Say It With a Gemstone",
+      "body": "For the one who has your heart: rubies, pink sapphires and more.",
+      "cta": "Shop Valentine's Gifts"
+    },
+    "womensDay": {
+      "name": "Women's Day",
+      "kicker": "For Her",
+      "heading": "Strength, Worn Beautifully",
+      "body": "Celebrate a woman you admire, or treat yourself.",
+      "cta": "Shop the Edit"
+    },
+    "mothersDay": {
+      "name": "Mother's Day",
+      "kicker": "For Mum",
+      "heading": "As Precious As She Is",
+      "body": "A gift she'll wear every day and think of you each time.",
+      "cta": "Shop Mother's Day Gifts"
+    },
+    "fathersDay": {
+      "name": "Father's Day",
+      "kicker": "For Dad",
+      "heading": "Solid, Dependable, Timeless",
+      "body": "Signet rings, deep blue sapphires and pieces made to last.",
+      "cta": "Shop Father's Day Gifts"
+    },
+    "wedding": {
+      "name": "Wedding",
+      "kicker": "Wedding Season",
+      "heading": "For the Day, and Every Day After",
+      "body": "Engagement stones, wedding bands and gifts for the couple.",
+      "cta": "Shop Wedding Jewelry"
+    },
+    "graduation": {
+      "name": "Graduation",
+      "kicker": "Congratulations",
+      "heading": "They Earned It",
+      "body": "Mark the achievement with something that lasts as long as the degree.",
+      "cta": "Shop Graduation Gifts"
+    },
+    "anniversary": {
+      "name": "Anniversary",
+      "kicker": "Our Anniversary",
+      "heading": "Thank You for Being Here",
+      "body": "A celebration of the people who wear our stones, with special prices to match.",
+      "cta": "Shop the Celebration"
+    },
+    "grandOpening": {
+      "name": "Grand Opening",
+      "kicker": "Now Open",
+      "heading": "Come and See What's New",
+      "body": "New stones, new pieces and opening prices.",
+      "cta": "Shop What's New"
+    },
+    "gemFestival": {
+      "name": "Gem Festival",
+      "kicker": "Gem Festival",
+      "heading": "Straight From the Island",
+      "body": "Sapphires, spinels, garnets and rarer finds, all in one place.",
+      "cta": "Explore the Gems"
+    },
+    "midYear": {
+      "name": "Mid-Year",
+      "kicker": "Mid-Year Offers",
+      "heading": "Halfway Through, Fully Brilliant",
+      "body": "Selected gemstones and jewelry at special prices.",
+      "cta": "Shop the Offers"
+    },
+    "blackFriday": {
+      "name": "Black Friday",
+      "kicker": "Black Friday",
+      "heading": "The Rare Kind of Deal",
+      "body": "Special prices on selected stones and jewelry, while they last.",
+      "cta": "Shop Black Friday"
+    },
+    "singlesDay": {
+      "name": "11.11",
+      "kicker": "11.11",
+      "heading": "A Gift From You to You",
+      "body": "No occasion needed. Special prices for one day of treating yourself.",
+      "cta": "Shop 11.11"
+    }
   }
 }

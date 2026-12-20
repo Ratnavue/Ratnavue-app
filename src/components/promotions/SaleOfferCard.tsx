@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 import type { SaleSettings } from "@/lib/promotion-sale";
 
 /** The one-line offer for a sale: "20% off everything", or, for hand-picked
- * or reference prices, a general "special prices" line. */
-export function saleOfferLabel(sale: Pick<SaleSettings, "scope" | "priceSource" | "percentOff">): string {
-  return sale.scope !== "none" && sale.priceSource === "percent"
-    ? `${sale.percentOff}% off ${sale.scope === "all" ? "everything" : "selected pieces"}`
-    : "Special prices for a limited time";
+ * or reference prices, a general "special prices" line. t is a translator
+ * scoped to the "sale" messages. */
+export function saleOfferLabel(sale: Pick<SaleSettings, "scope" | "priceSource" | "percentOff">, t: (key: string, values?: Record<string, number>) => string): string {
+  if (sale.scope === "none" || sale.priceSource !== "percent") return t("offerSpecial");
+  return t(sale.scope === "all" ? "offerPercentAll" : "offerPercentSome", { percent: sale.percentOff });
 }
 
 /** The offer and countdown on a card of the site's own surface, drawn in the
