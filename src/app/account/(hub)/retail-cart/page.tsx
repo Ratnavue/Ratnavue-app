@@ -90,7 +90,7 @@ export default async function RetailCartPage() {
           </div>
 
           <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
-            <RetailDiscountCodeControl appliedCode={cart.discountCode?.code ?? null} />
+            <RetailDiscountCodeControl appliedCode={cart.discountCode?.code ?? null} hasSaleItems={cart.items.some((item) => linePrice(item).unitPrice < linePrice(item).regularUnitPrice)} />
           </div>
 
           {loyalty.pointsEnabled && (user.pointsBalance > 0 || cart.pointsToRedeem > 0) && (

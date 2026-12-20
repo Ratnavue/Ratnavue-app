@@ -199,6 +199,35 @@ describe("buildCheckoutBreakdown", () => {
     expect(result.discountCodeId).toBe("code-1");
   });
 
+  it("doesn't take a discount code off a sale item", async () => {
+    prismaMock.retailCart.findUnique.mockResolvedValue({
+      items: [gemCartItem()], pointsToRedeem: 0,
+      discountCode: { id: "code-1", amountOff: 15, amountOffLkr: null },
+    } as never);
+    vi.mocked(getActivePromotionMaps).mockResolvedValue(promotionWith({ gem: ["gem-1", { price: 90, percentOff: null, basePrice: 100 }] }));
+
+    const result = await buildCheckoutBreakdown({ userId: "user-1", shippingCountry: "United States" });
+
+    expect(result.codeDiscount).toBe(0);
+    // Not attached to the order, so it isn't used up.
+    expect(result.discountCodeId).toBeNull();
+  });
+
+  it("takes a discount code off only the non-sale items, up to their total", async () => {
+    prismaMock.retailCart.findUnique.mockResolvedValue({
+      items: [gemCartItem(), jewelryCartItem({ jewelry: { id: "jewelry-1", name: "Signet Ring", stockStatus: "AVAILABLE", retailPrice: 10, lkrRetailPrice: null, costPrice: null } })],
+      pointsToRedeem: 0,
+      discountCode: { id: "code-1", amountOff: 15, amountOffLkr: null },
+    } as never);
+    vi.mocked(getActivePromotionMaps).mockResolvedValue(promotionWith({ gem: ["gem-1", { price: 90, percentOff: null, basePrice: 100 }] }));
+
+    const result = await buildCheckoutBreakdown({ userId: "user-1", shippingCountry: "United States" });
+
+    expect(result.subtotal).toBe(100);
+    expect(result.codeDiscount).toBe(10);
+    expect(result.discountCodeId).toBe("code-1");
+  });
+
   it("ignores a discount code on /lk that has no rupee value set", async () => {
     prismaMock.retailCart.findUnique.mockResolvedValue({
       items: [gemCartItem()], pointsToRedeem: 0,

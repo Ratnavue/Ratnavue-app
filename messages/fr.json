@@ -512,6 +512,7 @@
     "endsIn": "L'offre se termine dans",
     "ended": "Cette offre est terminée",
     "countdown": "{d} j {h} h {m} min {s} s",
-    "countdownNoDays": "{h} h {m} min {s} s"
+    "countdownNoDays": "{h} h {m} min {s} s",
+    "codeNotOnSale": "Les codes de réduction ne s'appliquent pas aux articles soldés."
   }
 }

@@ -10,8 +10,10 @@ import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Same shape as quote/DiscountCodeControl, pointed at the retail cart's
 // own apply/remove actions instead of the wholesale Cart's.
-export function RetailDiscountCodeControl({ appliedCode }: { appliedCode: string | null }) {
+export function RetailDiscountCodeControl({ appliedCode, hasSaleItems = false }: { appliedCode: string | null; /** The cart holds seasonal sale items, which a code doesn't come off. */ hasSaleItems?: boolean }) {
   const t = useTranslations("cart");
+  const tSale = useTranslations("sale");
+  const saleNote = hasSaleItems && <p className="mt-2 text-xs text-charcoal/60">{tSale("codeNotOnSale")}</p>;
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,13 +46,16 @@ export function RetailDiscountCodeControl({ appliedCode }: { appliedCode: string
 
   if (appliedCode) {
     return (
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <p className="text-charcoal/70">
-          {t.rich("codeApplied", { code: appliedCode, mono: (chunks) => <span className="font-mono font-medium text-charcoal">{chunks}</span> })}
-        </p>
-        <button type="button" onClick={handleRemove} disabled={pending} className="text-xs text-charcoal/65 underline hover:text-charcoal disabled:opacity-50">
-          {pending ? t("removing") : t("remove")}
-        </button>
+      <div>
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <p className="text-charcoal/70">
+            {t.rich("codeApplied", { code: appliedCode, mono: (chunks) => <span className="font-mono font-medium text-charcoal">{chunks}</span> })}
+          </p>
+          <button type="button" onClick={handleRemove} disabled={pending} className="text-xs text-charcoal/65 underline hover:text-charcoal disabled:opacity-50">
+            {pending ? t("removing") : t("remove")}
+          </button>
+        </div>
+        {saleNote}
       </div>
     );
   }
@@ -69,6 +74,7 @@ export function RetailDiscountCodeControl({ appliedCode }: { appliedCode: string
         </Button>
       </div>
       <FieldError>{error ?? undefined}</FieldError>
+      {saleNote}
     </div>
   );
 }

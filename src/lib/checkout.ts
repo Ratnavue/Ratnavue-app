@@ -159,6 +159,8 @@ export async function buildCheckoutBreakdown(input: {
   const birthdayEligible = isBirthdayEligible(user);
 
   let subtotal = 0;
+  // What a discount code can come off: sale items are already discounted.
+  let nonSaleSubtotal = 0;
   let birthdayDiscount = 0;
   // Summed regardless of birthday eligibility/promo status — this is the
   // order's actual profit margin, used only to gate points redemption
@@ -180,6 +182,7 @@ export async function buildCheckoutBreakdown(input: {
     subtotal += lineTotal;
 
     const isPromotional = deal != null;
+    if (!isPromotional) nonSaleSubtotal += lineTotal;
     // costPrice is recorded in the listing's own currency (rupees for a Sri
     // Lanka listing, dollars for an international one), so it lines up with
     // the price without any conversion.
@@ -196,8 +199,14 @@ export async function buildCheckoutBreakdown(input: {
   });
 
   // A code only counts on /lk if the admin gave it a rupee value.
-  const discountCode = cart.discountCode && (!lk || cart.discountCode.amountOffLkr != null) ? cart.discountCode : null;
-  const codeDiscount = lk ? (discountCode?.amountOffLkr ?? 0) : (discountCode?.amountOff ?? 0);
+  // A code doesn't stack on seasonal sale prices: it comes off the cart's
+  // non-sale items only, up to their total. With nothing left for it to
+  // come off, the code isn't attached to the order at all, so it isn't
+  // used up and stays in the cart for a later order.
+  const codeEligible = cart.discountCode && (!lk || cart.discountCode.amountOffLkr != null) ? cart.discountCode : null;
+  const codeAmount = lk ? (codeEligible?.amountOffLkr ?? 0) : (codeEligible?.amountOff ?? 0);
+  const codeDiscount = Math.min(codeAmount, nonSaleSubtotal);
+  const discountCode = codeDiscount > 0 ? codeEligible : null;
 
   // Bundle discounts: any active Bundle whose every member item is present
   // in this cart gets a discount equal to what those items would cost

@@ -512,6 +512,7 @@
     "endsIn": "Sale ends in",
     "ended": "This sale has ended",
     "countdown": "{d}d {h}h {m}m {s}s",
-    "countdownNoDays": "{h}h {m}m {s}s"
+    "countdownNoDays": "{h}h {m}m {s}s",
+    "codeNotOnSale": "Discount codes don't apply to sale items."
   }
 }
