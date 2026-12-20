@@ -106,11 +106,11 @@ describe("savingsOf", () => {
 
 describe("parseSaleSettings", () => {
   it("falls back to no sale for anything unsaved", () => {
-    expect(parseSaleSettings(undefined)).toEqual({ scope: "none", priceSource: "percent", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null });
+    expect(parseSaleSettings(undefined)).toEqual({ scope: "none", priceSource: "percent", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null, popup: false });
   });
 
   it("clamps the percentage and drops a bad end date", () => {
     const parsed = parseSaleSettings({ scope: "all", percentOff: 150, endsOn: "soon", mineralIds: ["m1", 3] });
-    expect(parsed).toEqual({ scope: "all", priceSource: "percent", percentOff: 90, mineralIds: ["m1"], pieceTypes: [], endsOn: null });
+    expect(parsed).toEqual({ scope: "all", priceSource: "percent", percentOff: 90, mineralIds: ["m1"], pieceTypes: [], endsOn: null, popup: false });
   });
 });

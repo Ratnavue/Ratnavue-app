@@ -49,6 +49,7 @@ export function SeasonalSaleEditor({
   const [mineralIds, setMineralIds] = useState<string[]>(initial.mineralIds);
   const [pieceTypes, setPieceTypes] = useState<string[]>(initial.pieceTypes);
   const [endsOn, setEndsOn] = useState(initial.endsOn ?? "");
+  const [popup, setPopup] = useState(initial.popup);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useBusyTransition();
@@ -64,7 +65,7 @@ export function SeasonalSaleEditor({
     setError(null);
     setSaved(false);
     startTransition(async () => {
-      const result = await updateSeasonalSale(theme, { scope, priceSource, percentOff: Number(percentOff), mineralIds, pieceTypes, endsOn: endsOn || null }, market);
+      const result = await updateSeasonalSale(theme, { scope, priceSource, percentOff: Number(percentOff), mineralIds, pieceTypes, endsOn: endsOn || null, popup }, market);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -192,6 +193,18 @@ export function SeasonalSaleEditor({
         </FieldHint>
         {endsInPast && <p className="mt-1 text-sm text-red-700">That date has already passed — nothing will be on sale.</p>}
       </div>
+
+      <label className="flex items-start gap-3 rounded-lg border border-border-subtle p-3 text-sm">
+        <input type="checkbox" className="mt-0.5" checked={popup} onChange={(e) => setPopup(e.target.checked)} />
+        <span>
+          <span className="block font-medium text-charcoal">Show a countdown popup</span>
+          <span className="mt-0.5 block text-xs text-charcoal/60">
+            Every visitor, guest or signed in, sees a popup with this theme&apos;s heading, the offer and the countdown,
+            a moment after the page loads. They can close it; it comes back in their next browser session or after
+            they sign in. Not shown on the promotions pages, checkout, or sign-in pages.
+          </span>
+        </span>
+      </label>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="gold" size="sm" disabled={pending} onClick={handleSave}>

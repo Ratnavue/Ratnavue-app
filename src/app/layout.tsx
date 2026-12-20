@@ -16,6 +16,7 @@ import { getActiveCustomLocales } from "@/lib/locales";
 import { resolvePaymentMethods, paymentMethodsFor } from "@/lib/payment-methods";
 import { getPaymentMethodOverrides } from "@/lib/payment-method-settings";
 import { SEASONAL_THEMES } from "@/lib/seasonal-themes";
+import { hasSaleEnded, saleEndsAt, type PromotionPopupData } from "@/lib/promotion-sale";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { MainWrapper } from "@/components/layout/MainWrapper";
 import { BusyOverlay } from "@/components/layout/BusyOverlay";
@@ -160,6 +161,26 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // visibility fresh on every navigation) rather than Navbar querying it
   // itself, same "compute where it's cheap" reasoning as cartItemCount.
   const promotionsThemeIsDark = SEASONAL_THEMES[seasonalContent.activeTheme]?.isDark ?? false;
+  // The live sale's popup (lib/promotion-sale.ts), when the admin turned it
+  // on: only while the page is Live and before the sale's end date. The
+  // dismiss key carries who is looking, so signing in shows it again.
+  const activeSale = seasonalContent.sales[seasonalContent.activeTheme];
+  const saleEnd = saleEndsAt(activeSale.endsOn);
+  const activeCopy = seasonalContent.themes[seasonalContent.activeTheme];
+  const promotionPopup: PromotionPopupData | null =
+    visibilities[seasonalKey] === "LIVE" && activeSale.popup && !hasSaleEnded(saleEnd)
+      ? {
+          dismissKey: `rv_promo_popup:${market}:${seasonalContent.activeTheme}:${activeSale.endsOn ?? "open"}:${session?.user?.id ?? "guest"}`,
+          kicker: activeCopy.kicker,
+          heading: activeCopy.heading,
+          tint: SEASONAL_THEMES[seasonalContent.activeTheme].tint,
+          offer:
+            activeSale.scope !== "none" && activeSale.priceSource === "percent"
+              ? { kind: "percent", percent: activeSale.percentOff, everything: activeSale.scope === "all" }
+              : { kind: "special" },
+          endsAt: saleEnd?.toISOString() ?? null,
+        }
+      : null;
   // Computed once here (a Server Component, so this only ever runs on the
   // server) and threaded down through SiteChrome to Footer as plain
   // prop values — see src/lib/i18n-messages.ts for why Footer can't
@@ -211,6 +232,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               siteLook={siteLook}
               socialProfiles={socialProfiles}
               askConsent={askConsent}
+              promotionPopup={promotionPopup}
             >
               <MainWrapper>{children}</MainWrapper>
             </SiteChrome>

@@ -513,6 +513,12 @@
     "ended": "This sale has ended",
     "countdown": "{d}d {h}h {m}m {s}s",
     "countdownNoDays": "{h}h {m}m {s}s",
-    "codeNotOnSale": "Discount codes don't apply to sale items."
+    "codeNotOnSale": "Discount codes don't apply to sale items.",
+    "offerPercentAll": "{percent}% off everything",
+    "offerPercentSome": "{percent}% off selected pieces",
+    "offerSpecial": "Special prices for a limited time",
+    "popupCta": "Shop the sale",
+    "popupLater": "Maybe later",
+    "close": "Close"
   }
 }

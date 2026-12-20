@@ -30,9 +30,25 @@ export interface SaleSettings {
    * (runs until the page is switched off) and no countdown. Applies to
    * hand-picked items too. */
   endsOn: string | null;
+  /** Show every visitor (guest or signed in) a closable popup with the
+   * offer and countdown, once per browser session and again after signing
+   * in. See PromotionPopup. */
+  popup: boolean;
 }
 
-export const DEFAULT_SALE_SETTINGS: SaleSettings = { scope: "none", priceSource: "percent", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null };
+/** What the sale popup shows — worked out in the root layout. */
+export interface PromotionPopupData {
+  /** sessionStorage key: closing the popup hides it until this changes
+   * (a new browser session, a different sale, or signing in/out). */
+  dismissKey: string;
+  kicker: string;
+  heading: string;
+  tint: string;
+  offer: { kind: "percent"; percent: number; everything: boolean } | { kind: "special" };
+  endsAt: string | null;
+}
+
+export const DEFAULT_SALE_SETTINGS: SaleSettings = { scope: "none", priceSource: "percent", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null, popup: false };
 
 export const MAX_PERCENT_OFF = 90;
 
@@ -141,5 +157,5 @@ export function parseSaleSettings(input: unknown): SaleSettings {
   const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && s.length > 0) : []);
   const endsOn = typeof raw.endsOn === "string" && saleEndsAt(raw.endsOn) ? raw.endsOn : null;
   const priceSource: SalePriceSource = raw.priceSource === "reference" ? "reference" : "percent";
-  return { scope, priceSource, percentOff, mineralIds: strings(raw.mineralIds), pieceTypes: strings(raw.pieceTypes), endsOn };
+  return { scope, priceSource, percentOff, mineralIds: strings(raw.mineralIds), pieceTypes: strings(raw.pieceTypes), endsOn, popup: raw.popup === true };
 }

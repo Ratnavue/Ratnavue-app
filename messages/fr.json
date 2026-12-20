@@ -513,6 +513,12 @@
     "ended": "Cette offre est terminée",
     "countdown": "{d} j {h} h {m} min {s} s",
     "countdownNoDays": "{h} h {m} min {s} s",
-    "codeNotOnSale": "Les codes de réduction ne s'appliquent pas aux articles soldés."
+    "codeNotOnSale": "Les codes de réduction ne s'appliquent pas aux articles soldés.",
+    "offerPercentAll": "-{percent} % sur tout",
+    "offerPercentSome": "-{percent} % sur une sélection",
+    "offerSpecial": "Prix spéciaux pour une durée limitée",
+    "popupCta": "Voir les offres",
+    "popupLater": "Plus tard",
+    "close": "Fermer"
   }
 }

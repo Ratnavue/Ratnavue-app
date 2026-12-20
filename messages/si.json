@@ -513,6 +513,12 @@
     "ended": "මෙම වට්ටම අවසන්",
     "countdown": "දින {d} පැය {h} මි. {m} තත්. {s}",
     "countdownNoDays": "පැය {h} මි. {m} තත්. {s}",
-    "codeNotOnSale": "වට්ටම් කේත වට්ටම් ලත් භාණ්ඩ සඳහා අදාළ නොවේ."
+    "codeNotOnSale": "වට්ටම් කේත වට්ටම් ලත් භාණ්ඩ සඳහා අදාළ නොවේ.",
+    "offerPercentAll": "සියල්ලටම {percent}% වට්ටම්",
+    "offerPercentSome": "තෝරාගත් භාණ්ඩ සඳහා {percent}% වට්ටම්",
+    "offerSpecial": "සීමිත කාලයක් සඳහා විශේෂ මිල",
+    "popupCta": "වට්ටම් බලන්න",
+    "popupLater": "පසුව",
+    "close": "වසන්න"
   }
 }

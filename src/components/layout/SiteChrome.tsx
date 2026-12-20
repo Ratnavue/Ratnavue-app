@@ -10,6 +10,8 @@ import { SiteStatusBanner } from "./SiteStatusBanner";
 import { SiteEffects } from "@/components/seasonal/SiteEffects";
 import { LiteModePrompt } from "./LiteModePrompt";
 import { CookieConsent } from "./CookieConsent";
+import { PromotionPopup } from "@/components/promotions/PromotionPopup";
+import type { PromotionPopupData } from "@/lib/promotion-sale";
 import { useLiteMode } from "@/components/providers/LiteModeProvider";
 import { MotionConfig } from "motion/react";
 import type { SiteLook } from "@/lib/site-looks-shared";
@@ -46,6 +48,7 @@ export function SiteChrome({
   siteLook,
   socialProfiles,
   askConsent,
+  promotionPopup = null,
   children,
 }: {
   user: SiteChromeUser | null;
@@ -96,6 +99,8 @@ export function SiteChrome({
   socialProfiles: PublicSocialProfile[];
   /** Show the cookie banner on load (lib/consent-shared.ts). */
   askConsent: boolean;
+  /** The live sale's countdown popup, when an admin turned it on (RootLayout). */
+  promotionPopup?: PromotionPopupData | null;
   children: React.ReactNode;
 }) {
   const pathname = useAppPathname();
@@ -146,6 +151,7 @@ export function SiteChrome({
       {/* One popup at a time: the lite offer waits for the cookie answer. */}
       <LiteModePrompt path={pathname} suppressed={askConsent} />
       <CookieConsent ask={askConsent} />
+      {promotionPopup && <PromotionPopup promo={promotionPopup} path={pathname} suppressed={askConsent} />}
       <BackToTop />
       {user && <FloatingChatButton />}
       </MotionConfig>
