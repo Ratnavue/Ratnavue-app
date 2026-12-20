@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { PROMOTION_PRICES_TAG } from "@/lib/site-config-cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireStaffArea, requireMarketAccess } from "@/lib/rbac";
 import { syncItemCollections } from "@/lib/collection-membership";
@@ -219,6 +220,7 @@ export async function createGemstone(formData: FormData): Promise<ActionResult> 
   await syncItemCollections({ gemstoneId: gem.id }, formData);
 
   revalidatePath("/admin/gems");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   return { ok: true, redirectTo: `/admin/gems/${gem.id}` };
 }
 
@@ -305,6 +307,7 @@ export async function updateGemstone(id: string, formData: FormData): Promise<Ac
   await noteChanges(user, { gemstoneId: id }, data.name, existing);
 
   revalidatePath("/admin/gems");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   revalidatePath(`/admin/gems/${id}`);
   revalidatePath("/");
   revalidatePath("/lk");
@@ -329,6 +332,7 @@ export async function deleteGemstone(id: string): Promise<ActionResult> {
   await prisma.gemstone.delete({ where: { id } });
   await logActivity(user, `Deleted gemstone ${gemstone.itemNumber} · ${gemstone.name}`);
   revalidatePath("/admin/gems");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   revalidatePath("/");
   revalidatePath("/lk");
   revalidateTag("home-featured", { expire: 0 });
@@ -344,6 +348,7 @@ export async function toggleGemstoneFeatured(id: string, featured: boolean): Pro
   const featuredOrder = featured && !gem.isFeatured ? await frontFeaturedOrder("gemstone", gem.market, id) : undefined;
   await prisma.gemstone.update({ where: { id }, data: { isFeatured: featured, featuredOrder } });
   revalidatePath("/admin/gems");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   revalidatePath("/admin/content/home");
   revalidatePath("/");
   revalidatePath("/lk");
@@ -375,6 +380,7 @@ export async function uploadCertificateFile(gemstoneId: string, formData: FormDa
 
     revalidatePath(`/admin/gems/${gemstoneId}`);
     revalidatePath("/admin/gems");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Upload failed." };
@@ -393,6 +399,7 @@ export async function removeCertificateFile(gemstoneId: string): Promise<ActionR
 
   revalidatePath(`/admin/gems/${gemstoneId}`);
   revalidatePath("/admin/gems");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   return { ok: true };
 }
 
@@ -453,6 +460,7 @@ export async function createJewelry(formData: FormData): Promise<ActionResult> {
   await syncItemCollections({ jewelryId: piece.id }, formData);
 
   revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   return { ok: true, redirectTo: `/admin/jewelry/${piece.id}` };
 }
 
@@ -515,6 +523,7 @@ export async function updateJewelry(id: string, formData: FormData): Promise<Act
   await noteChanges(user, { jewelryId: id }, data.name, existing);
 
   revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   revalidatePath(`/admin/jewelry/${id}`);
   revalidatePath("/");
   revalidatePath("/lk");
@@ -540,6 +549,7 @@ export async function deleteJewelry(id: string): Promise<ActionResult> {
   await syncJewelryCosts(await piecesSharing(shared.map((l) => l.expenseId)));
   await logActivity(user, `Deleted jewelry ${jewelry.itemNumber} · ${jewelry.name}`);
   revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   revalidatePath("/");
   revalidatePath("/lk");
   revalidateTag("home-featured", { expire: 0 });
@@ -555,6 +565,7 @@ export async function toggleJewelryFeatured(id: string, featured: boolean): Prom
   const featuredOrder = featured && !piece.isFeatured ? await frontFeaturedOrder("jewelry", piece.market, id) : undefined;
   await prisma.jewelryPiece.update({ where: { id }, data: { isFeatured: featured, featuredOrder } });
   revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   revalidatePath("/admin/content/home");
   revalidatePath("/");
   revalidatePath("/lk");
@@ -629,6 +640,7 @@ export async function createJewelryVariant(jewelryId: string, formData: FormData
 
   revalidatePath(`/admin/jewelry/${jewelryId}`);
   revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   return { ok: true };
 }
 
@@ -665,6 +677,7 @@ export async function updateJewelryVariant(variantId: string, jewelryId: string,
 
   revalidatePath(`/admin/jewelry/${jewelryId}`);
   revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   return { ok: true };
 }
 
@@ -681,6 +694,7 @@ export async function deleteJewelryVariant(variantId: string, jewelryId: string)
 
   revalidatePath(`/admin/jewelry/${jewelryId}`);
   revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   return { ok: true };
 }
 
@@ -709,9 +723,11 @@ export async function bulkSetCatalogStatus(kind: CatalogKind, ids: string[], lis
   if (kind === "gemstone") {
     await prisma.gemstone.updateMany({ where: { id: { in: ids } }, data: { listingStatus, isPublished } });
     revalidatePath("/admin/gems");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   } else {
     await prisma.jewelryPiece.updateMany({ where: { id: { in: ids } }, data: { listingStatus, isPublished } });
     revalidatePath("/admin/jewelry");
+  revalidateTag(PROMOTION_PRICES_TAG, { expire: 0 });
   }
   revalidatePath("/");
   revalidatePath("/lk");

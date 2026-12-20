@@ -11,6 +11,9 @@ import type { Market } from "@/lib/market-shared";
 // (the actions that write them call revalidateTag(SITE_CONFIG_TAG)), so an
 // edit shows up straight away rather than after the minute.
 export const SITE_CONFIG_TAG = "site-config";
+/** The live sale's per-item prices (lib/promotion-items.ts): they depend on
+ * each item's own prices, so any item create/edit/delete refreshes them. */
+export const PROMOTION_PRICES_TAG = "promotion-prices";
 
 export const getCachedPageVisibilities = unstable_cache(
   (keys: string[]) => getPageVisibilities(keys as PageVisibilityKey[]),
