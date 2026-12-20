@@ -6,7 +6,7 @@ import { updateSeasonalSale } from "@/actions/page-content";
 import { Input, Label, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { PIECE_TYPES } from "@/lib/gem-constants";
-import { MAX_PERCENT_OFF, hasSaleEnded, saleEndsAt, suggestedEndsOn, type SaleScope, type SaleSettings } from "@/lib/promotion-sale";
+import { MAX_PERCENT_OFF, hasSaleEnded, saleEndsAt, suggestedEndsOn, type SalePriceSource, type SaleScope, type SaleSettings } from "@/lib/promotion-sale";
 import { SEASONAL_THEMES, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import type { Market } from "@/lib/market-shared";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
@@ -44,6 +44,7 @@ export function SeasonalSaleEditor({
 }) {
   const router = useRouter();
   const [scope, setScope] = useState<SaleScope>(initial.scope);
+  const [priceSource, setPriceSource] = useState<SalePriceSource>(initial.priceSource);
   const [percentOff, setPercentOff] = useState(String(initial.percentOff));
   const [mineralIds, setMineralIds] = useState<string[]>(initial.mineralIds);
   const [pieceTypes, setPieceTypes] = useState<string[]>(initial.pieceTypes);
@@ -63,7 +64,7 @@ export function SeasonalSaleEditor({
     setError(null);
     setSaved(false);
     startTransition(async () => {
-      const result = await updateSeasonalSale(theme, { scope, percentOff: Number(percentOff), mineralIds, pieceTypes, endsOn: endsOn || null }, market);
+      const result = await updateSeasonalSale(theme, { scope, priceSource, percentOff: Number(percentOff), mineralIds, pieceTypes, endsOn: endsOn || null }, market);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -98,23 +99,46 @@ export function SeasonalSaleEditor({
 
       {scope !== "none" && (
         <div>
-          <Label htmlFor={`sale-percent-${theme}`}>Discount (% off the regular price)</Label>
-          <div className="flex items-center gap-2">
-            <Input
-              id={`sale-percent-${theme}`}
-              type="number"
-              min={1}
-              max={MAX_PERCENT_OFF}
-              step={1}
-              value={percentOff}
-              onChange={(e) => setPercentOff(e.target.value)}
-              className="w-28"
-            />
-            <span className="text-sm text-charcoal/60">%</span>
-          </div>
-          <FieldHint>
-            Hand-picked items below keep their own price. Items with no price (Request a Quote) aren&apos;t discounted.
-          </FieldHint>
+          <fieldset>
+            <legend className="text-sm font-medium text-charcoal">Sale price</legend>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm text-charcoal/80">
+              <label className="flex items-center gap-2">
+                <input type="radio" name={`sale-source-${theme}`} checked={priceSource === "percent"} onChange={() => setPriceSource("percent")} />
+                A % off the retail price
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" name={`sale-source-${theme}`} checked={priceSource === "reference"} onChange={() => setPriceSource("reference")} />
+                Each item&apos;s own reference price
+              </label>
+            </div>
+          </fieldset>
+          {priceSource === "reference" ? (
+            <FieldHint>
+              The retail price is struck through and the item sells at its Reference Price. Items with no reference
+              price, or one that isn&apos;t below the retail price, stay at full price. Hand-picked items below keep
+              their own price.
+            </FieldHint>
+          ) : (
+            <>
+              <Label htmlFor={`sale-percent-${theme}`} className="mt-4">Discount (% off the regular price)</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id={`sale-percent-${theme}`}
+                  type="number"
+                  min={1}
+                  max={MAX_PERCENT_OFF}
+                  step={1}
+                  value={percentOff}
+                  onChange={(e) => setPercentOff(e.target.value)}
+                  className="w-28"
+                />
+                <span className="text-sm text-charcoal/60">%</span>
+              </div>
+              <FieldHint>
+                Hand-picked items below keep their own price. Items with no price (Request a Quote) aren&apos;t discounted.
+              </FieldHint>
+            </>
+          )}
         </div>
       )}
 

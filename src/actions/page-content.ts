@@ -292,7 +292,7 @@ export async function updateSeasonalSale(theme: SeasonalThemeKey, input: SaleSet
   await requireAdmin();
   if (!SEASONAL_THEME_KEYS.includes(theme)) return { ok: false, error: "Unknown theme." };
   const pct = Number(input.percentOff);
-  if (input.scope !== "none" && (!Number.isFinite(pct) || pct < 1 || pct > MAX_PERCENT_OFF)) {
+  if (input.scope !== "none" && input.priceSource !== "reference" && (!Number.isFinite(pct) || pct < 1 || pct > MAX_PERCENT_OFF)) {
     return { ok: false, error: `Enter a discount between 1% and ${MAX_PERCENT_OFF}%.` };
   }
   if (input.endsOn && !saleEndsAt(input.endsOn)) return { ok: false, error: "Pick a valid end date." };

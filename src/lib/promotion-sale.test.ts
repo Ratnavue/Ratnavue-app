@@ -4,6 +4,7 @@ import {
   parseSaleSettings,
   percentOffPrice,
   promotionalUnitPrice,
+  referenceSalePrice,
   saleEndsAt,
   savingsOf,
   suggestedEndsOn,
@@ -79,6 +80,19 @@ describe("promotionalUnitPrice", () => {
   });
 });
 
+describe("referenceSalePrice", () => {
+  it("is the reference price when it's below the regular price", () => {
+    expect(referenceSalePrice(1200, 950)).toBe(950);
+  });
+
+  it("is null with no reference price, or one that isn't lower", () => {
+    expect(referenceSalePrice(1200, null)).toBeNull();
+    expect(referenceSalePrice(1200, 1200)).toBeNull();
+    expect(referenceSalePrice(1200, 1500)).toBeNull();
+    expect(referenceSalePrice(null, 950)).toBeNull();
+  });
+});
+
 describe("savingsOf", () => {
   it("gives the amount and whole-number percent", () => {
     expect(savingsOf(1250, 1000)).toEqual({ amount: 250, percent: 20 });
@@ -92,11 +106,11 @@ describe("savingsOf", () => {
 
 describe("parseSaleSettings", () => {
   it("falls back to no sale for anything unsaved", () => {
-    expect(parseSaleSettings(undefined)).toEqual({ scope: "none", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null });
+    expect(parseSaleSettings(undefined)).toEqual({ scope: "none", priceSource: "percent", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null });
   });
 
   it("clamps the percentage and drops a bad end date", () => {
     const parsed = parseSaleSettings({ scope: "all", percentOff: 150, endsOn: "soon", mineralIds: ["m1", 3] });
-    expect(parsed).toEqual({ scope: "all", percentOff: 90, mineralIds: ["m1"], pieceTypes: [], endsOn: null });
+    expect(parsed).toEqual({ scope: "all", priceSource: "percent", percentOff: 90, mineralIds: ["m1"], pieceTypes: [], endsOn: null });
   });
 });

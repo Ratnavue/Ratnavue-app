@@ -9,11 +9,18 @@ import type { Market } from "@/lib/market-shared";
 
 export type SaleScope = "none" | "all" | "categories";
 
+/** How a covered item's sale price is set: a percentage off its regular
+ * price, or its own Reference Price (Gemstone/JewelryPiece.price, lkrPrice
+ * on /lk) when that's below the regular price. */
+export type SalePriceSource = "percent" | "reference";
+
 export interface SaleSettings {
   /** "none": only hand-picked items are on sale. "all": every listed item
    * with a price. "categories": only the gem types and jewelry types below. */
   scope: SaleScope;
-  /** Percent off the regular price, 1–90. Ignored when scope is "none". */
+  /** Percent off or each item's reference price. Ignored when scope is "none". */
+  priceSource: SalePriceSource;
+  /** Percent off the regular price, 1–90, when priceSource is "percent". */
   percentOff: number;
   /** Mineral ids (gem types) covered when scope is "categories". */
   mineralIds: string[];
@@ -25,7 +32,7 @@ export interface SaleSettings {
   endsOn: string | null;
 }
 
-export const DEFAULT_SALE_SETTINGS: SaleSettings = { scope: "none", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null };
+export const DEFAULT_SALE_SETTINGS: SaleSettings = { scope: "none", priceSource: "percent", percentOff: 10, mineralIds: [], pieceTypes: [], endsOn: null };
 
 export const MAX_PERCENT_OFF = 90;
 
@@ -110,6 +117,13 @@ export function dealFor(
   return line.gemstoneId ? maps.gemstoneDeals.get(line.gemstoneId) : line.jewelryId ? maps.jewelryDeals.get(line.jewelryId) : undefined;
 }
 
+/** An item's reference-price sale price: the reference price, when it's
+ * set and below the regular price; otherwise the item isn't on sale. */
+export function referenceSalePrice(regular: number | null, reference: number | null | undefined): number | null {
+  if (regular == null || reference == null || !(reference > 0) || reference >= regular) return null;
+  return reference;
+}
+
 /** "Save $250 (20%)" — the amount and the whole-number percent, or null
  * when there's no honest regular price to compare against. */
 export function savingsOf(regular: number | null | undefined, sale: number): { amount: number; percent: number } | null {
@@ -126,5 +140,6 @@ export function parseSaleSettings(input: unknown): SaleSettings {
   const percentOff = Number.isFinite(pct) ? Math.min(MAX_PERCENT_OFF, Math.max(1, Math.round(pct))) : DEFAULT_SALE_SETTINGS.percentOff;
   const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && s.length > 0) : []);
   const endsOn = typeof raw.endsOn === "string" && saleEndsAt(raw.endsOn) ? raw.endsOn : null;
-  return { scope, percentOff, mineralIds: strings(raw.mineralIds), pieceTypes: strings(raw.pieceTypes), endsOn };
+  const priceSource: SalePriceSource = raw.priceSource === "reference" ? "reference" : "percent";
+  return { scope, priceSource, percentOff, mineralIds: strings(raw.mineralIds), pieceTypes: strings(raw.pieceTypes), endsOn };
 }

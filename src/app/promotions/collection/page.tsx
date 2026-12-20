@@ -84,7 +84,7 @@ export default async function PromotionsCollectionPage() {
           {(saleGems || saleJewelry) && (
             <div className="mt-6">
               <p className={`text-lg ${look.body}`}>
-                {sale.percentOff}% off {sale.scope === "all" ? "everything" : "selected pieces"} for a limited time.
+                {sale.priceSource === "reference" ? "Special prices on" : `${sale.percentOff}% off`} {sale.scope === "all" ? "everything" : "selected pieces"} for a limited time.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-3">
                 {saleGems && <LinkButton href="/gems?promotional=1" variant="gold">Shop sale gemstones</LinkButton>}

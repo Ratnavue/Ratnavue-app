@@ -5,7 +5,7 @@ import type { Market } from "@/lib/market-shared";
 import { getSeasonalContent } from "@/lib/page-content";
 import { SEASONAL_THEMES, themeName, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import { SITE_CONFIG_TAG } from "@/lib/site-config-cache";
-import { hasSaleEnded, percentOffPrice, saleEndsAt, type PromotionDeal } from "@/lib/promotion-sale";
+import { hasSaleEnded, percentOffPrice, referenceSalePrice, saleEndsAt, type PromotionDeal } from "@/lib/promotion-sale";
 
 // Shared between the public /promotions page and the admin manager so
 // the two can't drift out of sync with what a promoted item's card
@@ -132,17 +132,26 @@ const getActivePromotionRaw = unstable_cache(
           ? prisma.jewelryPiece.findMany({ where: { market, isPublished: true, ...(all ? {} : { pieceType: { in: sale.pieceTypes as never[] } }) }, select: { id: true, ...priceSelect } })
           : [],
       ]);
-      // Only items with a price to take the percentage off — a quote-only
-      // item has nothing to discount. A hand-picked price wins over this.
+      // Only items with a price to discount — a quote-only item has none.
+      // A hand-picked price wins over this. With the reference-price option,
+      // an item is on sale only when its reference price is below its
+      // regular price, and then at exactly that price (a fixed deal).
+      const dealOf = (row: PricedRow): PromotionDeal | null => {
+        const base = regularDisplayPrice(row, market);
+        if (base == null) return null;
+        if (sale.priceSource === "reference") {
+          const price = referenceSalePrice(base, market === "lk" ? row.lkrPrice : row.price);
+          return price == null ? null : { price, percentOff: null, basePrice: base };
+        }
+        return { price: percentOffPrice(base, sale.percentOff, market), percentOff: sale.percentOff, basePrice: base };
+      };
       for (const g of gems) {
-        const base = regularDisplayPrice(g, market);
-        if (base == null || pickedGems.has(g.id)) continue;
-        items.push({ gemstoneId: g.id, jewelryId: null, price: percentOffPrice(base, sale.percentOff, market), percentOff: sale.percentOff, basePrice: base });
+        const deal = pickedGems.has(g.id) ? null : dealOf(g);
+        if (deal) items.push({ gemstoneId: g.id, jewelryId: null, ...deal });
       }
       for (const j of pieces) {
-        const base = regularDisplayPrice(j, market);
-        if (base == null || pickedJewelry.has(j.id)) continue;
-        items.push({ gemstoneId: null, jewelryId: j.id, price: percentOffPrice(base, sale.percentOff, market), percentOff: sale.percentOff, basePrice: base });
+        const deal = pickedJewelry.has(j.id) ? null : dealOf(j);
+        if (deal) items.push({ gemstoneId: null, jewelryId: j.id, ...deal });
       }
     }
 
