@@ -6,12 +6,12 @@ import Link from "@/components/ui/MarketLink";
 import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import { getMarket } from "@/lib/market";
 import { getSeasonalContent } from "@/lib/page-content";
-import { countPromotionItems } from "@/lib/promotion-items";
+import { getActivePromotionMaps } from "@/lib/promotion-items";
 import { SEASONAL_THEMES, themeLook } from "@/lib/seasonal-themes";
 import { PromotionBackdrop } from "@/components/seasonal/PromotionBackdrop";
-import { LinkButton } from "@/components/ui/Button";
 import { RichText } from "@/components/ui/RichText";
-import { SaleCountdown } from "@/components/promotions/SaleCountdown";
+import { ArrowRight } from "lucide-react";
+import { SaleOfferCard, saleOfferLabel } from "@/components/promotions/SaleOfferCard";
 import { hasSaleEnded, saleEndsAt } from "@/lib/promotion-sale";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,19 +36,16 @@ export default async function PromotionsPage() {
   const theme = SEASONAL_THEMES[content.activeTheme];
   const look = themeLook(theme);
   const isComingSoon = visibility === "COMING_SOON";
-  // Scoped to whichever theme is currently active — the same item can
-  // sit in more than one theme's collection at once (see PromotionItem),
-  // but a visitor only ever sees the one collection that matches what's
-  // live right now. Just a count here — the full collection (with photos
-  // and pricing) lives on its own page, /promotions/collection.
-  const itemCount = isComingSoon ? 0 : await countPromotionItems(content.activeTheme, market);
   // The sale's end date stops every sale price on its own (see
   // getActivePromotionMaps); the page stays up, saying so, until an admin
   // switches it off.
   const sale = content.sales[content.activeTheme];
   const endsAt = saleEndsAt(sale.endsOn);
   const saleEnded = hasSaleEnded(endsAt);
-  const hasSomethingToShop = itemCount > 0 || sale.scope !== "none";
+  // Anything on sale right now (hand-picked or the sale-wide rule) — the
+  // full collection, with photos and prices, is /promotions/collection.
+  const promotions = isComingSoon ? null : await getActivePromotionMaps(market);
+  const hasSomethingToShop = !!promotions && promotions.gemstonePrices.size + promotions.jewelryPrices.size > 0;
 
   return (
     // min-h-dvh (not a fixed height) — fills exactly one screen on both
@@ -67,22 +64,28 @@ export default async function PromotionsPage() {
           {isComingSoon ? "Something seasonal is on its way." : copy.heading}
         </h1>
         <RichText text={isComingSoon ? "Check back soon for a limited-time collection." : copy.body} className={`mt-5 ${look.body}`} />
-        {/* Its own dedicated, still-animated page — never a link an
-            admin typed by hand — and only shown at all once there's
-            actually something in this theme's collection to send
-            someone to. */}
+        {/* The same offer card as /promotions/collection: offer, countdown
+            tiles and a button to the collection — only when something is
+            actually on sale. Once the sale ends, a card saying so instead. */}
         {!isComingSoon && saleEnded && (
-          <p className={`mt-8 text-sm font-medium ${look.body}`}>This sale has ended. Thank you for shopping with us.</p>
-        )}
-        {!isComingSoon && !saleEnded && endsAt && (
-          <SaleCountdown endsAt={endsAt.toISOString()} className={`mt-6 justify-center ${look.body}`} />
+          <div className="mx-auto mt-10 max-w-md rounded-3xl border border-gold/25 bg-surface/95 p-6 text-center shadow-[0_24px_60px_-28px_rgba(0,0,0,0.5)] backdrop-blur">
+            <p className="font-serif text-2xl text-charcoal">This sale has ended</p>
+            <p className="mt-2 text-sm text-charcoal/65">Thank you for shopping with us. Our full collection is always open.</p>
+            <Link href="/gems" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-gold-deep underline-offset-4 hover:underline">
+              Browse gemstones <ArrowRight size={14} aria-hidden />
+            </Link>
+          </div>
         )}
         {!isComingSoon && !saleEnded && hasSomethingToShop && (
-          <div className="mt-8">
-            <LinkButton href="/promotions/collection" variant="gold" size="lg">
+          <SaleOfferCard offer={saleOfferLabel(sale)} endsAt={endsAt} className="mt-10">
+            <Link
+              href="/promotions/collection"
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-medium text-night shadow-[0_12px_30px_-12px_var(--color-gold)] transition-colors hover:bg-gold-soft"
+            >
               {copy.ctaLabel}
-            </LinkButton>
-          </div>
+              <ArrowRight size={16} aria-hidden />
+            </Link>
+          </SaleOfferCard>
         )}
         {isComingSoon && (
           <div className="mt-8">

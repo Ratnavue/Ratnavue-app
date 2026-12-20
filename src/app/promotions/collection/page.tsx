@@ -9,7 +9,7 @@ import { getPageVisibility, marketVisibilityKey } from "@/lib/page-visibility";
 import { getSeasonalContent } from "@/lib/page-content";
 import { getPromotionItems, getSaleCollection, type SaleCard } from "@/lib/promotion-items";
 import { hasSaleEnded, saleEndsAt } from "@/lib/promotion-sale";
-import { SaleCountdown } from "@/components/promotions/SaleCountdown";
+import { SaleOfferCard, saleOfferLabel } from "@/components/promotions/SaleOfferCard";
 import { LinkButton } from "@/components/ui/Button";
 import { SEASONAL_THEMES, themeLook, themeName } from "@/lib/seasonal-themes";
 import { PromotionBackdrop } from "@/components/seasonal/PromotionBackdrop";
@@ -55,11 +55,6 @@ export default async function PromotionsCollectionPage() {
   const { gems, gemTotal, jewelry, jewelryTotal } = await getSaleCollection(market);
   if ((gemTotal === 0 && jewelryTotal === 0) || hasSaleEnded(endsAt)) await redirectInMarket("/promotions");
 
-  const offer =
-    sale.scope !== "none" && sale.priceSource === "percent"
-      ? `${sale.percentOff}% off ${sale.scope === "all" ? "everything" : "selected pieces"}`
-      : "Special prices for a limited time";
-
   return (
     <div className="relative overflow-hidden" style={look.background}>
       <PromotionBackdrop theme={content.activeTheme} />
@@ -76,16 +71,14 @@ export default async function PromotionsCollectionPage() {
 
         {/* The offer and countdown on a card of the site's own surface, so it
             reads the same on a dark or light seasonal hero. */}
-        <div className="mx-auto mt-8 max-w-md rounded-3xl border border-gold/25 bg-surface/95 p-6 text-center shadow-[0_24px_60px_-28px_rgba(0,0,0,0.5)] backdrop-blur">
-          <p className="inline-flex rounded-full bg-gold/10 px-4 py-1.5 text-sm font-medium text-gold-deep ring-1 ring-gold/20">{offer}</p>
-          {endsAt && <SaleCountdown endsAt={endsAt.toISOString()} variant="tiles" className="mt-5" />}
+        <SaleOfferCard offer={saleOfferLabel(sale)} endsAt={endsAt} className="mt-8">
           {(gemTotal > 0 && jewelryTotal > 0) && (
             <div className="mt-5 flex justify-center gap-2 text-sm">
               <a href="#sale-gemstones" className="rounded-full px-3 py-1.5 text-charcoal/70 ring-1 ring-border-subtle transition-colors hover:text-charcoal hover:ring-gold/40">Gemstones · {gemTotal}</a>
               <a href="#sale-jewelry" className="rounded-full px-3 py-1.5 text-charcoal/70 ring-1 ring-border-subtle transition-colors hover:text-charcoal hover:ring-gold/40">Jewelry · {jewelryTotal}</a>
             </div>
           )}
-        </div>
+        </SaleOfferCard>
 
         <SaleSection id="sale-gemstones" title="Gemstones" cards={gems} total={gemTotal} viewAllHref="/gems?promotional=1" headingClass={look.heading} bodyClass={look.body} />
         <SaleSection id="sale-jewelry" title="Jewelry" cards={jewelry} total={jewelryTotal} viewAllHref="/jewelry?promotional=1" headingClass={look.heading} bodyClass={look.body} />
