@@ -116,7 +116,7 @@ function GemCardList(props: GemCardProps) {
   return (
     <Link
       href={`/gems/${props.slug}`}
-      className="group flex items-center gap-5 rounded-xl border border-border-subtle bg-surface p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:bg-ivory-soft/40 hover:shadow-lg hover:shadow-charcoal/5 sm:p-5"
+      className="group flex items-center gap-4 rounded-xl border border-border-subtle bg-surface p-4 sm:gap-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:bg-ivory-soft/40 hover:shadow-lg hover:shadow-charcoal/5 sm:p-5"
     >
       <Thumbnail props={props} className="h-24 w-24 rounded-lg ring-1 ring-inset ring-charcoal/5 sm:h-28 sm:w-28" sizes="(min-width: 640px) 112px, 96px">
         {props.id && (
@@ -147,6 +147,20 @@ function GemCardList(props: GemCardProps) {
           <StockBadge status={props.stockStatus} />
         </div>
         <div className="mt-2.5 hidden sm:flex"><SpecTags props={props} /></div>
+        {/* Phones: the price sits under the details instead of in its own
+            column, which left the name only a few letters wide and, with a
+            sale price, ran past the screen edge. */}
+        <div className="mt-2.5 sm:hidden">
+          <CardPrice
+            price={props.price}
+            showPrice={props.showPrice}
+            retailPrice={props.retailPrice}
+            promoPrice={props.promoPrice}
+            priceBefore={lotPriceBefore(props, props.retailPrice)}
+            priceClassName="text-base"
+            quoteClassName="text-xs"
+          />
+        </div>
       </div>
 
       {/* Echoes the gold divider rule used elsewhere on the site (e.g. the
@@ -165,7 +179,7 @@ function GemCardList(props: GemCardProps) {
           promo price plus its struck-through regular price side by side
           without wrapping in the common case; CardPrice itself still
           wraps gracefully if a wider one ever doesn't fit. */}
-      <div className="flex shrink-0 items-center gap-3 pl-1 sm:w-[208px] sm:justify-end">
+      <div className="hidden shrink-0 items-center gap-3 pl-1 sm:flex sm:w-[208px] sm:justify-end">
         <CardPrice
           price={props.price}
           showPrice={props.showPrice}
