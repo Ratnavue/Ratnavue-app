@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { cartReminderEmail, newArrivalsEmail, type EmailItem } from "@/lib/email-templates";
-import { unsubscribeLinks } from "@/lib/email-unsubscribe";
+import { subscriberKey, unsubscribeLinks } from "@/lib/email-unsubscribe";
 import { cartReminderDue, lastAddedAt, newArrivalsDue } from "@/lib/marketing-emails-shared";
 import { getActivePromotionMaps, regularDisplayPrice } from "@/lib/promotion-items";
 import { retailCartItemInclude, retailCartItemLabel, retailCartLinePrice } from "@/lib/retail-cart";
@@ -102,21 +102,69 @@ const arrivalSelect = {
   media: { where: { type: "IMAGE" as const }, orderBy: { sortOrder: "asc" as const }, take: 1, select: { url: true } },
 } as const;
 
+/** Someone who gets the new-arrivals email: an account that chose it, or a
+ * guest who signed up in the footer and confirmed. */
+interface ArrivalsRecipient {
+  /** For the unsubscribe link: the user id, or subscriberKey(id). */
+  key: string;
+  email: string;
+  newArrivalsGems: boolean;
+  newArrivalsJewelry: boolean;
+  newArrivalsFrequency: string;
+  newArrivalsMarket: string;
+  newArrivalsSentAt: Date | null;
+  markSent: (at: Date) => Promise<unknown>;
+}
+
+async function arrivalsRecipients(now: Date): Promise<ArrivalsRecipient[]> {
+  const [users, guests] = await Promise.all([
+    prisma.user.findMany({
+      where: { OR: [{ newArrivalsGems: true }, { newArrivalsJewelry: true }] },
+      select: {
+        id: true, email: true, disabledAt: true, disabledUntil: true,
+        newArrivalsGems: true, newArrivalsJewelry: true, newArrivalsFrequency: true, newArrivalsMarket: true, newArrivalsSentAt: true,
+      },
+    }),
+    prisma.newsletterSubscriber.findMany({ where: { confirmedAt: { not: null }, OR: [{ gems: true }, { jewelry: true }] } }),
+  ]);
+  const fromAccounts: ArrivalsRecipient[] = users
+    .filter((u) => u.email && !isUserDisabled(u, now))
+    .map((u) => ({
+      key: u.id,
+      email: u.email,
+      newArrivalsGems: u.newArrivalsGems,
+      newArrivalsJewelry: u.newArrivalsJewelry,
+      newArrivalsFrequency: u.newArrivalsFrequency,
+      newArrivalsMarket: u.newArrivalsMarket,
+      newArrivalsSentAt: u.newArrivalsSentAt,
+      markSent: (at: Date) => prisma.user.update({ where: { id: u.id }, data: { newArrivalsSentAt: at } }),
+    }));
+  // An address that also gets it through its account gets it once.
+  const taken = new Set(fromAccounts.map((r) => r.email.toLowerCase()));
+  const fromGuests: ArrivalsRecipient[] = guests
+    .filter((g) => !taken.has(g.email.toLowerCase()))
+    .map((g) => ({
+      key: subscriberKey(g.id),
+      email: g.email,
+      newArrivalsGems: g.gems,
+      newArrivalsJewelry: g.jewelry,
+      newArrivalsFrequency: g.frequency,
+      newArrivalsMarket: g.market,
+      newArrivalsSentAt: g.sentAt,
+      markSent: (at) => prisma.newsletterSubscriber.update({ where: { id: g.id }, data: { sentAt: at } }),
+    }));
+  return [...fromAccounts, ...fromGuests];
+}
+
 export async function sendNewArrivals(now: Date = new Date()): Promise<MarketingEmailRun> {
-  const subscribers = await prisma.user.findMany({
-    where: { OR: [{ newArrivalsGems: true }, { newArrivalsJewelry: true }] },
-    select: {
-      id: true, email: true, disabledAt: true, disabledUntil: true,
-      newArrivalsGems: true, newArrivalsJewelry: true, newArrivalsFrequency: true, newArrivalsMarket: true, newArrivalsSentAt: true,
-    },
-  });
+  const subscribers = await arrivalsRecipients(now);
 
   const promotions = new Map<Market, Awaited<ReturnType<typeof getActivePromotionMaps>>>();
   let sent = 0;
   let failed = 0;
   for (const user of subscribers) {
     if (sent + failed >= MAX_PER_RUN) break;
-    if (!user.email || isUserDisabled(user, now) || !newArrivalsDue(user, now)) continue;
+    if (!newArrivalsDue(user, now)) continue;
 
     const market = asMarket(user.newArrivalsMarket);
     // Only pieces listed since the last email (or since they signed up).
@@ -150,7 +198,7 @@ export async function sendNewArrivals(now: Date = new Date()): Promise<Marketing
       .map((item): EmailItem => ({ name: item.name, url: item.url, imageUrl: item.imageUrl, price: item.price }));
 
     const browsePath = gemCount >= pieceCount ? "/gems?view=all" : "/jewelry";
-    const { pageUrl, headers } = unsubscribeLinks(user.id, "arrivals");
+    const { pageUrl, headers } = unsubscribeLinks(user.key, "arrivals");
     const content = newArrivalsEmail({
       items,
       totalCount: gemCount + pieceCount,
@@ -160,10 +208,10 @@ export async function sendNewArrivals(now: Date = new Date()): Promise<Marketing
     });
     const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL, headers });
     if (result.ok) {
-      await prisma.user.update({ where: { id: user.id }, data: { newArrivalsSentAt: now } });
+      await user.markSent(now);
       sent++;
     } else {
-      console.warn(`New arrivals email not sent to user ${user.id}: ${result.error}`);
+      console.warn(`New arrivals email not sent to ${user.key}: ${result.error}`);
       failed++;
     }
   }

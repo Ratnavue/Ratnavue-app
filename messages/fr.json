@@ -837,5 +837,22 @@
       "body": "Pas besoin d'occasion. Des prix spéciaux pour une journée rien que pour vous.",
       "cta": "Voir le 11.11"
     }
+  },
+  "newsletter": {
+    "title": "Les nouveautés, en premier",
+    "body": "Recevez un e-mail dès que de nouvelles pierres ou de nouveaux bijoux sont mis en ligne. Désabonnement à tout moment.",
+    "emailLabel": "Adresse e-mail",
+    "emailPlaceholder": "Votre adresse e-mail",
+    "subscribe": "S'abonner",
+    "sending": "Envoi…",
+    "gemstones": "Pierres précieuses",
+    "jewelry": "Bijoux",
+    "weekly": "Hebdomadaire",
+    "daily": "Quotidien",
+    "checkInbox": "Presque terminé : consultez votre boîte de réception et confirmez votre adresse pour recevoir les nouveautés.",
+    "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
+    "pickOne": "Choisissez les pierres, les bijoux ou les deux.",
+    "tooMany": "Trop de tentatives. Veuillez réessayer plus tard.",
+    "failed": "L'inscription n'a pas pu aboutir. Veuillez réessayer plus tard."
   }
 }

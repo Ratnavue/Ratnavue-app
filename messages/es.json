@@ -837,5 +837,22 @@
       "body": "No hace falta una ocasión. Precios especiales para un día de mimarte.",
       "cta": "Ver el 11.11"
     }
+  },
+  "newsletter": {
+    "title": "Novedades, primero",
+    "body": "Recibe un correo cuando publiquemos nuevas gemas o joyas. Cancela cuando quieras.",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "Tu correo electrónico",
+    "subscribe": "Suscribirme",
+    "sending": "Enviando…",
+    "gemstones": "Gemas",
+    "jewelry": "Joyería",
+    "weekly": "Semanal",
+    "daily": "Diario",
+    "checkInbox": "Casi listo: revisa tu bandeja de entrada y confirma tu correo para empezar a recibir novedades.",
+    "invalidEmail": "Introduce un correo electrónico válido.",
+    "pickOne": "Elige gemas, joyería o ambas.",
+    "tooMany": "Demasiados intentos. Inténtalo de nuevo más tarde.",
+    "failed": "No hemos podido suscribirte ahora. Inténtalo de nuevo más tarde."
   }
 }

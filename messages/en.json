@@ -837,5 +837,22 @@
       "body": "No occasion needed. Special prices for one day of treating yourself.",
       "cta": "Shop 11.11"
     }
+  },
+  "newsletter": {
+    "title": "New arrivals, first",
+    "body": "Get an email when new gemstones or jewelry are listed. Unsubscribe anytime.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "Your email address",
+    "subscribe": "Subscribe",
+    "sending": "Sending…",
+    "gemstones": "Gemstones",
+    "jewelry": "Jewelry",
+    "weekly": "Weekly",
+    "daily": "Daily",
+    "checkInbox": "Almost done — check your inbox and confirm your email to start receiving new arrivals.",
+    "invalidEmail": "Please enter a valid email address.",
+    "pickOne": "Choose gemstones, jewelry or both.",
+    "tooMany": "Too many attempts. Please try again later.",
+    "failed": "We couldn't sign you up just now. Please try again later."
   }
 }

@@ -1,4 +1,5 @@
 import Link from "@/components/ui/MarketLink";
+import { NewsletterSignup } from "@/components/layout/NewsletterSignup";
 import { useTranslations } from "next-intl";
 import { MarketSwitcherInline } from "@/components/layout/MarketSwitcher";
 import { useMarket } from "@/components/providers/MarketProvider";
@@ -95,7 +96,11 @@ export function Footer({
           )}
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-border-subtle pt-6 text-sm text-charcoal/85 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12">
+          <NewsletterSignup />
+        </div>
+
+        <div className="mt-10 flex flex-col gap-3 border-t border-border-subtle pt-6 text-sm text-charcoal/85 sm:flex-row sm:items-center sm:justify-between">
           <p>{messages.rights}</p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{market === "lk" ? t("switchTitle") : tMarket("switchLabel")}</span>

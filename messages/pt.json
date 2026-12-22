@@ -837,5 +837,22 @@
       "body": "Não é preciso ocasião. Preços especiais para um dia de mimos.",
       "cta": "Ver o 11.11"
     }
+  },
+  "newsletter": {
+    "title": "Novidades em primeira mão",
+    "body": "Receba um e-mail quando novas gemas ou joias forem publicadas. Cancele quando quiser.",
+    "emailLabel": "Endereço de e-mail",
+    "emailPlaceholder": "O seu endereço de e-mail",
+    "subscribe": "Subscrever",
+    "sending": "A enviar…",
+    "gemstones": "Gemas",
+    "jewelry": "Joias",
+    "weekly": "Semanal",
+    "daily": "Diário",
+    "checkInbox": "Quase pronto: verifique a sua caixa de entrada e confirme o seu e-mail para começar a receber novidades.",
+    "invalidEmail": "Introduza um endereço de e-mail válido.",
+    "pickOne": "Escolha gemas, joias ou ambas.",
+    "tooMany": "Demasiadas tentativas. Tente novamente mais tarde.",
+    "failed": "Não foi possível concluir a subscrição agora. Tente novamente mais tarde."
   }
 }

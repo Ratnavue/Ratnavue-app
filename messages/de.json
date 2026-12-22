@@ -837,5 +837,22 @@
       "body": "Kein Anlass nötig. Sonderpreise für einen Tag, an dem Sie sich verwöhnen.",
       "cta": "Zum 11.11"
     }
+  },
+  "newsletter": {
+    "title": "Neuheiten zuerst",
+    "body": "Erhalten Sie eine E-Mail, sobald neue Edelsteine oder Schmuckstücke gelistet werden. Jederzeit abbestellbar.",
+    "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "Ihre E-Mail-Adresse",
+    "subscribe": "Abonnieren",
+    "sending": "Wird gesendet…",
+    "gemstones": "Edelsteine",
+    "jewelry": "Schmuck",
+    "weekly": "Wöchentlich",
+    "daily": "Täglich",
+    "checkInbox": "Fast geschafft – bitte prüfen Sie Ihr Postfach und bestätigen Sie Ihre E-Mail-Adresse, um Neuheiten zu erhalten.",
+    "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    "pickOne": "Wählen Sie Edelsteine, Schmuck oder beides.",
+    "tooMany": "Zu viele Versuche. Bitte versuchen Sie es später erneut.",
+    "failed": "Die Anmeldung ist gerade nicht möglich. Bitte versuchen Sie es später erneut."
   }
 }

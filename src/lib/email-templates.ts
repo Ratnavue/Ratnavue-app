@@ -235,3 +235,16 @@ export function newArrivalsEmail(input: { items: EmailItem[]; totalCount: number
   const text = `New arrivals at Ratnavue\n\n${lines}\n\nBrowse: ${input.browseUrl}\n\nUnsubscribe from new arrivals: ${input.unsubscribeUrl}`;
   return { subject, html, text };
 }
+
+/** The footer sign-up's double opt-in — actions/newsletter.ts. */
+export function confirmSubscriptionEmail(input: { confirmUrl: string; kinds: string }): EmailContent {
+  const subject = "Confirm your Ratnavue new arrivals email";
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">One more step</h1>
+    <p style="margin:0 0 8px;">Please confirm you'd like an email when new ${escapeHtml(input.kinds)} are listed at Ratnavue.</p>
+    ${button(input.confirmUrl, "Confirm subscription")}
+    <p style="margin:24px 0 0;font-size:13px;color:#6b6b66;">If you didn't ask for this, ignore this email and you won't hear from us.</p>
+  `);
+  const text = `Please confirm you'd like an email when new ${input.kinds} are listed at Ratnavue:\n${input.confirmUrl}\n\nIf you didn't ask for this, ignore this email.`;
+  return { subject, html, text };
+}

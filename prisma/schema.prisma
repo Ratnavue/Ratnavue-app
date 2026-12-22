@@ -3364,3 +3364,25 @@ model SiteVisit {
   @@index([gemstoneId, day])
   @@index([jewelryId, day])
 }
+
+// A guest signed up for the new-arrivals email from the footer (no account
+// needed; lib/marketing-emails.ts sends it). Nothing is sent until they
+// confirm from the email we send them (confirmedAt), so an address can't
+// be signed up by someone else. Unsubscribing deletes the row.
+model NewsletterSubscriber {
+  id        String  @id @default(cuid())
+  email     String  @unique
+  // The storefront they signed up on — whose pieces and prices they get.
+  market    String  @default("intl")
+  gems      Boolean @default(true)
+  jewelry   Boolean @default(true)
+  frequency String  @default("weekly")
+
+  confirmedAt DateTime?
+  // Items listed after this go in the next email; set on confirming and on
+  // every send.
+  sentAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
