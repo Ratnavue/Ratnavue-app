@@ -2,8 +2,8 @@ import { Label, Select, FieldHint } from "@/components/ui/Field";
 import { LANGUAGE_LABELS } from "@/lib/language-names";
 
 /** "Email language" for an account an admin sets up: the welcome email is
- * written in it, and so are their emails until they pick a language on
- * the site themselves. Submits as "locale". */
+ * written in it. From their first sign-in on, their emails follow the
+ * language they use the site in (rememberLocale). Submits as "locale". */
 export function EmailLanguageSelect({ id }: { id: string }) {
   return (
     <div>
@@ -15,7 +15,7 @@ export function EmailLanguageSelect({ id }: { id: string }) {
           </option>
         ))}
       </Select>
-      <FieldHint>The welcome email and their later emails are written in this language, until they choose one on the site.</FieldHint>
+      <FieldHint>The welcome email is written in this language. Once they sign in, their emails follow the language they use the site in.</FieldHint>
     </div>
   );
 }
