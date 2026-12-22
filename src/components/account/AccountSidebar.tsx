@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import Link from "@/components/ui/MarketLink";
 import PlainLink from "next/link";
 import { useAppPathname } from "@/components/providers/MarketProvider";
-import { Building2, CreditCard, FileText, Gift, LayoutDashboard, LogOut, MessageCircle, Package, PenTool, Percent, Search, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Building2, CreditCard, FileText, Gift, LayoutDashboard, LogOut, Mail, MessageCircle, Package, PenTool, Percent, Search, ShieldCheck, ShoppingBag } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 import type { HubCounts } from "@/lib/account-hub";
@@ -46,6 +46,10 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Rewards",
     items: [{ href: "/account/rewards", label: "Points & Referrals", icon: Gift }],
+  },
+  {
+    title: "Settings",
+    items: [{ href: "/account/email-preferences", label: "Email Preferences", icon: Mail }],
   },
 ];
 

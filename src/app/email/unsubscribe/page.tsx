@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { verifyUnsubscribeToken } from "@/lib/email-unsubscribe";
+import { LIST_LABELS } from "@/lib/email-preferences";
+import { UnsubscribeButton } from "@/components/account/UnsubscribeButton";
+import Link from "@/components/ui/MarketLink";
+
+export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false, follow: false } };
+
+// Where the "Unsubscribe" link in a cart reminder or new-arrivals email
+// lands. Asks before changing anything (a link scanner opening the URL
+// mustn't unsubscribe anyone), and works signed out.
+export default async function UnsubscribePage({ searchParams }: PageProps<"/email/unsubscribe">) {
+  const sp = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+  const u = one(sp.u);
+  const l = one(sp.l);
+  const t = one(sp.t);
+  const valid = verifyUnsubscribeToken(u, l, t);
+
+  return (
+    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-5 py-28 text-center">
+      <p className="text-xs uppercase tracking-widest text-gold-deep">Email preferences</p>
+      {valid ? (
+        <>
+          <h1 className="mt-3 font-serif text-3xl text-charcoal">Unsubscribe from {LIST_LABELS[l as keyof typeof LIST_LABELS]}?</h1>
+          <p className="mt-3 text-sm text-charcoal/65">You&apos;ll still get emails about your orders, requests and account.</p>
+          <UnsubscribeButton u={u} l={l} t={t} />
+        </>
+      ) : (
+        <>
+          <h1 className="mt-3 font-serif text-3xl text-charcoal">This link isn&apos;t valid</h1>
+          <p className="mt-3 text-sm text-charcoal/65">It may have been cut off. You can change which emails you get from your account.</p>
+        </>
+      )}
+      <Link href="/account/email-preferences" className="mt-6 text-sm text-gold-deep underline-offset-4 hover:underline">
+        Manage all email preferences
+      </Link>
+    </div>
+  );
+}

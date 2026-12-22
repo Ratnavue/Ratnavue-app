@@ -16,6 +16,7 @@ const LABELS: Record<string, string> = {
   business: "Business",
   wishlist: "Wishlist",
   "change-password": "Change Password",
+  "email-preferences": "Email Preferences",
   dig: "Gem Dig",
 };
 

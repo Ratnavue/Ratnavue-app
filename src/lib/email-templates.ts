@@ -169,3 +169,69 @@ export function notificationEmail(input: { subject: string; message: string; act
   const text = `${input.subject}\n\n${input.message}\n\n${input.actionLabel}: ${input.actionUrl}`;
   return { subject: input.subject, html, text };
 }
+
+export interface EmailItem {
+  name: string;
+  url: string;
+  imageUrl: string | null;
+  /** Already formatted ("$1,200", "Rs 45,000"), or null when quote only. */
+  price: string | null;
+}
+
+function itemRowsHtml(items: EmailItem[]): string {
+  return items
+    .map(
+      (item) => `<tr>
+        <td width="72" style="padding:10px 12px 10px 0;border-bottom:1px solid #ece7dd;vertical-align:middle;">
+          ${item.imageUrl ? `<a href="${escapeHtml(item.url)}"><img src="${escapeHtml(item.imageUrl)}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;object-fit:cover;border-radius:6px;border:0;" /></a>` : ""}
+        </td>
+        <td style="padding:10px 0;border-bottom:1px solid #ece7dd;vertical-align:middle;">
+          <a href="${escapeHtml(item.url)}" style="color:#2b2b28;text-decoration:none;">${escapeHtml(item.name)}</a>
+          <br /><span style="font-size:13px;color:#8a7350;font-family:Arial,sans-serif;">${escapeHtml(item.price ?? "Price on request")}</span>
+        </td>
+      </tr>`,
+    )
+    .join("");
+}
+
+function optionalEmailFooter(unsubscribeUrl: string, preferencesUrl: string, why: string): string {
+  return `<p style="margin:24px 0 0;font-size:12px;color:#8b8b86;font-family:Arial,sans-serif;">${escapeHtml(why)}
+    <a href="${escapeHtml(unsubscribeUrl)}" style="color:#8b8b86;">Unsubscribe</a> ·
+    <a href="${escapeHtml(preferencesUrl)}" style="color:#8b8b86;">Email preferences</a></p>`;
+}
+
+const button = (url: string, label: string) =>
+  `<p style="margin:24px 0 0;"><a href="${escapeHtml(url)}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">${escapeHtml(label)}</a></p>`;
+
+/** "You left something in your cart" — lib/marketing-emails.ts. */
+export function cartReminderEmail(input: { firstName: string | null; items: EmailItem[]; moreCount: number; cartUrl: string; unsubscribeUrl: string; preferencesUrl: string }): EmailContent {
+  const subject = input.items.length === 1 && input.moreCount === 0 ? `Still thinking about ${input.items[0].name}?` : "You left something in your cart";
+  const greeting = input.firstName ? `Hi ${input.firstName},` : "Hello,";
+  const more = input.moreCount > 0 ? `<p style="margin:12px 0 0;font-size:14px;color:#6b6b66;">and ${input.moreCount} more in your cart.</p>` : "";
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">Your cart is waiting</h1>
+    <p style="margin:0 0 16px;">${escapeHtml(greeting)} you left these in your Ratnavue cart. Many of our pieces are one of a kind, so they may not be here for long.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;">${itemRowsHtml(input.items)}</table>
+    ${more}
+    ${button(input.cartUrl, "Return to your cart")}
+    ${optionalEmailFooter(input.unsubscribeUrl, input.preferencesUrl, "You're getting this because you left items in your cart.")}
+  `);
+  const lines = input.items.map((item) => `- ${item.name} (${item.price ?? "Price on request"}): ${item.url}`).join("\n");
+  const text = `${greeting} you left these in your Ratnavue cart:\n\n${lines}${input.moreCount > 0 ? `\n…and ${input.moreCount} more.` : ""}\n\nReturn to your cart: ${input.cartUrl}\n\nUnsubscribe from cart reminders: ${input.unsubscribeUrl}`;
+  return { subject, html, text };
+}
+
+/** The new-arrivals email — lib/marketing-emails.ts. */
+export function newArrivalsEmail(input: { items: EmailItem[]; totalCount: number; browseUrl: string; unsubscribeUrl: string; preferencesUrl: string }): EmailContent {
+  const subject = input.totalCount === 1 ? `New at Ratnavue: ${input.items[0].name}` : `${input.totalCount} new arrivals at Ratnavue`;
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">New arrivals</h1>
+    <p style="margin:0 0 16px;">${input.totalCount === 1 ? "A new piece has just been listed." : `${input.totalCount} new pieces have just been listed.`} Here's a first look.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;">${itemRowsHtml(input.items)}</table>
+    ${button(input.browseUrl, input.totalCount > input.items.length ? `See all ${input.totalCount}` : "Browse the collection")}
+    ${optionalEmailFooter(input.unsubscribeUrl, input.preferencesUrl, "You're getting this because you asked for new arrivals.")}
+  `);
+  const lines = input.items.map((item) => `- ${item.name} (${item.price ?? "Price on request"}): ${item.url}`).join("\n");
+  const text = `New arrivals at Ratnavue\n\n${lines}\n\nBrowse: ${input.browseUrl}\n\nUnsubscribe from new arrivals: ${input.unsubscribeUrl}`;
+  return { subject, html, text };
+}

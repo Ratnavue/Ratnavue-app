@@ -94,7 +94,7 @@ function getSmtp(): Transporter | null {
   return smtpTransport;
 }
 
-export async function sendEmail(input: { to: string; subject: string; html: string; text: string; replyTo?: string }): Promise<SendEmailResult> {
+export async function sendEmail(input: { to: string; subject: string; html: string; text: string; replyTo?: string; headers?: Record<string, string> }): Promise<SendEmailResult> {
   const provider = emailProvider();
   const from = fromAddress();
   if (!provider || !from) {
@@ -103,10 +103,10 @@ export async function sendEmail(input: { to: string; subject: string; html: stri
 
   try {
     if (provider === "smtp") {
-      await getSmtp()!.sendMail({ from, to: input.to, subject: input.subject, html: input.html, text: input.text, replyTo: input.replyTo });
+      await getSmtp()!.sendMail({ from, to: input.to, subject: input.subject, html: input.html, text: input.text, replyTo: input.replyTo, ...(input.headers ? { headers: input.headers } : {}) });
       return { ok: true };
     }
-    const result = await getResend()!.emails.send({ from, to: input.to, subject: input.subject, html: input.html, text: input.text, replyTo: input.replyTo });
+    const result = await getResend()!.emails.send({ from, to: input.to, subject: input.subject, html: input.html, text: input.text, replyTo: input.replyTo, ...(input.headers ? { headers: input.headers } : {}) });
     if (result.error) return { ok: false, error: result.error.message };
     return { ok: true };
   } catch (error) {

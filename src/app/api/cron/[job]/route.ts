@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { runAllJobs, runJob } from "@/lib/export-intel/jobs";
 import { purgeRecycleBin } from "@/lib/recycle-bin";
 import { INGEST_JOBS, type IngestJob } from "@/lib/export-intel/runner";
+import { sendCartReminders, sendNewArrivals } from "@/lib/marketing-emails";
 
 // The export dashboard's daily data sync, and emptying what has been in the
 // recycle bin for 30 days (see vercel.json's crons). Vercel
@@ -9,6 +10,8 @@ import { INGEST_JOBS, type IngestJob } from "@/lib/export-intel/runner";
 // refused, so the slow outside fetches can't be triggered by the public.
 // /api/cron/all runs every job; /api/cron/<job> runs one (fx, comtrade,
 // wits, fares) — e.g. from an external scheduler for more frequent runs.
+// The daily run also sends cart reminders and new-arrivals emails
+// (lib/marketing-emails.ts); /api/cron/emails sends just those.
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
@@ -18,14 +21,27 @@ export async function GET(req: Request, ctx: RouteContext<"/api/cron/[job]">) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
   const { job } = await ctx.params;
+  if (job === "emails") return NextResponse.json(await runEmails());
   if (job === "all") {
     // First, as the syncs can use up the time; and never in their way.
     const purged = await purgeRecycleBin().catch((error) => {
       console.error("Could not empty the recycle bin:", error);
       return null;
     });
-    return NextResponse.json({ ...(await runAllJobs()), recycleBin: purged });
+    // Before the syncs too: they can use up the time.
+    const emails = await runEmails();
+    return NextResponse.json({ ...(await runAllJobs()), recycleBin: purged, emails });
   }
   if (!(INGEST_JOBS as readonly string[]).includes(job)) return new NextResponse("Unknown job", { status: 404 });
   return NextResponse.json(await runJob(job as IngestJob));
+}
+
+/** Each on its own, so one failing doesn't stop the other or the syncs. */
+async function runEmails() {
+  const run = (name: string, send: () => Promise<unknown>) =>
+    send().catch((error) => {
+      console.error(`Could not send ${name}:`, error);
+      return null;
+    });
+  return { cartReminders: await run("cart reminders", sendCartReminders), newArrivals: await run("new arrivals", sendNewArrivals) };
 }

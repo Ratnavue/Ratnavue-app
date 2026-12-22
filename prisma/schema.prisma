@@ -179,6 +179,19 @@ model User {
   // be this account — see ManualCustomer. Never shown to the customer.
   manualCustomers      ManualCustomer[]
 
+  // Email preferences (/account/email-preferences; lib/marketing-emails.ts).
+  // A reminder about items left in the cart — on unless turned off.
+  emailCartReminders   Boolean   @default(true)
+  // The new-arrivals email: which kinds, how often, and from which
+  // storefront (the one they signed up on). Off until chosen.
+  newArrivalsGems      Boolean   @default(false)
+  newArrivalsJewelry   Boolean   @default(false)
+  newArrivalsFrequency String    @default("weekly")
+  newArrivalsMarket    String    @default("intl")
+  // Items listed after this go in the next email; set when they sign up
+  // and on every send.
+  newArrivalsSentAt    DateTime?
+
   @@index([businessAccountId])
 }
 
@@ -2433,6 +2446,10 @@ model RetailCart {
   // order's own cap every time the breakdown is built, so a stale value
   // here never overspends.
   pointsToRedeem Int @default(0)
+
+  // When the "you left something in your cart" email last went out — one
+  // per batch of additions (lib/marketing-emails.ts).
+  reminderSentAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
