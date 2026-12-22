@@ -1022,6 +1022,31 @@
       "intl": "la boutique internationale",
       "lk": "la boutique du Sri Lanka",
       "both": "les deux boutiques"
+    },
+    "salesAlert": {
+      "orderSubject": "Nouvelle commande {order} : {total} ({store})",
+      "orderHeading": "Nouvelle commande {order}",
+      "total": "Total",
+      "payment": "Paiement",
+      "store": "Boutique",
+      "customer": "Client",
+      "phone": "Téléphone",
+      "shipTo": "Livrer à",
+      "items": "Articles",
+      "request": "Demande",
+      "openOrder": "Ouvrir la commande",
+      "openRequest": "Ouvrir la demande",
+      "storeIntl": "Internationale",
+      "storeLk": "Sri Lanka",
+      "payWire": "Virement bancaire (paiement en attente)",
+      "payCod": "Paiement à la livraison",
+      "payCard": "Carte (payé)",
+      "quote": "Nouvelle demande de devis",
+      "design": "Nouvelle demande de création sur mesure",
+      "sourcing": "Nouvelle demande de recherche",
+      "quoteFrom": "Nouvelle demande de devis de {name}",
+      "designFrom": "Nouvelle demande de création sur mesure de {name}",
+      "sourcingFrom": "Nouvelle demande de recherche de {name}"
     }
   },
   "notifications": {

@@ -1022,6 +1022,31 @@
       "intl": "the International store",
       "lk": "the Sri Lanka store",
       "both": "both stores"
+    },
+    "salesAlert": {
+      "orderSubject": "New order {order}: {total} ({store})",
+      "orderHeading": "New order {order}",
+      "total": "Total",
+      "payment": "Payment",
+      "store": "Store",
+      "customer": "Customer",
+      "phone": "Phone",
+      "shipTo": "Ship to",
+      "items": "Items",
+      "request": "Request",
+      "openOrder": "Open the order",
+      "openRequest": "Open the request",
+      "storeIntl": "International",
+      "storeLk": "Sri Lanka",
+      "payWire": "Bank transfer (awaiting payment)",
+      "payCod": "Cash on delivery",
+      "payCard": "Card (paid)",
+      "quote": "New quote request",
+      "design": "New custom design request",
+      "sourcing": "New sourcing request",
+      "quoteFrom": "New quote request from {name}",
+      "designFrom": "New custom design request from {name}",
+      "sourcingFrom": "New sourcing request from {name}"
     }
   },
   "notifications": {

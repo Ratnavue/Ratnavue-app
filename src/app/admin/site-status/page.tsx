@@ -7,6 +7,8 @@ import { Pagination } from "@/components/ui/Pagination";
 import { EmailTestCard } from "@/components/admin/EmailTestCard";
 import { emailProvider } from "@/lib/email";
 import { auth } from "@/lib/auth";
+import { getCommerceSettings } from "@/lib/commerce-settings";
+import { salesInbox } from "@/lib/staff-alerts";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND } from "@/components/admin/responsive-table";
 
 const PAGE_SIZE = 20;
@@ -15,7 +17,7 @@ export default async function AdminSiteStatusPage({ searchParams }: PageProps<"/
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const [session, settings, feedback, total] = await Promise.all([
+  const [session, settings, feedback, total, commerce] = await Promise.all([
     auth(),
     getSiteBannerSettings(),
     prisma.siteFeedback.findMany({
@@ -25,6 +27,7 @@ export default async function AdminSiteStatusPage({ searchParams }: PageProps<"/
       include: { user: { select: { name: true, email: true } } },
     }),
     prisma.siteFeedback.count(),
+    getCommerceSettings(),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   // Which mail settings are in use (never the password) — see lib/email.ts.
@@ -52,7 +55,12 @@ export default async function AdminSiteStatusPage({ searchParams }: PageProps<"/
       <h2 className="mt-10 font-serif text-2xl text-charcoal">Email</h2>
       <p className="mt-1 text-sm text-charcoal/60">Password resets, order emails, and an email copy of each customer notification.</p>
       <div className="mt-4">
-        <EmailTestCard status={emailStatus} adminEmail={session?.user?.email ?? "your address"} />
+        <EmailTestCard
+          status={emailStatus}
+          adminEmail={session?.user?.email ?? "your address"}
+          salesInbox={salesInbox()}
+          salesAlertLocale={commerce.salesAlertLocale}
+        />
       </div>
 
       <h2 className="mt-10 font-serif text-2xl text-charcoal">Feedback received</h2>

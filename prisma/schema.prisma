@@ -3071,6 +3071,10 @@ model CommerceSettings {
 
   birthdayDiscountPercent Float @default(10)
 
+  // The language of the new-order and new-request alerts to the sales
+  // inbox (lib/staff-alerts.ts), set in the Email card on /admin/site-status.
+  salesAlertLocale String @default("en")
+
   // Every order is charged in USD through PayHere regardless of shipping
   // destination — PayHere itself settles USD (and EUR/GBP/AUD) as well as
   // LKR, so a Sri Lankan customer's card issuer converts USD to LKR at

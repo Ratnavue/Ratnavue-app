@@ -4,6 +4,9 @@ import { requireAdmin } from "@/lib/rbac";
 import { emailProvider, sendEmail } from "@/lib/email";
 import { notificationEmail } from "@/lib/email-templates";
 import { emailTranslator } from "@/lib/email-i18n";
+import { prisma } from "@/lib/prisma";
+import { parseEmailLocale } from "@/lib/language-names";
+import { getCommerceSettings } from "@/lib/commerce-settings";
 import type { ActionResult } from "./auth";
 
 /** Sends a test email to the signed-in admin's own address, so the mail
@@ -25,4 +28,13 @@ export async function sendTestEmail(): Promise<ActionResult> {
     }, await emailTranslator("en")),
   });
   return result.ok ? { ok: true } : { ok: false, error: result.error ?? "Could not send the email." };
+}
+
+/** The language of the new-order and new-request alerts to the sales
+ * inbox (lib/staff-alerts.ts). */
+export async function setSalesAlertLocale(locale: string): Promise<ActionResult> {
+  await requireAdmin();
+  await getCommerceSettings(); // makes the settings row if it isn't there yet
+  await prisma.commerceSettings.update({ where: { id: "singleton" }, data: { salesAlertLocale: parseEmailLocale(locale) } });
+  return { ok: true };
 }

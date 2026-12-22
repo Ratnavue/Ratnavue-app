@@ -35,6 +35,7 @@ const commerceFixture: CommerceSettings = {
   gatewayCommissionPercent: 3.5,
   handlingFeeMarginPercent: 1,
   birthdayDiscountPercent: 10,
+  salesAlertLocale: "en",
   usdToLkrRate: 300,
   freeShippingThresholdUsd: null,
   freeShippingThresholdLkr: null,
