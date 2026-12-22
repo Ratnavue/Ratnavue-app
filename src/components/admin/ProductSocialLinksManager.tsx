@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { SOCIAL_LINK_KINDS, SOCIAL_LINK_KIND_LABELS, socialHostname, socialProfileLabel, type SocialLinkKind } from "@/lib/social-shared";
 import type { ActionResult } from "@/actions/auth";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { safeHref } from "@/lib/safe-url";
 
 export interface AdminProductSocialLink {
   id: string;
@@ -176,7 +177,7 @@ function LinkRow({ link, profiles, canDelete }: { link: AdminProductSocialLink; 
             {profile ? socialProfileLabel(profile) : socialHostname(link.url)}
             <span className="text-charcoal/55"> · {link.label?.trim() || SOCIAL_LINK_KIND_LABELS[link.kind]}</span>
           </p>
-          <a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-xs text-charcoal/55 hover:text-gold">
+          <a href={safeHref(link.url)} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-xs text-charcoal/55 hover:text-gold">
             <span className="truncate">{link.url}</span> <ExternalLink size={11} className="shrink-0" />
           </a>
         </div>

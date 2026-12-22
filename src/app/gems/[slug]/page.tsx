@@ -40,6 +40,7 @@ import { getCachedSocialProfiles, getProductSocialLinks } from "@/lib/social";
 import { breadcrumbJsonLd, currentCanonicalUrl, jsonLdScript, metaDescription, pageMetadata, productJsonLd } from "@/lib/seo";
 import { RichText } from "@/components/ui/RichText";
 import { markdownToPlain } from "@/lib/markdown";
+import { safeHref } from "@/lib/safe-url";
 
 export async function generateMetadata({ params }: PageProps<"/gems/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -170,7 +171,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
             <div className="mt-6 flex flex-wrap gap-3">
               {verifyUrl && (
                 <a
-                  href={verifyUrl}
+                  href={safeHref(verifyUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle px-4 py-2 text-xs font-medium text-charcoal/80 transition-colors hover:border-gold hover:text-charcoal"
@@ -327,7 +328,7 @@ function CertifiedBadge({ lab }: { lab: { name: string; logoUrl: string | null; 
 
   if (lab.websiteUrl) {
     return (
-      <a href={lab.websiteUrl} target="_blank" rel="noopener noreferrer" className={className}>
+      <a href={safeHref(lab.websiteUrl)} target="_blank" rel="noopener noreferrer" className={className}>
         {content}
       </a>
     );

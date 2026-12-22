@@ -21,6 +21,7 @@ import { socialHostname, socialProfileLabel } from "@/lib/social-shared";
 import type { Market } from "@/lib/market-shared";
 import type { ActionResult } from "@/actions/auth";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { safeHref } from "@/lib/safe-url";
 
 export interface AdminSocialProfile {
   id: string;
@@ -154,7 +155,7 @@ function ProfileRow({ profile, isFirst, isLast, canDelete }: { profile: AdminSoc
             {profile.name?.trim() || <span className="text-charcoal/50">{profile.logoUrl ? "Logo only" : socialHostname(profile.url)}</span>}
             {!profile.active && <span className="ml-2 rounded-full bg-charcoal/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-charcoal/60">Hidden</span>}
           </p>
-          <a href={profile.url} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-charcoal/60 hover:text-gold">
+          <a href={safeHref(profile.url)} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-charcoal/60 hover:text-gold">
             <span className="truncate">{profile.url}</span> <ExternalLink size={11} className="shrink-0" />
           </a>
           {profile.linkCount > 0 && <p className="mt-0.5 text-xs text-charcoal/50">Used by {profile.linkCount} product link{profile.linkCount === 1 ? "" : "s"}</p>}

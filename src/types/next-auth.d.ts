@@ -26,5 +26,7 @@ declare module "next-auth/jwt" {
     role?: "CUSTOMER" | "ADMIN" | "STAFF";
     staffMarketScope?: "intl" | "lk" | "both" | null;
     staffPermissions?: string[];
+    // The account's sessionVersion when this session signed in.
+    sessionVersion?: number;
   }
 }

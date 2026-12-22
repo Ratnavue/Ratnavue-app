@@ -10,6 +10,7 @@ import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { safeHref } from "@/lib/safe-url";
 
 interface CertLab {
   id: string;
@@ -46,7 +47,7 @@ export function CertLabRow({ lab }: { lab: CertLab }) {
         </td>
         <td className={`${CARD_FIRST} text-charcoal`}>
           {lab.websiteUrl ? (
-            <a href={lab.websiteUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-charcoal/25 underline-offset-2 hover:text-gold">
+            <a href={safeHref(lab.websiteUrl)} target="_blank" rel="noopener noreferrer" className="underline decoration-charcoal/25 underline-offset-2 hover:text-gold">
               {lab.name}
             </a>
           ) : (

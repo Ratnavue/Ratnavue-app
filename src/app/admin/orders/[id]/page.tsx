@@ -22,6 +22,7 @@ import { statusChangesFrom } from "@/lib/payments";
 import { OrderExchangeRate } from "@/components/admin/ledger/OrderExchangeRate";
 import { latestFxRates } from "@/lib/export-intel/rates";
 import { formatPrice } from "@/lib/utils";
+import { safeHref } from "@/lib/safe-url";
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING_PAYMENT: "bg-amber-50 text-amber-800 border-amber-200",
@@ -230,7 +231,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                     <div className="flex justify-between gap-3">
                       <dt className="text-charcoal/60">Tracking</dt>
                       <dd>
-                        <a href={order.codTrackingUrl} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline hover:text-charcoal">
+                        <a href={safeHref(order.codTrackingUrl)} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline hover:text-charcoal">
                           Track delivery
                         </a>
                       </dd>

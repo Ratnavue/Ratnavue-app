@@ -1,6 +1,5 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import { isUserDisabled } from "@/lib/user-status";
-import { getAccountStanding } from "@/lib/account-standing";
 import type { Provider } from "@auth/core/providers";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -15,6 +14,7 @@ import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { checkEmailCode, readPendingSignin } from "@/lib/email-codes";
 import { rememberLocale } from "@/lib/email-i18n";
+import { refreshSessionToken } from "@/lib/session-token";
 
 export class AccountDisabledError extends CredentialsSignin {
   code = "account_disabled";
@@ -46,6 +46,7 @@ const sessionUser = (user: DbUser) => ({
   role: user.role,
   staffMarketScope: user.staffMarketScope as "intl" | "lk" | "both" | null,
   staffPermissions: user.staffPermissions,
+  sessionVersion: user.sessionVersion,
 });
 
 const providers: Provider[] = [];
@@ -149,31 +150,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const existing = await prisma.user.findUnique({ where: { email: user.email }, select: { disabledAt: true, disabledUntil: true } });
       return !isUserDisabled(existing);
     },
-    // Overrides auth.config.ts's jwt callback: same "embed role at
-    // sign-in" behaviour, plus a Prisma fallback for tokens that predate
-    // the role field. Prisma is only available here (Node runtime, not
-    // Edge) — middleware uses the config without this branch.
+    // Overrides auth.config.ts's jwt callback. Prisma is only available
+    // here (Node runtime, not Edge): the edge proxy sees the sign-in copy,
+    // which is why the layouts and every action re-check.
     async jwt({ token, user }) {
       if (user) {
         token.role = (user as { role?: string }).role ?? "CUSTOMER";
         token.id = user.id;
         token.staffMarketScope = (user as { staffMarketScope?: string | null }).staffMarketScope ?? null;
         token.staffPermissions = (user as { staffPermissions?: string[] }).staffPermissions ?? [];
-      } else if (token.id && (!token.role || token.role === "STAFF")) {
-        // A STAFF token is re-read from the database every time, so an
-        // admin changing their permissions or market scope, or revoking
-        // them, takes effect on their very next request rather than
-        // whenever the token happens to be reissued. Only STAFF pays this
-        // lookup; the edge proxy still sees the sign-in copy, which is why
-        // the layout and every action re-check.
-        const dbUser = await getAccountStanding(token.id as string);
-        // A disabled staff member loses every back-office right at once.
-        const disabled = isUserDisabled(dbUser);
-        token.role = disabled ? "CUSTOMER" : (dbUser?.role ?? "CUSTOMER");
-        token.staffMarketScope = disabled ? null : (dbUser?.staffMarketScope ?? null);
-        token.staffPermissions = disabled ? [] : (dbUser?.staffPermissions ?? []);
+        token.sessionVersion = (user as { sessionVersion?: number }).sessionVersion ?? 0;
+        return token;
       }
-      return token;
+      return refreshSessionToken(token);
     },
   },
   events: {

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { optionalHttpUrl } from "@/lib/validation/url";
 import { prisma } from "@/lib/prisma";
 import { requireStaffArea } from "@/lib/rbac";
 import { runJob } from "@/lib/export-intel/jobs";
@@ -32,7 +33,7 @@ const tariffSchema = z.object({
   kind: z.enum(["DUTY", "EXTRA_DUTY", "VAT"]),
   ratePct: z.coerce.number().min(0, "A rate can't be negative.").max(100),
   note: optional(300),
-  sourceUrl: z.string().trim().url("Check the source link.").max(500).optional().or(z.literal("")),
+  sourceUrl: optionalHttpUrl("Check the source link."),
 });
 
 /** A rate a staff member has checked — beats fetched and researched figures. */
@@ -140,7 +141,7 @@ const priceSchema = z
     priceUsdPerCtHigh: z.coerce.number().positive("Enter the high price per carat."),
     basis: z.enum(["WHOLESALE", "RETAIL", "OWN_SALE"]),
     source: z.string().trim().min(2, "Say where the price came from.").max(200),
-    sourceUrl: z.string().trim().url("Check the link.").max(500).optional().or(z.literal("")),
+    sourceUrl: optionalHttpUrl("Check the link."),
     observedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter the date the price was seen."),
   })
   .refine((d) => d.priceUsdPerCtHigh >= d.priceUsdPerCtLow, { message: "The high price is below the low price." });
@@ -177,7 +178,7 @@ const fareSchema = z.object({
   priceUsd: z.coerce.number().positive("Enter the fare."),
   airline: optional(80),
   stops: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().int().min(0).max(5).optional()),
-  link: z.string().trim().url("Check the link.").max(500).optional().or(z.literal("")),
+  link: optionalHttpUrl("Check the link."),
 });
 
 export async function addManualFare(formData: FormData): Promise<Result> {

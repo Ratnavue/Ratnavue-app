@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ExternalLink, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { socialHostname, socialProfileLabel, type PublicSocialPostLink, type PublicSocialProfile } from "@/lib/social-shared";
+import { safeHref } from "@/lib/safe-url";
 
 // Storefront display of a store's social profiles (footer, contact page,
 // product pages) and of a product's own posts/reels/listings. No hooks, so
@@ -31,7 +32,7 @@ export function SocialProfileChips({ profiles, className }: { profiles: PublicSo
         return (
           <li key={profile.id}>
             <a
-              href={profile.url}
+              href={safeHref(profile.url)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={logoOnly ? label : undefined}
@@ -57,7 +58,7 @@ export function SocialProfileList({ profiles }: { profiles: PublicSocialProfile[
       {profiles.map((profile) => (
         <li key={profile.id}>
           <a
-            href={profile.url}
+            href={safeHref(profile.url)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 rounded-xl border border-border-subtle p-4 transition-colors hover:border-gold"
@@ -84,7 +85,7 @@ export function ProductSocialLinkChips({ links, kindLabels }: { links: PublicSoc
         const where = link.profile?.name?.trim() || socialHostname(link.url);
         return (
           <li key={link.id}>
-            <a href={link.url} target="_blank" rel="noopener noreferrer" className={chip}>
+            <a href={safeHref(link.url)} target="_blank" rel="noopener noreferrer" className={chip}>
               <Logo src={link.profile?.logoUrl ?? null} size={18} />
               <span>
                 {where}

@@ -7,6 +7,7 @@ import { getPageContent, DEFAULT_LK_PAYMENTS_CONTENT, LK_PAYMENTS_KEY } from "@/
 import { formatPrice } from "@/lib/utils";
 import { LinkButton } from "@/components/ui/Button";
 import { CancelCodOrderButton } from "@/components/checkout/CancelCodOrderButton";
+import { safeHref } from "@/lib/safe-url";
 
 export const metadata: Metadata = { title: "Cash on Delivery" };
 
@@ -100,7 +101,7 @@ export default async function CodInstructionsPage({ searchParams }: PageProps<"/
           {order.codAgentName && <p className="mt-2 text-charcoal/80">{order.codAgentName}</p>}
           {order.codAgentReference && <p className="text-sm text-charcoal/60">{order.codAgentReference}</p>}
           {order.codTrackingUrl && (
-            <a href={order.codTrackingUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-gold-deep underline hover:text-charcoal">
+            <a href={safeHref(order.codTrackingUrl)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-gold-deep underline hover:text-charcoal">
               {t("trackDelivery")}
             </a>
           )}

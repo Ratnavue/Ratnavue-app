@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ExternalLink, Star } from "lucide-react";
 import { SOCIAL_REVIEW_PLATFORM_LABELS, type PublicSocialReview, type SocialReviewPlatform } from "@/lib/social-reviews-shared";
 import { cn } from "@/lib/utils";
+import { safeHref } from "@/lib/safe-url";
 
 /** Facebook's or Instagram's mark, drawn simply (lucide has no brand icons). */
 export function PlatformIcon({ platform, size = 16, className }: { platform: SocialReviewPlatform; size?: number; className?: string }) {
@@ -83,7 +84,7 @@ export function SocialReviewCard({
           </span>
         </span>
         {review.postUrl && (
-          <a href={review.postUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-xs text-charcoal/65 underline-offset-2 hover:text-gold-deep hover:underline">
+          <a href={safeHref(review.postUrl)} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-xs text-charcoal/65 underline-offset-2 hover:text-gold-deep hover:underline">
             {viewOnLabel.replace("{platform}", platformLabel)} <ExternalLink size={11} aria-hidden />
           </a>
         )}

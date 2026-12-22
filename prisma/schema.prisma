@@ -195,6 +195,9 @@ model User {
   // Two-step sign-in (lib/email-codes.ts): with this on, a password sign-in
   // also needs a code emailed to the account. Chosen by the customer.
   twoFactorEmail Boolean @default(false)
+  // Raised when the password is reset or changed: every session signed in
+  // with an older number is signed out on its next request (lib/auth.ts).
+  sessionVersion Int @default(0)
   emailCodes     EmailCode[]
 
   // The language the customer uses the site in (the NEXT_LOCALE cookie),

@@ -15,7 +15,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
   const market = await getMarket();
 
   const cookieStore = await cookies();
-  cookieStore.set(REF_COOKIE, code.trim().toUpperCase(), {
+  // Referral codes are short letters and digits; anything else is dropped
+  // rather than stored in a cookie.
+  const clean = code.trim().toUpperCase();
+  if (!/^[A-Z0-9-]{1,32}$/.test(clean)) return NextResponse.redirect(new URL(withMarket("/", market), req.url));
+  cookieStore.set(REF_COOKIE, clean, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

@@ -15,6 +15,6 @@ const memoize: <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) =
 export const getAccountStanding = memoize((userId: string) =>
   prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true, staffMarketScope: true, staffPermissions: true, disabledAt: true, disabledUntil: true },
+    select: { role: true, staffMarketScope: true, staffPermissions: true, disabledAt: true, disabledUntil: true, sessionVersion: true },
   }),
 );

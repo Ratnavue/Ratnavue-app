@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { optionalHttpUrl } from "@/lib/validation/url";
+import { isHttpUrl } from "@/lib/safe-url";
 import { PIECE_TYPES } from "@/lib/gem-constants";
 import { LISTING_STATUSES } from "@/lib/item-number";
 import { lotRegularPrice } from "@/lib/gem-lot";
@@ -251,7 +253,7 @@ export const certLabSchema = z.object({
   // The lab's general website (e.g. a homepage link on its logo badge) —
   // separate from verifyUrlTemplate below, which is a specific per-report
   // lookup URL, not every lab has one, and this one doesn't need {certId}.
-  websiteUrl: z.string().max(500).url("Enter a full URL, e.g. https://www.gia.edu").optional().or(z.literal("")),
+  websiteUrl: optionalHttpUrl("Enter a full URL, e.g. https://www.gia.edu"),
   // Must contain the literal token `{certId}` if present — checked so a
   // template without it (which would silently produce a broken link for
   // every gem) is rejected at save time instead of at render time.
@@ -262,6 +264,9 @@ export const certLabSchema = z.object({
     .or(z.literal(""))
     .refine((v) => !v || v.includes("{certId}"), {
       message: "The verification URL must contain the {certId} placeholder.",
+    })
+    .refine((v) => !v || isHttpUrl(v.replace("{certId}", "x")), {
+      message: "The verification URL must be a web address starting with https://",
     }),
   active: formBoolean(true),
 });

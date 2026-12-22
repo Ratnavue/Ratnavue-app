@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { markOrderDelivered } from "@/lib/orders";
 import { parseTrack17Webhook } from "@/lib/track17";
+import { secretMatches } from "@/lib/secure-compare";
 
 // 17track's webhook push, registered against the tracking numbers
 // lib/track17.ts's registerTracking() submits. Gated by a shared-secret
@@ -17,7 +18,7 @@ import { parseTrack17Webhook } from "@/lib/track17";
 export async function POST(req: Request) {
   const secret = process.env.TRACK17_WEBHOOK_SECRET;
   const providedSecret = new URL(req.url).searchParams.get("secret");
-  if (!secret || providedSecret !== secret) {
+  if (!secretMatches(providedSecret, secret)) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 

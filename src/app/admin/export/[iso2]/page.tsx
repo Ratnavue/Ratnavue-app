@@ -10,6 +10,7 @@ import { AsOf, RateSource } from "@/components/admin/export/Badges";
 import { ActionForm, RowAction } from "@/components/admin/export/ExportForms";
 import { Input, Label, Textarea } from "@/components/ui/Field";
 import { formatPrice } from "@/lib/utils";
+import { safeHref } from "@/lib/safe-url";
 
 const KIND_LABELS: Record<string, string> = { DUTY: "Import duty", EXTRA_DUTY: "Extra duty / surcharge", VAT: "VAT / GST" };
 const selectClass = "w-full rounded-md border border-border-subtle bg-surface px-3 py-2.5 text-sm text-charcoal";
@@ -84,7 +85,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/admin/ex
                   <span className="text-charcoal">{KIND_LABELS[t.kind] ?? t.kind} · {t.hsCode === "ALL" ? "all goods" : `HS ${t.hsCode}`} · {t.ratePct}%</span>{" "}
                   <RateSource source={t.source} year={t.year} verifiedAt={t.verifiedAt} />
                   {t.note && <span className="block text-xs text-charcoal/60">{t.note}</span>}
-                  {t.sourceUrl && <a href={t.sourceUrl} target="_blank" rel="noopener noreferrer" className="block text-xs text-gold-deep underline">source</a>}
+                  {t.sourceUrl && <a href={safeHref(t.sourceUrl)} target="_blank" rel="noopener noreferrer" className="block text-xs text-gold-deep underline">source</a>}
                 </div>
                 <span className="flex gap-3">
                   {t.source !== "manual" && <RowAction action={confirmTariffRate.bind(null, t.id)} label="Confirm" />}
@@ -154,7 +155,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/admin/ex
                 </span>
                 <span className="flex items-center gap-3">
                   <AsOf date={f.fetchedAt} level={freshness(f.fetchedAt, "fare")} prefix={`${f.source} · `} />
-                  {f.link && <a href={f.link} target="_blank" rel="noopener noreferrer" className="text-xs text-gold-deep underline">open</a>}
+                  {f.link && <a href={safeHref(f.link)} target="_blank" rel="noopener noreferrer" className="text-xs text-gold-deep underline">open</a>}
                 </span>
               </li>
             ))}
@@ -200,7 +201,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/admin/ex
                   </span>
                   <span className="block text-xs text-charcoal/60">
                     {p.basis.toLowerCase().replace("_", " ")} · {p.destIso2 ?? "international"} · {p.source}{" "}
-                    {p.sourceUrl && <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline">link</a>}
+                    {p.sourceUrl && <a href={safeHref(p.sourceUrl)} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline">link</a>}
                   </span>
                 </div>
                 <span className="flex items-center gap-3">

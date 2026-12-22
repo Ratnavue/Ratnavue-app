@@ -3,6 +3,7 @@ import { runAllJobs, runJob } from "@/lib/export-intel/jobs";
 import { purgeRecycleBin } from "@/lib/recycle-bin";
 import { INGEST_JOBS, type IngestJob } from "@/lib/export-intel/runner";
 import { sendCartReminders, sendNewArrivals } from "@/lib/marketing-emails";
+import { secretMatches } from "@/lib/secure-compare";
 
 // The export dashboard's daily data sync, and emptying what has been in the
 // recycle bin for 30 days (see vercel.json's crons). Vercel
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request, ctx: RouteContext<"/api/cron/[job]">) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!secretMatches(req.headers.get("authorization"), secret ? `Bearer ${secret}` : undefined)) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
   const { job } = await ctx.params;

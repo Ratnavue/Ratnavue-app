@@ -19,6 +19,7 @@ import { isRefundEligible } from "@/lib/refunds";
 import { isGemDigEligible } from "@/lib/gem-dig";
 import { getReviewableItems } from "@/lib/reviews";
 import { ReviewForm } from "@/components/account/ReviewForm";
+import { safeHref } from "@/lib/safe-url";
 
 export const metadata: Metadata = { title: "Order Details" };
 
@@ -216,7 +217,7 @@ export default async function AccountOrderDetailPage({ params }: PageProps<"/acc
                     <dt className="text-charcoal/60">{t("detail.trackingNumber")}</dt>
                     <dd className="text-charcoal">
                       {order.trackingUrl ? (
-                        <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline-offset-2 hover:underline">
+                        <a href={safeHref(order.trackingUrl)} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline-offset-2 hover:underline">
                           {order.trackingNumber}
                         </a>
                       ) : (
@@ -253,7 +254,7 @@ export default async function AccountOrderDetailPage({ params }: PageProps<"/acc
                   <div className="flex justify-between gap-3">
                     <dt className="text-charcoal/60">{t("detail.trackDelivery")}</dt>
                     <dd className="text-charcoal">
-                      <a href={order.codTrackingUrl} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline-offset-2 hover:underline">
+                      <a href={safeHref(order.codTrackingUrl)} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline-offset-2 hover:underline">
                         {t("detail.trackDelivery")}
                       </a>
                     </dd>

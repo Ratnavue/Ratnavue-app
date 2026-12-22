@@ -40,7 +40,7 @@ export function ChangePasswordForm() {
         <Input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength={8} required />
       </div>
       <FieldError>{error ?? undefined}</FieldError>
-      {saved && !error && <p className="text-sm text-green-700">Password changed.</p>}
+      {saved && !error && <p className="text-sm text-green-700">Password changed. Any other devices signed in to your account have been signed out.</p>}
       <Button type="submit" variant="gold" disabled={pending}>
         {pending ? "Saving..." : "Change Password"}
       </Button>

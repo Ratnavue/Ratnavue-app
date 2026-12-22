@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { changePasswordSchema } from "@/lib/validation/auth";
 import { requireUser } from "@/lib/rbac";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { grantSessionCarry } from "@/lib/session-carry";
 import type { ActionResult } from "./auth";
 
 /**
@@ -27,6 +28,10 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the details you entered." };
   const { currentPassword, newPassword } = parsed.data;
 
+  // Guessing the current password from a hijacked session is slowed down.
+  const limit = await checkRateLimit(`change-password:${session.user.id}`, { limit: 5, windowSeconds: 15 * 60 });
+  if (!limit.allowed) return { ok: false, error: "Too many attempts. Try again in 15 minutes." };
+
   const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { passwordHash: true } });
   // No passwordHash: a Google-only account has nothing to change here.
   if (!user?.passwordHash) return { ok: false, error: "This account doesn't have a password to change." };
@@ -35,7 +40,14 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
   if (!valid) return { ok: false, error: "Current password is incorrect." };
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
-  await prisma.user.update({ where: { id: session.user.id }, data: { passwordHash, mustChangePassword: false } });
+  // Signs out every other device (sessionVersion, lib/auth.ts); this one
+  // stays signed in.
+  const updated = await prisma.user.update({
+    where: { id: session.user.id },
+    data: { passwordHash, mustChangePassword: false, sessionVersion: { increment: 1 } },
+    select: { sessionVersion: true },
+  });
+  await grantSessionCarry(session.user.id, updated.sessionVersion);
 
   revalidatePath("/account");
   return { ok: true };

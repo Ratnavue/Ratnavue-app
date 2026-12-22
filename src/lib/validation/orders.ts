@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { optionalHttpUrl } from "@/lib/validation/url";
 
 export const shipOrderSchema = z.object({
   carrier: z.string().min(1, "Enter a carrier").max(100),
   trackingNumber: z.string().min(1, "Enter a tracking number").max(100),
-  trackingUrl: z.string().url("Enter a valid URL").max(500).optional().or(z.literal("")),
+  trackingUrl: optionalHttpUrl(),
 });
 
 export type ShipOrderInput = z.infer<typeof shipOrderSchema>;
@@ -14,7 +15,7 @@ export type ShipOrderInput = z.infer<typeof shipOrderSchema>;
 export const codDeliveryDetailsSchema = z.object({
   agentName: z.string().max(100).optional().or(z.literal("")),
   agentReference: z.string().max(100).optional().or(z.literal("")),
-  trackingUrl: z.string().url("Enter a valid URL").max(500).optional().or(z.literal("")),
+  trackingUrl: optionalHttpUrl(),
 });
 
 export type CodDeliveryDetailsInput = z.infer<typeof codDeliveryDetailsSchema>;

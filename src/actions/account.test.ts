@@ -5,6 +5,9 @@ import { changePassword } from "@/actions/account";
 import { auth } from "@/lib/auth";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+const { rateLimitMock, grantCarryMock } = vi.hoisted(() => ({ rateLimitMock: vi.fn(), grantCarryMock: vi.fn() }));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: rateLimitMock }));
+vi.mock("@/lib/session-carry", () => ({ grantSessionCarry: grantCarryMock }));
 
 const mockedAuth = auth as unknown as { mockResolvedValue: (v: { user: { id: string } } | null) => void };
 
@@ -17,6 +20,8 @@ function formData(fields: Record<string, string>): FormData {
 describe("changePassword", () => {
   beforeEach(() => {
     mockedAuth.mockResolvedValue({ user: { id: "user-1" } });
+    rateLimitMock.mockResolvedValue({ allowed: true, remaining: 4 });
+    grantCarryMock.mockClear();
   });
 
   it("requires a signed-in session", async () => {
@@ -55,14 +60,26 @@ describe("changePassword", () => {
   it("updates the password and clears mustChangePassword on success", async () => {
     const realHash = await bcrypt.hash("actual-current-password", 12);
     prismaMock.user.findUnique.mockResolvedValue({ passwordHash: realHash } as never);
-    prismaMock.user.update.mockResolvedValue({} as never);
+    prismaMock.user.update.mockResolvedValue({ sessionVersion: 3 } as never);
 
     const result = await changePassword(formData({ currentPassword: "actual-current-password", newPassword: "new-password-123" }));
 
     expect(result).toEqual({ ok: true });
     expect(prismaMock.user.update).toHaveBeenCalledWith({
       where: { id: "user-1" },
-      data: { passwordHash: expect.any(String), mustChangePassword: false },
+      data: { passwordHash: expect.any(String), mustChangePassword: false, sessionVersion: { increment: 1 } },
+      select: { sessionVersion: true },
     });
+    // Other devices are signed out; this browser keeps its session.
+    expect(grantCarryMock).toHaveBeenCalledWith("user-1", 3);
+  });
+
+  it("slows down guessing the current password", async () => {
+    rateLimitMock.mockResolvedValue({ allowed: false, remaining: 0 });
+
+    const result = await changePassword(formData({ currentPassword: "guess", newPassword: "new-password-123" }));
+
+    expect(result.ok).toBe(false);
+    expect(prismaMock.user.findUnique).not.toHaveBeenCalled();
   });
 });
