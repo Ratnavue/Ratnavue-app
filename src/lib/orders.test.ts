@@ -772,6 +772,39 @@ describe("setCodDeliveryDetails", () => {
       data: { codAgentName: null, codAgentReference: null, codTrackingUrl: null },
     });
   });
+
+  it("tells the customer when a delivery agent or tracking link is new", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, paymentMethod: "COD", status: "SHIPPED", codAgentName: null, codTrackingUrl: null } as never);
+    prismaMock.notification.create.mockResolvedValue({} as never);
+
+    await setCodDeliveryDetails("order-1", { agentName: "Kasun", trackingUrl: "https://example.com/track" });
+
+    expect(prismaMock.notification.create).toHaveBeenCalledWith({ data: expect.objectContaining({ userId: "user-1", requestType: "order", message: expect.stringContaining("Kasun will deliver it") }) });
+  });
+
+  it("says nothing when the details didn't change", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, paymentMethod: "COD", status: "SHIPPED", codAgentName: "Kasun", codTrackingUrl: "https://example.com/track" } as never);
+    prismaMock.notification.create.mockClear();
+
+    await setCodDeliveryDetails("order-1", { agentName: "Kasun", trackingUrl: "https://example.com/track" });
+
+    expect(prismaMock.notification.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("order updates for a walk-in sale", () => {
+  it("are emailed to the buyer's own address", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, userId: null, user: null, status: "PENDING_PAYMENT", items: [] } as never);
+    prismaMock.order.findUnique.mockResolvedValue({ buyerEmail: "walkin@example.com", market: "lk", userId: null } as never);
+    prismaMock.order.update.mockResolvedValue({} as never);
+    vi.mocked(sendEmail).mockClear();
+    vi.mocked(sendEmail).mockResolvedValue({ ok: true });
+
+    await cancelPendingOrder("order-1");
+
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com", subject: "An update on your Ratnavue order" }));
+    expect(prismaMock.notification.create).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ userId: null }) }));
+  });
 });
 
 describe("ensureOrderForQuote", () => {

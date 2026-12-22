@@ -7,7 +7,7 @@ import { settlePointsForPaidOrder, settleReferralForPaidOrder } from "@/lib/rewa
 import { getLoyaltySettings } from "@/lib/loyalty-settings";
 import { getCommerceSettings } from "@/lib/commerce-settings";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
-import { orderConfirmationEmail, shipmentStatusEmail } from "@/lib/email-templates";
+import { notificationEmail, orderConfirmationEmail, shipmentStatusEmail } from "@/lib/email-templates";
 import { registerTracking } from "@/lib/track17";
 import { withMarket, type Market } from "@/lib/market-shared";
 import { releaseVariantUnits, reserveVariantUnits, sellVariantUnits } from "@/lib/variant-stock";
@@ -80,8 +80,18 @@ function orderLinkFor(order: { id: string; userId: string | null; market: string
 
 /** An in-app notification to the order's account holder — none for a walk-in sale (no account). */
 async function notifyOrderCustomer(order: { id: string; userId: string | null }, message: string, options: { email?: boolean } = {}): Promise<void> {
-  if (!order.userId) return;
-  await createNotification({ userId: order.userId, type: "STATUS_CHANGE", message, requestType: "order", requestId: order.id, email: options.email });
+  if (order.userId) {
+    await createNotification({ userId: order.userId, type: "STATUS_CHANGE", message, requestType: "order", requestId: order.id, email: options.email });
+    return;
+  }
+  // A walk-in sale has no account and no bell, but may have the buyer's
+  // email: the update goes there instead.
+  if (options.email === false) return;
+  const row = await prisma.order.findUnique({ where: { id: order.id }, select: { buyerEmail: true, market: true, userId: true } });
+  if (!row?.buyerEmail) return;
+  const content = notificationEmail({ subject: "An update on your Ratnavue order", message, actionLabel: "Visit Ratnavue", actionUrl: orderLinkFor({ id: order.id, ...row }) });
+  const result = await sendEmail({ to: row.buyerEmail, ...content, replyTo: SUPPORT_EMAIL });
+  if (!result.ok) console.warn(`Order update email not sent for order ${order.id}: ${result.error}`);
 }
 
 export async function finalizePaidOrder(
@@ -480,14 +490,20 @@ export async function setCodDeliveryDetails(
   if (order.paymentMethod !== "COD") return { ok: false, error: "Only a cash-on-delivery order has delivery-agent details." };
   if (order.status === "PENDING_PAYMENT") return { ok: false, error: "Ship this order before adding delivery-agent details." };
 
+  const trackingUrl = input.trackingUrl?.trim() || null;
   await prisma.order.update({
     where: { id: order.id },
     data: {
       codAgentName: input.agentName?.trim() || null,
       codAgentReference: input.agentReference?.trim() || null,
-      codTrackingUrl: input.trackingUrl?.trim() || null,
+      codTrackingUrl: trackingUrl,
     },
   });
+  // Tell the customer when there's something new to follow.
+  const agentName = input.agentName?.trim() || null;
+  if ((trackingUrl && trackingUrl !== order.codTrackingUrl) || (agentName && agentName !== order.codAgentName)) {
+    await notifyOrderCustomer(order, `Delivery details for order ${order.orderNumber} are ready${agentName ? `: ${agentName} will deliver it` : ""}. Follow it from your order page.`);
+  }
   return { ok: true };
 }
 

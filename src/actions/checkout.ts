@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { buildCheckoutBreakdown } from "@/lib/checkout";
 import { buildPayhereCheckoutFields, payhereCheckoutUrl, type PayhereCheckoutFields } from "@/lib/payhere";
 import { nextOrderNumber, cancelPendingOrder as cancelOrder } from "@/lib/orders";
+import { createNotification } from "@/lib/notifications";
 import { reserveVariantUnits } from "@/lib/variant-stock";
 import { getMarket } from "@/lib/market";
 import { LK_PREFIX } from "@/lib/market-shared";
@@ -174,6 +175,14 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         if (variantItems.length > 0) await reserveVariantUnits(tx, created.id);
         return created;
       });
+      // In the bell and by email: what was ordered and how to pay for it.
+      await createNotification({
+        userId: user.id,
+        type: "STATUS_CHANGE",
+        message: `We've received order ${orderNumber}. Your items are held for you: pay by bank transfer to secure them. The bank details are on your order page.`,
+        requestType: "order",
+        requestId: wireOrder.id,
+      });
       return { ok: true, method: "WIRE_TRANSFER", orderRecordId: wireOrder.id };
     } catch (error) {
       if (error instanceof Error && error.message === "ITEM_UNAVAILABLE") {
@@ -199,6 +208,13 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         if (gems.count !== gemstoneIds.length || jewels.count !== plainJewelryIds.length) throw new Error("ITEM_UNAVAILABLE");
         if (variantItems.length > 0) await reserveVariantUnits(tx, created.id);
         return created;
+      });
+      await createNotification({
+        userId: user.id,
+        type: "STATUS_CHANGE",
+        message: `We've received order ${orderNumber}, to be paid in cash on delivery. Your order page shows any deposit due, and we'll let you know when it ships.`,
+        requestType: "order",
+        requestId: codOrder.id,
       });
       return { ok: true, method: "COD", orderRecordId: codOrder.id };
     } catch (error) {

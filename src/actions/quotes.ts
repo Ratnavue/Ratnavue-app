@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { emailRequestReceipt } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { looksLikePriceOffer } from "@/lib/moderation";
@@ -41,7 +42,7 @@ export async function submitQuoteRequest(input: {
 
   const { gemstoneId, jewelryId, configuredSpec, quantity, note } = parsed.data;
 
-  await prisma.quoteRequest.create({
+  const quote = await prisma.quoteRequest.create({
     data: {
       userId: session.user.id,
       gemstoneId: gemstoneId || undefined,
@@ -53,6 +54,7 @@ export async function submitQuoteRequest(input: {
       noteFlaggedForPrice: looksLikePriceOffer(note),
     },
   });
+  await emailRequestReceipt(session.user.id, configuredSpec ? "design" : "quote", quote.id);
 
   revalidatePath("/account/quotes");
   return { ok: true };
@@ -97,7 +99,7 @@ export async function submitCustomJewelryRequest(formData: FormData): Promise<Ac
   const { description, collectionLabel } = parsed.data;
   const note = collectionLabel ? `Inspired by the ${collectionLabel} collection.\n\n${description}` : description;
 
-  await prisma.quoteRequest.create({
+  const custom = await prisma.quoteRequest.create({
     data: {
       userId: session.user.id,
       productType: "CUSTOM",
@@ -106,6 +108,7 @@ export async function submitCustomJewelryRequest(formData: FormData): Promise<Ac
       referenceImages: referenceImages.length ? referenceImages : undefined,
     },
   });
+  await emailRequestReceipt(session.user.id, "design", custom.id);
 
   revalidatePath("/account/quotes");
   return { ok: true };
@@ -134,7 +137,7 @@ export async function submitSourcingRequest(formData: FormData): Promise<ActionR
 
   const { mineralDescription, approxSize, approxCut, approxColor, notes } = parsed.data;
 
-  await prisma.sourcingRequest.create({
+  const sourcing = await prisma.sourcingRequest.create({
     data: {
       userId: session.user.id,
       mineralDescription,
@@ -145,6 +148,7 @@ export async function submitSourcingRequest(formData: FormData): Promise<ActionR
       noteFlaggedForPrice: looksLikePriceOffer(notes),
     },
   });
+  await emailRequestReceipt(session.user.id, "sourcing", sourcing.id);
 
   revalidatePath("/account/sourcing");
   return { ok: true };

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { emailRequestReceipt } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { requireUser, hasStaffArea } from "@/lib/rbac";
 import { looksLikePriceOffer } from "@/lib/moderation";
@@ -113,6 +114,7 @@ export async function submitDesignStudioRequest(designId: string, description: s
       select: { id: true },
     });
     await prisma.jewelryDesign.update({ where: { id: design.id }, data: { quoteRequestId: quote.id } });
+    await emailRequestReceipt(user.id, "design", quote.id);
   } catch {
     return { ok: false, error: "Could not submit the request." };
   }

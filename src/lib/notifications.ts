@@ -61,6 +61,28 @@ function notificationSubject(type: NotificationType, requestType: string): { sub
   return { subject: "An update on your Ratnavue account", actionLabel: "Open your account" };
 }
 
+/** "We've received your request" by email — for a customer's own
+ * submission, so no bell notification (they just did it), but a record in
+ * their inbox with a link to follow it. Best-effort, never throws. */
+export async function emailRequestReceipt(userId: string, kind: "quote" | "sourcing" | "design", requestId: string): Promise<void> {
+  const copy = {
+    quote: { subject: "We've received your quote request", message: "Thank you. We'll review your quote request and reply with a price, usually within one business day. You can follow it and message us from your account." },
+    sourcing: { subject: "We've received your sourcing request", message: "Thank you. Our team will start looking for the stone you described and get back to you with options. You can follow it and message us from your account." },
+    design: { subject: "We've received your custom design", message: "Thank you. Our jewelers will review your design and reply with a quote. You can follow it and message us from your account." },
+  }[kind];
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, disabledAt: true, disabledUntil: true } });
+    if (!user?.email || isUserDisabled(user)) return;
+    const base = process.env.AUTH_URL ?? "http://localhost:3000";
+    const path = kind === "sourcing" ? `/account/sourcing/${requestId}` : kind === "quote" ? `/account/quotes/${requestId}` : "/account/custom-designs";
+    const content = notificationEmail({ ...copy, actionLabel: "View request", actionUrl: base + withMarket(path, "intl") });
+    const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL });
+    if (!result.ok) console.warn(`Request receipt email not sent to user ${userId}: ${result.error}`);
+  } catch (error) {
+    console.warn(`Request receipt email failed for user ${userId}:`, error);
+  }
+}
+
 /** Best-effort: never throws, so a mail problem can't undo or block the
  * event that raised the notification. A suspended account gets none. */
 async function emailNotification(input: { userId: string; type: NotificationType; message: string; requestType: string; requestId: string }): Promise<void> {

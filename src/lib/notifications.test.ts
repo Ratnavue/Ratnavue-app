@@ -11,7 +11,7 @@ const { prismaMock, sendEmailMock } = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/lib/email", () => ({ sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
 
-import { createNotification } from "@/lib/notifications";
+import { createNotification, emailRequestReceipt } from "@/lib/notifications";
 
 const base = { userId: "u1", type: "STATUS_CHANGE" as const, message: "Your quote request is now <Accepted>.", requestType: "quote" as const, requestId: "q1" };
 
@@ -57,5 +57,23 @@ describe("createNotification email copy", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     await expect(createNotification(base)).resolves.toBeUndefined();
     warn.mockRestore();
+  });
+});
+
+describe("emailRequestReceipt", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.AUTH_URL = "https://ratnavue.com";
+    prismaMock.user.findUnique.mockResolvedValue({ email: "c@example.com", disabledAt: null, disabledUntil: null });
+    sendEmailMock.mockResolvedValue({ ok: true });
+  });
+
+  it("emails a receipt with a link to the request, without a bell notification", async () => {
+    await emailRequestReceipt("u1", "sourcing", "s1");
+
+    const sent = sendEmailMock.mock.calls[0][0];
+    expect(sent.subject).toBe("We've received your sourcing request");
+    expect(sent.text).toContain("https://ratnavue.com/account/sourcing/s1");
+    expect(prismaMock.notification.create).not.toHaveBeenCalled();
   });
 });
