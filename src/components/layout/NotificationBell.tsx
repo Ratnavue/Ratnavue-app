@@ -96,7 +96,8 @@ export function NotificationBell({ transparent, size = 19 }: { transparent: bool
       cancelled = true;
       clearInterval(interval);
     };
-  }, [pathname]);
+    // A language change re-polls too, for the messages in the new language.
+  }, [pathname, locale]);
 
   useEffect(() => {
     if (!open) return;
