@@ -152,3 +152,20 @@ export function shipmentStatusEmail(input: { orderNumber: string; status: "SHIPP
   }\n\nView your order: ${input.orderUrl}`;
   return { subject, html, text };
 }
+
+const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** The email copy of an in-app (bell) notification — see createNotification
+ * in lib/notifications.ts. The message is the notification's own text. */
+export function notificationEmail(input: { subject: string; message: string; actionUrl: string; actionLabel: string }): EmailContent {
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(input.subject)}</h1>
+    <p style="margin:0 0 24px;">${escapeHtml(input.message)}</p>
+    <p style="margin:0 0 24px;">
+      <a href="${escapeHtml(input.actionUrl)}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">${escapeHtml(input.actionLabel)}</a>
+    </p>
+    <p style="margin:0;font-size:13px;color:#6b6b66;">You're getting this because of activity on your Ratnavue account. Just reply to this email if you have a question.</p>
+  `);
+  const text = `${input.subject}\n\n${input.message}\n\n${input.actionLabel}: ${input.actionUrl}`;
+  return { subject: input.subject, html, text };
+}

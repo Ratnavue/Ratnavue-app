@@ -94,6 +94,7 @@ export async function createWholesaleAccount(formData: FormData): Promise<Action
     message: "Your wholesale account has been created — please change your temporary password from the account menu.",
     requestType: "general",
     requestId: user.id,
+    email: false,
   });
   const emailResult = await sendEmail({
     to: email,

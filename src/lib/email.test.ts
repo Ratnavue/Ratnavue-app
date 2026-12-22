@@ -7,12 +7,21 @@ vi.mock("resend", () => ({
   }),
 }));
 
+const sendMailMock = vi.fn();
+const createTransportMock = vi.fn((options: unknown) => { void options; return { sendMail: sendMailMock }; });
+vi.mock("nodemailer", () => ({ default: { createTransport: (options: unknown) => createTransportMock(options) } }));
+
+const SMTP_VARS = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD"];
+
 describe("sendEmail", () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
     vi.resetModules();
     sendMock.mockReset();
+    sendMailMock.mockReset();
+    createTransportMock.mockClear();
+    for (const key of SMTP_VARS) delete process.env[key];
   });
 
   afterEach(() => {
@@ -90,5 +99,59 @@ describe("sendEmail", () => {
     const result = await sendEmail({ to: "customer@example.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi" });
 
     expect(result).toEqual({ ok: false, error: "fetch failed" });
+  });
+
+  describe("over SMTP (Spacemail)", () => {
+    const message = { to: "customer@example.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi", replyTo: "support@ratnavue.com" };
+
+    it("defaults to Spacemail's server on 465 with SSL, and is used ahead of Resend", async () => {
+      process.env.SMTP_USER = "no-reply@ratnavue.com";
+      process.env.SMTP_PASSWORD = "secret";
+      process.env.RESEND_API_KEY = "re_test_key";
+      process.env.EMAIL_FROM = "Ratnavue <no-reply@ratnavue.com>";
+      sendMailMock.mockResolvedValue({ messageId: "1" });
+      const { sendEmail, emailProvider } = await import("@/lib/email");
+
+      expect(emailProvider()).toBe("smtp");
+      expect(await sendEmail(message)).toEqual({ ok: true });
+      expect(createTransportMock).toHaveBeenCalledWith(
+        expect.objectContaining({ host: "mail.spacemail.com", port: 465, secure: true, auth: { user: "no-reply@ratnavue.com", pass: "secret" } }),
+      );
+      expect(sendMailMock).toHaveBeenCalledWith({ from: "Ratnavue <no-reply@ratnavue.com>", ...message });
+      expect(sendMock).not.toHaveBeenCalled();
+    });
+
+    it("sends as the mailbox itself when EMAIL_FROM isn't set", async () => {
+      process.env.SMTP_USER = "no-reply@ratnavue.com";
+      process.env.SMTP_PASSWORD = "secret";
+      delete process.env.EMAIL_FROM;
+      sendMailMock.mockResolvedValue({ messageId: "1" });
+      const { sendEmail } = await import("@/lib/email");
+
+      await sendEmail(message);
+
+      expect(sendMailMock).toHaveBeenCalledWith(expect.objectContaining({ from: "Ratnavue <no-reply@ratnavue.com>" }));
+    });
+
+    it("uses STARTTLS on 587", async () => {
+      process.env.SMTP_USER = "no-reply@ratnavue.com";
+      process.env.SMTP_PASSWORD = "secret";
+      process.env.SMTP_PORT = "587";
+      sendMailMock.mockResolvedValue({ messageId: "1" });
+      const { sendEmail } = await import("@/lib/email");
+
+      await sendEmail(message);
+
+      expect(createTransportMock).toHaveBeenCalledWith(expect.objectContaining({ port: 587, secure: false, requireTLS: true }));
+    });
+
+    it("reports a failed send instead of throwing", async () => {
+      process.env.SMTP_USER = "no-reply@ratnavue.com";
+      process.env.SMTP_PASSWORD = "wrong";
+      sendMailMock.mockRejectedValue(new Error("Invalid login: 535 Authentication failed"));
+      const { sendEmail } = await import("@/lib/email");
+
+      expect(await sendEmail(message)).toEqual({ ok: false, error: "Invalid login: 535 Authentication failed" });
+    });
   });
 });

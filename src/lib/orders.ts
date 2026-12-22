@@ -79,9 +79,9 @@ function orderLinkFor(order: { id: string; userId: string | null; market: string
 }
 
 /** An in-app notification to the order's account holder — none for a walk-in sale (no account). */
-async function notifyOrderCustomer(order: { id: string; userId: string | null }, message: string): Promise<void> {
+async function notifyOrderCustomer(order: { id: string; userId: string | null }, message: string, options: { email?: boolean } = {}): Promise<void> {
   if (!order.userId) return;
-  await createNotification({ userId: order.userId, type: "STATUS_CHANGE", message, requestType: "order", requestId: order.id });
+  await createNotification({ userId: order.userId, type: "STATUS_CHANGE", message, requestType: "order", requestId: order.id, email: options.email });
 }
 
 export async function finalizePaidOrder(
@@ -262,6 +262,8 @@ async function settleCustomerSideOfPaidOrder(order: {
     message: `Payment received for order ${order.orderNumber} — we're preparing it for delivery.`,
     requestType: "order",
     requestId: order.id,
+    // The order confirmation email (finalizePaidOrder) covers this.
+    email: false,
   });
 
   // Best-effort, one-time "dig for a bonus gem" reward game — silently
@@ -355,7 +357,7 @@ export async function markOrderShipped(
   if (!registerResult.ok) console.warn(`Order ${order.orderNumber}: tracking number not registered with 17track: ${registerResult.error}`);
 
   const orderUrl = orderLinkFor(order);
-  await notifyOrderCustomer(order, `Order ${order.orderNumber} has shipped${input.carrier ? ` via ${input.carrier}` : ""}.`);
+  await notifyOrderCustomer(order, `Order ${order.orderNumber} has shipped${input.carrier ? ` via ${input.carrier}` : ""}.`, { email: false });
   const { subject, html, text } = shipmentStatusEmail({
     orderNumber: order.orderNumber, status: "SHIPPED", carrier: input.carrier, trackingNumber: input.trackingNumber, orderUrl,
   });
@@ -389,7 +391,7 @@ export async function markOrderDelivered(orderId: string, options: { source: "ad
   await prisma.order.update({ where: { id: order.id }, data: { status: "DELIVERED", deliveredAt } });
 
   const orderUrl = orderLinkFor(order);
-  await notifyOrderCustomer(order, `Order ${order.orderNumber} has been delivered.`);
+  await notifyOrderCustomer(order, `Order ${order.orderNumber} has been delivered.`, { email: false });
   const { subject, html, text } = shipmentStatusEmail({ orderNumber: order.orderNumber, status: "DELIVERED", orderUrl });
   const to = orderEmailTo(order);
   if (to) {

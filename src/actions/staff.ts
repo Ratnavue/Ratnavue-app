@@ -54,6 +54,7 @@ export async function createStaffAccount(formData: FormData): Promise<ActionResu
     message: "Your staff account has been created — please change your temporary password from the account menu.",
     requestType: "general",
     requestId: user.id,
+    email: false,
   });
   const emailResult = await sendEmail({
     to: email,
@@ -104,6 +105,7 @@ export async function grantStaffAccess(userId: string, marketScope: string, perm
     message: "You've been given staff access. Open the Admin Portal from your account menu.",
     requestType: "general",
     requestId: userId,
+    email: false,
   });
   const adminUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}/admin`;
   const emailResult = await sendEmail({

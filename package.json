@@ -16,7 +16,8 @@
     "seed": "tsx prisma/seed.ts"
   },
   "overrides": {
-    "deepmerge-ts": "^8.0.2"
+    "deepmerge-ts": "^8.0.2",
+    "nodemailer": "$nodemailer"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,
@@ -42,6 +43,7 @@
     "next": "16.3.5",
     "next-auth": "^5.0.0-beta.32",
     "next-intl": "^4.14.5",
+    "nodemailer": "^10.6.11",
     "prisma": "^6.19.3",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
@@ -61,6 +63,7 @@
     "@testing-library/user-event": "^14.6.7",
     "@types/d3-geo": "^3.1.0",
     "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
