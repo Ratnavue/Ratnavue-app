@@ -20,6 +20,8 @@ const cases: [string, string, Record<string, unknown>?][] = [
   ["Your refund request for order ORD-2 has been approved — $1,200 will be refunded.", "refundApproved", { order: "ORD-2", amount: "$1,200" }],
   ["How was your purchase? Leave a review from your order.", "reviewRequest"],
   ["You've earned a chance to dig for a bonus gem — open your order to give it a try.", "gemDig"],
+  ["You've been given staff access. Open the Admin Portal from your account menu.", "staffAccessGranted"],
+  ["Your staff account has been created — please change your temporary password from the account menu.", "staffCreated"],
 ];
 
 describe("legacyMessageKey", () => {
@@ -31,8 +33,8 @@ describe("legacyMessageKey", () => {
     for (const [message] of cases) expect(en.emails.notify).toHaveProperty(legacyMessageKey(message)!.key);
   });
 
-  it("leaves anything else alone, such as staff messages", () => {
-    expect(legacyMessageKey("You've been given staff access. Open the Admin Portal from your account menu.")).toBeNull();
+  it("leaves anything else alone", () => {
+    expect(legacyMessageKey("Something the site never wrote.")).toBeNull();
     expect(legacyMessageKey("Your quote request is now Something New.")).toBeNull();
   });
 });

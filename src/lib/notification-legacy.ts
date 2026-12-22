@@ -4,7 +4,7 @@ import type { EmailValue } from "@/lib/email-i18n";
 // (Notification.messageKey) hold only their English text. These patterns
 // recognise that text, word for word as the code wrote it, so the bell can
 // show those older ones in the customer's language too. Anything not
-// recognised (staff messages, say) stays as it was.
+// recognised stays as it was.
 
 const STATUS_BY_LABEL: Record<string, string> = {
   Submitted: "SUBMITTED",
@@ -50,6 +50,8 @@ const RULES: Rule[] = [
   [/^Your refund request for order (\S+) was not approved/, order("refundDenied")],
   [/^How was your purchase\? Leave a review from your order\.$/, exact("reviewRequest")],
   [/^Your wholesale account has been created — /, exact("wholesaleCreated")],
+  [/^Your staff account has been created — /, exact("staffCreated")],
+  [/^You've been given staff access\. Open the Admin Portal/, exact("staffAccessGranted")],
 ];
 
 /** The message key (under emails.notify) and values an older English

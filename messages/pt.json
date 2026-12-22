@@ -939,7 +939,9 @@
       "orderShipped": "A encomenda {order} foi enviada.",
       "orderShippedVia": "A encomenda {order} foi enviada por {carrier}.",
       "orderDelivered": "A encomenda {order} foi entregue.",
-      "wholesaleCreated": "A sua conta de revenda foi criada: altere a sua palavra-passe temporária no menu da conta."
+      "wholesaleCreated": "A sua conta de revenda foi criada: altere a sua palavra-passe temporária no menu da conta.",
+      "staffCreated": "A sua conta de colaborador foi criada: altere a sua palavra-passe temporária no menu da conta.",
+      "staffAccessGranted": "Recebeu acesso de colaborador. Abra o Portal de Administração no menu da sua conta."
     },
     "receipt": {
       "quoteSubject": "Recebemos o seu pedido de orçamento",

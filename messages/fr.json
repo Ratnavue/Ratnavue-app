@@ -939,7 +939,9 @@
       "orderShipped": "La commande {order} a été expédiée.",
       "orderShippedVia": "La commande {order} a été expédiée via {carrier}.",
       "orderDelivered": "La commande {order} a été livrée.",
-      "wholesaleCreated": "Votre compte grossiste a été créé : veuillez changer votre mot de passe temporaire depuis le menu du compte."
+      "wholesaleCreated": "Votre compte grossiste a été créé : veuillez changer votre mot de passe temporaire depuis le menu du compte.",
+      "staffCreated": "Votre compte membre de l’équipe a été créé : veuillez changer votre mot de passe temporaire depuis le menu du compte.",
+      "staffAccessGranted": "Vous avez reçu un accès membre de l’équipe. Ouvrez le portail d’administration depuis le menu de votre compte."
     },
     "receipt": {
       "quoteSubject": "Nous avons bien reçu votre demande de devis",

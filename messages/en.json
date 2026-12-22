@@ -939,7 +939,9 @@
       "orderShipped": "Order {order} has shipped.",
       "orderShippedVia": "Order {order} has shipped via {carrier}.",
       "orderDelivered": "Order {order} has been delivered.",
-      "wholesaleCreated": "Your wholesale account has been created — please change your temporary password from the account menu."
+      "wholesaleCreated": "Your wholesale account has been created — please change your temporary password from the account menu.",
+      "staffCreated": "Your staff account has been created — please change your temporary password from the account menu.",
+      "staffAccessGranted": "You've been given staff access. Open the Admin Portal from your account menu."
     },
     "receipt": {
       "quoteSubject": "We've received your quote request",

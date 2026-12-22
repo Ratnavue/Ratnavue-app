@@ -939,7 +939,9 @@
       "orderShipped": "El pedido {order} ha sido enviado.",
       "orderShippedVia": "El pedido {order} ha sido enviado con {carrier}.",
       "orderDelivered": "El pedido {order} ha sido entregado.",
-      "wholesaleCreated": "Se ha creado tu cuenta mayorista: cambia tu contraseña temporal desde el menú de la cuenta."
+      "wholesaleCreated": "Se ha creado tu cuenta mayorista: cambia tu contraseña temporal desde el menú de la cuenta.",
+      "staffCreated": "Se ha creado tu cuenta de personal: cambia tu contraseña temporal desde el menú de la cuenta.",
+      "staffAccessGranted": "Se te ha dado acceso de personal. Abre el Portal de administración desde el menú de tu cuenta."
     },
     "receipt": {
       "quoteSubject": "Hemos recibido tu solicitud de presupuesto",

@@ -939,7 +939,9 @@
       "orderShipped": "Bestellung {order} wurde versandt.",
       "orderShippedVia": "Bestellung {order} wurde mit {carrier} versandt.",
       "orderDelivered": "Bestellung {order} wurde zugestellt.",
-      "wholesaleCreated": "Ihr Großhandelskonto wurde erstellt – bitte ändern Sie Ihr vorläufiges Passwort über das Kontomenü."
+      "wholesaleCreated": "Ihr Großhandelskonto wurde erstellt – bitte ändern Sie Ihr vorläufiges Passwort über das Kontomenü.",
+      "staffCreated": "Ihr Mitarbeiterkonto wurde erstellt – bitte ändern Sie Ihr vorläufiges Passwort über das Kontomenü.",
+      "staffAccessGranted": "Sie haben Mitarbeiterzugang erhalten. Öffnen Sie das Admin-Portal über Ihr Kontomenü."
     },
     "receipt": {
       "quoteSubject": "Wir haben Ihre Angebotsanfrage erhalten",
