@@ -985,5 +985,11 @@
       "ignoreVerify": "Se não se registou, pode ignorar este e-mail.",
       "ignoreLogin": "Se não foi você, alguém tem a sua palavra-passe: redefina-a."
     }
+  },
+  "notifications": {
+    "markAllRead": "Marcar tudo como lido",
+    "clearAll": "Limpar tudo",
+    "empty": "Ainda não há notificações.",
+    "dismiss": "Dispensar notificação"
   }
 }

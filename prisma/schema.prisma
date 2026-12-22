@@ -1770,6 +1770,12 @@ model Notification {
 
   type    NotificationType
   message String
+  // The same message as a key under emails.notify in messages/*.json and
+  // its values, so the bell shows it in the language the customer is
+  // browsing in (actions/notifications.ts). Null on older rows: the
+  // English message above is shown as it is.
+  messageKey    String?
+  messageValues Json?
 
   // Same requestType/requestId discriminator lib/chat.ts's ChatRequestType
   // uses, plus "order" (a payment/cancellation update, which has no chat

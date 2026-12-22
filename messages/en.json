@@ -985,5 +985,11 @@
       "ignoreVerify": "If you didn't sign up, you can ignore this email.",
       "ignoreLogin": "If this wasn't you, someone has your password: please reset it."
     }
+  },
+  "notifications": {
+    "markAllRead": "Mark all read",
+    "clearAll": "Clear all",
+    "empty": "No notifications yet.",
+    "dismiss": "Dismiss notification"
   }
 }

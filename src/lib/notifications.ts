@@ -48,6 +48,8 @@ export async function createNotification(input: {
       message: input.message,
       requestType: input.requestType,
       requestId: input.requestId,
+      messageKey: input.i18n?.key,
+      messageValues: input.i18n?.values,
     },
   });
   if (input.email !== false) await emailNotification(input);

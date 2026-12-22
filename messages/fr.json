@@ -985,5 +985,11 @@
       "ignoreVerify": "Si vous ne vous êtes pas inscrit, vous pouvez ignorer cet e-mail.",
       "ignoreLogin": "Si ce n’était pas vous, quelqu’un connaît votre mot de passe : réinitialisez-le."
     }
+  },
+  "notifications": {
+    "markAllRead": "Tout marquer comme lu",
+    "clearAll": "Tout effacer",
+    "empty": "Aucune notification pour le moment.",
+    "dismiss": "Ignorer la notification"
   }
 }

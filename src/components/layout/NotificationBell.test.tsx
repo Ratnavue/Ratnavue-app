@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../messages/en.json";
 import { NotificationBell } from "./NotificationBell";
 
 vi.mock("@/actions/notifications", () => ({
@@ -18,7 +20,11 @@ vi.mock("@/components/providers/MarketProvider", () => ({ useAppPathname: () => 
 // like every sibling icon already does.
 describe("NotificationBell", () => {
   it("wraps its button in an inline-flex container, not a plain block div", () => {
-    render(<NotificationBell transparent={false} />);
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <NotificationBell transparent={false} />
+      </NextIntlClientProvider>,
+    );
     const button = screen.getByLabelText("Notifications");
     const wrapper = button.parentElement;
     expect(wrapper?.className).toContain("inline-flex");

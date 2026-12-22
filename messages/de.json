@@ -985,5 +985,11 @@
       "ignoreVerify": "Wenn Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.",
       "ignoreLogin": "Wenn Sie das nicht waren, kennt jemand Ihr Passwort: Bitte setzen Sie es zurück."
     }
+  },
+  "notifications": {
+    "markAllRead": "Alle als gelesen markieren",
+    "clearAll": "Alle löschen",
+    "empty": "Noch keine Benachrichtigungen.",
+    "dismiss": "Benachrichtigung schließen"
   }
 }

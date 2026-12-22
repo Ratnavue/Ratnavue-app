@@ -9,6 +9,7 @@ import {
   dismissAllNotifications as dismissAll,
 } from "@/lib/notifications";
 import type { NotificationRequestType } from "@/lib/notifications";
+import { emailTranslator, requestLocale, type EmailValue } from "@/lib/email-i18n";
 import type { ActionResult } from "./auth";
 
 /** The bell's polling endpoint — same "plain polling, not a websocket"
@@ -22,12 +23,20 @@ export async function pollNotifications() {
   if (!session?.user) return { items: [], unreadCount: 0 };
 
   const { items, unreadCount } = await getNotificationsForUser(session.user.id);
+  // In the language they are browsing in, where the row has a message key.
+  const t = items.some((n) => n.messageKey) ? await emailTranslator(await requestLocale()) : null;
+  // A key the wording no longer has falls back to the stored English.
+  const translated = (n: (typeof items)[number]) => {
+    if (!t || !n.messageKey) return n.message;
+    const text = t(`notify.${n.messageKey}`, (n.messageValues ?? undefined) as Record<string, EmailValue> | undefined);
+    return text.endsWith(`notify.${n.messageKey}`) ? n.message : text;
+  };
   return {
     unreadCount,
     items: items.map((n) => ({
       id: n.id,
       type: n.type,
-      message: n.message,
+      message: translated(n),
       requestType: n.requestType as NotificationRequestType,
       requestId: n.requestId,
       readAt: n.readAt?.toISOString() ?? null,

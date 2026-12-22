@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import { Bell, X } from "lucide-react";
 import {
@@ -33,15 +34,20 @@ function requestHref(n: NotificationView): string {
   return "/account/support";
 }
 
-function timeAgo(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  const min = Math.floor(ms / 60000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min}m ago`;
+/** "now", "5 min ago", "3 days ago", in the visitor's language. */
+function timeAgo(iso: string, locale: string): string {
+  let format: Intl.RelativeTimeFormat;
+  try {
+    format = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+  } catch {
+    format = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" });
+  }
+  const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 1) return format.format(0, "second");
+  if (min < 60) return format.format(-min, "minute");
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.floor(hr / 24);
-  return `${day}d ago`;
+  if (hr < 24) return format.format(-hr, "hour");
+  return format.format(-Math.floor(hr / 24), "day");
 }
 
 /** Signed-in-only bell in the main Navbar — polls for the customer's own
@@ -58,6 +64,9 @@ function timeAgo(iso: string): string {
  * this bell renders once in each row, and a fixed size here previously
  * left it visibly smaller than its neighbour on mobile specifically. */
 export function NotificationBell({ transparent, size = 19 }: { transparent: boolean; size?: number }) {
+  const t = useTranslations("notifications");
+  const tNav = useTranslations("nav");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationView[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -145,7 +154,7 @@ export function NotificationBell({ transparent, size = 19 }: { transparent: bool
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Notifications"
+        aria-label={tNav("notifications")}
         onClick={() => setOpen((v) => !v)}
         className={cn("relative transition-colors duration-300", transparent ? "text-cream/85 hover:text-cream" : "text-charcoal/80 hover:text-charcoal")}
       >
@@ -163,31 +172,31 @@ export function NotificationBell({ transparent, size = 19 }: { transparent: bool
           className="animate-pop-in fixed z-50 rounded-xl border border-border-subtle bg-surface p-2 text-left shadow-lg"
         >
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-1.5">
-            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Notifications</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{tNav("notifications")}</p>
             {items.length > 0 && (
               <div className="flex items-center gap-3 text-xs">
                 {unreadCount > 0 && (
                   <button type="button" onClick={handleMarkAll} className="text-gold-deep hover:underline">
-                    Mark all read
+                    {t("markAllRead")}
                   </button>
                 )}
                 <button type="button" onClick={handleClearAll} className="text-charcoal/65 hover:text-charcoal hover:underline">
-                  Clear all
+                  {t("clearAll")}
                 </button>
               </div>
             )}
           </div>
           <div className="max-h-80 overflow-y-auto">
-            {items.length === 0 && <p className="px-2 py-6 text-center text-sm text-charcoal/65">No notifications yet.</p>}
+            {items.length === 0 && <p className="px-2 py-6 text-center text-sm text-charcoal/65">{t("empty")}</p>}
             {items.map((n) => (
               <div key={n.id} className={cn("flex items-start gap-0.5 rounded-lg transition-colors hover:bg-ivory-soft", !n.readAt && "bg-gold/10")}>
                 <Link href={requestHref(n)} onClick={() => setOpen(false)} className="min-w-0 flex-1 px-2.5 py-2 text-sm">
                   <p className="text-charcoal">{n.message}</p>
-                  <p className="mt-0.5 text-xs text-charcoal/65">{timeAgo(n.createdAt)}</p>
+                  <p className="mt-0.5 text-xs text-charcoal/65">{timeAgo(n.createdAt, locale)}</p>
                 </Link>
                 <button
                   type="button"
-                  aria-label="Dismiss notification"
+                  aria-label={t("dismiss")}
                   onClick={() => handleDismiss(n.id)}
                   className="mr-1 mt-1.5 shrink-0 rounded p-1 text-charcoal/65 transition-colors hover:bg-charcoal/10 hover:text-charcoal"
                 >
