@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { buildCheckoutBreakdown } from "@/lib/checkout";
 import { buildPayhereCheckoutFields, payhereCheckoutUrl, type PayhereCheckoutFields } from "@/lib/payhere";
-import { nextOrderNumber, cancelPendingOrder as cancelOrder } from "@/lib/orders";
+import { nextOrderNumber } from "@/lib/orders";
 import { createNotification } from "@/lib/notifications";
 import { alertNewOrder } from "@/lib/staff-alerts";
 import { reserveVariantUnits } from "@/lib/variant-stock";
@@ -283,23 +283,4 @@ export async function getPublicOrderStatus(orderRecordId: string): Promise<Publi
     select: { status: true, orderNumber: true },
   });
   return order ?? null;
-}
-
-// Cancels an order still awaiting payment — called from the public
-// /checkout/cancel page, which PayHere redirects to when the customer
-// backs out before completing payment. Same no-ownership-check reasoning
-// as getPublicOrderStatus: the order id is unguessable, and this only
-// ever moves a PENDING_PAYMENT order (one nobody has paid for yet) to
-// CANCELLED — it never touches the customer's cart, so they can still
-// retry checkout with the same items.
-export async function cancelPendingOrder(orderRecordId: string): Promise<PublicOrderStatus | null> {
-  const order = await prisma.order.findUnique({ where: { id: orderRecordId }, select: { status: true, orderNumber: true, paymentMethod: true } });
-  if (!order) return null;
-  // Only a card checkout the customer backed out of. A bank-transfer order
-  // is held for them and released by an admin (or the customer from their
-  // orders page) — never by this public, no-session endpoint.
-  if (order.status !== "PENDING_PAYMENT" || order.paymentMethod !== "PAYHERE_CARD") return { status: order.status, orderNumber: order.orderNumber };
-
-  await cancelOrder(orderRecordId);
-  return { status: "CANCELLED", orderNumber: order.orderNumber };
 }

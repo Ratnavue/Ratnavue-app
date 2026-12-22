@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { XCircle } from "lucide-react";
-import { cancelPendingOrder } from "@/actions/checkout";
+import { auth } from "@/lib/auth";
+import { cancelOwnUnpaidCardOrder } from "@/lib/checkout-cancel";
 import { LinkButton } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Payment Cancelled" };
 
-// Public — no session required, same reasoning as /checkout/return (see
-// the middleware comment). cancelPendingOrder only ever moves a
-// PENDING_PAYMENT order to CANCELLED and never touches the retail
-// cart — the customer's items are still there to check out again.
+// Where PayHere sends the customer when they back out of paying by card.
+// The page itself is public (see the proxy comment), but the unpaid order
+// is only cancelled for its own signed-in customer (lib/checkout-cancel.ts),
+// so someone else opening this link changes nothing. The cart is untouched.
 export default async function CheckoutCancelPage({ searchParams }: PageProps<"/checkout/cancel">) {
   const sp = await searchParams;
   const orderRecordId = typeof sp.order === "string" ? sp.order : "";
-  if (orderRecordId) await cancelPendingOrder(orderRecordId);
+  const userId = (await auth())?.user?.id;
+  if (orderRecordId && userId) await cancelOwnUnpaidCardOrder(orderRecordId, userId);
 
   return (
     <div className="mx-auto max-w-lg px-5 pb-24 pt-10 text-center sm:px-8">
