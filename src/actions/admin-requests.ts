@@ -78,6 +78,7 @@ export async function updateQuoteRequest(
       userId: current.userId,
       type: "STATUS_CHANGE",
       message: `Your quote request is now ${STATUS_LABELS[status]}.`,
+      i18n: { key: "quoteStatus", values: { status: { t: `status.${status}` } } },
       requestType: "quote",
       requestId: id,
     });
@@ -134,6 +135,7 @@ export async function updateSourcingRequest(
       userId: current.userId,
       type: "STATUS_CHANGE",
       message: `Your sourcing request is now ${STATUS_LABELS[status]}.`,
+      i18n: { key: "sourcingStatus", values: { status: { t: `status.${status}` } } },
       requestType: "sourcing",
       requestId: id,
     });

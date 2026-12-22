@@ -1,6 +1,6 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
-import { applyOverrides, getTranslationOverrides, type Messages } from "@/lib/translations";
+import { loadMessages } from "@/lib/i18n-load";
 import { getActiveCustomLocales } from "@/lib/locales";
 
 // Deliberately no `[locale]` URL segment (see the multi-language plan) —
@@ -41,36 +41,9 @@ function resolveLocale(cookieValue: string | undefined, acceptLanguage: string |
   return DEFAULT_LOCALE;
 }
 
-// English underneath every locale: a key that hasn't been translated yet
-// renders its English text instead of a raw "checkout.placeOrder" key (or
-// throwing), so a locale can ship with partial coverage and fill in over
-// time.
-function mergeMessages(base: Messages, overrides: Messages): Messages {
-  const merged: Messages = { ...base };
-  for (const [key, value] of Object.entries(overrides)) {
-    const existing = merged[key];
-    merged[key] =
-      typeof value === "object" && typeof existing === "object" ? mergeMessages(existing, value) : value;
-  }
-  return merged;
-}
-
 export default getRequestConfig(async () => {
   const [cookieStore, headerStore, customLocales] = await Promise.all([cookies(), headers(), getActiveCustomLocales()]);
   const customCodes = customLocales.map((l) => l.code);
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value, headerStore.get("accept-language"), customCodes);
-  const english = (await import("../../messages/en.json")).default as Messages;
-  const isBuiltIn = (SUPPORTED_LOCALES as readonly string[]).includes(locale);
-  // A custom (admin-added) locale has no shipped messages/{locale}.json —
-  // it starts from English and is filled in entirely through
-  // TranslationOverride rows below, same mechanism as the built-in ones use
-  // to fill gaps, just with nothing else underneath it.
-  const localized =
-    locale === DEFAULT_LOCALE || !isBuiltIn ? english : mergeMessages(english, (await import(`../../messages/${locale}.json`)).default as Messages);
-  // Admin-editable overlay on top of the shipped JSON catalogs — see
-  // lib/translations.ts. Applies to English too, so an admin can tweak
-  // base copy without a deploy, not just non-English locales.
-  const overrides = await getTranslationOverrides(locale);
-  const withOverrides = Object.keys(overrides).length === 0 ? localized : applyOverrides(localized, overrides);
-  return { locale, messages: withOverrides };
+  return { locale, messages: await loadMessages(locale) };
 });

@@ -10,6 +10,8 @@ const { prismaMock, sendEmailMock } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/lib/email", () => ({ sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
+vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
+import de from "../../messages/de.json";
 
 import { createNotification, emailRequestReceipt } from "@/lib/notifications";
 
@@ -34,6 +36,17 @@ describe("createNotification email copy", () => {
     expect(sent.text).toContain("https://ratnavue.com/account/quotes/q1");
     // The message is escaped in the HTML.
     expect(sent.html).toContain("&lt;Accepted&gt;");
+  });
+
+  it("writes it in the customer's own language when the caller gives a message key", async () => {
+    prismaMock.user.findUnique.mockResolvedValue({ email: "c@example.com", locale: "de", disabledAt: null, disabledUntil: null });
+    await createNotification({ ...base, i18n: { key: "quoteStatus", values: { status: { t: "status.ACCEPTED" } } } });
+
+    const sent = sendEmailMock.mock.calls[0][0];
+    expect(sent.subject).toBe(de.emails.subject.quote);
+    expect(sent.text).toContain(de.emails.notify.quoteStatus.replace("{status}", de.emails.status.ACCEPTED));
+    // The bell keeps the English message it was given.
+    expect(prismaMock.notification.create.mock.calls[0][0].data.message).toBe(base.message);
   });
 
   it("links an order on the Sri Lanka store there", async () => {

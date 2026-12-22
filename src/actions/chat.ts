@@ -136,7 +136,8 @@ export async function sendChatMessage(input: {
           : input.requestType === "order"
             ? "You have a new message about your order."
             : "You have a new reply from support.";
-    await createNotification({ userId: context.customerId, type: "CHAT_REPLY", message, requestType: input.requestType, requestId: input.requestId });
+    const key = input.requestType === "quote" ? "chatQuote" : input.requestType === "sourcing" ? "chatSourcing" : input.requestType === "order" ? "chatOrder" : "chatSupport";
+    await createNotification({ userId: context.customerId, type: "CHAT_REPLY", message, requestType: input.requestType, requestId: input.requestId, i18n: { key } });
   }
 
   return { ok: true };

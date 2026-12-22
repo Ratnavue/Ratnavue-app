@@ -181,6 +181,7 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         userId: user.id,
         type: "STATUS_CHANGE",
         message: `We've received order ${orderNumber}. Your items are held for you: pay by bank transfer to secure them. The bank details are on your order page.`,
+        i18n: { key: "orderReceivedWire", values: { order: orderNumber } },
         requestType: "order",
         requestId: wireOrder.id,
       });
@@ -215,6 +216,7 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         userId: user.id,
         type: "STATUS_CHANGE",
         message: `We've received order ${orderNumber}, to be paid in cash on delivery. Your order page shows any deposit due, and we'll let you know when it ships.`,
+        i18n: { key: "orderReceivedCod", values: { order: orderNumber } },
         requestType: "order",
         requestId: codOrder.id,
       });

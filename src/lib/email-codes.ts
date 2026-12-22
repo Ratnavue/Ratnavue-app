@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { emailCodeEmail } from "@/lib/email-templates";
+import { emailTranslator, requestLocale } from "@/lib/email-i18n";
 
 // One-time codes sent by email, for two things that share one sign-in step:
 //  - "verify": a new account proves its address before it can be used, and
@@ -76,7 +77,7 @@ export async function startEmailCode(user: { id: string; email: string }, purpos
     path: "/",
     maxAge: PENDING_MINUTES * 60,
   });
-  const result = await sendEmail({ to: user.email, ...emailCodeEmail({ code, purpose, minutes: CODE_MINUTES }), replyTo: SUPPORT_EMAIL });
+  const result = await sendEmail({ to: user.email, ...emailCodeEmail({ code, purpose, minutes: CODE_MINUTES }, await emailTranslator(await requestLocale())), replyTo: SUPPORT_EMAIL });
   if (!result.ok) {
     console.warn(`Sign-in code email not sent: ${result.error}`);
     // Lets the flow be tried locally without email set up.

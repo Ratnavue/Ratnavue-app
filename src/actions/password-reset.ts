@@ -8,6 +8,7 @@ import { createPasswordResetToken, verifyPasswordResetToken, consumePasswordRese
 import { requestPasswordResetSchema, resetPasswordSchema } from "@/lib/validation/auth";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { passwordResetEmail } from "@/lib/email-templates";
+import { emailTranslator, requestLocale } from "@/lib/email-i18n";
 import type { ActionResult } from "./auth";
 
 /**
@@ -41,7 +42,11 @@ export async function requestPasswordReset(formData: FormData): Promise<ActionRe
     const { rawToken } = await createPasswordResetToken(user.id);
     const market = await getMarket();
     const resetUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}${withMarket(`/account/reset-password?token=${rawToken}`, market)}`;
-    const { subject, html, text } = passwordResetEmail({ resetUrl, expiresInMinutes: RESET_TOKEN_TTL_MINUTES });
+    const { subject, html, text } = passwordResetEmail(
+      { resetUrl, expiresInMinutes: RESET_TOKEN_TTL_MINUTES },
+      // The language they asked in, else the one on their account.
+      await emailTranslator((await requestLocale()) ?? user.locale),
+    );
 
     const result = await sendEmail({ to: user.email, subject, html, text, replyTo: SUPPORT_EMAIL });
     if (!result.ok) {

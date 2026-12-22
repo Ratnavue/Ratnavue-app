@@ -1,4 +1,5 @@
 import { formatPrice } from "@/lib/utils";
+import type { EmailT } from "@/lib/email-i18n";
 
 // Hand-rolled HTML (no email templating library, matching this codebase's
 // general preference for inline SVG/CSS over dependencies elsewhere) —
@@ -38,17 +39,27 @@ export interface EmailContent {
   text: string;
 }
 
-export function passwordResetEmail(input: { resetUrl: string; expiresInMinutes: number }): EmailContent {
-  const subject = "Reset your Ratnavue password";
+// Customer emails take `t`, a translator for the recipient's language
+// (lib/email-i18n.ts; wording in messages/*.json under "emails"). The
+// staff and wholesale account emails and the shop's own alerts are English.
+
+const escapeHtml = (value: string) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const button = (url: string, label: string) =>
+  `<p style="margin:24px 0 0;"><a href="${escapeHtml(url)}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">${escapeHtml(label)}</a></p>`;
+
+const muted = (html: string) => `<p style="margin:24px 0 0;font-size:13px;color:#6b6b66;">${html}</p>`;
+
+export function passwordResetEmail(input: { resetUrl: string; expiresInMinutes: number }, t: EmailT): EmailContent {
+  const subject = t("passwordReset.subject");
+  const body = t("passwordReset.body", { minutes: input.expiresInMinutes });
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">Reset your password</h1>
-    <p style="margin:0 0 20px;">We received a request to reset your Ratnavue account password. Click below to choose a new one — this link expires in ${input.expiresInMinutes} minutes.</p>
-    <p style="margin:0 0 24px;">
-      <a href="${input.resetUrl}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">Reset Password</a>
-    </p>
-    <p style="margin:0;font-size:13px;color:#6b6b66;">If you didn't request this, you can safely ignore this email — your password won't be changed.</p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("passwordReset.heading"))}</h1>
+    <p style="margin:0;">${escapeHtml(body)}</p>
+    ${button(input.resetUrl, t("passwordReset.button"))}
+    ${muted(escapeHtml(t("passwordReset.ignore")))}
   `);
-  const text = `Reset your Ratnavue password\n\nWe received a request to reset your account password. Open this link to choose a new one (expires in ${input.expiresInMinutes} minutes):\n${input.resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`;
+  const text = `${subject}\n\n${body}\n${input.resetUrl}\n\n${t("passwordReset.ignore")}`;
   return { subject, html, text };
 }
 
@@ -98,73 +109,58 @@ export function staffAccessGrantedEmail(input: { marketScopeLabel: string; areas
   return { subject, html, text };
 }
 
-export function orderConfirmationEmail(input: {
-  orderNumber: string;
-  currency: "USD" | "LKR";
-  total: number;
-  items: { label: string; quantity: number; lineTotal: number }[];
-  orderUrl: string;
-}): EmailContent {
-  const subject = `Order confirmed — ${input.orderNumber}`;
+export function orderConfirmationEmail(
+  input: { orderNumber: string; currency: "USD" | "LKR"; total: number; items: { label: string; quantity: number; lineTotal: number }[]; orderUrl: string },
+  t: EmailT,
+): EmailContent {
+  const subject = t("orderConfirmation.subject", { order: input.orderNumber });
+  const body = t("orderConfirmation.body", { order: input.orderNumber });
   const rows = input.items
     .map(
       (item) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid #ece7dd;">${item.label} × ${item.quantity}</td><td style="padding:8px 0;border-bottom:1px solid #ece7dd;text-align:right;">${formatPrice(item.lineTotal, input.currency)}</td></tr>`,
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #ece7dd;">${escapeHtml(item.label)} × ${item.quantity}</td><td style="padding:8px 0;border-bottom:1px solid #ece7dd;text-align:right;">${formatPrice(item.lineTotal, input.currency)}</td></tr>`,
     )
     .join("");
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">Payment received</h1>
-    <p style="margin:0 0 20px;">Thank you — we've received payment for order <strong>${input.orderNumber}</strong> and we're preparing it for delivery.</p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("orderConfirmation.heading"))}</h1>
+    <p style="margin:0 0 20px;">${escapeHtml(body)}</p>
     <table role="presentation" width="100%" style="font-size:14px;margin:0 0 16px;">
       ${rows}
-      <tr><td style="padding:12px 0 0;font-weight:bold;">Total</td><td style="padding:12px 0 0;text-align:right;font-weight:bold;">${formatPrice(input.total, input.currency)}</td></tr>
+      <tr><td style="padding:12px 0 0;font-weight:bold;">${escapeHtml(t("orderConfirmation.total"))}</td><td style="padding:12px 0 0;text-align:right;font-weight:bold;">${formatPrice(input.total, input.currency)}</td></tr>
     </table>
-    <p style="margin:0 0 24px;">
-      <a href="${input.orderUrl}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">View Order</a>
-    </p>
+    ${button(input.orderUrl, t("orderConfirmation.button"))}
   `);
   const itemLines = input.items.map((item) => `- ${item.label} × ${item.quantity}: ${formatPrice(item.lineTotal, input.currency)}`).join("\n");
-  const text = `Payment received for order ${input.orderNumber}\n\n${itemLines}\n\nTotal: ${formatPrice(input.total, input.currency)}\n\nView your order: ${input.orderUrl}`;
+  const text = `${body}\n\n${itemLines}\n\n${t("orderConfirmation.total")}: ${formatPrice(input.total, input.currency)}\n\n${t("orderConfirmation.button")}: ${input.orderUrl}`;
   return { subject, html, text };
 }
 
-// Not wired up yet — the phase that adds shipment tracking (carrier/
-// tracking-number fields on Order) is what actually calls this; written
-// now alongside the other templates since they share the same layout
-// helper and review is easier done together.
-export function shipmentStatusEmail(input: { orderNumber: string; status: "SHIPPED" | "DELIVERED"; carrier?: string; trackingNumber?: string; orderUrl: string }): EmailContent {
-  const isShipped = input.status === "SHIPPED";
-  const subject = isShipped ? `Your order ${input.orderNumber} has shipped` : `Your order ${input.orderNumber} was delivered`;
-  const trackingLine =
-    isShipped && input.carrier && input.trackingNumber
-      ? `<p style="margin:0 0 20px;">Carrier: <strong>${input.carrier}</strong><br/>Tracking number: <strong>${input.trackingNumber}</strong></p>`
-      : "";
+export function shipmentStatusEmail(input: { orderNumber: string; status: "SHIPPED" | "DELIVERED"; carrier?: string; trackingNumber?: string; orderUrl: string }, t: EmailT): EmailContent {
+  const shipped = input.status === "SHIPPED";
+  const order = { order: input.orderNumber };
+  const subject = t(shipped ? "shipment.subjectShipped" : "shipment.subjectDelivered", order);
+  const heading = t(shipped ? "shipment.headingShipped" : "shipment.headingDelivered");
+  const body = t(shipped ? "shipment.bodyShipped" : "shipment.bodyDelivered", order);
+  const tracking = shipped && input.carrier && input.trackingNumber;
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${isShipped ? "Your order is on its way" : "Your order was delivered"}</h1>
-    <p style="margin:0 0 16px;">Order <strong>${input.orderNumber}</strong> ${isShipped ? "has shipped." : "has been marked delivered."}</p>
-    ${trackingLine}
-    <p style="margin:0 0 24px;">
-      <a href="${input.orderUrl}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">View Order</a>
-    </p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(heading)}</h1>
+    <p style="margin:0 0 16px;">${escapeHtml(body)}</p>
+    ${tracking ? `<p style="margin:0 0 4px;">${escapeHtml(t("shipment.carrier"))}: <strong>${escapeHtml(input.carrier!)}</strong><br/>${escapeHtml(t("shipment.trackingNumber"))}: <strong>${escapeHtml(input.trackingNumber!)}</strong></p>` : ""}
+    ${button(input.orderUrl, t("shipment.button"))}
   `);
-  const text = `${isShipped ? "Your order has shipped" : "Your order was delivered"} — ${input.orderNumber}${
-    isShipped && input.carrier && input.trackingNumber ? `\nCarrier: ${input.carrier}\nTracking number: ${input.trackingNumber}` : ""
-  }\n\nView your order: ${input.orderUrl}`;
+  const text = `${heading}\n\n${body}${tracking ? `\n${t("shipment.carrier")}: ${input.carrier}\n${t("shipment.trackingNumber")}: ${input.trackingNumber}` : ""}\n\n${t("shipment.button")}: ${input.orderUrl}`;
   return { subject, html, text };
 }
-
-const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The email copy of an in-app (bell) notification — see createNotification
- * in lib/notifications.ts. The message is the notification's own text. */
-export function notificationEmail(input: { subject: string; message: string; actionUrl: string; actionLabel: string }): EmailContent {
+ * in lib/notifications.ts. Subject, message and button arrive already in
+ * the recipient's language. */
+export function notificationEmail(input: { subject: string; message: string; actionUrl: string; actionLabel: string }, t: EmailT): EmailContent {
   const html = emailLayout(`
     <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(input.subject)}</h1>
-    <p style="margin:0 0 24px;">${escapeHtml(input.message)}</p>
-    <p style="margin:0 0 24px;">
-      <a href="${escapeHtml(input.actionUrl)}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">${escapeHtml(input.actionLabel)}</a>
-    </p>
-    <p style="margin:0;font-size:13px;color:#6b6b66;">You're getting this because of activity on your Ratnavue account. Just reply to this email if you have a question.</p>
+    <p style="margin:0;">${escapeHtml(input.message)}</p>
+    ${button(input.actionUrl, input.actionLabel)}
+    ${muted(escapeHtml(t("common.accountActivity")))}
   `);
   const text = `${input.subject}\n\n${input.message}\n\n${input.actionLabel}: ${input.actionUrl}`;
   return { subject: input.subject, html, text };
@@ -178,7 +174,7 @@ export interface EmailItem {
   price: string | null;
 }
 
-function itemRowsHtml(items: EmailItem[]): string {
+function itemRowsHtml(items: EmailItem[], t: EmailT): string {
   return items
     .map(
       (item) => `<tr>
@@ -187,80 +183,84 @@ function itemRowsHtml(items: EmailItem[]): string {
         </td>
         <td style="padding:10px 0;border-bottom:1px solid #ece7dd;vertical-align:middle;">
           <a href="${escapeHtml(item.url)}" style="color:#2b2b28;text-decoration:none;">${escapeHtml(item.name)}</a>
-          <br /><span style="font-size:13px;color:#8a7350;font-family:Arial,sans-serif;">${escapeHtml(item.price ?? "Price on request")}</span>
+          <br /><span style="font-size:13px;color:#8a7350;font-family:Arial,sans-serif;">${escapeHtml(item.price ?? t("common.priceOnRequest"))}</span>
         </td>
       </tr>`,
     )
     .join("");
 }
 
-function optionalEmailFooter(unsubscribeUrl: string, preferencesUrl: string, why: string): string {
+const itemLinesText = (items: EmailItem[], t: EmailT) => items.map((item) => `- ${item.name} (${item.price ?? t("common.priceOnRequest")}): ${item.url}`).join("\n");
+
+function optionalEmailFooter(unsubscribeUrl: string, preferencesUrl: string, why: string, t: EmailT): string {
   return `<p style="margin:24px 0 0;font-size:12px;color:#8b8b86;font-family:Arial,sans-serif;">${escapeHtml(why)}
-    <a href="${escapeHtml(unsubscribeUrl)}" style="color:#8b8b86;">Unsubscribe</a> ·
-    <a href="${escapeHtml(preferencesUrl)}" style="color:#8b8b86;">Email preferences</a></p>`;
+    <a href="${escapeHtml(unsubscribeUrl)}" style="color:#8b8b86;">${escapeHtml(t("common.unsubscribe"))}</a> ·
+    <a href="${escapeHtml(preferencesUrl)}" style="color:#8b8b86;">${escapeHtml(t("common.preferences"))}</a></p>`;
 }
 
-const button = (url: string, label: string) =>
-  `<p style="margin:24px 0 0;"><a href="${escapeHtml(url)}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">${escapeHtml(label)}</a></p>`;
-
 /** "You left something in your cart" — lib/marketing-emails.ts. */
-export function cartReminderEmail(input: { firstName: string | null; items: EmailItem[]; moreCount: number; cartUrl: string; unsubscribeUrl: string; preferencesUrl: string }): EmailContent {
-  const subject = input.items.length === 1 && input.moreCount === 0 ? `Still thinking about ${input.items[0].name}?` : "You left something in your cart";
-  const greeting = input.firstName ? `Hi ${input.firstName},` : "Hello,";
-  const more = input.moreCount > 0 ? `<p style="margin:12px 0 0;font-size:14px;color:#6b6b66;">and ${input.moreCount} more in your cart.</p>` : "";
+export function cartReminderEmail(input: { firstName: string | null; items: EmailItem[]; moreCount: number; cartUrl: string; unsubscribeUrl: string; preferencesUrl: string }, t: EmailT): EmailContent {
+  const subject = input.items.length === 1 && input.moreCount === 0 ? t("cartReminder.subjectOne", { item: input.items[0].name }) : t("cartReminder.subjectMany");
+  const greeting = input.firstName ? t("cartReminder.greetingName", { name: input.firstName }) : t("cartReminder.greeting");
+  const more = input.moreCount > 0 ? `<p style="margin:12px 0 0;font-size:14px;color:#6b6b66;">${escapeHtml(t("cartReminder.more", { count: input.moreCount }))}</p>` : "";
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">Your cart is waiting</h1>
-    <p style="margin:0 0 16px;">${escapeHtml(greeting)} you left these in your Ratnavue cart. Many of our pieces are one of a kind, so they may not be here for long.</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;">${itemRowsHtml(input.items)}</table>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("cartReminder.heading"))}</h1>
+    <p style="margin:0 0 16px;">${escapeHtml(greeting)} ${escapeHtml(t("cartReminder.body"))}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;">${itemRowsHtml(input.items, t)}</table>
     ${more}
-    ${button(input.cartUrl, "Return to your cart")}
-    ${optionalEmailFooter(input.unsubscribeUrl, input.preferencesUrl, "You're getting this because you left items in your cart.")}
+    ${button(input.cartUrl, t("cartReminder.button"))}
+    ${optionalEmailFooter(input.unsubscribeUrl, input.preferencesUrl, t("cartReminder.why"), t)}
   `);
-  const lines = input.items.map((item) => `- ${item.name} (${item.price ?? "Price on request"}): ${item.url}`).join("\n");
-  const text = `${greeting} you left these in your Ratnavue cart:\n\n${lines}${input.moreCount > 0 ? `\n…and ${input.moreCount} more.` : ""}\n\nReturn to your cart: ${input.cartUrl}\n\nUnsubscribe from cart reminders: ${input.unsubscribeUrl}`;
+  const text = `${greeting} ${t("cartReminder.body")}\n\n${itemLinesText(input.items, t)}${input.moreCount > 0 ? `\n${t("cartReminder.more", { count: input.moreCount })}` : ""}\n\n${t("cartReminder.button")}: ${input.cartUrl}\n\n${t("common.unsubscribe")}: ${input.unsubscribeUrl}`;
   return { subject, html, text };
 }
 
 /** The new-arrivals email — lib/marketing-emails.ts. */
-export function newArrivalsEmail(input: { items: EmailItem[]; totalCount: number; browseUrl: string; unsubscribeUrl: string; preferencesUrl: string }): EmailContent {
-  const subject = input.totalCount === 1 ? `New at Ratnavue: ${input.items[0].name}` : `${input.totalCount} new arrivals at Ratnavue`;
+export function newArrivalsEmail(input: { items: EmailItem[]; totalCount: number; browseUrl: string; unsubscribeUrl: string; preferencesUrl: string }, t: EmailT): EmailContent {
+  const one = input.totalCount === 1;
+  const subject = one ? t("newArrivals.subjectOne", { item: input.items[0].name }) : t("newArrivals.subjectMany", { count: input.totalCount });
+  const intro = one ? t("newArrivals.introOne") : t("newArrivals.introMany", { count: input.totalCount });
+  const action = input.totalCount > input.items.length ? t("newArrivals.seeAll", { count: input.totalCount }) : t("newArrivals.browse");
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">New arrivals</h1>
-    <p style="margin:0 0 16px;">${input.totalCount === 1 ? "A new piece has just been listed." : `${input.totalCount} new pieces have just been listed.`} Here's a first look.</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;">${itemRowsHtml(input.items)}</table>
-    ${button(input.browseUrl, input.totalCount > input.items.length ? `See all ${input.totalCount}` : "Browse the collection")}
-    ${optionalEmailFooter(input.unsubscribeUrl, input.preferencesUrl, "You're getting this because you asked for new arrivals.")}
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("newArrivals.heading"))}</h1>
+    <p style="margin:0 0 16px;">${escapeHtml(intro)}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;">${itemRowsHtml(input.items, t)}</table>
+    ${button(input.browseUrl, action)}
+    ${optionalEmailFooter(input.unsubscribeUrl, input.preferencesUrl, t("newArrivals.why"), t)}
   `);
-  const lines = input.items.map((item) => `- ${item.name} (${item.price ?? "Price on request"}): ${item.url}`).join("\n");
-  const text = `New arrivals at Ratnavue\n\n${lines}\n\nBrowse: ${input.browseUrl}\n\nUnsubscribe from new arrivals: ${input.unsubscribeUrl}`;
+  const text = `${t("newArrivals.heading")}\n\n${itemLinesText(input.items, t)}\n\n${action}: ${input.browseUrl}\n\n${t("common.unsubscribe")}: ${input.unsubscribeUrl}`;
   return { subject, html, text };
 }
 
 /** The footer sign-up's double opt-in — actions/newsletter.ts. */
-export function confirmSubscriptionEmail(input: { confirmUrl: string; kinds: string }): EmailContent {
-  const subject = "Confirm your Ratnavue new arrivals email";
+export function confirmSubscriptionEmail(input: { confirmUrl: string; gems: boolean; jewelry: boolean }, t: EmailT): EmailContent {
+  const subject = t("confirmSubscription.subject");
+  const body = t(input.gems && input.jewelry ? "confirmSubscription.bodyBoth" : input.gems ? "confirmSubscription.bodyGems" : "confirmSubscription.bodyJewelry");
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">One more step</h1>
-    <p style="margin:0 0 8px;">Please confirm you'd like an email when new ${escapeHtml(input.kinds)} are listed at Ratnavue.</p>
-    ${button(input.confirmUrl, "Confirm subscription")}
-    <p style="margin:24px 0 0;font-size:13px;color:#6b6b66;">If you didn't ask for this, ignore this email and you won't hear from us.</p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("confirmSubscription.heading"))}</h1>
+    <p style="margin:0;">${escapeHtml(body)}</p>
+    ${button(input.confirmUrl, t("confirmSubscription.button"))}
+    ${muted(escapeHtml(t("confirmSubscription.ignore")))}
   `);
-  const text = `Please confirm you'd like an email when new ${input.kinds} are listed at Ratnavue:\n${input.confirmUrl}\n\nIf you didn't ask for this, ignore this email.`;
+  const text = `${body}\n${input.confirmUrl}\n\n${t("confirmSubscription.ignore")}`;
   return { subject, html, text };
 }
 
 /** The one-time code for verifying a new account or signing in with
  * two-step sign-in on — lib/email-codes.ts. */
-export function emailCodeEmail(input: { code: string; purpose: "verify" | "login"; minutes: number }): EmailContent {
+export function emailCodeEmail(input: { code: string; purpose: "verify" | "login"; minutes: number }, t: EmailT): EmailContent {
   const verify = input.purpose === "verify";
-  const subject = verify ? `${input.code} is your Ratnavue verification code` : `${input.code} is your Ratnavue sign-in code`;
+  const subject = t(verify ? "code.subjectVerify" : "code.subjectLogin", { code: input.code });
+  const heading = t(verify ? "code.headingVerify" : "code.headingLogin");
+  const body = t(verify ? "code.bodyVerify" : "code.bodyLogin");
+  const after = `${t("code.expires", { minutes: input.minutes })} ${t(verify ? "code.ignoreVerify" : "code.ignoreLogin")}`;
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${verify ? "Verify your email" : "Your sign-in code"}</h1>
-    <p style="margin:0 0 20px;">${verify ? "Enter this code to finish creating your Ratnavue account." : "Enter this code to finish signing in to Ratnavue."}</p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(heading)}</h1>
+    <p style="margin:0 0 20px;">${escapeHtml(body)}</p>
     <p style="margin:0 0 20px;font-size:32px;letter-spacing:8px;font-family:'Courier New',monospace;color:#2b2b28;"><strong>${input.code}</strong></p>
-    <p style="margin:0;font-size:13px;color:#6b6b66;">It expires in ${input.minutes} minutes. ${verify ? "If you didn't sign up, you can ignore this email." : "If this wasn't you, someone has your password: please reset it."}</p>
+    <p style="margin:0;font-size:13px;color:#6b6b66;">${escapeHtml(after)}</p>
   `);
-  const text = `${verify ? "Verify your email" : "Your sign-in code"}: ${input.code}\n\nIt expires in ${input.minutes} minutes.${verify ? "" : " If this wasn't you, someone has your password: please reset it."}`;
+  const text = `${heading}: ${input.code}\n\n${body}\n${after}`;
   return { subject, html, text };
 }
 

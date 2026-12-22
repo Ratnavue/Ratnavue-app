@@ -10,6 +10,13 @@ import { registerTracking } from "@/lib/track17";
 
 vi.mock("@/lib/email", () => ({ sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com", SALES_EMAIL: "sales@ratnavue.com" }));
 vi.mock("@/lib/track17", () => ({ registerTracking: vi.fn() }));
+// Emails in English, without the admin's wording overrides from the database.
+vi.mock("@/lib/email-i18n", async () => {
+  const { createTranslator } = await import("next-intl");
+  const messages = (await import("../../messages/en.json")).default;
+  const t = createTranslator({ locale: "en", messages, namespace: "emails" }) as unknown as (key: string, values?: Record<string, unknown>) => string;
+  return { emailTranslator: async () => t, emailTranslatorForUser: async () => t };
+});
 
 const baseOrder = {
   id: "order-1",

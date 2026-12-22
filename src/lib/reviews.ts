@@ -129,6 +129,7 @@ export async function notifyReviewPromptAvailable(order: { id: string; userId: s
     userId: order.userId,
     type: "STATUS_CHANGE",
     message: "How was your purchase? Leave a review from your order.",
+    i18n: { key: "reviewRequest" },
     requestType: "order",
     requestId: order.id,
   });

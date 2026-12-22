@@ -67,6 +67,7 @@ export async function POST(req: Request) {
         userId: order.userId,
         type: "STATUS_CHANGE",
         message: `Order ${order.orderNumber} couldn't be charged. No further action was taken — your items are still in your cart.`,
+        i18n: { key: "paymentFailed", values: { order: order.orderNumber } },
         requestType: "order",
         requestId: order.id,
       });

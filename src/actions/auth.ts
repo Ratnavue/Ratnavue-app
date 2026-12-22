@@ -13,6 +13,7 @@ import { getMarket, withMarket } from "@/lib/market";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { clearPendingSignin, readPendingSignin, startEmailCode } from "@/lib/email-codes";
+import { requestLocale } from "@/lib/email-i18n";
 
 // redirectTo: where the calling form should navigate next. Create actions
 // return it instead of calling redirect(): redirect() works by throwing, and
@@ -61,6 +62,8 @@ export async function registerCustomer(formData: FormData): Promise<ActionResult
       email,
       passwordHash,
       phone: phone || undefined,
+      // Their emails come in the language they signed up in.
+      locale: await requestLocale(),
       role: "CUSTOMER",
       customerType,
       // Retail accounts are active immediately (today's behavior,

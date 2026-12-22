@@ -854,5 +854,136 @@
     "pickOne": "Choose gemstones, jewelry or both.",
     "tooMany": "Too many attempts. Please try again later.",
     "failed": "We couldn't sign you up just now. Please try again later."
+  },
+  "emails": {
+    "common": {
+      "priceOnRequest": "Price on request",
+      "unsubscribe": "Unsubscribe",
+      "preferences": "Email preferences",
+      "accountActivity": "You're getting this because of activity on your Ratnavue account. Just reply to this email if you have a question.",
+      "visitStore": "Visit Ratnavue"
+    },
+    "passwordReset": {
+      "subject": "Reset your Ratnavue password",
+      "heading": "Reset your password",
+      "body": "We received a request to reset your Ratnavue account password. Click below to choose a new one — this link expires in {minutes} minutes.",
+      "button": "Reset password",
+      "ignore": "If you didn't request this, you can safely ignore this email — your password won't be changed."
+    },
+    "orderConfirmation": {
+      "subject": "Order confirmed — {order}",
+      "heading": "Payment received",
+      "body": "Thank you — we've received payment for order {order} and we're preparing it for delivery.",
+      "total": "Total",
+      "button": "View order"
+    },
+    "shipment": {
+      "subjectShipped": "Your order {order} has shipped",
+      "subjectDelivered": "Your order {order} was delivered",
+      "headingShipped": "Your order is on its way",
+      "headingDelivered": "Your order was delivered",
+      "bodyShipped": "Order {order} has shipped.",
+      "bodyDelivered": "Order {order} has been marked delivered.",
+      "carrier": "Carrier",
+      "trackingNumber": "Tracking number",
+      "button": "View order"
+    },
+    "subject": {
+      "chat": "You have a new message from Ratnavue",
+      "order": "An update on your Ratnavue order",
+      "quote": "An update on your quote request",
+      "sourcing": "An update on your sourcing request",
+      "referral": "You've earned rewards points",
+      "account": "An update on your Ratnavue account"
+    },
+    "action": {
+      "reply": "Read and reply",
+      "order": "View order",
+      "request": "View request",
+      "rewards": "View rewards",
+      "account": "Open your account"
+    },
+    "status": {
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "QUOTED": "Quoted",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "EXPIRED": "Expired"
+    },
+    "notify": {
+      "quoteStatus": "Your quote request is now {status}.",
+      "sourcingStatus": "Your sourcing request is now {status}.",
+      "chatQuote": "You have a new reply on your quote request.",
+      "chatSourcing": "You have a new reply on your sourcing request.",
+      "chatOrder": "You have a new message about your order.",
+      "chatSupport": "You have a new reply from support.",
+      "orderReceivedWire": "We've received order {order}. Your items are held for you: pay by bank transfer to secure them. The bank details are on your order page.",
+      "orderReceivedCod": "We've received order {order}, to be paid in cash on delivery. Your order page shows any deposit due, and we'll let you know when it ships.",
+      "paymentFailed": "Order {order} couldn't be charged. No further action was taken — your items are still in your cart.",
+      "gemDig": "You've earned a chance to dig for a bonus gem — open your order to give it a try.",
+      "referrerBonus": "Your referral just placed their first order — you've earned {points} rewards points.",
+      "refereeBonus": "You've earned {points} bonus rewards points for your first order.",
+      "orderCancelled": "Order {order} has been cancelled and its items released.",
+      "depositReceived": "We've received your deposit for order {order} — we're preparing it for delivery.",
+      "deliveryDetails": "Delivery details for order {order} are ready. Follow it from your order page.",
+      "deliveryDetailsAgent": "Delivery details for order {order} are ready: {agent} will deliver it. Follow it from your order page.",
+      "needsAttention": "Order {order} needs your attention — please check your order for details.",
+      "orderForQuote": "Order {order} has been created for your accepted quote — add your shipping details to complete it.",
+      "orderForSourcing": "Order {order} has been created for your accepted sourcing request — add your shipping details to complete it.",
+      "auctionWon": "You won the auction for {item}! Order {order} is ready — pay by wire transfer within 24 hours to secure it.",
+      "refundApproved": "Your refund request for order {order} has been approved — {amount} will be refunded.",
+      "refundDenied": "Your refund request for order {order} was not approved — see the order's messages for details.",
+      "reviewRequest": "How was your purchase? Leave a review from your order."
+    },
+    "receipt": {
+      "quoteSubject": "We've received your quote request",
+      "quoteBody": "Thank you. We'll review your quote request and reply with a price, usually within one business day. You can follow it and message us from your account.",
+      "sourcingSubject": "We've received your sourcing request",
+      "sourcingBody": "Thank you. Our team will start looking for the stone you described and get back to you with options. You can follow it and message us from your account.",
+      "designSubject": "We've received your custom design",
+      "designBody": "Thank you. Our jewelers will review your design and reply with a quote. You can follow it and message us from your account."
+    },
+    "cartReminder": {
+      "subjectOne": "Still thinking about {item}?",
+      "subjectMany": "You left something in your cart",
+      "heading": "Your cart is waiting",
+      "greetingName": "Hi {name},",
+      "greeting": "Hello,",
+      "body": "You left these in your Ratnavue cart. Many of our pieces are one of a kind, so they may not be here for long.",
+      "more": "and {count} more in your cart.",
+      "button": "Return to your cart",
+      "why": "You're getting this because you left items in your cart."
+    },
+    "newArrivals": {
+      "subjectOne": "New at Ratnavue: {item}",
+      "subjectMany": "{count} new arrivals at Ratnavue",
+      "heading": "New arrivals",
+      "introOne": "A new piece has just been listed. Here's a first look.",
+      "introMany": "{count} new pieces have just been listed. Here's a first look.",
+      "seeAll": "See all {count}",
+      "browse": "Browse the collection",
+      "why": "You're getting this because you asked for new arrivals."
+    },
+    "confirmSubscription": {
+      "subject": "Confirm your Ratnavue new arrivals email",
+      "heading": "One more step",
+      "bodyBoth": "Please confirm you'd like an email when new gemstones and jewelry are listed at Ratnavue.",
+      "bodyGems": "Please confirm you'd like an email when new gemstones are listed at Ratnavue.",
+      "bodyJewelry": "Please confirm you'd like an email when new jewelry pieces are listed at Ratnavue.",
+      "button": "Confirm subscription",
+      "ignore": "If you didn't ask for this, ignore this email and you won't hear from us."
+    },
+    "code": {
+      "subjectVerify": "{code} is your Ratnavue verification code",
+      "subjectLogin": "{code} is your Ratnavue sign-in code",
+      "headingVerify": "Verify your email",
+      "headingLogin": "Your sign-in code",
+      "bodyVerify": "Enter this code to finish creating your Ratnavue account.",
+      "bodyLogin": "Enter this code to finish signing in to Ratnavue.",
+      "expires": "It expires in {minutes} minutes.",
+      "ignoreVerify": "If you didn't sign up, you can ignore this email.",
+      "ignoreLogin": "If this wasn't you, someone has your password: please reset it."
+    }
   }
 }

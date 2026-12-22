@@ -854,5 +854,136 @@
     "pickOne": "Escolha gemas, joias ou ambas.",
     "tooMany": "Demasiadas tentativas. Tente novamente mais tarde.",
     "failed": "Não foi possível concluir a subscrição agora. Tente novamente mais tarde."
+  },
+  "emails": {
+    "common": {
+      "priceOnRequest": "Preço sob consulta",
+      "unsubscribe": "Cancelar subscrição",
+      "preferences": "Preferências de e-mail",
+      "accountActivity": "Recebe este e-mail devido a atividade na sua conta Ratnavue. Responda a este e-mail se tiver alguma dúvida.",
+      "visitStore": "Visitar a Ratnavue"
+    },
+    "passwordReset": {
+      "subject": "Redefina a sua palavra-passe Ratnavue",
+      "heading": "Redefinir a palavra-passe",
+      "body": "Recebemos um pedido para redefinir a palavra-passe da sua conta Ratnavue. Clique abaixo para escolher uma nova: esta ligação expira em {minutes} minutos.",
+      "button": "Redefinir palavra-passe",
+      "ignore": "Se não fez este pedido, pode ignorar este e-mail: a sua palavra-passe não será alterada."
+    },
+    "orderConfirmation": {
+      "subject": "Encomenda confirmada – {order}",
+      "heading": "Pagamento recebido",
+      "body": "Obrigado! Recebemos o pagamento da encomenda {order} e estamos a prepará-la para envio.",
+      "total": "Total",
+      "button": "Ver encomenda"
+    },
+    "shipment": {
+      "subjectShipped": "A sua encomenda {order} foi enviada",
+      "subjectDelivered": "A sua encomenda {order} foi entregue",
+      "headingShipped": "A sua encomenda está a caminho",
+      "headingDelivered": "A sua encomenda foi entregue",
+      "bodyShipped": "A encomenda {order} foi enviada.",
+      "bodyDelivered": "A encomenda {order} foi marcada como entregue.",
+      "carrier": "Transportadora",
+      "trackingNumber": "Número de seguimento",
+      "button": "Ver encomenda"
+    },
+    "subject": {
+      "chat": "Tem uma nova mensagem da Ratnavue",
+      "order": "Novidades sobre a sua encomenda Ratnavue",
+      "quote": "Novidades sobre o seu pedido de orçamento",
+      "sourcing": "Novidades sobre o seu pedido de pesquisa",
+      "referral": "Ganhou pontos de recompensa",
+      "account": "Novidades sobre a sua conta Ratnavue"
+    },
+    "action": {
+      "reply": "Ler e responder",
+      "order": "Ver encomenda",
+      "request": "Ver pedido",
+      "rewards": "Ver recompensas",
+      "account": "Abrir a sua conta"
+    },
+    "status": {
+      "SUBMITTED": "Enviado",
+      "UNDER_REVIEW": "Em análise",
+      "QUOTED": "Orçamentado",
+      "ACCEPTED": "Aceite",
+      "DECLINED": "Recusado",
+      "EXPIRED": "Expirado"
+    },
+    "notify": {
+      "quoteStatus": "Estado do seu pedido de orçamento: {status}.",
+      "sourcingStatus": "Estado do seu pedido de pesquisa: {status}.",
+      "chatQuote": "Tem uma nova resposta ao seu pedido de orçamento.",
+      "chatSourcing": "Tem uma nova resposta ao seu pedido de pesquisa.",
+      "chatOrder": "Tem uma nova mensagem sobre a sua encomenda.",
+      "chatSupport": "Tem uma nova resposta do apoio ao cliente.",
+      "orderReceivedWire": "Recebemos a encomenda {order}. Os seus artigos estão reservados: pague por transferência bancária para os garantir. Os dados bancários estão na página da sua encomenda.",
+      "orderReceivedCod": "Recebemos a encomenda {order}, a pagar na entrega. A página da sua encomenda mostra qualquer sinal a pagar e avisaremos quando for enviada.",
+      "paymentFailed": "Não foi possível cobrar a encomenda {order}. Nada mais foi feito: os seus artigos continuam no carrinho.",
+      "gemDig": "Ganhou a oportunidade de escavar uma gema bónus: abra a sua encomenda para experimentar.",
+      "referrerBonus": "A pessoa que indicou fez a primeira encomenda: ganhou {points} pontos de recompensa.",
+      "refereeBonus": "Ganhou {points} pontos de recompensa bónus pela sua primeira encomenda.",
+      "orderCancelled": "A encomenda {order} foi cancelada e os artigos foram libertados.",
+      "depositReceived": "Recebemos o sinal da encomenda {order}: estamos a prepará-la para envio.",
+      "deliveryDetails": "Os dados de entrega da encomenda {order} estão prontos. Acompanhe-a na página da sua encomenda.",
+      "deliveryDetailsAgent": "Os dados de entrega da encomenda {order} estão prontos: {agent} fará a entrega. Acompanhe-a na página da sua encomenda.",
+      "needsAttention": "A encomenda {order} precisa da sua atenção: consulte os detalhes da encomenda.",
+      "orderForQuote": "Foi criada a encomenda {order} para o seu orçamento aceite: adicione os dados de envio para a concluir.",
+      "orderForSourcing": "Foi criada a encomenda {order} para o seu pedido de pesquisa aceite: adicione os dados de envio para a concluir.",
+      "auctionWon": "Ganhou o leilão de {item}! A encomenda {order} está pronta: pague por transferência em 24 horas para a garantir.",
+      "refundApproved": "O seu pedido de reembolso da encomenda {order} foi aprovado: serão reembolsados {amount}.",
+      "refundDenied": "O seu pedido de reembolso da encomenda {order} não foi aprovado: consulte as mensagens da encomenda para mais detalhes.",
+      "reviewRequest": "Gostou da sua compra? Deixe uma avaliação a partir da sua encomenda."
+    },
+    "receipt": {
+      "quoteSubject": "Recebemos o seu pedido de orçamento",
+      "quoteBody": "Obrigado. Vamos analisar o seu pedido e responder com um preço, normalmente num dia útil. Pode acompanhá-lo e enviar-nos mensagens a partir da sua conta.",
+      "sourcingSubject": "Recebemos o seu pedido de pesquisa",
+      "sourcingBody": "Obrigado. A nossa equipa vai procurar a pedra que descreveu e voltará com opções. Pode acompanhá-lo e enviar-nos mensagens a partir da sua conta.",
+      "designSubject": "Recebemos o seu design personalizado",
+      "designBody": "Obrigado. Os nossos joalheiros vão analisar o seu design e responder com um orçamento. Pode acompanhá-lo e enviar-nos mensagens a partir da sua conta."
+    },
+    "cartReminder": {
+      "subjectOne": "Ainda a pensar em {item}?",
+      "subjectMany": "Deixou algo no seu carrinho",
+      "heading": "O seu carrinho está à espera",
+      "greetingName": "Olá {name},",
+      "greeting": "Olá,",
+      "body": "Deixou estas peças no seu carrinho Ratnavue. Muitas são únicas, por isso podem não ficar disponíveis por muito tempo.",
+      "more": "e mais {count} no seu carrinho.",
+      "button": "Voltar ao carrinho",
+      "why": "Recebe este e-mail porque deixou artigos no seu carrinho."
+    },
+    "newArrivals": {
+      "subjectOne": "Novidade na Ratnavue: {item}",
+      "subjectMany": "{count} novidades na Ratnavue",
+      "heading": "Novidades",
+      "introOne": "Acabámos de publicar uma peça nova. Veja em primeira mão.",
+      "introMany": "Acabámos de publicar {count} peças novas. Veja em primeira mão.",
+      "seeAll": "Ver todas as {count}",
+      "browse": "Ver a coleção",
+      "why": "Recebe este e-mail porque pediu as novidades."
+    },
+    "confirmSubscription": {
+      "subject": "Confirme o seu e-mail de novidades Ratnavue",
+      "heading": "Só mais um passo",
+      "bodyBoth": "Confirme que quer receber um e-mail quando forem publicadas novas gemas e joias na Ratnavue.",
+      "bodyGems": "Confirme que quer receber um e-mail quando forem publicadas novas gemas na Ratnavue.",
+      "bodyJewelry": "Confirme que quer receber um e-mail quando forem publicadas novas joias na Ratnavue.",
+      "button": "Confirmar subscrição",
+      "ignore": "Se não fez este pedido, ignore este e-mail e não voltará a ter notícias nossas."
+    },
+    "code": {
+      "subjectVerify": "{code} é o seu código de verificação Ratnavue",
+      "subjectLogin": "{code} é o seu código de início de sessão Ratnavue",
+      "headingVerify": "Verifique o seu e-mail",
+      "headingLogin": "O seu código de início de sessão",
+      "bodyVerify": "Introduza este código para concluir a criação da sua conta Ratnavue.",
+      "bodyLogin": "Introduza este código para concluir o início de sessão na Ratnavue.",
+      "expires": "Expira em {minutes} minutos.",
+      "ignoreVerify": "Se não se registou, pode ignorar este e-mail.",
+      "ignoreLogin": "Se não foi você, alguém tem a sua palavra-passe: redefina-a."
+    }
   }
 }

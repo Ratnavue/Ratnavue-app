@@ -3,6 +3,7 @@ import type { ChatRequestType } from "@/lib/chat";
 import type { NotificationType } from "@prisma/client";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { notificationEmail } from "@/lib/email-templates";
+import { emailTranslatorForUser, type EmailT, type EmailValue } from "@/lib/email-i18n";
 import { withMarket, type Market } from "@/lib/market-shared";
 import { isUserDisabled } from "@/lib/user-status";
 
@@ -12,6 +13,14 @@ import { isUserDisabled } from "@/lib/user-status";
  * customer owns (see lib/orders.ts and app/api/payhere/notify/route.ts) —
  * and "referral", a rewards bonus being paid out (see lib/rewards.ts). */
 export type NotificationRequestType = ChatRequestType | "order" | "referral";
+
+/** The email's wording in the customer's language: a key under
+ * emails.notify in messages/*.json. Without one the English message is
+ * emailed as it is. */
+export interface NotificationI18n {
+  key: string;
+  values?: Record<string, EmailValue>;
+}
 
 /** Fires a customer-facing notification — see the Notification model's own
  * doc comment for why this is a discrete row rather than reusing
@@ -30,6 +39,7 @@ export async function createNotification(input: {
    * its own, fuller email for the same event (order paid, shipped,
    * delivered; a new staff or wholesale account). */
   email?: boolean;
+  i18n?: NotificationI18n;
 }): Promise<void> {
   await prisma.notification.create({
     data: {
@@ -52,30 +62,29 @@ export function notificationPath(requestType: string, requestId: string): string
   return "/account/support";
 }
 
-function notificationSubject(type: NotificationType, requestType: string): { subject: string; actionLabel: string } {
-  if (type === "CHAT_REPLY") return { subject: "You have a new message from Ratnavue", actionLabel: "Read and reply" };
-  if (requestType === "order") return { subject: "An update on your Ratnavue order", actionLabel: "View order" };
-  if (requestType === "quote") return { subject: "An update on your quote request", actionLabel: "View request" };
-  if (requestType === "sourcing") return { subject: "An update on your sourcing request", actionLabel: "View request" };
-  if (requestType === "referral") return { subject: "You've earned rewards points", actionLabel: "View rewards" };
-  return { subject: "An update on your Ratnavue account", actionLabel: "Open your account" };
+export function notificationSubject(type: NotificationType, requestType: string, t: EmailT): { subject: string; actionLabel: string } {
+  if (type === "CHAT_REPLY") return { subject: t("subject.chat"), actionLabel: t("action.reply") };
+  if (requestType === "order") return { subject: t("subject.order"), actionLabel: t("action.order") };
+  if (requestType === "quote") return { subject: t("subject.quote"), actionLabel: t("action.request") };
+  if (requestType === "sourcing") return { subject: t("subject.sourcing"), actionLabel: t("action.request") };
+  if (requestType === "referral") return { subject: t("subject.referral"), actionLabel: t("action.rewards") };
+  return { subject: t("subject.account"), actionLabel: t("action.account") };
 }
 
 /** "We've received your request" by email — for a customer's own
  * submission, so no bell notification (they just did it), but a record in
  * their inbox with a link to follow it. Best-effort, never throws. */
 export async function emailRequestReceipt(userId: string, kind: "quote" | "sourcing" | "design", requestId: string): Promise<void> {
-  const copy = {
-    quote: { subject: "We've received your quote request", message: "Thank you. We'll review your quote request and reply with a price, usually within one business day. You can follow it and message us from your account." },
-    sourcing: { subject: "We've received your sourcing request", message: "Thank you. Our team will start looking for the stone you described and get back to you with options. You can follow it and message us from your account." },
-    design: { subject: "We've received your custom design", message: "Thank you. Our jewelers will review your design and reply with a quote. You can follow it and message us from your account." },
-  }[kind];
   try {
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, disabledAt: true, disabledUntil: true } });
     if (!user?.email || isUserDisabled(user)) return;
     const base = process.env.AUTH_URL ?? "http://localhost:3000";
     const path = kind === "sourcing" ? `/account/sourcing/${requestId}` : kind === "quote" ? `/account/quotes/${requestId}` : "/account/custom-designs";
-    const content = notificationEmail({ ...copy, actionLabel: "View request", actionUrl: base + withMarket(path, "intl") });
+    const t = await emailTranslatorForUser(userId);
+    const content = notificationEmail(
+      { subject: t(`receipt.${kind}Subject`), message: t(`receipt.${kind}Body`), actionLabel: t("action.request"), actionUrl: base + withMarket(path, "intl") },
+      t,
+    );
     const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL });
     if (!result.ok) console.warn(`Request receipt email not sent to user ${userId}: ${result.error}`);
   } catch (error) {
@@ -85,7 +94,7 @@ export async function emailRequestReceipt(userId: string, kind: "quote" | "sourc
 
 /** Best-effort: never throws, so a mail problem can't undo or block the
  * event that raised the notification. A suspended account gets none. */
-async function emailNotification(input: { userId: string; type: NotificationType; message: string; requestType: string; requestId: string }): Promise<void> {
+async function emailNotification(input: { userId: string; type: NotificationType; message: string; requestType: string; requestId: string; i18n?: NotificationI18n }): Promise<void> {
   try {
     const user = await prisma.user.findUnique({ where: { id: input.userId }, select: { email: true, disabledAt: true, disabledUntil: true } });
     if (!user?.email || isUserDisabled(user)) return;
@@ -96,8 +105,10 @@ async function emailNotification(input: { userId: string; type: NotificationType
       if (order?.market === "lk") market = "lk";
     }
     const base = process.env.AUTH_URL ?? "http://localhost:3000";
-    const { subject, actionLabel } = notificationSubject(input.type, input.requestType);
-    const content = notificationEmail({ subject, message: input.message, actionLabel, actionUrl: base + withMarket(notificationPath(input.requestType, input.requestId), market) });
+    const t = await emailTranslatorForUser(input.userId);
+    const { subject, actionLabel } = notificationSubject(input.type, input.requestType, t);
+    const message = input.i18n ? t(`notify.${input.i18n.key}`, input.i18n.values) : input.message;
+    const content = notificationEmail({ subject, message, actionLabel, actionUrl: base + withMarket(notificationPath(input.requestType, input.requestId), market) }, t);
     const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL });
     if (!result.ok) console.warn(`Notification email not sent to user ${input.userId}: ${result.error}`);
   } catch (error) {

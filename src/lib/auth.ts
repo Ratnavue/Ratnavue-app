@@ -14,6 +14,7 @@ import authConfig from "@/lib/auth.config";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { checkEmailCode, readPendingSignin } from "@/lib/email-codes";
+import { rememberLocale } from "@/lib/email-i18n";
 
 export class AccountDisabledError extends CredentialsSignin {
   code = "account_disabled";
@@ -190,6 +191,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const cookieStore = await cookies();
       const refCode = cookieStore.get(REF_COOKIE)?.value;
       if (refCode) await captureReferral(user.id, refCode);
+    },
+    // Every completed sign-in (password, emailed code or Google) saves the
+    // site language they use, so their emails come in it too.
+    async signIn({ user }) {
+      if (user.id) await rememberLocale(user.id);
     },
   },
 });

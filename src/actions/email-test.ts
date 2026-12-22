@@ -3,6 +3,7 @@
 import { requireAdmin } from "@/lib/rbac";
 import { emailProvider, sendEmail } from "@/lib/email";
 import { notificationEmail } from "@/lib/email-templates";
+import { emailTranslator } from "@/lib/email-i18n";
 import type { ActionResult } from "./auth";
 
 /** Sends a test email to the signed-in admin's own address, so the mail
@@ -21,7 +22,7 @@ export async function sendTestEmail(): Promise<ActionResult> {
       message: "Email is working. Password resets, order emails and account notifications will be sent from this address.",
       actionLabel: "Open the Admin Portal",
       actionUrl: `${base}/admin`,
-    }),
+    }, await emailTranslator("en")),
   });
   return result.ok ? { ok: true } : { ok: false, error: result.error ?? "Could not send the email." };
 }

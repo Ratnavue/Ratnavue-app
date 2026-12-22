@@ -149,6 +149,7 @@ export async function notifyGemDigAvailable(order: { id: string; userId: string 
     userId: order.userId,
     type: "STATUS_CHANGE",
     message: "You've earned a chance to dig for a bonus gem — open your order to give it a try.",
+    i18n: { key: "gemDig" },
     requestType: "order",
     requestId: order.id,
   });

@@ -9,6 +9,9 @@ vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/lib/email", () => ({ sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: rateLimitMock, getClientIp: async () => "1.2.3.4" }));
 vi.mock("@/lib/market", () => ({ getMarket: async () => "lk" }));
+// Signed up while browsing in French; no admin wording overrides.
+vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
+vi.mock("@/lib/email-i18n", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email-i18n")>()), requestLocale: async () => "fr" }));
 
 import { confirmNewArrivals, subscribeToNewArrivals } from "@/actions/newsletter";
 import { confirmToken } from "@/lib/email-unsubscribe";
@@ -27,8 +30,9 @@ describe("subscribeToNewArrivals", () => {
 
   it("saves the sign-up unconfirmed and emails a confirmation link", async () => {
     expect(await subscribeToNewArrivals(input)).toEqual({ ok: true });
-    expect(prismaMock.newsletterSubscriber.create).toHaveBeenCalledWith({ data: { email: "guest@example.com", gems: true, jewelry: false, frequency: "weekly", market: "lk" } });
+    expect(prismaMock.newsletterSubscriber.create).toHaveBeenCalledWith({ data: { email: "guest@example.com", gems: true, jewelry: false, frequency: "weekly", market: "lk", locale: "fr" } });
     const email = sendEmailMock.mock.calls[0][0];
+    expect(email.subject).toBe((await import("../../messages/fr.json")).emails.confirmSubscription.subject);
     expect(email.to).toBe("guest@example.com");
     expect(email.text).toContain(`https://ratnavue.com/email/confirm?s=s1&t=${confirmToken("s1")}`);
   });

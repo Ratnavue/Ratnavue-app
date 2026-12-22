@@ -2,12 +2,13 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PAYMENT_EPSILON, recordOutstandingBalance, roundMoney } from "@/lib/payment-ledger";
 import { finalizeDiscountRedemption } from "@/lib/discount-codes";
-import { createNotification } from "@/lib/notifications";
+import { createNotification, type NotificationI18n } from "@/lib/notifications";
 import { settlePointsForPaidOrder, settleReferralForPaidOrder } from "@/lib/rewards";
 import { getLoyaltySettings } from "@/lib/loyalty-settings";
 import { getCommerceSettings } from "@/lib/commerce-settings";
 import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { notificationEmail, orderConfirmationEmail, shipmentStatusEmail } from "@/lib/email-templates";
+import { emailTranslator, emailTranslatorForUser, type EmailT } from "@/lib/email-i18n";
 import { registerTracking } from "@/lib/track17";
 import { withMarket, type Market } from "@/lib/market-shared";
 import { releaseVariantUnits, reserveVariantUnits, sellVariantUnits } from "@/lib/variant-stock";
@@ -78,10 +79,20 @@ function orderLinkFor(order: { id: string; userId: string | null; market: string
   return order.userId ? `${base}${withMarket(`/account/orders/${order.id}`, order.market as Market)}` : `${base}${withMarket("/", order.market as Market)}`;
 }
 
+/** The language for an order's emails: the account's own, or English
+ * for a walk-in sale (no account to remember one). */
+function orderTranslator(order: { userId: string | null }): Promise<EmailT> {
+  return order.userId ? emailTranslatorForUser(order.userId) : emailTranslator("en");
+}
+
 /** An in-app notification to the order's account holder — none for a walk-in sale (no account). */
-async function notifyOrderCustomer(order: { id: string; userId: string | null }, message: string, options: { email?: boolean } = {}): Promise<void> {
+async function notifyOrderCustomer(
+  order: { id: string; userId: string | null },
+  message: string,
+  options: { email?: boolean; i18n?: NotificationI18n } = {},
+): Promise<void> {
   if (order.userId) {
-    await createNotification({ userId: order.userId, type: "STATUS_CHANGE", message, requestType: "order", requestId: order.id, email: options.email });
+    await createNotification({ userId: order.userId, type: "STATUS_CHANGE", message, requestType: "order", requestId: order.id, email: options.email, i18n: options.i18n });
     return;
   }
   // A walk-in sale has no account and no bell, but may have the buyer's
@@ -89,7 +100,9 @@ async function notifyOrderCustomer(order: { id: string; userId: string | null },
   if (options.email === false) return;
   const row = await prisma.order.findUnique({ where: { id: order.id }, select: { buyerEmail: true, market: true, userId: true } });
   if (!row?.buyerEmail) return;
-  const content = notificationEmail({ subject: "An update on your Ratnavue order", message, actionLabel: "Visit Ratnavue", actionUrl: orderLinkFor({ id: order.id, ...row }) });
+  const t = await orderTranslator(row);
+  const text = options.i18n ? t(`notify.${options.i18n.key}`, options.i18n.values) : message;
+  const content = notificationEmail({ subject: t("subject.order"), message: text, actionLabel: t("common.visitStore"), actionUrl: orderLinkFor({ id: order.id, ...row }) }, t);
   const result = await sendEmail({ to: row.buyerEmail, ...content, replyTo: SUPPORT_EMAIL });
   if (!result.ok) console.warn(`Order update email not sent for order ${order.id}: ${result.error}`);
 }
@@ -152,7 +165,7 @@ export async function finalizePaidOrder(
     total: order.total,
     items: order.items.map((item) => ({ label: item.label, quantity: item.quantity, lineTotal: item.lineTotal })),
     orderUrl,
-  });
+  }, await orderTranslator(order));
   const to = orderEmailTo(order);
   if (to) {
     const emailResult = await sendEmail({ to, subject, html, text, replyTo: SUPPORT_EMAIL });
@@ -224,6 +237,7 @@ async function settleCustomerSideOfPaidOrder(order: {
       userId: settledReferral.referrerId,
       type: "STATUS_CHANGE",
       message: `Your referral just placed their first order — you've earned ${settledReferral.referrerBonus} rewards points.`,
+      i18n: { key: "referrerBonus", values: { points: settledReferral.referrerBonus } },
       requestType: "referral",
       requestId: settledReferral.referralId,
     });
@@ -231,6 +245,7 @@ async function settleCustomerSideOfPaidOrder(order: {
       userId: settledReferral.refereeId,
       type: "STATUS_CHANGE",
       message: `You've earned ${settledReferral.refereeBonus} bonus rewards points for your first order.`,
+      i18n: { key: "refereeBonus", values: { points: settledReferral.refereeBonus } },
       requestType: "referral",
       requestId: settledReferral.referralId,
     });
@@ -321,7 +336,9 @@ export async function cancelPendingOrder(orderId: string, options: { notifyCusto
   if (variantJewelryItems.length > 0) await releaseVariantUnits(prisma, variantJewelryItems, ["RESERVED"]);
 
   if (options.notifyCustomer ?? true) {
-    await notifyOrderCustomer(order, `Order ${order.orderNumber} has been cancelled and its items released.`);
+    await notifyOrderCustomer(order, `Order ${order.orderNumber} has been cancelled and its items released.`, {
+      i18n: { key: "orderCancelled", values: { order: order.orderNumber } },
+    });
   }
 
   return { cancelled: true };
@@ -370,7 +387,7 @@ export async function markOrderShipped(
   await notifyOrderCustomer(order, `Order ${order.orderNumber} has shipped${input.carrier ? ` via ${input.carrier}` : ""}.`, { email: false });
   const { subject, html, text } = shipmentStatusEmail({
     orderNumber: order.orderNumber, status: "SHIPPED", carrier: input.carrier, trackingNumber: input.trackingNumber, orderUrl,
-  });
+  }, await orderTranslator(order));
   const to = orderEmailTo(order);
   if (to) {
     const emailResult = await sendEmail({ to, subject, html, text, replyTo: SUPPORT_EMAIL });
@@ -402,7 +419,7 @@ export async function markOrderDelivered(orderId: string, options: { source: "ad
 
   const orderUrl = orderLinkFor(order);
   await notifyOrderCustomer(order, `Order ${order.orderNumber} has been delivered.`, { email: false });
-  const { subject, html, text } = shipmentStatusEmail({ orderNumber: order.orderNumber, status: "DELIVERED", orderUrl });
+  const { subject, html, text } = shipmentStatusEmail({ orderNumber: order.orderNumber, status: "DELIVERED", orderUrl }, await orderTranslator(order));
   const to = orderEmailTo(order);
   if (to) {
     const emailResult = await sendEmail({ to, subject, html, text, replyTo: SUPPORT_EMAIL });
@@ -437,7 +454,9 @@ export async function confirmCodDepositReceived(orderId: string, byUserId?: stri
     });
   }
 
-  await notifyOrderCustomer(order, `We've received your deposit for order ${order.orderNumber} — we're preparing it for delivery.`);
+  await notifyOrderCustomer(order, `We've received your deposit for order ${order.orderNumber} — we're preparing it for delivery.`, {
+    i18n: { key: "depositReceived", values: { order: order.orderNumber } },
+  });
 
   return { ok: true };
 }
@@ -502,7 +521,11 @@ export async function setCodDeliveryDetails(
   // Tell the customer when there's something new to follow.
   const agentName = input.agentName?.trim() || null;
   if ((trackingUrl && trackingUrl !== order.codTrackingUrl) || (agentName && agentName !== order.codAgentName)) {
-    await notifyOrderCustomer(order, `Delivery details for order ${order.orderNumber} are ready${agentName ? `: ${agentName} will deliver it` : ""}. Follow it from your order page.`);
+    await notifyOrderCustomer(order, `Delivery details for order ${order.orderNumber} are ready${agentName ? `: ${agentName} will deliver it` : ""}. Follow it from your order page.`, {
+      i18n: agentName
+        ? { key: "deliveryDetailsAgent", values: { order: order.orderNumber, agent: agentName } }
+        : { key: "deliveryDetails", values: { order: order.orderNumber } },
+    });
   }
   return { ok: true };
 }
@@ -548,7 +571,9 @@ export async function revertOrderToUnpaid(
     await prisma.chatMessage.create({
       data: { threadId, senderId: input.byUserId, senderRole: input.byUserRole, body: reason },
     });
-    await notifyOrderCustomer(order, `Order ${order.orderNumber} needs your attention — please check your order for details.`);
+    await notifyOrderCustomer(order, `Order ${order.orderNumber} needs your attention — please check your order for details.`, {
+      i18n: { key: "needsAttention", values: { order: order.orderNumber } },
+    });
   }
 
   return { ok: true };
@@ -582,6 +607,7 @@ async function notifyAndMessageForNewOrder(input: {
     userId: input.customerId,
     type: "STATUS_CHANGE",
     message: `Order ${input.orderNumber} has been created for your accepted ${kind} — add your shipping details to complete it.`,
+    i18n: { key: input.requestType === "quote" ? "orderForQuote" : "orderForSourcing", values: { order: input.orderNumber } },
     requestType: "order",
     requestId: input.orderId,
   });
@@ -923,6 +949,7 @@ export async function ensureOrderForAuctionWin(auctionId: string): Promise<Ensur
     userId: winningBid.userId,
     type: "STATUS_CHANGE",
     message: `You won the auction for ${label}! Order ${orderNumber} is ready — pay by wire transfer within 24 hours to secure it.`,
+    i18n: { key: "auctionWon", values: { item: label, order: orderNumber } },
     requestType: "order",
     requestId: orderId,
   });

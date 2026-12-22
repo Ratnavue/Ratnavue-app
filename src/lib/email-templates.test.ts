@@ -1,9 +1,21 @@
-import { describe, it, expect } from "vitest";
-import { passwordResetEmail, orderConfirmationEmail, shipmentStatusEmail } from "@/lib/email-templates";
+import { describe, it, expect, vi, beforeAll } from "vitest";
+
+// No admin wording overrides: the shipped messages/*.json only.
+vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
+
+import { passwordResetEmail, orderConfirmationEmail, shipmentStatusEmail, cartReminderEmail, confirmSubscriptionEmail, emailCodeEmail, newArrivalsEmail } from "@/lib/email-templates";
+import { emailTranslator, type EmailT } from "@/lib/email-i18n";
+
+let t: EmailT;
+let de: EmailT;
+beforeAll(async () => {
+  t = await emailTranslator("en");
+  de = await emailTranslator("de");
+});
 
 describe("passwordResetEmail", () => {
   it("includes the reset link in both the html and text bodies", () => {
-    const email = passwordResetEmail({ resetUrl: "https://ratnavue.com/account/reset-password?token=abc123", expiresInMinutes: 60 });
+    const email = passwordResetEmail({ resetUrl: "https://ratnavue.com/account/reset-password?token=abc123", expiresInMinutes: 60 }, t);
     expect(email.html).toContain("https://ratnavue.com/account/reset-password?token=abc123");
     expect(email.text).toContain("https://ratnavue.com/account/reset-password?token=abc123");
     expect(email.text).toContain("60 minutes");
@@ -24,7 +36,7 @@ describe("orderConfirmationEmail", () => {
   };
 
   it("includes the order number, every line item, and the total", () => {
-    const email = orderConfirmationEmail(base);
+    const email = orderConfirmationEmail(base, t);
     expect(email.subject).toContain("ORD-2026-0042");
     expect(email.html).toContain("Blue Sapphire");
     expect(email.html).toContain("Setting Fee");
@@ -34,7 +46,7 @@ describe("orderConfirmationEmail", () => {
   });
 
   it("formats totals in LKR for a Sri Lanka order", () => {
-    const email = orderConfirmationEmail({ ...base, currency: "LKR", total: 66000 });
+    const email = orderConfirmationEmail({ ...base, currency: "LKR", total: 66000 }, t);
     expect(email.html).toContain("Rs 66,000");
   });
 });
@@ -44,15 +56,52 @@ describe("shipmentStatusEmail", () => {
     const email = shipmentStatusEmail({
       orderNumber: "ORD-2026-0042", status: "SHIPPED", carrier: "DHL", trackingNumber: "1234567890",
       orderUrl: "https://ratnavue.com/account/orders/abc123",
-    });
+    }, t);
     expect(email.subject).toMatch(/shipped/i);
     expect(email.html).toContain("DHL");
     expect(email.html).toContain("1234567890");
   });
 
   it("omits tracking details entirely for a DELIVERED order", () => {
-    const email = shipmentStatusEmail({ orderNumber: "ORD-2026-0042", status: "DELIVERED", orderUrl: "https://ratnavue.com/account/orders/abc123" });
+    const email = shipmentStatusEmail({ orderNumber: "ORD-2026-0042", status: "DELIVERED", orderUrl: "https://ratnavue.com/account/orders/abc123" }, t);
     expect(email.subject).toMatch(/delivered/i);
     expect(email.html).not.toContain("Tracking number");
+  });
+});
+
+describe("emails in the customer's language", () => {
+  it("writes the same email in German, keeping links and values", () => {
+    const english = shipmentStatusEmail({ orderNumber: "ORD-1", status: "SHIPPED", carrier: "DHL", trackingNumber: "99", orderUrl: "https://x.test/o" }, t);
+    const german = shipmentStatusEmail({ orderNumber: "ORD-1", status: "SHIPPED", carrier: "DHL", trackingNumber: "99", orderUrl: "https://x.test/o" }, de);
+    expect(german.subject).not.toBe(english.subject);
+    expect(german.subject).toContain("ORD-1");
+    expect(german.html).toContain("https://x.test/o");
+    expect(german.html).toContain("DHL");
+  });
+
+  it("falls back to English for a language with no messages of its own", async () => {
+    const custom = await emailTranslator("xx");
+    expect(passwordResetEmail({ resetUrl: "https://x.test/r", expiresInMinutes: 30 }, custom).subject).toBe(passwordResetEmail({ resetUrl: "https://x.test/r", expiresInMinutes: 30 }, t).subject);
+  });
+
+  it("translates a value given as a key (a status inside a sentence)", async () => {
+    expect(t("notify.quoteStatus", { status: { t: "status.QUOTED" } })).toContain(t("status.QUOTED"));
+    expect(de("notify.quoteStatus", { status: { t: "status.QUOTED" } })).toContain(de("status.QUOTED"));
+  });
+
+  it("fills in every customer template without leaving a raw key", () => {
+    const item = { name: "Blue Sapphire", url: "https://x.test/g", imageUrl: null, price: null };
+    for (const tr of [t, de]) {
+      const emails = [
+        cartReminderEmail({ firstName: "Ana", items: [item], moreCount: 2, cartUrl: "https://x.test/c", unsubscribeUrl: "https://x.test/u", preferencesUrl: "https://x.test/p" }, tr),
+        newArrivalsEmail({ items: [item], totalCount: 3, browseUrl: "https://x.test/b", unsubscribeUrl: "https://x.test/u", preferencesUrl: "https://x.test/p" }, tr),
+        confirmSubscriptionEmail({ confirmUrl: "https://x.test/k", gems: true, jewelry: false }, tr),
+        emailCodeEmail({ code: "123456", purpose: "login", minutes: 10 }, tr),
+      ];
+      for (const email of emails) {
+        expect(email.html).not.toMatch(/emails\.|[a-z]+\.[a-z]+[A-Z]/);
+        expect(email.text).not.toContain("{");
+      }
+    }
   });
 });

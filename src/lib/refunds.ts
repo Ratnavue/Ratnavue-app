@@ -91,10 +91,12 @@ export async function resolveRefundRequest(
     if (variantItems.length > 0) await releaseVariantUnits(prisma, variantItems, ["SOLD", "RESERVED"]);
   }
 
+  const refunded = formatPrice(amount, refund.order.currency === "LKR" ? "LKR" : "USD");
   await createNotification({
     userId: refund.userId,
     type: "STATUS_CHANGE",
-    message: `Your refund request for order ${refund.order.orderNumber} has been approved — ${formatPrice(amount, refund.order.currency === "LKR" ? "LKR" : "USD")} will be refunded.`,
+    message: `Your refund request for order ${refund.order.orderNumber} has been approved — ${refunded} will be refunded.`,
+    i18n: { key: "refundApproved", values: { order: refund.order.orderNumber, amount: refunded } },
     requestType: "order",
     requestId: refund.orderId,
   });
@@ -116,6 +118,7 @@ export async function denyRefundRequest(id: string, adminNotes?: string): Promis
     userId: refund.userId,
     type: "STATUS_CHANGE",
     message: `Your refund request for order ${refund.order.orderNumber} was not approved — see the order's messages for details.`,
+    i18n: { key: "refundDenied", values: { order: refund.order.orderNumber } },
     requestType: "order",
     requestId: refund.orderId,
   });

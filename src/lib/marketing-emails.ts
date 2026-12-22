@@ -8,6 +8,17 @@ import { retailCartItemInclude, retailCartItemLabel, retailCartLinePrice } from 
 import { isUserDisabled } from "@/lib/user-status";
 import { withMarket, type Market } from "@/lib/market-shared";
 import { formatPrice } from "@/lib/utils";
+import { emailTranslator, type EmailT } from "@/lib/email-i18n";
+
+/** One translator per language for a whole run, not one per email. */
+function translators(): (locale: string | null) => Promise<EmailT> {
+  const made = new Map<string, Promise<EmailT>>();
+  return (locale) => {
+    const lang = locale || "en";
+    if (!made.has(lang)) made.set(lang, emailTranslator(lang));
+    return made.get(lang)!;
+  };
+}
 
 // The two optional emails, sent by the daily job (app/api/cron/[job]):
 //  - a reminder about items left in the cart (on unless turned off), and
@@ -40,12 +51,13 @@ export async function sendCartReminders(now: Date = new Date()): Promise<Marketi
       id: true,
       market: true,
       reminderSentAt: true,
-      user: { select: { id: true, email: true, name: true, disabledAt: true, disabledUntil: true } },
+      user: { select: { id: true, email: true, name: true, locale: true, disabledAt: true, disabledUntil: true } },
       items: { include: retailCartItemInclude, orderBy: { createdAt: "desc" } },
     },
   });
 
   const promotions = new Map<Market, Awaited<ReturnType<typeof getActivePromotionMaps>>>();
+  const translatorFor = translators();
   let sent = 0;
   let failed = 0;
   for (const cart of carts) {
@@ -83,7 +95,7 @@ export async function sendCartReminders(now: Date = new Date()): Promise<Marketi
       cartUrl: base() + withMarket("/account/retail-cart", market),
       unsubscribeUrl: pageUrl,
       preferencesUrl: base() + withMarket("/account/email-preferences", market),
-    });
+    }, await translatorFor(cart.user.locale));
     const result = await sendEmail({ to: cart.user.email, ...content, replyTo: SUPPORT_EMAIL, headers });
     if (result.ok) {
       await prisma.retailCart.update({ where: { id: cart.id }, data: { reminderSentAt: now } });
@@ -113,6 +125,8 @@ interface ArrivalsRecipient {
   newArrivalsFrequency: string;
   newArrivalsMarket: string;
   newArrivalsSentAt: Date | null;
+  /** The language the emails are written in. */
+  locale: string | null;
   markSent: (at: Date) => Promise<unknown>;
 }
 
@@ -121,7 +135,7 @@ async function arrivalsRecipients(now: Date): Promise<ArrivalsRecipient[]> {
     prisma.user.findMany({
       where: { OR: [{ newArrivalsGems: true }, { newArrivalsJewelry: true }] },
       select: {
-        id: true, email: true, disabledAt: true, disabledUntil: true,
+        id: true, email: true, locale: true, disabledAt: true, disabledUntil: true,
         newArrivalsGems: true, newArrivalsJewelry: true, newArrivalsFrequency: true, newArrivalsMarket: true, newArrivalsSentAt: true,
       },
     }),
@@ -137,6 +151,7 @@ async function arrivalsRecipients(now: Date): Promise<ArrivalsRecipient[]> {
       newArrivalsFrequency: u.newArrivalsFrequency,
       newArrivalsMarket: u.newArrivalsMarket,
       newArrivalsSentAt: u.newArrivalsSentAt,
+      locale: u.locale,
       markSent: (at: Date) => prisma.user.update({ where: { id: u.id }, data: { newArrivalsSentAt: at } }),
     }));
   // An address that also gets it through its account gets it once.
@@ -151,6 +166,7 @@ async function arrivalsRecipients(now: Date): Promise<ArrivalsRecipient[]> {
       newArrivalsFrequency: g.frequency,
       newArrivalsMarket: g.market,
       newArrivalsSentAt: g.sentAt,
+      locale: g.locale,
       markSent: (at) => prisma.newsletterSubscriber.update({ where: { id: g.id }, data: { sentAt: at } }),
     }));
   return [...fromAccounts, ...fromGuests];
@@ -160,6 +176,7 @@ export async function sendNewArrivals(now: Date = new Date()): Promise<Marketing
   const subscribers = await arrivalsRecipients(now);
 
   const promotions = new Map<Market, Awaited<ReturnType<typeof getActivePromotionMaps>>>();
+  const translatorFor = translators();
   let sent = 0;
   let failed = 0;
   for (const user of subscribers) {
@@ -205,7 +222,7 @@ export async function sendNewArrivals(now: Date = new Date()): Promise<Marketing
       browseUrl: base() + withMarket(browsePath, market),
       unsubscribeUrl: pageUrl,
       preferencesUrl: base() + withMarket("/account/email-preferences", market),
-    });
+    }, await translatorFor(user.locale));
     const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL, headers });
     if (result.ok) {
       await user.markSent(now);

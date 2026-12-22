@@ -854,5 +854,136 @@
     "pickOne": "Choisissez les pierres, les bijoux ou les deux.",
     "tooMany": "Trop de tentatives. Veuillez réessayer plus tard.",
     "failed": "L'inscription n'a pas pu aboutir. Veuillez réessayer plus tard."
+  },
+  "emails": {
+    "common": {
+      "priceOnRequest": "Prix sur demande",
+      "unsubscribe": "Se désabonner",
+      "preferences": "Préférences e-mail",
+      "accountActivity": "Vous recevez cet e-mail suite à une activité sur votre compte Ratnavue. Répondez simplement si vous avez une question.",
+      "visitStore": "Visiter Ratnavue"
+    },
+    "passwordReset": {
+      "subject": "Réinitialisez votre mot de passe Ratnavue",
+      "heading": "Réinitialiser votre mot de passe",
+      "body": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte Ratnavue. Cliquez ci-dessous pour en choisir un nouveau : ce lien expire dans {minutes} minutes.",
+      "button": "Réinitialiser le mot de passe",
+      "ignore": "Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : votre mot de passe ne sera pas modifié."
+    },
+    "orderConfirmation": {
+      "subject": "Commande confirmée – {order}",
+      "heading": "Paiement reçu",
+      "body": "Merci ! Nous avons reçu le paiement de la commande {order} et nous la préparons pour l’expédition.",
+      "total": "Total",
+      "button": "Voir la commande"
+    },
+    "shipment": {
+      "subjectShipped": "Votre commande {order} a été expédiée",
+      "subjectDelivered": "Votre commande {order} a été livrée",
+      "headingShipped": "Votre commande est en route",
+      "headingDelivered": "Votre commande a été livrée",
+      "bodyShipped": "La commande {order} a été expédiée.",
+      "bodyDelivered": "La commande {order} a été marquée comme livrée.",
+      "carrier": "Transporteur",
+      "trackingNumber": "Numéro de suivi",
+      "button": "Voir la commande"
+    },
+    "subject": {
+      "chat": "Vous avez un nouveau message de Ratnavue",
+      "order": "Du nouveau sur votre commande Ratnavue",
+      "quote": "Du nouveau sur votre demande de devis",
+      "sourcing": "Du nouveau sur votre demande de recherche",
+      "referral": "Vous avez gagné des points de fidélité",
+      "account": "Du nouveau sur votre compte Ratnavue"
+    },
+    "action": {
+      "reply": "Lire et répondre",
+      "order": "Voir la commande",
+      "request": "Voir la demande",
+      "rewards": "Voir mes récompenses",
+      "account": "Ouvrir mon compte"
+    },
+    "status": {
+      "SUBMITTED": "Envoyée",
+      "UNDER_REVIEW": "En cours d’examen",
+      "QUOTED": "Devis envoyé",
+      "ACCEPTED": "Acceptée",
+      "DECLINED": "Refusée",
+      "EXPIRED": "Expirée"
+    },
+    "notify": {
+      "quoteStatus": "Statut de votre demande de devis : {status}.",
+      "sourcingStatus": "Statut de votre demande de recherche : {status}.",
+      "chatQuote": "Vous avez une nouvelle réponse à votre demande de devis.",
+      "chatSourcing": "Vous avez une nouvelle réponse à votre demande de recherche.",
+      "chatOrder": "Vous avez un nouveau message concernant votre commande.",
+      "chatSupport": "Vous avez une nouvelle réponse du service client.",
+      "orderReceivedWire": "Nous avons reçu la commande {order}. Vos articles sont réservés : payez par virement bancaire pour les garantir. Les coordonnées bancaires figurent sur la page de votre commande.",
+      "orderReceivedCod": "Nous avons reçu la commande {order}, payable à la livraison. La page de votre commande indique l’acompte éventuel, et nous vous préviendrons à l’expédition.",
+      "paymentFailed": "La commande {order} n’a pas pu être débitée. Rien d’autre n’a été fait : vos articles sont toujours dans votre panier.",
+      "gemDig": "Vous avez gagné une chance de dénicher une pierre en bonus : ouvrez votre commande pour tenter votre chance.",
+      "referrerBonus": "Votre filleul vient de passer sa première commande : vous gagnez {points} points de fidélité.",
+      "refereeBonus": "Vous gagnez {points} points de fidélité en bonus pour votre première commande.",
+      "orderCancelled": "La commande {order} a été annulée et ses articles remis en vente.",
+      "depositReceived": "Nous avons reçu votre acompte pour la commande {order} : nous la préparons pour l’expédition.",
+      "deliveryDetails": "Les informations de livraison de la commande {order} sont prêtes. Suivez-la depuis la page de votre commande.",
+      "deliveryDetailsAgent": "Les informations de livraison de la commande {order} sont prêtes : {agent} la livrera. Suivez-la depuis la page de votre commande.",
+      "needsAttention": "La commande {order} requiert votre attention : consultez le détail de votre commande.",
+      "orderForQuote": "La commande {order} a été créée pour votre devis accepté : ajoutez vos informations de livraison pour la finaliser.",
+      "orderForSourcing": "La commande {order} a été créée pour votre demande de recherche acceptée : ajoutez vos informations de livraison pour la finaliser.",
+      "auctionWon": "Vous avez remporté l’enchère pour {item} ! La commande {order} est prête : payez par virement sous 24 heures pour la garantir.",
+      "refundApproved": "Votre demande de remboursement pour la commande {order} a été acceptée : {amount} vous seront remboursés.",
+      "refundDenied": "Votre demande de remboursement pour la commande {order} n’a pas été acceptée : consultez les messages de la commande pour plus de détails.",
+      "reviewRequest": "Que pensez-vous de votre achat ? Laissez un avis depuis votre commande."
+    },
+    "receipt": {
+      "quoteSubject": "Nous avons bien reçu votre demande de devis",
+      "quoteBody": "Merci. Nous allons étudier votre demande et vous répondre avec un prix, généralement sous un jour ouvré. Vous pouvez la suivre et nous écrire depuis votre compte.",
+      "sourcingSubject": "Nous avons bien reçu votre demande de recherche",
+      "sourcingBody": "Merci. Notre équipe va rechercher la pierre que vous avez décrite et reviendra vers vous avec des propositions. Vous pouvez la suivre et nous écrire depuis votre compte.",
+      "designSubject": "Nous avons bien reçu votre création",
+      "designBody": "Merci. Nos joailliers vont étudier votre création et vous répondre avec un devis. Vous pouvez la suivre et nous écrire depuis votre compte."
+    },
+    "cartReminder": {
+      "subjectOne": "Vous pensez encore à {item} ?",
+      "subjectMany": "Vous avez oublié quelque chose dans votre panier",
+      "heading": "Votre panier vous attend",
+      "greetingName": "Bonjour {name},",
+      "greeting": "Bonjour,",
+      "body": "Ces pièces sont restées dans votre panier Ratnavue. Beaucoup sont uniques : elles pourraient ne pas rester longtemps.",
+      "more": "et {count} autres dans votre panier.",
+      "button": "Retourner au panier",
+      "why": "Vous recevez cet e-mail car des articles sont restés dans votre panier."
+    },
+    "newArrivals": {
+      "subjectOne": "Nouveau chez Ratnavue : {item}",
+      "subjectMany": "{count} nouveautés chez Ratnavue",
+      "heading": "Nouveautés",
+      "introOne": "Une nouvelle pièce vient d’être mise en ligne. En voici un aperçu.",
+      "introMany": "{count} nouvelles pièces viennent d’être mises en ligne. En voici un aperçu.",
+      "seeAll": "Voir les {count}",
+      "browse": "Découvrir la collection",
+      "why": "Vous recevez cet e-mail car vous avez demandé les nouveautés."
+    },
+    "confirmSubscription": {
+      "subject": "Confirmez votre e-mail nouveautés Ratnavue",
+      "heading": "Encore une étape",
+      "bodyBoth": "Merci de confirmer que vous souhaitez recevoir un e-mail lorsque de nouvelles pierres et de nouveaux bijoux sont mis en ligne chez Ratnavue.",
+      "bodyGems": "Merci de confirmer que vous souhaitez recevoir un e-mail lorsque de nouvelles pierres sont mises en ligne chez Ratnavue.",
+      "bodyJewelry": "Merci de confirmer que vous souhaitez recevoir un e-mail lorsque de nouveaux bijoux sont mis en ligne chez Ratnavue.",
+      "button": "Confirmer l’abonnement",
+      "ignore": "Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : vous n’entendrez plus parler de nous."
+    },
+    "code": {
+      "subjectVerify": "{code} est votre code de vérification Ratnavue",
+      "subjectLogin": "{code} est votre code de connexion Ratnavue",
+      "headingVerify": "Vérifiez votre e-mail",
+      "headingLogin": "Votre code de connexion",
+      "bodyVerify": "Saisissez ce code pour finaliser la création de votre compte Ratnavue.",
+      "bodyLogin": "Saisissez ce code pour finaliser votre connexion à Ratnavue.",
+      "expires": "Il expire dans {minutes} minutes.",
+      "ignoreVerify": "Si vous ne vous êtes pas inscrit, vous pouvez ignorer cet e-mail.",
+      "ignoreLogin": "Si ce n’était pas vous, quelqu’un connaît votre mot de passe : réinitialisez-le."
+    }
   }
 }
