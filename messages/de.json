@@ -991,6 +991,37 @@
       "expires": "Er ist {minutes} Minuten gültig.",
       "ignoreVerify": "Wenn Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.",
       "ignoreLogin": "Wenn Sie das nicht waren, kennt jemand Ihr Passwort: Bitte setzen Sie es zurück."
+    },
+    "account": {
+      "email": "E-Mail",
+      "temporaryPassword": "Vorläufiges Passwort",
+      "button": "Passwort ändern",
+      "security": "Ändern Sie dieses Passwort zu Ihrer Sicherheit bei der ersten Anmeldung.",
+      "signInNow": "Melden Sie sich an und ändern Sie Ihr Passwort sofort"
+    },
+    "wholesaleAccount": {
+      "subject": "Ihr Ratnavue-Großhandelskonto ist bereit",
+      "heading": "Ihr Großhandelskonto ist bereit",
+      "body": "Für Sie wurde ein Konto im Großhandelsprogramm von Ratnavue erstellt. Melden Sie sich mit dem unten stehenden vorläufigen Passwort an und ändern Sie es sofort."
+    },
+    "staffAccount": {
+      "subject": "Ihr Ratnavue-Mitarbeiterkonto ist bereit",
+      "heading": "Ihr Mitarbeiterkonto ist bereit",
+      "body": "Für Sie wurde ein Konto im Admin-Backoffice von Ratnavue erstellt, für {scope}.",
+      "areas": "Sie können verwalten: {areas}.",
+      "signIn": "Melden Sie sich mit dem unten stehenden vorläufigen Passwort an und ändern Sie es sofort."
+    },
+    "staffAccess": {
+      "subject": "Sie haben jetzt Mitarbeiterzugang bei Ratnavue",
+      "heading": "Sie haben jetzt Mitarbeiterzugang",
+      "body": "Ihr bestehendes Ratnavue-Konto hat Zugang zum Admin-Backoffice erhalten, für {scope}.",
+      "signIn": "Melden Sie sich wie gewohnt mit E-Mail und Passwort an und öffnen Sie dann das Admin-Portal über Ihr Kontomenü.",
+      "button": "Admin-Portal öffnen"
+    },
+    "scope": {
+      "intl": "den internationalen Shop",
+      "lk": "den Shop in Sri Lanka",
+      "both": "beide Shops"
     }
   },
   "notifications": {

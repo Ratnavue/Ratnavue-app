@@ -991,6 +991,37 @@
       "expires": "Il expire dans {minutes} minutes.",
       "ignoreVerify": "Si vous ne vous êtes pas inscrit, vous pouvez ignorer cet e-mail.",
       "ignoreLogin": "Si ce n’était pas vous, quelqu’un connaît votre mot de passe : réinitialisez-le."
+    },
+    "account": {
+      "email": "E-mail",
+      "temporaryPassword": "Mot de passe temporaire",
+      "button": "Changer le mot de passe",
+      "security": "Pour votre sécurité, changez ce mot de passe lors de votre première connexion.",
+      "signInNow": "Connectez-vous et changez votre mot de passe tout de suite"
+    },
+    "wholesaleAccount": {
+      "subject": "Votre compte grossiste Ratnavue est prêt",
+      "heading": "Votre compte grossiste est prêt",
+      "body": "Un compte a été créé pour vous dans le programme grossiste de Ratnavue. Connectez-vous avec le mot de passe temporaire ci-dessous, puis changez-le tout de suite."
+    },
+    "staffAccount": {
+      "subject": "Votre compte équipe Ratnavue est prêt",
+      "heading": "Votre compte équipe est prêt",
+      "body": "Un compte a été créé pour vous dans l’administration de Ratnavue, pour {scope}.",
+      "areas": "Vous pouvez gérer : {areas}.",
+      "signIn": "Connectez-vous avec le mot de passe temporaire ci-dessous, puis changez-le tout de suite."
+    },
+    "staffAccess": {
+      "subject": "Vous avez maintenant un accès équipe sur Ratnavue",
+      "heading": "Vous avez maintenant un accès équipe",
+      "body": "Votre compte Ratnavue a reçu l’accès à l’administration, pour {scope}.",
+      "signIn": "Connectez-vous avec votre e-mail et votre mot de passe habituels, puis ouvrez le portail d’administration depuis le menu de votre compte.",
+      "button": "Ouvrir le portail d’administration"
+    },
+    "scope": {
+      "intl": "la boutique internationale",
+      "lk": "la boutique du Sri Lanka",
+      "both": "les deux boutiques"
     }
   },
   "notifications": {

@@ -10,9 +10,9 @@ import { createNotification } from "@/lib/notifications";
 import { sendEmail } from "@/lib/email";
 import { staffAccountCreatedEmail, staffAccessGrantedEmail } from "@/lib/email-templates";
 import { withMarket } from "@/lib/market-shared";
+import { emailTranslator } from "@/lib/email-i18n";
+import { parseEmailLocale } from "@/lib/language-names";
 import type { ActionResult } from "./auth";
-
-const SCOPE_LABELS: Record<string, string> = { intl: "the International store", lk: "the Sri Lanka store", both: "both stores" };
 
 function areasLabel(permissions: string[]): string {
   return parseStaffPermissions(permissions)
@@ -38,13 +38,14 @@ export async function createStaffAccount(formData: FormData): Promise<ActionResu
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the details you entered." };
   const { name, email, temporaryPassword, marketScope, permissions } = parsed.data;
+  const locale = parseEmailLocale(formData.get("locale"));
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return { ok: false, error: "An account with this email already exists." };
 
   const passwordHash = await bcrypt.hash(temporaryPassword, 12);
   const user = await prisma.user.create({
-    data: { name, email, passwordHash, role: "STAFF", staffMarketScope: marketScope, staffPermissions: permissions, mustChangePassword: true, emailVerified: new Date() },
+    data: { name, email, passwordHash, role: "STAFF", staffMarketScope: marketScope, staffPermissions: permissions, mustChangePassword: true, emailVerified: new Date(), locale },
   });
 
   const changePasswordUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}${withMarket("/account/change-password", "intl")}`;
@@ -59,7 +60,7 @@ export async function createStaffAccount(formData: FormData): Promise<ActionResu
   });
   const emailResult = await sendEmail({
     to: email,
-    ...staffAccountCreatedEmail({ email, temporaryPassword, changePasswordUrl, marketScopeLabel: SCOPE_LABELS[marketScope] ?? marketScope, areasLabel: areasLabel(permissions) }),
+    ...staffAccountCreatedEmail({ email, temporaryPassword, changePasswordUrl, marketScope, areasLabel: areasLabel(permissions) }, await emailTranslator(locale)),
   });
   if (!emailResult.ok) console.warn(`Staff account email not sent for ${email}: ${emailResult.error}`);
 
@@ -93,7 +94,7 @@ export async function grantStaffAccess(userId: string, marketScope: string, perm
   const areas = parseStaffPermissions(permissions);
   if (areas.length === 0) return { ok: false, error: "Switch on at least one area." };
 
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, email: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, email: true, locale: true } });
   if (!user) return { ok: false, error: "User not found." };
   if (user.role === "STAFF") return { ok: false, error: "This person is already staff — change their access from the list below." };
   if (user.role !== "CUSTOMER") return { ok: false, error: "This account can't be made staff." };
@@ -112,7 +113,7 @@ export async function grantStaffAccess(userId: string, marketScope: string, perm
   const adminUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}/admin`;
   const emailResult = await sendEmail({
     to: user.email,
-    ...staffAccessGrantedEmail({ marketScopeLabel: SCOPE_LABELS[marketScope], areasLabel: areasLabel(areas), adminUrl }),
+    ...staffAccessGrantedEmail({ marketScope, areasLabel: areasLabel(areas), adminUrl }, await emailTranslator(user.locale)),
   });
   if (!emailResult.ok) console.warn(`Staff access email not sent for ${user.email}: ${emailResult.error}`);
 

@@ -7,21 +7,12 @@ import { setLocale } from "@/actions/locale";
 import type { AppLocale } from "@/i18n/request";
 import type { CustomLocale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
+import { LANGUAGE_LABELS } from "@/lib/language-names";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 // Built-in locales only — each ships its own messages/{locale}.json. An
 // admin-added language (customLocales prop) has no fixed entry here; it's
 // appended at render time from its own name/nativeName instead.
-const LANGUAGE_LABELS: Record<string, { code: string; name: string }> = {
-  en: { code: "EN", name: "English" },
-  es: { code: "ES", name: "Español" },
-  fr: { code: "FR", name: "Français" },
-  de: { code: "DE", name: "Deutsch" },
-  pt: { code: "PT", name: "Português" },
-  si: { code: "SI", name: "සිංහල" },
-  ta: { code: "TA", name: "தமிழ்" },
-};
-
 /**
  * Same dropdown shape as AccountMenu (click-outside-to-close, absolutely
  * positioned panel) — deliberately not sharing that component directly

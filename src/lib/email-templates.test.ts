@@ -3,7 +3,9 @@ import { describe, it, expect, vi, beforeAll } from "vitest";
 // No admin wording overrides: the shipped messages/*.json only.
 vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
 
-import { passwordResetEmail, orderConfirmationEmail, shipmentStatusEmail, cartReminderEmail, confirmSubscriptionEmail, emailCodeEmail, newArrivalsEmail } from "@/lib/email-templates";
+import { passwordResetEmail, orderConfirmationEmail, shipmentStatusEmail, cartReminderEmail, confirmSubscriptionEmail, emailCodeEmail, newArrivalsEmail, staffAccountCreatedEmail, staffAccessGrantedEmail, wholesaleAccountCreatedEmail } from "@/lib/email-templates";
+import { parseEmailLocale } from "@/lib/language-names";
+import deMessages from "../../messages/de.json";
 import { emailTranslator, type EmailT } from "@/lib/email-i18n";
 
 let t: EmailT;
@@ -103,5 +105,36 @@ describe("emails in the customer's language", () => {
         expect(email.text).not.toContain("{");
       }
     }
+  });
+});
+
+describe("staff and wholesale account emails", () => {
+  const login = { email: "new@example.com", temporaryPassword: "Temp-pass-1", changePasswordUrl: "https://x.test/change" };
+
+  it("writes a new staff account email in its chosen language, with the login and areas", () => {
+    const email = staffAccountCreatedEmail({ ...login, marketScope: "lk", areasLabel: "Orders, Gems" }, de);
+    expect(email.subject).toBe(deMessages.emails.staffAccount.subject);
+    expect(email.text).toContain(deMessages.emails.scope.lk);
+    expect(email.text).toContain("Orders, Gems");
+    expect(email.html).toContain("Temp-pass-1");
+    expect(email.html).toContain("https://x.test/change");
+  });
+
+  it("writes the staff access and wholesale emails, in English by default", () => {
+    expect(staffAccessGrantedEmail({ marketScope: "both", areasLabel: "Orders", adminUrl: "https://x.test/admin" }, t).text).toContain("both stores");
+    const wholesale = wholesaleAccountCreatedEmail(login, t);
+    expect(wholesale.subject).toBe("Your Ratnavue wholesale account is ready");
+    expect(wholesale.text).toContain("new@example.com");
+  });
+
+  it("escapes the temporary password in the HTML", () => {
+    expect(wholesaleAccountCreatedEmail({ ...login, temporaryPassword: "a<b>&c" }, t).html).toContain("a&lt;b&gt;&amp;c");
+  });
+
+  it("takes only a built-in language from the form", () => {
+    expect(parseEmailLocale("si")).toBe("si");
+    expect(parseEmailLocale("xx")).toBe("en");
+    expect(parseEmailLocale("constructor")).toBe("en");
+    expect(parseEmailLocale(null)).toBe("en");
   });
 });

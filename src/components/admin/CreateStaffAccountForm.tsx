@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createStaffAccount } from "@/actions/staff";
 import { Input, Label, Select, FieldError, FieldHint } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { EmailLanguageSelect } from "@/components/admin/EmailLanguageSelect";
 import { Modal } from "@/components/ui/Modal";
 import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/staff-permissions";
 import { useBusyState } from "@/lib/hooks/useBusy";
@@ -75,6 +76,7 @@ export function CreateStaffAccountForm() {
               ))}
             </div>
           </fieldset>
+          <EmailLanguageSelect id="sa-locale" />
           <div>
             <Label htmlFor="sa-temporaryPassword">Temporary password</Label>
             <Input id="sa-temporaryPassword" name="temporaryPassword" minLength={8} required />

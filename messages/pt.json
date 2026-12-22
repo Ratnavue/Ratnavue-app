@@ -991,6 +991,37 @@
       "expires": "Expira em {minutes} minutos.",
       "ignoreVerify": "Se não se registou, pode ignorar este e-mail.",
       "ignoreLogin": "Se não foi você, alguém tem a sua palavra-passe: redefina-a."
+    },
+    "account": {
+      "email": "E-mail",
+      "temporaryPassword": "Palavra-passe temporária",
+      "button": "Alterar palavra-passe",
+      "security": "Por segurança, altere esta palavra-passe na primeira vez que iniciar sessão.",
+      "signInNow": "Inicie sessão e altere já a sua palavra-passe"
+    },
+    "wholesaleAccount": {
+      "subject": "A sua conta de revenda Ratnavue está pronta",
+      "heading": "A sua conta de revenda está pronta",
+      "body": "Foi criada uma conta para si no programa de revenda da Ratnavue. Inicie sessão com a palavra-passe temporária abaixo e altere-a de imediato."
+    },
+    "staffAccount": {
+      "subject": "A sua conta de colaborador Ratnavue está pronta",
+      "heading": "A sua conta de colaborador está pronta",
+      "body": "Foi criada uma conta para si na administração da Ratnavue, para {scope}.",
+      "areas": "Pode gerir: {areas}.",
+      "signIn": "Inicie sessão com a palavra-passe temporária abaixo e altere-a de imediato."
+    },
+    "staffAccess": {
+      "subject": "Tem agora acesso de colaborador na Ratnavue",
+      "heading": "Tem agora acesso de colaborador",
+      "body": "A sua conta Ratnavue recebeu acesso à administração, para {scope}.",
+      "signIn": "Inicie sessão com o seu e-mail e palavra-passe habituais e abra o Portal de Administração no menu da sua conta.",
+      "button": "Abrir o Portal de Administração"
+    },
+    "scope": {
+      "intl": "a loja internacional",
+      "lk": "a loja do Sri Lanka",
+      "both": "ambas as lojas"
     }
   },
   "notifications": {

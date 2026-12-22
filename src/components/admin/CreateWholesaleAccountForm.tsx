@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createWholesaleAccount } from "@/actions/wholesale";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { EmailLanguageSelect } from "@/components/admin/EmailLanguageSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useBusyState } from "@/lib/hooks/useBusy";
 
@@ -57,6 +58,7 @@ export function CreateWholesaleAccountForm() {
             <Label htmlFor="wa-businessRegNo">Business registration number</Label>
             <Input id="wa-businessRegNo" name="businessRegNo" required />
           </div>
+          <EmailLanguageSelect id="wa-locale" />
           <div>
             <Label htmlFor="wa-temporaryPassword">Temporary password</Label>
             <Input id="wa-temporaryPassword" name="temporaryPassword" minLength={8} required />

@@ -991,6 +991,37 @@
       "expires": "It expires in {minutes} minutes.",
       "ignoreVerify": "If you didn't sign up, you can ignore this email.",
       "ignoreLogin": "If this wasn't you, someone has your password: please reset it."
+    },
+    "account": {
+      "email": "Email",
+      "temporaryPassword": "Temporary password",
+      "button": "Change password",
+      "security": "For your security, please change this password the first time you sign in.",
+      "signInNow": "Sign in and change your password right away"
+    },
+    "wholesaleAccount": {
+      "subject": "Your Ratnavue wholesale account is ready",
+      "heading": "Your wholesale account is ready",
+      "body": "An account has been created for you on Ratnavue's wholesale program. Sign in with the temporary password below, then change it right away."
+    },
+    "staffAccount": {
+      "subject": "Your Ratnavue staff account is ready",
+      "heading": "Your staff account is ready",
+      "body": "An account has been created for you on Ratnavue's admin back office, covering {scope}.",
+      "areas": "You can manage: {areas}.",
+      "signIn": "Sign in with the temporary password below, then change it right away."
+    },
+    "staffAccess": {
+      "subject": "You now have staff access on Ratnavue",
+      "heading": "You now have staff access",
+      "body": "Your existing Ratnavue account has been given access to the admin back office, covering {scope}.",
+      "signIn": "Sign in with your usual email and password, then open the Admin Portal from your account menu.",
+      "button": "Open the Admin Portal"
+    },
+    "scope": {
+      "intl": "the International store",
+      "lk": "the Sri Lanka store",
+      "both": "both stores"
     }
   },
   "notifications": {

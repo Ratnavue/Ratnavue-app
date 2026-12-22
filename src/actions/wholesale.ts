@@ -9,6 +9,8 @@ import { createNotification } from "@/lib/notifications";
 import { sendEmail, SALES_EMAIL } from "@/lib/email";
 import { wholesaleAccountCreatedEmail } from "@/lib/email-templates";
 import { withMarket } from "@/lib/market-shared";
+import { emailTranslator } from "@/lib/email-i18n";
+import { parseEmailLocale } from "@/lib/language-names";
 import type { ActionResult } from "./auth";
 
 // Approval gates nothing else in the app today beyond standing up the
@@ -63,6 +65,7 @@ export async function createWholesaleAccount(formData: FormData): Promise<Action
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the details you entered." };
   const { name, email, temporaryPassword, businessName, businessRegNo } = parsed.data;
+  const locale = parseEmailLocale(formData.get("locale"));
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return { ok: false, error: "An account with this email already exists." };
@@ -83,6 +86,7 @@ export async function createWholesaleAccount(formData: FormData): Promise<Action
         mustChangePassword: true,
         // An admin set it up and the login went to this address.
         emailVerified: new Date(),
+        locale,
       },
     });
     const business = await tx.businessAccount.create({ data: { name: businessName, ownerId: created.id } });
@@ -101,7 +105,7 @@ export async function createWholesaleAccount(formData: FormData): Promise<Action
   });
   const emailResult = await sendEmail({
     to: email,
-    ...wholesaleAccountCreatedEmail({ email, temporaryPassword, changePasswordUrl }),
+    ...wholesaleAccountCreatedEmail({ email, temporaryPassword, changePasswordUrl }, await emailTranslator(locale)),
     replyTo: SALES_EMAIL,
   });
   if (!emailResult.ok) console.warn(`Wholesale account email not sent for ${email}: ${emailResult.error}`);

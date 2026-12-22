@@ -991,6 +991,37 @@
       "expires": "Caduca en {minutes} minutos.",
       "ignoreVerify": "Si no te has registrado, puedes ignorar este correo.",
       "ignoreLogin": "Si no has sido tú, alguien tiene tu contraseña: restablécela."
+    },
+    "account": {
+      "email": "Correo electrónico",
+      "temporaryPassword": "Contraseña temporal",
+      "button": "Cambiar contraseña",
+      "security": "Por tu seguridad, cambia esta contraseña la primera vez que inicies sesión.",
+      "signInNow": "Inicia sesión y cambia tu contraseña enseguida"
+    },
+    "wholesaleAccount": {
+      "subject": "Tu cuenta mayorista de Ratnavue está lista",
+      "heading": "Tu cuenta mayorista está lista",
+      "body": "Se ha creado una cuenta para ti en el programa mayorista de Ratnavue. Inicia sesión con la contraseña temporal de abajo y cámbiala enseguida."
+    },
+    "staffAccount": {
+      "subject": "Tu cuenta de personal de Ratnavue está lista",
+      "heading": "Tu cuenta de personal está lista",
+      "body": "Se ha creado una cuenta para ti en la administración de Ratnavue, para {scope}.",
+      "areas": "Puedes gestionar: {areas}.",
+      "signIn": "Inicia sesión con la contraseña temporal de abajo y cámbiala enseguida."
+    },
+    "staffAccess": {
+      "subject": "Ya tienes acceso de personal en Ratnavue",
+      "heading": "Ya tienes acceso de personal",
+      "body": "Tu cuenta de Ratnavue ha recibido acceso a la administración, para {scope}.",
+      "signIn": "Inicia sesión con tu correo y contraseña habituales y abre el Portal de administración desde el menú de tu cuenta.",
+      "button": "Abrir el Portal de administración"
+    },
+    "scope": {
+      "intl": "la tienda internacional",
+      "lk": "la tienda de Sri Lanka",
+      "both": "ambas tiendas"
     }
   },
   "notifications": {

@@ -41,7 +41,7 @@ export interface EmailContent {
 
 // Customer emails take `t`, a translator for the recipient's language
 // (lib/email-i18n.ts; wording in messages/*.json under "emails"). The
-// staff and wholesale account emails and the shop's own alerts are English.
+// shop's own alerts (staffAlertEmail) are English.
 
 const escapeHtml = (value: string) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -63,49 +63,48 @@ export function passwordResetEmail(input: { resetUrl: string; expiresInMinutes: 
   return { subject, html, text };
 }
 
-export function wholesaleAccountCreatedEmail(input: { email: string; temporaryPassword: string; changePasswordUrl: string }): EmailContent {
-  const subject = "Your Ratnavue wholesale account is ready";
+/** The email of a new account an admin set up with a temporary password
+ * (staff or wholesale): who it is for, the login, and a button to change it. */
+function temporaryLoginEmail(input: { subject: string; heading: string; body: string[]; email: string; temporaryPassword: string; changePasswordUrl: string }, t: EmailT): EmailContent {
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">Your wholesale account is ready</h1>
-    <p style="margin:0 0 20px;">An account has been created for you on Ratnavue's wholesale program. Sign in with the temporary password below, then change it right away.</p>
-    <p style="margin:0 0 8px;"><strong>Email:</strong> ${input.email}</p>
-    <p style="margin:0 0 24px;"><strong>Temporary password:</strong> ${input.temporaryPassword}</p>
-    <p style="margin:0 0 24px;">
-      <a href="${input.changePasswordUrl}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">Change Password</a>
-    </p>
-    <p style="margin:0;font-size:13px;color:#6b6b66;">For your security, please change this password the first time you sign in.</p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(input.heading)}</h1>
+    ${input.body.map((line) => `<p style="margin:0 0 20px;">${escapeHtml(line)}</p>`).join("")}
+    <p style="margin:0 0 8px;"><strong>${escapeHtml(t("account.email"))}:</strong> ${escapeHtml(input.email)}</p>
+    <p style="margin:0 0 4px;"><strong>${escapeHtml(t("account.temporaryPassword"))}:</strong> ${escapeHtml(input.temporaryPassword)}</p>
+    ${button(input.changePasswordUrl, t("account.button"))}
+    ${muted(escapeHtml(t("account.security")))}
   `);
-  const text = `Your Ratnavue wholesale account is ready\n\nEmail: ${input.email}\nTemporary password: ${input.temporaryPassword}\n\nSign in and change your password right away: ${input.changePasswordUrl}`;
-  return { subject, html, text };
+  const text = `${input.heading}\n\n${input.body.join("\n")}\n\n${t("account.email")}: ${input.email}\n${t("account.temporaryPassword")}: ${input.temporaryPassword}\n\n${t("account.signInNow")}: ${input.changePasswordUrl}`;
+  return { subject: input.subject, html, text };
 }
 
-export function staffAccountCreatedEmail(input: { email: string; temporaryPassword: string; changePasswordUrl: string; marketScopeLabel: string; areasLabel?: string }): EmailContent {
-  const subject = "Your Ratnavue staff account is ready";
-  const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">Your staff account is ready</h1>
-    <p style="margin:0 0 20px;">An account has been created for you on Ratnavue's admin back office, covering <strong>${input.marketScopeLabel}</strong>${input.areasLabel ? `, with access to: <strong>${input.areasLabel}</strong>` : ""}. Sign in with the temporary password below, then change it right away.</p>
-    <p style="margin:0 0 8px;"><strong>Email:</strong> ${input.email}</p>
-    <p style="margin:0 0 24px;"><strong>Temporary password:</strong> ${input.temporaryPassword}</p>
-    <p style="margin:0 0 24px;">
-      <a href="${input.changePasswordUrl}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">Change Password</a>
-    </p>
-    <p style="margin:0;font-size:13px;color:#6b6b66;">For your security, please change this password the first time you sign in.</p>
-  `);
-  const text = `Your Ratnavue staff account is ready\n\nScope: ${input.marketScopeLabel}${input.areasLabel ? `\nAccess: ${input.areasLabel}` : ""}\nEmail: ${input.email}\nTemporary password: ${input.temporaryPassword}\n\nSign in and change your password right away: ${input.changePasswordUrl}`;
-  return { subject, html, text };
+export function wholesaleAccountCreatedEmail(input: { email: string; temporaryPassword: string; changePasswordUrl: string }, t: EmailT): EmailContent {
+  return temporaryLoginEmail({ ...input, subject: t("wholesaleAccount.subject"), heading: t("wholesaleAccount.heading"), body: [t("wholesaleAccount.body")] }, t);
 }
 
-export function staffAccessGrantedEmail(input: { marketScopeLabel: string; areasLabel: string; adminUrl: string }): EmailContent {
-  const subject = "You now have staff access on Ratnavue";
+export type StaffScope = "intl" | "lk" | "both";
+
+/** A new staff account. The areas are named as the Admin Portal names them,
+ * which is in English. */
+export function staffAccountCreatedEmail(
+  input: { email: string; temporaryPassword: string; changePasswordUrl: string; marketScope: StaffScope; areasLabel?: string },
+  t: EmailT,
+): EmailContent {
+  const intro = t("staffAccount.body", { scope: { t: `scope.${input.marketScope}` } });
+  const body = [input.areasLabel ? `${intro} ${t("staffAccount.areas", { areas: input.areasLabel })}` : intro, t("staffAccount.signIn")];
+  return temporaryLoginEmail({ ...input, subject: t("staffAccount.subject"), heading: t("staffAccount.heading"), body }, t);
+}
+
+export function staffAccessGrantedEmail(input: { marketScope: StaffScope; areasLabel: string; adminUrl: string }, t: EmailT): EmailContent {
+  const subject = t("staffAccess.subject");
+  const body = `${t("staffAccess.body", { scope: { t: `scope.${input.marketScope}` } })} ${t("staffAccount.areas", { areas: input.areasLabel })}`;
   const html = emailLayout(`
-    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">You now have staff access</h1>
-    <p style="margin:0 0 20px;">Your existing Ratnavue account has been given access to the admin back office, covering <strong>${input.marketScopeLabel}</strong>. You can manage: <strong>${input.areasLabel}</strong>.</p>
-    <p style="margin:0 0 24px;">Sign in with your usual email and password, then open the Admin Portal from your account menu.</p>
-    <p style="margin:0 0 24px;">
-      <a href="${input.adminUrl}" style="display:inline-block;background-color:#2b2b28;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:4px;font-family:Arial,sans-serif;font-size:14px;">Open Admin Portal</a>
-    </p>
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("staffAccess.heading"))}</h1>
+    <p style="margin:0 0 20px;">${escapeHtml(body)}</p>
+    <p style="margin:0;">${escapeHtml(t("staffAccess.signIn"))}</p>
+    ${button(input.adminUrl, t("staffAccess.button"))}
   `);
-  const text = `You now have staff access on Ratnavue\n\nCovers: ${input.marketScopeLabel}\nYou can manage: ${input.areasLabel}\n\nOpen the Admin Portal: ${input.adminUrl}`;
+  const text = `${t("staffAccess.heading")}\n\n${body}\n${t("staffAccess.signIn")}\n\n${t("staffAccess.button")}: ${input.adminUrl}`;
   return { subject, html, text };
 }
 
