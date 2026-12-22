@@ -7,6 +7,7 @@ import { buildCheckoutBreakdown } from "@/lib/checkout";
 import { buildPayhereCheckoutFields, payhereCheckoutUrl, type PayhereCheckoutFields } from "@/lib/payhere";
 import { nextOrderNumber, cancelPendingOrder as cancelOrder } from "@/lib/orders";
 import { createNotification } from "@/lib/notifications";
+import { alertNewOrder } from "@/lib/staff-alerts";
 import { reserveVariantUnits } from "@/lib/variant-stock";
 import { getMarket } from "@/lib/market";
 import { LK_PREFIX } from "@/lib/market-shared";
@@ -183,6 +184,7 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         requestType: "order",
         requestId: wireOrder.id,
       });
+      await alertNewOrder(wireOrder.id);
       return { ok: true, method: "WIRE_TRANSFER", orderRecordId: wireOrder.id };
     } catch (error) {
       if (error instanceof Error && error.message === "ITEM_UNAVAILABLE") {
@@ -216,6 +218,7 @@ export async function initiateRetailCheckout(formData: FormData): Promise<Initia
         requestType: "order",
         requestId: codOrder.id,
       });
+      await alertNewOrder(codOrder.id);
       return { ok: true, method: "COD", orderRecordId: codOrder.id };
     } catch (error) {
       if (error instanceof Error && error.message === "ITEM_UNAVAILABLE") {

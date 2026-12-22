@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { alertNewOrder } from "@/lib/staff-alerts";
 import { prisma } from "@/lib/prisma";
 import { verifyPayhereNotification, PAYHERE_STATUS } from "@/lib/payhere";
 import { finalizePaidOrder } from "@/lib/orders";
@@ -96,7 +97,10 @@ export async function POST(req: Request) {
 
   // Items -> SOLD, discount redemption, birthday stamp and cart clearing all
   // live in lib/orders.ts, shared with an admin confirming a bank transfer.
-  await finalizePaidOrder(order.id, { gatewayPaymentId: paymentId });
+  const { alreadyPaid } = await finalizePaidOrder(order.id, { gatewayPaymentId: paymentId });
+  // A card order reaches the sales inbox once it's paid (PayHere may
+  // notify more than once; only the first counts).
+  if (!alreadyPaid) await alertNewOrder(order.id);
 
   return new NextResponse("OK", { status: 200 });
 }

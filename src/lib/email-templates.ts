@@ -263,3 +263,21 @@ export function emailCodeEmail(input: { code: string; purpose: "verify" | "login
   const text = `${verify ? "Verify your email" : "Your sign-in code"}: ${input.code}\n\nIt expires in ${input.minutes} minutes.${verify ? "" : " If this wasn't you, someone has your password: please reset it."}`;
   return { subject, html, text };
 }
+
+/** An alert to the shop's own sales inbox — lib/staff-alerts.ts. */
+export function staffAlertEmail(input: { subject: string; heading: string; rows: [string, string][]; items?: string[]; actionUrl: string; actionLabel: string }): EmailContent {
+  const rows = input.rows
+    .map(([label, value]) => `<tr><td style="padding:6px 16px 6px 0;color:#6b6b66;font-size:13px;font-family:Arial,sans-serif;white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:6px 0;">${escapeHtml(value)}</td></tr>`)
+    .join("");
+  const items = input.items?.length
+    ? `<p style="margin:16px 0 6px;font-size:13px;color:#6b6b66;font-family:Arial,sans-serif;">Items</p><ul style="margin:0;padding-left:20px;">${input.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`
+    : "";
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(input.heading)}</h1>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;">${rows}</table>
+    ${items}
+    ${button(input.actionUrl, input.actionLabel)}
+  `);
+  const text = `${input.heading}\n\n${input.rows.map(([l, v]) => `${l}: ${v}`).join("\n")}${input.items?.length ? `\n\nItems:\n${input.items.map((i) => `- ${i}`).join("\n")}` : ""}\n\n${input.actionLabel}: ${input.actionUrl}`;
+  return { subject: input.subject, html, text };
+}

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { emailRequestReceipt } from "@/lib/notifications";
+import { alertNewRequest } from "@/lib/staff-alerts";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { looksLikePriceOffer } from "@/lib/moderation";
@@ -55,6 +56,13 @@ export async function submitQuoteRequest(input: {
     },
   });
   await emailRequestReceipt(session.user.id, configuredSpec ? "design" : "quote", quote.id);
+  const item = gemstoneId
+    ? await prisma.gemstone.findUnique({ where: { id: gemstoneId }, select: { name: true } })
+    : jewelryId
+      ? await prisma.jewelryPiece.findUnique({ where: { id: jewelryId }, select: { name: true } })
+      : null;
+  const subject = configuredSpec ? `Configured ${configuredSpec.mineralName}` : item?.name ?? "A catalog item";
+  await alertNewRequest(configuredSpec ? "design" : "quote", quote.id, session.user.id, [subject, quantity && quantity > 1 ? `Quantity: ${quantity}` : null, note || null].filter(Boolean).join(" · "));
 
   revalidatePath("/account/quotes");
   return { ok: true };
@@ -109,6 +117,7 @@ export async function submitCustomJewelryRequest(formData: FormData): Promise<Ac
     },
   });
   await emailRequestReceipt(session.user.id, "design", custom.id);
+  await alertNewRequest("design", custom.id, session.user.id, note);
 
   revalidatePath("/account/quotes");
   return { ok: true };
@@ -149,6 +158,7 @@ export async function submitSourcingRequest(formData: FormData): Promise<ActionR
     },
   });
   await emailRequestReceipt(session.user.id, "sourcing", sourcing.id);
+  await alertNewRequest("sourcing", sourcing.id, session.user.id, [mineralDescription, approxSize, approxCut, approxColor, notes].filter(Boolean).join(" · "));
 
   revalidatePath("/account/sourcing");
   return { ok: true };
