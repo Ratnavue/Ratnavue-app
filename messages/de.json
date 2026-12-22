@@ -934,7 +934,12 @@
       "auctionWon": "Sie haben die Auktion für {item} gewonnen! Bestellung {order} ist bereit – bezahlen Sie innerhalb von 24 Stunden per Überweisung, um sie zu sichern.",
       "refundApproved": "Ihr Erstattungsantrag für Bestellung {order} wurde genehmigt – {amount} werden erstattet.",
       "refundDenied": "Ihr Erstattungsantrag für Bestellung {order} wurde nicht genehmigt – Details finden Sie in den Nachrichten zur Bestellung.",
-      "reviewRequest": "Wie gefällt Ihnen Ihr Kauf? Schreiben Sie eine Bewertung über Ihre Bestellung."
+      "reviewRequest": "Wie gefällt Ihnen Ihr Kauf? Schreiben Sie eine Bewertung über Ihre Bestellung.",
+      "paymentReceived": "Zahlung für Bestellung {order} erhalten – wir bereiten den Versand vor.",
+      "orderShipped": "Bestellung {order} wurde versandt.",
+      "orderShippedVia": "Bestellung {order} wurde mit {carrier} versandt.",
+      "orderDelivered": "Bestellung {order} wurde zugestellt.",
+      "wholesaleCreated": "Ihr Großhandelskonto wurde erstellt – bitte ändern Sie Ihr vorläufiges Passwort über das Kontomenü."
     },
     "receipt": {
       "quoteSubject": "Wir haben Ihre Angebotsanfrage erhalten",

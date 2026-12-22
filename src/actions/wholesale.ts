@@ -94,6 +94,7 @@ export async function createWholesaleAccount(formData: FormData): Promise<Action
     userId: user.id,
     type: "STATUS_CHANGE",
     message: "Your wholesale account has been created — please change your temporary password from the account menu.",
+    i18n: { key: "wholesaleCreated" },
     requestType: "general",
     requestId: user.id,
     email: false,

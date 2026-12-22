@@ -934,7 +934,12 @@
       "auctionWon": "You won the auction for {item}! Order {order} is ready — pay by wire transfer within 24 hours to secure it.",
       "refundApproved": "Your refund request for order {order} has been approved — {amount} will be refunded.",
       "refundDenied": "Your refund request for order {order} was not approved — see the order's messages for details.",
-      "reviewRequest": "How was your purchase? Leave a review from your order."
+      "reviewRequest": "How was your purchase? Leave a review from your order.",
+      "paymentReceived": "Payment received for order {order} — we're preparing it for delivery.",
+      "orderShipped": "Order {order} has shipped.",
+      "orderShippedVia": "Order {order} has shipped via {carrier}.",
+      "orderDelivered": "Order {order} has been delivered.",
+      "wholesaleCreated": "Your wholesale account has been created — please change your temporary password from the account menu."
     },
     "receipt": {
       "quoteSubject": "We've received your quote request",

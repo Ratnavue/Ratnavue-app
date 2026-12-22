@@ -934,7 +934,12 @@
       "auctionWon": "Ganhou o leilão de {item}! A encomenda {order} está pronta: pague por transferência em 24 horas para a garantir.",
       "refundApproved": "O seu pedido de reembolso da encomenda {order} foi aprovado: serão reembolsados {amount}.",
       "refundDenied": "O seu pedido de reembolso da encomenda {order} não foi aprovado: consulte as mensagens da encomenda para mais detalhes.",
-      "reviewRequest": "Gostou da sua compra? Deixe uma avaliação a partir da sua encomenda."
+      "reviewRequest": "Gostou da sua compra? Deixe uma avaliação a partir da sua encomenda.",
+      "paymentReceived": "Recebemos o pagamento da encomenda {order}: estamos a prepará-la para envio.",
+      "orderShipped": "A encomenda {order} foi enviada.",
+      "orderShippedVia": "A encomenda {order} foi enviada por {carrier}.",
+      "orderDelivered": "A encomenda {order} foi entregue.",
+      "wholesaleCreated": "A sua conta de revenda foi criada: altere a sua palavra-passe temporária no menu da conta."
     },
     "receipt": {
       "quoteSubject": "Recebemos o seu pedido de orçamento",

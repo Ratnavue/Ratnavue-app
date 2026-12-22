@@ -285,6 +285,7 @@ async function settleCustomerSideOfPaidOrder(order: {
     userId: order.userId,
     type: "STATUS_CHANGE",
     message: `Payment received for order ${order.orderNumber} — we're preparing it for delivery.`,
+    i18n: { key: "paymentReceived", values: { order: order.orderNumber } },
     requestType: "order",
     requestId: order.id,
     // The order confirmation email (finalizePaidOrder) covers this.
@@ -384,7 +385,12 @@ export async function markOrderShipped(
   if (!registerResult.ok) console.warn(`Order ${order.orderNumber}: tracking number not registered with 17track: ${registerResult.error}`);
 
   const orderUrl = orderLinkFor(order);
-  await notifyOrderCustomer(order, `Order ${order.orderNumber} has shipped${input.carrier ? ` via ${input.carrier}` : ""}.`, { email: false });
+  await notifyOrderCustomer(order, `Order ${order.orderNumber} has shipped${input.carrier ? ` via ${input.carrier}` : ""}.`, {
+    email: false,
+    i18n: input.carrier
+      ? { key: "orderShippedVia", values: { order: order.orderNumber, carrier: input.carrier } }
+      : { key: "orderShipped", values: { order: order.orderNumber } },
+  });
   const { subject, html, text } = shipmentStatusEmail({
     orderNumber: order.orderNumber, status: "SHIPPED", carrier: input.carrier, trackingNumber: input.trackingNumber, orderUrl,
   }, await orderTranslator(order));
@@ -418,7 +424,7 @@ export async function markOrderDelivered(orderId: string, options: { source: "ad
   await prisma.order.update({ where: { id: order.id }, data: { status: "DELIVERED", deliveredAt } });
 
   const orderUrl = orderLinkFor(order);
-  await notifyOrderCustomer(order, `Order ${order.orderNumber} has been delivered.`, { email: false });
+  await notifyOrderCustomer(order, `Order ${order.orderNumber} has been delivered.`, { email: false, i18n: { key: "orderDelivered", values: { order: order.orderNumber } } });
   const { subject, html, text } = shipmentStatusEmail({ orderNumber: order.orderNumber, status: "DELIVERED", orderUrl }, await orderTranslator(order));
   const to = orderEmailTo(order);
   if (to) {

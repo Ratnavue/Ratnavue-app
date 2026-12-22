@@ -934,7 +934,12 @@
       "auctionWon": "¡Has ganado la subasta de {item}! El pedido {order} está listo: paga por transferencia en 24 horas para asegurarlo.",
       "refundApproved": "Se ha aprobado tu solicitud de reembolso del pedido {order}: se te reembolsarán {amount}.",
       "refundDenied": "No se ha aprobado tu solicitud de reembolso del pedido {order}: consulta los mensajes del pedido para más detalles.",
-      "reviewRequest": "¿Qué te ha parecido tu compra? Deja una reseña desde tu pedido."
+      "reviewRequest": "¿Qué te ha parecido tu compra? Deja una reseña desde tu pedido.",
+      "paymentReceived": "Hemos recibido el pago del pedido {order}: lo estamos preparando para el envío.",
+      "orderShipped": "El pedido {order} ha sido enviado.",
+      "orderShippedVia": "El pedido {order} ha sido enviado con {carrier}.",
+      "orderDelivered": "El pedido {order} ha sido entregado.",
+      "wholesaleCreated": "Se ha creado tu cuenta mayorista: cambia tu contraseña temporal desde el menú de la cuenta."
     },
     "receipt": {
       "quoteSubject": "Hemos recibido tu solicitud de presupuesto",

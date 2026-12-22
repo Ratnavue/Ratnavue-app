@@ -27,7 +27,13 @@ describe("pollNotifications", () => {
     expect(items[0].message).toBe(de.emails.notify.quoteStatus.replace("{status}", de.emails.status.QUOTED));
   });
 
-  it("keeps the stored English for older rows and for a key the wording no longer has", async () => {
+  it("recognises an older row by its English text", async () => {
+    getNotificationsMock.mockResolvedValue({ unreadCount: 0, items: [row({ message: "Order ORD-7 has been delivered." })] });
+    const { items } = await pollNotifications();
+    expect(items[0].message).toBe(de.emails.notify.orderDelivered.replace("{order}", "ORD-7"));
+  });
+
+  it("keeps the stored English for text it doesn't know and for a key the wording no longer has", async () => {
     getNotificationsMock.mockResolvedValue({ unreadCount: 0, items: [row({}), row({ id: "n2", messageKey: "gone" })] });
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const { items } = await pollNotifications();

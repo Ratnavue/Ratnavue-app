@@ -934,7 +934,12 @@
       "auctionWon": "Vous avez remporté l’enchère pour {item} ! La commande {order} est prête : payez par virement sous 24 heures pour la garantir.",
       "refundApproved": "Votre demande de remboursement pour la commande {order} a été acceptée : {amount} vous seront remboursés.",
       "refundDenied": "Votre demande de remboursement pour la commande {order} n’a pas été acceptée : consultez les messages de la commande pour plus de détails.",
-      "reviewRequest": "Que pensez-vous de votre achat ? Laissez un avis depuis votre commande."
+      "reviewRequest": "Que pensez-vous de votre achat ? Laissez un avis depuis votre commande.",
+      "paymentReceived": "Paiement reçu pour la commande {order} : nous la préparons pour l’expédition.",
+      "orderShipped": "La commande {order} a été expédiée.",
+      "orderShippedVia": "La commande {order} a été expédiée via {carrier}.",
+      "orderDelivered": "La commande {order} a été livrée.",
+      "wholesaleCreated": "Votre compte grossiste a été créé : veuillez changer votre mot de passe temporaire depuis le menu du compte."
     },
     "receipt": {
       "quoteSubject": "Nous avons bien reçu votre demande de devis",
