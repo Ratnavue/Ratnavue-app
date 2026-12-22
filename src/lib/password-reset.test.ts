@@ -77,7 +77,7 @@ describe("consumePasswordResetToken", () => {
 
     expect(result).toBe(true);
     expect(prismaMock.passwordResetToken.updateMany).toHaveBeenCalledWith({ where: { id: "token-1", usedAt: null }, data: { usedAt: expect.any(Date) } });
-    expect(prismaMock.user.update).toHaveBeenCalledWith({ where: { id: "user-1" }, data: { passwordHash: "new-hash" } });
+    expect(prismaMock.user.update).toHaveBeenCalledWith({ where: { id: "user-1" }, data: { passwordHash: "new-hash", emailVerified: expect.any(Date) } });
   });
 
   it("does not touch the password when the token was already claimed (a concurrent double-submit)", async () => {

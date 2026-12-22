@@ -81,6 +81,8 @@ export async function createWholesaleAccount(formData: FormData): Promise<Action
         businessName,
         businessRegNo,
         mustChangePassword: true,
+        // An admin set it up and the login went to this address.
+        emailVerified: new Date(),
       },
     });
     const business = await tx.businessAccount.create({ data: { name: businessName, ownerId: created.id } });

@@ -44,7 +44,7 @@ export async function createStaffAccount(formData: FormData): Promise<ActionResu
 
   const passwordHash = await bcrypt.hash(temporaryPassword, 12);
   const user = await prisma.user.create({
-    data: { name, email, passwordHash, role: "STAFF", staffMarketScope: marketScope, staffPermissions: permissions, mustChangePassword: true },
+    data: { name, email, passwordHash, role: "STAFF", staffMarketScope: marketScope, staffPermissions: permissions, mustChangePassword: true, emailVerified: new Date() },
   });
 
   const changePasswordUrl = `${process.env.AUTH_URL ?? "http://localhost:3000"}${withMarket("/account/change-password", "intl")}`;

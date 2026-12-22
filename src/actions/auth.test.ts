@@ -2,6 +2,10 @@ import { describe, it, expect, vi } from "vitest";
 import { prismaMock } from "@/test/prisma-mock";
 import { registerCustomer, authenticateWithCredentials } from "@/actions/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { signIn } from "@/lib/auth";
+import { startEmailCode } from "@/lib/email-codes";
+import { redirect } from "next/navigation";
+import { AuthError } from "next-auth";
 
 // src/actions/auth.ts imports AuthError directly from "next-auth" (not
 // from "@/lib/auth"), which otherwise pulls in the real next-auth package
@@ -19,6 +23,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/lib/auth", () => ({ signIn: vi.fn().mockResolvedValue(undefined), signOut: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("@/lib/email-codes", () => ({ startEmailCode: vi.fn().mockResolvedValue({ ok: true }), readPendingSignin: vi.fn(), clearPendingSignin: vi.fn() }));
 
 function registerFormData(overrides: Record<string, string> = {}): FormData {
   const fd = new FormData();
@@ -116,5 +121,35 @@ describe("authenticateWithCredentials rate limiting", () => {
     const result = await authenticateWithCredentials(loginFormData());
 
     expect(result).toEqual({ ok: false, error: "Too many sign-in attempts — please wait a few minutes and try again." });
+  });
+});
+
+describe("authenticateWithCredentials code step", () => {
+  function loginFormData(): FormData {
+    const fd = new FormData();
+    for (const [key, value] of Object.entries({ email: "jane@example.com", password: "right", callbackUrl: "/account/orders" })) fd.set(key, value);
+    return fd;
+  }
+  const codeRequired = () => Object.assign(new AuthError("code"), { code: "code_required" });
+
+  it("emails a verify code to an unverified account and goes to the code page", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
+    vi.mocked(signIn).mockRejectedValueOnce(codeRequired());
+    prismaMock.user.findUnique.mockResolvedValue({ id: "user-1", email: "jane@example.com", emailVerified: null } as never);
+
+    await authenticateWithCredentials(loginFormData());
+
+    expect(startEmailCode).toHaveBeenCalledWith(expect.objectContaining({ id: "user-1" }), "verify");
+    expect(redirect).toHaveBeenCalledWith(`/account/verify-code?callbackUrl=${encodeURIComponent("/account/orders")}`);
+  });
+
+  it("sends a sign-in code when the account has two-step sign-in", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
+    vi.mocked(signIn).mockRejectedValueOnce(codeRequired());
+    prismaMock.user.findUnique.mockResolvedValue({ id: "user-1", email: "jane@example.com", emailVerified: new Date() } as never);
+
+    await authenticateWithCredentials(loginFormData());
+
+    expect(startEmailCode).toHaveBeenLastCalledWith(expect.objectContaining({ id: "user-1" }), "login");
   });
 });

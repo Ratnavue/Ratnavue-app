@@ -169,7 +169,7 @@ export default auth(async (req) => {
     }
   }
 
-  const PUBLIC_ACCOUNT_PATHS = ["/account/login", "/account/register", "/account/forgot-password", "/account/reset-password"];
+  const PUBLIC_ACCOUNT_PATHS = ["/account/login", "/account/register", "/account/forgot-password", "/account/reset-password", "/account/verify-code"];
   if (pathname.startsWith("/account") && !PUBLIC_ACCOUNT_PATHS.some((p) => pathname.startsWith(p))) {
     if (!req.auth) return loginRedirect();
   }

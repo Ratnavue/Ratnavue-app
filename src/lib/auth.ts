@@ -6,12 +6,14 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
+import type { User as DbUser } from "@prisma/client";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { linkManualCustomersToAccount } from "@/lib/manual-customers";
 import authConfig from "@/lib/auth.config";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkEmailCode, readPendingSignin } from "@/lib/email-codes";
 
 export class AccountDisabledError extends CredentialsSignin {
   code = "account_disabled";
@@ -20,6 +22,30 @@ export class AccountDisabledError extends CredentialsSignin {
 export class TooManyAttemptsError extends CredentialsSignin {
   code = "rate_limited";
 }
+
+/** Right password, but the account must still enter an emailed code: its
+ * address isn't verified yet, or it has two-step sign-in on. The sign-in
+ * action sends the code (actions/auth.ts). */
+export class CodeRequiredError extends CredentialsSignin {
+  code = "code_required";
+}
+
+export class CodeRejectedError extends CredentialsSignin {
+  constructor(reason: "wrong" | "expired" | "locked") {
+    super();
+    this.code = `code_${reason}`;
+  }
+}
+
+const sessionUser = (user: DbUser) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  image: user.image,
+  role: user.role,
+  staffMarketScope: user.staffMarketScope as "intl" | "lk" | "both" | null,
+  staffPermissions: user.staffPermissions,
+});
 
 const providers: Provider[] = [];
 
@@ -64,17 +90,37 @@ providers.push(
         // Only reached with the right password, so this never confirms to
         // a stranger that an email belongs to a (disabled) account.
         if (isUserDisabled(user)) throw new AccountDisabledError();
+        // Also only after the right password, for the same reason.
+        if (!user.emailVerified || user.twoFactorEmail) throw new CodeRequiredError();
 
-        return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          image: user.image,
-          role: user.role,
-          staffMarketScope: user.staffMarketScope as "intl" | "lk" | "both" | null,
-          staffPermissions: user.staffPermissions,
-        };
+        return sessionUser(user);
       },
+  })
+);
+
+// The second step: the code emailed after a right password. Only works in
+// the browser holding the pending cookie that step set (lib/email-codes.ts).
+providers.push(
+  Credentials({
+    id: "email-code",
+    name: "Email code",
+    credentials: { code: { label: "Code", type: "text" } },
+    async authorize(credentials) {
+      const code = credentials?.code;
+      if (typeof code !== "string" || !code) return null;
+      const pending = await readPendingSignin();
+      if (!pending) throw new CodeRejectedError("expired");
+      const ip = await getClientIp();
+      const limit = await checkRateLimit(`email-code-ip:${ip}`, { limit: 20, windowSeconds: 15 * 60 });
+      if (!limit.allowed) throw new TooManyAttemptsError();
+
+      const result = await checkEmailCode(pending.userId, pending.purpose, code);
+      if (result !== "ok") throw new CodeRejectedError(result);
+      const user = await prisma.user.findUnique({ where: { id: pending.userId } });
+      if (!user) return null;
+      if (isUserDisabled(user)) throw new AccountDisabledError();
+      return sessionUser(user);
+    },
   })
 );
 
@@ -138,6 +184,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // still readable here.
     async createUser({ user }) {
       if (!user.id) return;
+      // Google has already checked this address.
+      await prisma.user.update({ where: { id: user.id }, data: { emailVerified: new Date() } });
       await linkManualCustomersToAccount({ id: user.id, name: user.name, email: user.email });
       const cookieStore = await cookies();
       const refCode = cookieStore.get(REF_COOKIE)?.value;

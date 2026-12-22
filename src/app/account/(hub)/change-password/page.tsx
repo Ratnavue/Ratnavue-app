@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ChangePasswordForm } from "@/components/quote/ChangePasswordForm";
+import { TwoFactorEmailCard } from "@/components/account/TwoFactorEmailCard";
 
 export const metadata: Metadata = { title: "Change Password" };
 
@@ -9,7 +10,7 @@ export default async function ChangePasswordPage() {
   const session = await auth();
   if (!session?.user) return null; // proxy.ts guards this route
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { mustChangePassword: true } });
+  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { mustChangePassword: true, twoFactorEmail: true, passwordHash: true } });
 
   return (
     <div className="w-full">
@@ -22,6 +23,11 @@ export default async function ChangePasswordPage() {
       )}
       <div className="mt-8">
         <ChangePasswordForm />
+      </div>
+
+      <h2 className="mt-12 font-serif text-2xl text-charcoal">Sign-in security</h2>
+      <div className="mt-4">
+        <TwoFactorEmailCard enabled={!!user?.twoFactorEmail} hasPassword={!!user?.passwordHash} />
       </div>
     </div>
   );

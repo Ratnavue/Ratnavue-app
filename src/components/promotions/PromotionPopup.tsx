@@ -12,7 +12,7 @@ const DELAY_MS = 1500;
 // Where the popup would only get in the way: the sale pages themselves
 // (they already show the offer and countdown), and the paths where someone
 // is paying or signing in.
-const QUIET_PATHS = [/^\/promotions(\/|$)/, /^\/checkout(\/|$)/, /^\/account\/(login|register|forgot-password|reset-password)(\/|$)/];
+const QUIET_PATHS = [/^\/promotions(\/|$)/, /^\/checkout(\/|$)/, /^\/account\/(login|register|forgot-password|reset-password|verify-code)(\/|$)/];
 
 /** The live sale's offer and countdown, shown to every visitor a moment
  * after the page loads — once per browser session (sessionStorage), and

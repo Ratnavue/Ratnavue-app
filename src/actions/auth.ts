@@ -12,6 +12,7 @@ import { safeCallbackPath } from "@/lib/utils";
 import { getMarket, withMarket } from "@/lib/market";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { clearPendingSignin, readPendingSignin, startEmailCode } from "@/lib/email-codes";
 
 // redirectTo: where the calling form should navigate next. Create actions
 // return it instead of calling redirect(): redirect() works by throwing, and
@@ -114,6 +115,7 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   // Sri Lanka store) — idempotent on an already-prefixed callback.
   const callbackUrl = withMarket(safeCallbackPath(formData.get("callbackUrl")), await getMarket());
 
+  let codeRequired = false;
   try {
     await signIn("credentials", {
       email: formData.get("email"),
@@ -121,7 +123,9 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
       redirect: false,
     });
   } catch (error) {
-    if (error instanceof AuthError) {
+    if (error instanceof AuthError && (error as { code?: string }).code === "code_required") {
+      codeRequired = true;
+    } else if (error instanceof AuthError) {
       if ((error as { code?: string }).code === "account_disabled") {
         return { ok: false, error: "This account has been disabled. Please contact support." };
       }
@@ -129,11 +133,59 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
         return { ok: false, error: "Too many sign-in attempts — please wait a few minutes and try again." };
       }
       return { ok: false, error: "Incorrect email or password." };
+    } else {
+      throw error;
     }
-    throw error;
+  }
+
+  // The password was right, but the account needs the emailed code first:
+  // to verify a new address, or for two-step sign-in (lib/email-codes.ts).
+  if (codeRequired) {
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true, email: true, emailVerified: true } });
+    if (!user) return { ok: false, error: "Incorrect email or password." };
+    const sendLimit = await checkRateLimit(`email-code-send:${user.id}`, { limit: 6, windowSeconds: 60 * 60 });
+    if (!sendLimit.allowed) return { ok: false, error: "Too many codes sent — please wait a while and try again." };
+    await startEmailCode(user, user.emailVerified ? "login" : "verify");
+    redirect(withMarket(`/account/verify-code?callbackUrl=${encodeURIComponent(callbackUrl)}`, await getMarket()));
   }
 
   redirect(callbackUrl);
+}
+
+const CODE_ERRORS: Record<string, string> = {
+  code_wrong: "That code isn't right. Check the email and try again.",
+  code_expired: "That code has expired. Send a new one below.",
+  code_locked: "Too many wrong tries. Send a new code below.",
+  rate_limited: "Too many attempts — please wait a few minutes and try again.",
+  account_disabled: "This account has been disabled. Please contact support.",
+};
+
+/** The code page's form (/account/verify-code): finishes signing in. */
+export async function submitEmailCode(formData: FormData): Promise<ActionResult> {
+  const callbackUrl = withMarket(safeCallbackPath(formData.get("callbackUrl")), await getMarket());
+  try {
+    await signIn("email-code", { code: String(formData.get("code") ?? ""), redirect: false });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      const code = (error as { code?: string }).code ?? "";
+      return { ok: false, error: CODE_ERRORS[code] ?? "That code isn't right. Check the email and try again." };
+    }
+    throw error;
+  }
+  await clearPendingSignin();
+  redirect(callbackUrl);
+}
+
+/** "Send a new code" on the code page. */
+export async function resendEmailCode(): Promise<ActionResult> {
+  const pending = await readPendingSignin();
+  if (!pending) return { ok: false, error: "This sign-in has timed out. Please sign in again." };
+  const limit = await checkRateLimit(`email-code-send:${pending.userId}`, { limit: 6, windowSeconds: 60 * 60 });
+  if (!limit.allowed) return { ok: false, error: "Too many codes sent — please wait a while and try again." };
+  const user = await prisma.user.findUnique({ where: { id: pending.userId }, select: { id: true, email: true } });
+  if (!user) return { ok: false, error: "This sign-in has timed out. Please sign in again." };
+  await startEmailCode(user, pending.purpose);
+  return { ok: true };
 }
 
 export async function signInWithGoogle(formData: FormData) {

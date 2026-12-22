@@ -62,7 +62,7 @@ export async function consumePasswordResetToken(tokenId: string, userId: string,
   return prisma.$transaction(async (tx) => {
     const claim = await tx.passwordResetToken.updateMany({ where: { id: tokenId, usedAt: null }, data: { usedAt: new Date() } });
     if (claim.count === 0) return false;
-    await tx.user.update({ where: { id: userId }, data: { passwordHash: newPasswordHash } });
+    await tx.user.update({ where: { id: userId }, data: { passwordHash: newPasswordHash, emailVerified: new Date() } });
     return true;
   });
 }

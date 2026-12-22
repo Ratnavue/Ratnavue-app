@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { changePasswordSchema } from "@/lib/validation/auth";
+import { requireUser } from "@/lib/rbac";
+import { checkRateLimit } from "@/lib/rate-limit";
 import type { ActionResult } from "./auth";
 
 /**
@@ -36,5 +38,20 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
   await prisma.user.update({ where: { id: session.user.id }, data: { passwordHash, mustChangePassword: false } });
 
   revalidatePath("/account");
+  return { ok: true };
+}
+
+/** Two-step sign-in by email (lib/email-codes.ts), on or off. Asks for the
+ * current password either way, so a session left open can't quietly turn
+ * it off. */
+export async function setTwoFactorEmail(enabled: boolean, password: string): Promise<ActionResult> {
+  const user = await requireUser();
+  const limit = await checkRateLimit(`two-factor:${user.id}`, { limit: 5, windowSeconds: 15 * 60 });
+  if (!limit.allowed) return { ok: false, error: "Too many attempts. Try again in 15 minutes." };
+  const account = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+  if (!account?.passwordHash) return { ok: false, error: "Your account signs in with Google, which has its own two-step sign-in." };
+  if (!(await bcrypt.compare(password, account.passwordHash))) return { ok: false, error: "That password isn't right." };
+  await prisma.user.update({ where: { id: user.id }, data: { twoFactorEmail: enabled } });
+  revalidatePath("/account/change-password");
   return { ok: true };
 }

@@ -248,3 +248,18 @@ export function confirmSubscriptionEmail(input: { confirmUrl: string; kinds: str
   const text = `Please confirm you'd like an email when new ${input.kinds} are listed at Ratnavue:\n${input.confirmUrl}\n\nIf you didn't ask for this, ignore this email.`;
   return { subject, html, text };
 }
+
+/** The one-time code for verifying a new account or signing in with
+ * two-step sign-in on — lib/email-codes.ts. */
+export function emailCodeEmail(input: { code: string; purpose: "verify" | "login"; minutes: number }): EmailContent {
+  const verify = input.purpose === "verify";
+  const subject = verify ? `${input.code} is your Ratnavue verification code` : `${input.code} is your Ratnavue sign-in code`;
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${verify ? "Verify your email" : "Your sign-in code"}</h1>
+    <p style="margin:0 0 20px;">${verify ? "Enter this code to finish creating your Ratnavue account." : "Enter this code to finish signing in to Ratnavue."}</p>
+    <p style="margin:0 0 20px;font-size:32px;letter-spacing:8px;font-family:'Courier New',monospace;color:#2b2b28;"><strong>${input.code}</strong></p>
+    <p style="margin:0;font-size:13px;color:#6b6b66;">It expires in ${input.minutes} minutes. ${verify ? "If you didn't sign up, you can ignore this email." : "If this wasn't you, someone has your password: please reset it."}</p>
+  `);
+  const text = `${verify ? "Verify your email" : "Your sign-in code"}: ${input.code}\n\nIt expires in ${input.minutes} minutes.${verify ? "" : " If this wasn't you, someone has your password: please reset it."}`;
+  return { subject, html, text };
+}

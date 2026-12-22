@@ -192,6 +192,11 @@ model User {
   // and on every send.
   newArrivalsSentAt    DateTime?
 
+  // Two-step sign-in (lib/email-codes.ts): with this on, a password sign-in
+  // also needs a code emailed to the account. Chosen by the customer.
+  twoFactorEmail Boolean @default(false)
+  emailCodes     EmailCode[]
+
   @@index([businessAccountId])
 }
 
@@ -3385,4 +3390,24 @@ model NewsletterSubscriber {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// A one-time code emailed to an account (lib/email-codes.ts): to verify the
+// address after signing up ("verify") or as the second step of signing in
+// ("login"). Only a hash is kept; a code is good for 10 minutes and five
+// tries, and a newer one replaces it.
+model EmailCode {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  purpose    String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, purpose])
 }
