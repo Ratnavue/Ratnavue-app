@@ -1054,5 +1054,46 @@
     "clearAll": "Clear all",
     "empty": "No notifications yet.",
     "dismiss": "Dismiss notification"
+  },
+  "sharedRequest": {
+    "metaTitle": "Your gem request",
+    "eyebrow": "Your gem request",
+    "heading": "What you asked us to find",
+    "since": "Since {date}",
+    "expiredTitle": "This link has expired",
+    "askForNew": "Please ask us for a new one.",
+    "usedUpNotice": "This link has been opened as many times as allowed. Please ask us for a new one.",
+    "enterCodeIntro": "Enter the code we sent you with this link.",
+    "code": "Code",
+    "open": "Open",
+    "checking": "Checking...",
+    "variety": "Variety",
+    "amount": "Amount",
+    "shape": "Shape",
+    "clarity": "Clarity",
+    "any": "Any",
+    "budget": "Budget",
+    "openBudget": "Open budget",
+    "yourMedia": "Your photos and videos",
+    "found": "What we found for you",
+    "nothingYet": "Nothing yet. We'll add stones here as we find them.",
+    "offer": "Offer {number}",
+    "pcs": "{amount} pcs",
+    "ct": "{amount} ct",
+    "status": {
+      "PENDING": "Pending",
+      "ON_HOLD": "On hold",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Rejected"
+    },
+    "errors": {
+      "enterCode": "Enter the code you were given.",
+      "wrongCode": "That code isn't right. Check it and try again.",
+      "expired": "This link has expired.",
+      "usedUp": "This link has been opened as many times as allowed.",
+      "gone": "This link is no longer available.",
+      "tooManyTries": "Too many tries. Please wait 15 minutes and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

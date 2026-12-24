@@ -43,7 +43,7 @@ describe("openShareWithCode", () => {
   it("refuses a wrong code without counting an open", async () => {
     prismaMock.externalRequestShare.findUnique.mockResolvedValue(share as never);
 
-    expect(await openShareWithCode("tok", "WRONG1")).toEqual({ ok: false, error: "That code isn't right. Check it and try again." });
+    expect(await openShareWithCode("tok", "WRONG1")).toEqual({ ok: false, error: "wrongCode" });
     expect(prismaMock.$executeRaw).not.toHaveBeenCalled();
     expect(cookieSet).not.toHaveBeenCalled();
   });
@@ -62,22 +62,32 @@ describe("openShareWithCode", () => {
 
   it("turns the right code away once the opens are used up or the link expired", async () => {
     prismaMock.externalRequestShare.findUnique.mockResolvedValue({ ...share, opens: 3 } as never);
-    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "This link has been opened as many times as allowed." });
+    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "usedUp" });
 
     prismaMock.externalRequestShare.findUnique.mockResolvedValue({ ...share, expiresAt: new Date(Date.now() - 1000) } as never);
-    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "This link has expired." });
+    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "expired" });
 
     // Someone else took the last open a moment before.
     prismaMock.externalRequestShare.findUnique.mockResolvedValue(share as never);
     prismaMock.$executeRaw.mockResolvedValue(0);
-    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "This link has been opened as many times as allowed." });
+    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "usedUp" });
     expect(cookieSet).not.toHaveBeenCalled();
   });
 
   it("slows down guessing", async () => {
     rateLimit.mockResolvedValue({ allowed: false, remaining: 0 });
 
-    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "Too many tries. Please wait 15 minutes and try again." });
+    expect(await openShareWithCode("tok", "PEARL42")).toEqual({ ok: false, error: "tooManyTries" });
     expect(prismaMock.externalRequestShare.findUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe("the page's wording", () => {
+  it("has every error the code check can give, in every language", async () => {
+    const errors = ["enterCode", "wrongCode", "expired", "usedUp", "gone", "tooManyTries", "generic"];
+    for (const locale of ["en", "de", "es", "fr", "pt", "si", "ta"]) {
+      const messages = (await import(`../../messages/${locale}.json`)).default as { sharedRequest: { errors: Record<string, string> } };
+      for (const key of errors) expect(messages.sharedRequest.errors[key], `${locale} ${key}`).toBeTruthy();
+    }
   });
 });

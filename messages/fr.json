@@ -1054,5 +1054,46 @@
     "clearAll": "Tout effacer",
     "empty": "Aucune notification pour le moment.",
     "dismiss": "Ignorer la notification"
+  },
+  "sharedRequest": {
+    "metaTitle": "Votre demande de pierres",
+    "eyebrow": "Votre demande de pierres",
+    "heading": "Ce que vous nous avez demandé de trouver",
+    "since": "Depuis le {date}",
+    "expiredTitle": "Ce lien a expiré",
+    "askForNew": "Demandez-nous-en un nouveau, s'il vous plaît.",
+    "usedUpNotice": "Ce lien a été ouvert autant de fois que permis. Demandez-nous-en un nouveau, s'il vous plaît.",
+    "enterCodeIntro": "Saisissez le code que nous vous avons envoyé avec ce lien.",
+    "code": "Code",
+    "open": "Ouvrir",
+    "checking": "Vérification...",
+    "variety": "Variété",
+    "amount": "Quantité",
+    "shape": "Forme",
+    "clarity": "Pureté",
+    "any": "Indifférent",
+    "budget": "Budget",
+    "openBudget": "Budget ouvert",
+    "yourMedia": "Vos photos et vidéos",
+    "found": "Ce que nous avons trouvé pour vous",
+    "nothingYet": "Rien pour l'instant. Nous ajouterons des pierres ici dès que nous les trouverons.",
+    "offer": "Offre {number}",
+    "pcs": "{amount} pièces",
+    "ct": "{amount} ct",
+    "status": {
+      "PENDING": "En attente",
+      "ON_HOLD": "Mise de côté",
+      "ACCEPTED": "Acceptée",
+      "REJECTED": "Refusée"
+    },
+    "errors": {
+      "enterCode": "Saisissez le code que vous avez reçu.",
+      "wrongCode": "Ce code n'est pas correct. Vérifiez-le et réessayez.",
+      "expired": "Ce lien a expiré.",
+      "usedUp": "Ce lien a été ouvert autant de fois que permis.",
+      "gone": "Ce lien n'est plus disponible.",
+      "tooManyTries": "Trop d'essais. Patientez 15 minutes et réessayez.",
+      "generic": "Un problème est survenu. Veuillez réessayer."
+    }
   }
 }

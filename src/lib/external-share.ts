@@ -59,21 +59,23 @@ export async function hasSharePass(share: { id: string; code: string }): Promise
   return sharePassAllows((await cookies()).get(passCookie(share.id))?.value, share);
 }
 
-export type OpenShareResult = { ok: true } | { ok: false; error: string };
+/** Errors are keys under sharedRequest.errors in messages/*.json: the page shows them in the buyer's language. */
+export type ShareError = "enterCode" | "wrongCode" | "expired" | "usedUp" | "gone" | "tooManyTries";
+export type OpenShareResult = { ok: true } | { ok: false; error: ShareError };
 
 /** Checks a code typed on /shared/<token>; when right, counts an open and gives the pass. */
 export async function openShareWithCode(token: string, code: string): Promise<OpenShareResult> {
   const ip = await getClientIp();
   const limit = await checkRateLimit(`share-code:${ip}:${token.slice(0, 40)}`, { limit: 10, windowSeconds: 15 * 60 });
-  if (!limit.allowed) return { ok: false, error: "Too many tries. Please wait 15 minutes and try again." };
+  if (!limit.allowed) return { ok: false, error: "tooManyTries" };
 
   const share = await prisma.externalRequestShare.findUnique({ where: { token }, select: { id: true, code: true, maxOpens: true, opens: true, expiresAt: true } });
-  if (!share) return { ok: false, error: "This link is no longer available." };
-  if (!secretMatches(normalizeShareCode(code), share.code)) return { ok: false, error: "That code isn't right. Check it and try again." };
+  if (!share) return { ok: false, error: "gone" };
+  if (!secretMatches(normalizeShareCode(code), share.code)) return { ok: false, error: "wrongCode" };
 
   const state = shareState(share);
-  if (state === "expired") return { ok: false, error: "This link has expired." };
-  if (state === "used-up") return { ok: false, error: "This link has been opened as many times as allowed." };
+  if (state === "expired") return { ok: false, error: "expired" };
+  if (state === "used-up") return { ok: false, error: "usedUp" };
 
   // Counted in one statement, so two people typing the code at once can't
   // both take the last open.
@@ -83,7 +85,7 @@ export async function openShareWithCode(token: string, code: string): Promise<Op
     WHERE "id" = ${share.id}
       AND ("maxOpens" IS NULL OR "opens" < "maxOpens")
       AND ("expiresAt" IS NULL OR "expiresAt" > NOW())`;
-  if (counted === 0) return { ok: false, error: "This link has been opened as many times as allowed." };
+  if (counted === 0) return { ok: false, error: "usedUp" };
 
   const expiresAt = Date.now() + SHARE_PASS_HOURS * 60 * 60 * 1000;
   (await cookies()).set(passCookie(share.id), sharePassValue(share, expiresAt), {

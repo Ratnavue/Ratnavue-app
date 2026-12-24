@@ -1054,5 +1054,46 @@
     "clearAll": "Limpar tudo",
     "empty": "Ainda não há notificações.",
     "dismiss": "Dispensar notificação"
+  },
+  "sharedRequest": {
+    "metaTitle": "O seu pedido de gemas",
+    "eyebrow": "O seu pedido de gemas",
+    "heading": "O que nos pediu para encontrar",
+    "since": "Desde {date}",
+    "expiredTitle": "Este link expirou",
+    "askForNew": "Peça-nos um novo, por favor.",
+    "usedUpNotice": "Este link já foi aberto todas as vezes permitidas. Peça-nos um novo, por favor.",
+    "enterCodeIntro": "Introduza o código que lhe enviámos com este link.",
+    "code": "Código",
+    "open": "Abrir",
+    "checking": "A verificar...",
+    "variety": "Variedade",
+    "amount": "Quantidade",
+    "shape": "Forma",
+    "clarity": "Pureza",
+    "any": "Qualquer",
+    "budget": "Orçamento",
+    "openBudget": "Orçamento em aberto",
+    "yourMedia": "As suas fotos e vídeos",
+    "found": "O que encontrámos para si",
+    "nothingYet": "Ainda nada. Vamos adicionar pedras aqui à medida que as encontrarmos.",
+    "offer": "Oferta {number}",
+    "pcs": "{amount} unid.",
+    "ct": "{amount} ct",
+    "status": {
+      "PENDING": "Pendente",
+      "ON_HOLD": "Em espera",
+      "ACCEPTED": "Aceite",
+      "REJECTED": "Recusada"
+    },
+    "errors": {
+      "enterCode": "Introduza o código que recebeu.",
+      "wrongCode": "Esse código não está correto. Verifique-o e tente novamente.",
+      "expired": "Este link expirou.",
+      "usedUp": "Este link já foi aberto todas as vezes permitidas.",
+      "gone": "Este link já não está disponível.",
+      "tooManyTries": "Demasiadas tentativas. Aguarde 15 minutos e tente novamente.",
+      "generic": "Algo correu mal. Tente novamente."
+    }
   }
 }
