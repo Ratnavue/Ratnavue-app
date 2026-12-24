@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { APP_PATH_HEADER } from "@/lib/market-shared";
 import { firstStaffPath, staffCanAccessPath } from "@/lib/staff-permissions";
+import { getLocale } from "next-intl/server";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { getActiveCustomLocales } from "@/lib/locales";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Ratnavue Admin" }, robots: { index: false } };
 
@@ -31,6 +33,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     redirect("/unauthorized");
   }
 
+  const [locale, customLocales] = await Promise.all([getLocale(), getActiveCustomLocales()]);
+  const language = { locale, customLocales: customLocales.map((l) => ({ code: l.code, nativeName: l.nativeName })) };
+
   return (
     // flex-col (mobile top bar, then content stacked) below lg, flex-row
     // (permanent sidebar beside content) at lg+ — see AdminSidebar for the
@@ -53,7 +58,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     // inherits — so in dark mode, admin text without a colour class of its
     // own came through as near-white on this light page.
     <div data-theme="light" className="admin-shell flex min-h-[calc(100vh-1px)] flex-col bg-ivory-soft text-charcoal print:block print:bg-white lg:flex-row">
-      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} />
+      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} />
       {/* relative: lets AdminPageLoader (the Suspense fallback — see
           admin/loading.tsx) cover this box exactly via `absolute inset-0`
           — see the matching comment on MainWrapper's <main> for why a

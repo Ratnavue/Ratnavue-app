@@ -8,6 +8,12 @@ import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 import { EXPORT_LINKS, staffNavLinks } from "@/lib/staff-permissions";
 import { FormBusy } from "@/components/layout/BusyOverlay";
+import { AdminLanguageSelect } from "@/components/admin/AdminLanguageSelect";
+
+interface Language {
+  locale: string;
+  customLocales: { code: string; nativeName: string }[];
+}
 
 const NAV = [
   { href: "/admin", label: "Dashboard", exact: true },
@@ -93,7 +99,7 @@ const REWARDS = [
 
 // Shared by both the always-visible desktop sidebar and the mobile
 // full-screen drawer, so the two link lists can't drift apart.
-function NavLinks({ pathname, onNavigate, role, staffPermissions }: { pathname: string; onNavigate?: () => void; role: string; staffPermissions: string[] }) {
+function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { pathname: string; onNavigate?: () => void; role: string; staffPermissions: string[]; language: Language }) {
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
 
   function section(items: typeof NAV) {
@@ -116,7 +122,8 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions }: { pathname: 
     return (
       <>
         <div className="space-y-1">{section(staffNavLinks(staffPermissions))}</div>
-        <Link href="/" onClick={onNavigate} className="mt-8 block px-3 text-xs text-cream/40 hover:text-cream/70">
+        <div className="mt-8"><AdminLanguageSelect {...language} /></div>
+        <Link href="/" onClick={onNavigate} className="mt-3 block px-3 text-xs text-cream/40 hover:text-cream/70">
           ← Back to storefront
         </Link>
         <form action={signOutAction} className="mt-2">
@@ -148,7 +155,8 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions }: { pathname: 
       <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">Rewards</p>
       <div className="mt-2 space-y-1">{section(REWARDS)}</div>
 
-      <Link href="/" onClick={onNavigate} className="mt-8 block px-3 text-xs text-cream/40 hover:text-cream/70">
+      <div className="mt-8"><AdminLanguageSelect {...language} /></div>
+      <Link href="/" onClick={onNavigate} className="mt-3 block px-3 text-xs text-cream/40 hover:text-cream/70">
         ← Back to storefront
       </Link>
 
@@ -175,7 +183,7 @@ function Logo({ children }: { children: ReactNode }) {
   );
 }
 
-export function AdminSidebar({ role, staffPermissions = [] }: { role: string; staffPermissions?: string[] }) {
+export function AdminSidebar({ role, staffPermissions = [], language }: { role: string; staffPermissions?: string[]; language: Language }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -234,7 +242,7 @@ export function AdminSidebar({ role, staffPermissions = [] }: { role: string; st
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-4 pb-8">
-            <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} role={role} staffPermissions={staffPermissions} />
+            <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} role={role} staffPermissions={staffPermissions} language={language} />
           </div>
         </div>
       )}
@@ -244,7 +252,7 @@ export function AdminSidebar({ role, staffPermissions = [] }: { role: string; st
       <nav className="hidden w-60 shrink-0 border-r border-white/10 bg-night px-4 py-8 text-cream/80 print:hidden lg:block">
         <Logo>Ratnavue Admin</Logo>
         <div className="mt-8">
-          <NavLinks pathname={pathname} role={role} staffPermissions={staffPermissions} />
+          <NavLinks pathname={pathname} role={role} staffPermissions={staffPermissions} language={language} />
         </div>
       </nav>
     </>
