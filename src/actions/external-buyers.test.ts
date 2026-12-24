@@ -1,0 +1,152 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { prismaMock } from "@/test/prisma-mock";
+import * as actions from "@/actions/external-buyers";
+import { auth } from "@/lib/auth";
+import { deleteUploadedFile, inspectDirectUpload } from "@/lib/media";
+import { STAFF_AREAS, staffCanAccessPath } from "@/lib/staff-permissions";
+
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/media", () => ({
+  createDirectUpload: vi.fn(async () => ({ key: "k.jpg", uploadUrl: "https://upload", type: "IMAGE" })),
+  inspectDirectUpload: vi.fn(),
+  deleteUploadedFile: vi.fn(async () => {}),
+}));
+
+const signIn = (role: string) => vi.mocked(auth).mockResolvedValue({ user: { id: "u1", name: "Ravi", role, staffMarketScope: "both", staffPermissions: [...STAFF_AREAS] } } as never);
+beforeEach(() => {
+  signIn("ADMIN");
+  vi.mocked(deleteUploadedFile).mockClear();
+});
+
+const request = {
+  title: "",
+  openedOn: "2026-12-20",
+  budget: "",
+  budgetCurrency: "usd",
+  note: "",
+  items: [
+    { variety: "Blue sapphire", amount: "5", unit: "CT", shape: "Oval", clarity: "" },
+    { variety: "Spinel", amount: "2", unit: "PCS", shape: "", clarity: "VS" },
+  ],
+};
+
+describe("who can use these", () => {
+  it.each(["STAFF", "CUSTOMER"])("refuses a %s every action", async (role) => {
+    signIn(role);
+    for (const action of Object.values(actions) as ((...args: unknown[]) => Promise<unknown>)[]) {
+      await expect(action("x", "y", "z"), action.name).rejects.toThrow("FORBIDDEN");
+    }
+  });
+
+  it("keeps the pages closed to staff with every area switched on", () => {
+    for (const path of ["external-buyers", "external-buyers/b1", "external-buyers/requests/r1"]) {
+      expect(staffCanAccessPath([...STAFF_AREAS], `/admin/${path}`), path).toBe(false);
+    }
+  });
+});
+
+describe("requests", () => {
+  it("saves a new request with its variety lines in order, and an empty budget as an open one", async () => {
+    prismaMock.externalBuyer.findUnique.mockResolvedValue({ id: "b1" } as never);
+    prismaMock.externalRequest.create.mockResolvedValue({ id: "r1" } as never);
+
+    const result = await actions.saveExternalRequestAction(null, "b1", request);
+
+    expect(result).toEqual({ ok: true, redirectTo: "/admin/external-buyers/requests/r1" });
+    expect(prismaMock.externalRequest.create).toHaveBeenCalledWith({
+      data: {
+        title: null,
+        openedOn: new Date("2026-12-20T00:00:00Z"),
+        status: "OPEN",
+        budget: null,
+        budgetCurrency: "USD",
+        note: null,
+        buyerId: "b1",
+        items: {
+          create: [
+            { variety: "Blue sapphire", amount: 5, unit: "CT", shape: "Oval", clarity: null, sortOrder: 0 },
+            { variety: "Spinel", amount: 2, unit: "PCS", shape: null, clarity: "VS", sortOrder: 1 },
+          ],
+        },
+      },
+    });
+  });
+
+  it("needs at least one variety, and an amount on each", async () => {
+    expect(await actions.saveExternalRequestAction(null, "b1", { ...request, items: [] })).toEqual({ ok: false, error: "Add at least one variety." });
+    expect(await actions.saveExternalRequestAction(null, "b1", { ...request, items: [{ ...request.items[0], amount: "0" }] })).toEqual({ ok: false, error: "Check the amount on each line." });
+    expect(prismaMock.externalRequest.create).not.toHaveBeenCalled();
+  });
+
+  it("replaces the lines when a request is edited", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+
+    const result = await actions.saveExternalRequestAction("r1", "b1", { ...request, budget: "2500", status: "FULFILLED" });
+
+    expect(result.ok).toBe(true);
+    expect(prismaMock.externalRequestItem.deleteMany).toHaveBeenCalledWith({ where: { requestId: "r1" } });
+    expect(prismaMock.externalRequest.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "r1" },
+      data: expect.objectContaining({ budget: 2500, status: "FULFILLED" }),
+    }));
+  });
+
+  it("deletes a request's stored photos and videos with it", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ buyerId: "b1" } as never);
+    prismaMock.externalMedia.findMany.mockResolvedValue([{ url: "/media/a.jpg" }, { url: "/media/b.mp4" }] as never);
+
+    const result = await actions.deleteExternalRequestAction("r1");
+
+    expect(result).toEqual({ ok: true, redirectTo: "/admin/external-buyers/b1" });
+    expect(prismaMock.externalRequest.delete).toHaveBeenCalledWith({ where: { id: "r1" } });
+    expect(deleteUploadedFile).toHaveBeenCalledWith("/media/a.jpg");
+    expect(deleteUploadedFile).toHaveBeenCalledWith("/media/b.mp4");
+  });
+});
+
+describe("submissions", () => {
+  it("adds one to a request, pending unless said otherwise", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+
+    const result = await actions.saveExternalSubmissionAction(null, "r1", { submittedOn: "2026-12-22", description: "Sapphire 5.1 ct", price: "1800", currency: "USD", note: "" });
+
+    expect(result).toEqual({ ok: true });
+    expect(prismaMock.externalSubmission.create).toHaveBeenCalledWith({
+      data: { submittedOn: new Date("2026-12-22T00:00:00Z"), status: "PENDING", description: "Sapphire 5.1 ct", price: 1800, currency: "USD", note: null, requestId: "r1" },
+    });
+  });
+
+  it("changes the status to a known one only", async () => {
+    prismaMock.externalSubmission.findUnique.mockResolvedValue({ requestId: "r1" } as never);
+
+    expect(await actions.setExternalSubmissionStatusAction("s1", "DONE")).toEqual({ ok: false, error: "Choose a status." });
+    expect(await actions.setExternalSubmissionStatusAction("s1", "ACCEPTED")).toEqual({ ok: true });
+    expect(prismaMock.externalSubmission.update).toHaveBeenCalledWith({ where: { id: "s1" }, data: { status: "ACCEPTED" } });
+  });
+});
+
+describe("photos and videos", () => {
+  it("attaches an upload to exactly one request or submission", async () => {
+    expect(await actions.addExternalMediaAction({ key: "k.jpg" })).toEqual({ ok: false, error: "Missing what the file belongs to." });
+    expect(await actions.addExternalMediaAction({ key: "k.jpg", requestId: "r1", submissionId: "s1" })).toEqual({ ok: false, error: "Missing what the file belongs to." });
+  });
+
+  it("checks the upload landed and adds it at the end", async () => {
+    prismaMock.externalSubmission.findUnique.mockResolvedValue({ id: "s1" } as never);
+    vi.mocked(inspectDirectUpload).mockResolvedValue({ url: "/media/k.mp4", type: "VIDEO" });
+    prismaMock.externalMedia.count.mockResolvedValue(2);
+
+    const result = await actions.addExternalMediaAction({ key: "k.mp4", submissionId: "s1" });
+
+    expect(result).toEqual({ ok: true });
+    expect(prismaMock.externalMedia.create).toHaveBeenCalledWith({ data: { submissionId: "s1", url: "/media/k.mp4", type: "VIDEO", sortOrder: 2 } });
+  });
+
+  it("refuses a key that isn't a finished upload", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+    vi.mocked(inspectDirectUpload).mockRejectedValue(new Error("Invalid upload reference."));
+
+    expect(await actions.addExternalMediaAction({ key: "../other", requestId: "r1" })).toEqual({ ok: false, error: "Invalid upload reference." });
+    expect(prismaMock.externalMedia.create).not.toHaveBeenCalled();
+  });
+});

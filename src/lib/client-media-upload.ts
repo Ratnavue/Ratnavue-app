@@ -11,7 +11,15 @@ const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
  * lib/media.ts): a Server Action would cap each file at the action body
  * limit, which a phone photo or any video blows past. Photos are compressed
  * first. Throws a readable Error on any failure. */
-export async function uploadProductFile(file: File, showStatus: (message: string) => void, label = ""): Promise<{ key: string; type: "IMAGE" | "VIDEO" }> {
+type RequestUpload = (input: { contentType: string; size: number }) => Promise<{ ok: true; key: string; uploadUrl: string } | { ok: false; error: string }>;
+
+export async function uploadProductFile(
+  file: File,
+  showStatus: (message: string) => void,
+  label = "",
+  // Who signs the upload: the catalog by default; other pages pass their own action.
+  requestUpload: RequestUpload = requestProductMediaUpload,
+): Promise<{ key: string; type: "IMAGE" | "VIDEO" }> {
   const onStatus = (message: string) => {
     showStatus(message);
     setBusyLabel(message);
@@ -28,7 +36,7 @@ export async function uploadProductFile(file: File, showStatus: (message: string
     ? { blob: file.type === "video/webm" ? (file as Blob) : await fastStartMp4(file), contentType: file.type }
     : await compressImage(file);
 
-  const signed = await requestProductMediaUpload({ contentType: prepared.contentType, size: prepared.blob.size });
+  const signed = await requestUpload({ contentType: prepared.contentType, size: prepared.blob.size });
   if (!signed.ok) throw new Error(`${file.name}: ${signed.error}`);
 
   await putWithProgress(signed.uploadUrl, prepared.blob, prepared.contentType, (fraction) =>

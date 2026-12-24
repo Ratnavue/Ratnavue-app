@@ -1,0 +1,38 @@
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { BackLink } from "@/components/admin/BackLink";
+import { RequestForm } from "@/components/admin/external-buyers/RequestForm";
+import { requestSuggestions } from "@/lib/external-buyers";
+import { toDateInput, todayInColombo } from "@/lib/trade-shared";
+
+export default async function EditExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]/edit">) {
+  const { requestId } = await params;
+  const [request, suggestions] = await Promise.all([
+    prisma.externalRequest.findUnique({ where: { id: requestId }, include: { buyer: { select: { name: true } }, items: { orderBy: { sortOrder: "asc" } } } }),
+    requestSuggestions(),
+  ]);
+  if (!request) notFound();
+  const back = `/admin/external-buyers/requests/${request.id}`;
+  return (
+    <div>
+      <BackLink href={back} label="Back to the request" />
+      <h1 className="mb-6 font-serif text-3xl text-charcoal">Edit {request.buyer.name}&apos;s request</h1>
+      <RequestForm
+        buyerId={request.buyerId}
+        today={todayInColombo()}
+        suggestions={suggestions}
+        cancelHref={back}
+        initial={{
+          id: request.id,
+          title: request.title,
+          openedOn: toDateInput(request.openedOn),
+          status: request.status,
+          budget: request.budget == null ? "" : String(Number(request.budget)),
+          budgetCurrency: request.budgetCurrency,
+          note: request.note,
+          items: request.items.map((i) => ({ variety: i.variety, amount: String(Number(i.amount)), unit: i.unit, shape: i.shape ?? "", clarity: i.clarity ?? "" })),
+        }}
+      />
+    </div>
+  );
+}
