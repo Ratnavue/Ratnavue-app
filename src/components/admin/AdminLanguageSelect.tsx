@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Globe } from "lucide-react";
 import { setLocale } from "@/actions/locale";
 import { LANGUAGE_LABELS } from "@/lib/language-names";
@@ -11,6 +12,7 @@ import { useBusyTransition } from "@/lib/hooks/useBusy";
  * storefront's LocaleSwitcher (one cookie, and the account's saved language
  * for its emails); admin pages that are translated follow it. */
 export function AdminLanguageSelect({ locale, customLocales }: { locale: string; customLocales: { code: string; nativeName: string }[] }) {
+  const t = useTranslations("admin.sidebar");
   const id = useId();
   const router = useRouter();
   const [pending, startTransition] = useBusyTransition();
@@ -22,7 +24,7 @@ export function AdminLanguageSelect({ locale, customLocales }: { locale: string;
   return (
     <div className="flex items-center gap-2 px-3">
       <Globe size={13} className="shrink-0 text-cream/40" aria-hidden />
-      <label htmlFor={id} className="sr-only">Language</label>
+      <label htmlFor={id} className="sr-only">{t("language")}</label>
       <select
         id={id}
         value={locale}

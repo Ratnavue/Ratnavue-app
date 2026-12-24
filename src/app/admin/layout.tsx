@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { APP_PATH_HEADER } from "@/lib/market-shared";
 import { firstStaffPath, staffCanAccessPath } from "@/lib/staff-permissions";
-import { getLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { clientMessages } from "@/lib/client-messages";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { getActiveCustomLocales } from "@/lib/locales";
 
@@ -33,7 +35,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     redirect("/unauthorized");
   }
 
-  const [locale, customLocales] = await Promise.all([getLocale(), getActiveCustomLocales()]);
+  const [locale, customLocales, messages] = await Promise.all([getLocale(), getActiveCustomLocales(), getMessages()]);
   const language = { locale, customLocales: customLocales.map((l) => ({ code: l.code, nativeName: l.nativeName })) };
 
   return (
@@ -57,6 +59,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     // colour from the visitor's theme, and that computed colour is what
     // inherits — so in dark mode, admin text without a colour class of its
     // own came through as near-white on this light page.
+    // The admin namespaces of messages/*.json reach only these pages (lib/client-messages.ts).
+    <NextIntlClientProvider messages={clientMessages(messages, { admin: true })}>
     <div data-theme="light" className="admin-shell flex min-h-[calc(100vh-1px)] flex-col bg-ivory-soft text-charcoal print:block print:bg-white lg:flex-row">
       <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} />
       {/* relative: lets AdminPageLoader (the Suspense fallback — see
@@ -65,5 +69,6 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           percentage height on the loader itself isn't reliable here. */}
       <div className="relative min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">{children}</div>
     </div>
+    </NextIntlClientProvider>
   );
 }

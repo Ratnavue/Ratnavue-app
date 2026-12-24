@@ -3,10 +3,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LogOut, Menu, X } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
-import { EXPORT_LINKS, staffNavLinks } from "@/lib/staff-permissions";
+import { EXPORT_LINKS, navKey, staffNavLinks } from "@/lib/staff-permissions";
 import { FormBusy } from "@/components/layout/BusyOverlay";
 import { AdminLanguageSelect } from "@/components/admin/AdminLanguageSelect";
 
@@ -100,6 +101,9 @@ const REWARDS = [
 // Shared by both the always-visible desktop sidebar and the mobile
 // full-screen drawer, so the two link lists can't drift apart.
 function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { pathname: string; onNavigate?: () => void; role: string; staffPermissions: string[]; language: Language }) {
+  const t = useTranslations("admin");
+  // An entry added without a translation yet shows its English label.
+  const label = (item: { href: string; label: string }) => (t.has(`nav.${navKey(item.href)}`) ? t(`nav.${navKey(item.href)}` as "nav.dashboard") : item.label);
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
 
   function section(items: typeof NAV) {
@@ -113,7 +117,7 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { 
           isActive(item.href, item.exact) && "bg-white/10 text-cream"
         )}
       >
-        {item.label}
+        {label(item)}
       </Link>
     ));
   }
@@ -124,12 +128,12 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { 
         <div className="space-y-1">{section(staffNavLinks(staffPermissions))}</div>
         <div className="mt-8"><AdminLanguageSelect {...language} /></div>
         <Link href="/" onClick={onNavigate} className="mt-3 block px-3 text-xs text-cream/40 hover:text-cream/70">
-          ← Back to storefront
+          {t("sidebar.backToStore")}
         </Link>
         <form action={signOutAction} className="mt-2">
           <FormBusy />
           <button type="submit" className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-cream/40 transition-colors hover:text-cream/70">
-            <LogOut size={13} /> Sign Out
+            <LogOut size={13} /> {t("sidebar.signOut")}
           </button>
         </form>
       </>
@@ -140,19 +144,19 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { 
     <>
       <div className="space-y-1">{section(NAV)}</div>
 
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">My Business</p>
+      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.myBusiness")}</p>
       <div className="mt-2 space-y-1">{section(BUSINESS)}</div>
 
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">Export</p>
+      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.export")}</p>
       <div className="mt-2 space-y-1">{section(EXPORT_LINKS)}</div>
 
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">Master Data</p>
+      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.masterData")}</p>
       <div className="mt-2 space-y-1">{section(MASTER_DATA)}</div>
 
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">CMS</p>
+      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.cms")}</p>
       <div className="mt-2 space-y-1">{section(PAGE_CONTENT)}</div>
 
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">Rewards</p>
+      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.rewards")}</p>
       <div className="mt-2 space-y-1">{section(REWARDS)}</div>
 
       <div className="mt-8"><AdminLanguageSelect {...language} /></div>
@@ -168,7 +172,7 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { 
           type="submit"
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-cream/40 transition-colors hover:text-cream/70"
         >
-          <LogOut size={13} /> Sign Out
+          <LogOut size={13} /> {t("sidebar.signOut")}
         </button>
       </form>
     </>
@@ -184,6 +188,7 @@ function Logo({ children }: { children: ReactNode }) {
 }
 
 export function AdminSidebar({ role, staffPermissions = [], language }: { role: string; staffPermissions?: string[]; language: Language }) {
+  const t = useTranslations("admin.sidebar");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -213,11 +218,11 @@ export function AdminSidebar({ role, staffPermissions = [], language }: { role: 
           every admin page's real content into a ~130px sliver. Below lg,
           navigation instead lives behind this bar's toggle. */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-white/10 bg-night px-4 py-3 print:hidden lg:hidden">
-        <Logo>Ratnavue Admin</Logo>
+        <Logo>{t("title")}</Logo>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle admin menu"
+          aria-label={t("toggleMenu")}
           className="text-cream"
         >
           {open ? <X size={22} /> : <Menu size={22} />}
@@ -236,8 +241,8 @@ export function AdminSidebar({ role, staffPermissions = [], language }: { role: 
         // optional here.
         <div className="fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden bg-night text-cream/80 lg:hidden">
           <div className="flex shrink-0 items-center justify-between px-6 py-6">
-            <Logo>Ratnavue Admin</Logo>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="text-cream">
+            <Logo>{t("title")}</Logo>
+            <button type="button" onClick={() => setOpen(false)} aria-label={t("closeMenu")} className="text-cream">
               <X size={22} />
             </button>
           </div>
@@ -250,7 +255,7 @@ export function AdminSidebar({ role, staffPermissions = [], language }: { role: 
       {/* Desktop sidebar — unchanged from before, just now gated to lg+
           instead of always rendering. */}
       <nav className="hidden w-60 shrink-0 border-r border-white/10 bg-night px-4 py-8 text-cream/80 print:hidden lg:block">
-        <Logo>Ratnavue Admin</Logo>
+        <Logo>{t("title")}</Logo>
         <div className="mt-8">
           <NavLinks pathname={pathname} role={role} staffPermissions={staffPermissions} language={language} />
         </div>

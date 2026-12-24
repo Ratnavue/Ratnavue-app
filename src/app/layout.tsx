@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { Cormorant_Garamond, Inter, Noto_Sans_Sinhala, Noto_Serif_Sinhala, Noto_Sans_Tamil, Noto_Serif_Tamil } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { clientMessages } from "@/lib/client-messages";
 import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { auth } from "@/lib/auth";
@@ -124,7 +126,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   });
   const seasonalKey = marketVisibilityKey("seasonal", market);
   const auctionKey = marketVisibilityKey("auction", market);
-  const [session, visibilities, seasonalContent, locale, customLocales, paymentMethodOverrides, siteBanner, socialProfiles, siteLooks] = await Promise.all([
+  const [session, visibilities, seasonalContent, locale, customLocales, paymentMethodOverrides, siteBanner, socialProfiles, siteLooks, messages] = await Promise.all([
     auth(),
     getCachedPageVisibilities([seasonalKey, auctionKey, "design-studio"]),
     getCachedSeasonalContent(market),
@@ -134,6 +136,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     getCachedSiteBanner(market),
     getCachedSocialProfiles(market),
     getCachedSiteLooks(market),
+    getMessages(),
   ]);
   const siteLook = activeLook(siteLooks, todayInColombo());
   // The lite version for phones (lib/lite-mode-shared.ts): chosen by the
@@ -214,7 +217,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             sets its own data-theme further in, so it keeps the gold. */}
         {siteLook?.accent && <style>{accentCss(siteLook.accent)}</style>}
         <MarketProvider market={market}>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages(messages, { admin: false })}>
           <LiteModeProvider initialChoice={liteChoice}>
           <ConfirmProvider>
           <ToastProvider>

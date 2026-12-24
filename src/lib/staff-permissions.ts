@@ -55,6 +55,11 @@ export function firstStaffPath(permissions: readonly string[]): string | null {
   return null;
 }
 
+/** A menu entry's key under admin.nav in messages/*.json: its address after /admin. */
+export function navKey(href: string): string {
+  return href === "/admin" ? "dashboard" : href.slice("/admin/".length).replaceAll("/", "_");
+}
+
 /** The export dashboard's pages — the admin sidebar's Export section, and a STAFF member's with the export area. */
 export const EXPORT_LINKS = [
   { href: "/admin/export", label: "Export Overview", exact: true },
