@@ -2,17 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/rbac";
+import { requireStaffArea } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { createDirectUpload, deleteUploadedFile, inspectDirectUpload } from "@/lib/media";
 import { invalid } from "@/lib/validation/trade";
-import { externalBuyerSchema, externalRequestSchema, externalSubmissionSchema } from "@/lib/validation/external-buyers";
+import { externalBuyerSchema, externalRequestSchema, externalShareSchema, externalSubmissionSchema } from "@/lib/validation/external-buyers";
+import { newShareCode, newShareToken } from "@/lib/external-share";
 import { REQUEST_STATUSES, SUBMISSION_STATUSES } from "@/lib/external-buyers-shared";
 import type { ActionResult } from "./auth";
 
 // The external buyers pages (/admin/external-buyers): foreign customers an
 // admin records by hand, their requests and the stones offered to them.
-// Admin only, like the rest of the private books.
+// An admin, or staff with the requests area (lib/staff-permissions.ts).
 
 const BASE = "/admin/external-buyers";
 const requestPath = (id: string) => `${BASE}/requests/${id}`;
@@ -29,7 +30,7 @@ async function deleteFiles(urls: string[]) {
 // ---- Buyers ---------------------------------------------------------------
 
 export async function saveExternalBuyerAction(id: string | null, input: unknown): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   const parsed = externalBuyerSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   if (id) {
@@ -43,7 +44,7 @@ export async function saveExternalBuyerAction(id: string | null, input: unknown)
 }
 
 export async function deleteExternalBuyerAction(id: string): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   const buyer = await prisma.externalBuyer.findUnique({ where: { id }, select: { name: true } });
   if (!buyer) return { ok: false, error: "That buyer was already deleted." };
   const media = await prisma.externalMedia.findMany({
@@ -61,7 +62,7 @@ export async function deleteExternalBuyerAction(id: string): Promise<ActionResul
 
 /** Adds a request for `buyerId`, or (with `id`) changes one, its variety lines included. */
 export async function saveExternalRequestAction(id: string | null, buyerId: string, input: unknown): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   const parsed = externalRequestSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const { items, ...fields } = parsed.data;
@@ -86,7 +87,7 @@ export async function saveExternalRequestAction(id: string | null, buyerId: stri
 }
 
 export async function setExternalRequestStatusAction(id: string, status: string): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   if (!(REQUEST_STATUSES as readonly string[]).includes(status)) return { ok: false, error: "Choose a status." };
   const { count } = await prisma.externalRequest.updateMany({ where: { id }, data: { status: status as (typeof REQUEST_STATUSES)[number] } });
   if (count === 0) return { ok: false, error: "That request was deleted." };
@@ -96,7 +97,7 @@ export async function setExternalRequestStatusAction(id: string, status: string)
 }
 
 export async function deleteExternalRequestAction(id: string): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   const request = await prisma.externalRequest.findUnique({ where: { id }, select: { buyerId: true } });
   if (!request) return { ok: false, error: "That request was already deleted." };
   const media = await prisma.externalMedia.findMany({ where: { OR: [{ requestId: id }, { submission: { requestId: id } }] }, select: { url: true } });
@@ -111,7 +112,7 @@ export async function deleteExternalRequestAction(id: string): Promise<ActionRes
 
 /** Adds a submission to `requestId`, or (with `id`) changes one. */
 export async function saveExternalSubmissionAction(id: string | null, requestId: string, input: unknown): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   const parsed = externalSubmissionSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   if (id) {
@@ -128,7 +129,7 @@ export async function saveExternalSubmissionAction(id: string | null, requestId:
 }
 
 export async function setExternalSubmissionStatusAction(id: string, status: string): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   if (!(SUBMISSION_STATUSES as readonly string[]).includes(status)) return { ok: false, error: "Choose a status." };
   const submission = await prisma.externalSubmission.findUnique({ where: { id }, select: { requestId: true } });
   if (!submission) return { ok: false, error: "That submission was deleted." };
@@ -139,7 +140,7 @@ export async function setExternalSubmissionStatusAction(id: string, status: stri
 }
 
 export async function deleteExternalSubmissionAction(id: string): Promise<ActionResult> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   const submission = await prisma.externalSubmission.findUnique({ where: { id }, select: { requestId: true, media: { select: { url: true } } } });
   if (!submission) return { ok: false, error: "That submission was already deleted." };
   await prisma.externalSubmission.delete({ where: { id } });
@@ -153,7 +154,7 @@ export async function deleteExternalSubmissionAction(id: string): Promise<Action
 
 /** Step 1 of an upload: a short-lived link the browser sends the file to. */
 export async function requestExternalMediaUpload(input: { contentType: string; size: number }): Promise<{ ok: true; key: string; uploadUrl: string } | { ok: false; error: string }> {
-  await requireAdmin();
+  await requireStaffArea("requests");
   try {
     const { key, uploadUrl } = await createDirectUpload(input.contentType, input.size);
     return { ok: true, key, uploadUrl };
@@ -164,7 +165,7 @@ export async function requestExternalMediaUpload(input: { contentType: string; s
 
 /** Step 2: once the file is up, attach it to a request or a submission. */
 export async function addExternalMediaAction(input: { key: string; requestId?: string; submissionId?: string }): Promise<ActionResult> {
-  await requireAdmin();
+  await requireStaffArea("requests");
   if (!input.requestId === !input.submissionId) return { ok: false, error: "Missing what the file belongs to." };
   const owner = input.requestId
     ? await prisma.externalRequest.findUnique({ where: { id: input.requestId }, select: { id: true } })
@@ -184,11 +185,44 @@ export async function addExternalMediaAction(input: { key: string; requestId?: s
 }
 
 export async function deleteExternalMediaAction(id: string): Promise<ActionResult> {
-  await requireAdmin();
+  await requireStaffArea("requests");
   const media = await prisma.externalMedia.findUnique({ where: { id }, select: { url: true } });
   if (!media) return { ok: true };
   await prisma.externalMedia.delete({ where: { id } });
   await deleteFiles([media.url]);
+  refresh();
+  return { ok: true };
+}
+
+// ---- Share links ----------------------------------------------------------
+
+/** Adds a code-protected public link to a request, or (with `id`) changes one.
+ * A new code shuts out everyone who opened it with the old one. */
+export async function saveExternalShareAction(id: string | null, requestId: string, input: unknown): Promise<ActionResult> {
+  const user = await requireStaffArea("requests");
+  const parsed = externalShareSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const { code, resetOpens, ...settings } = parsed.data;
+  if (id) {
+    const data = { ...settings, ...(code ? { code } : {}), ...(resetOpens ? { opens: 0 } : {}) };
+    const { count } = await prisma.externalRequestShare.updateMany({ where: { id, requestId }, data });
+    if (count === 0) return { ok: false, error: "That link was deleted." };
+  } else {
+    const request = await prisma.externalRequest.findUnique({ where: { id: requestId }, select: { id: true } });
+    if (!request) return { ok: false, error: "That request was deleted." };
+    await prisma.externalRequestShare.create({ data: { ...settings, requestId, token: newShareToken(), code: code ?? newShareCode() } });
+  }
+  await logActivity(user, `${id ? "Changed" : "Made"} a share link for an external buyer request`, requestPath(requestId));
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteExternalShareAction(id: string): Promise<ActionResult> {
+  const user = await requireStaffArea("requests");
+  const share = await prisma.externalRequestShare.findUnique({ where: { id }, select: { requestId: true } });
+  if (!share) return { ok: true };
+  await prisma.externalRequestShare.delete({ where: { id } });
+  await logActivity(user, "Turned off a share link for an external buyer request", requestPath(share.requestId));
   refresh();
   return { ok: true };
 }

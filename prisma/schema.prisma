@@ -3478,6 +3478,7 @@ model ExternalRequest {
   items       ExternalRequestItem[]
   media       ExternalMedia[]
   submissions ExternalSubmission[]
+  shares      ExternalRequestShare[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3552,4 +3553,32 @@ model ExternalMedia {
 
   @@index([requestId])
   @@index([submissionId])
+}
+
+// A public link to one request (/shared/<token>), for the buyer: it opens
+// only with the code, and only as often and as long as the admin set. The
+// page shows the request and, if allowed, its submissions; never notes,
+// contact details or anything else about the buyer.
+model ExternalRequestShare {
+  id        String          @id @default(cuid())
+  requestId String
+  request   ExternalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  token String @unique
+  // Kept readable so it can be passed on again; it guards only this page.
+  code  String
+  // No limit when null. One open is one correct code entry.
+  maxOpens  Int?
+  opens     Int       @default(0)
+  expiresAt DateTime?
+
+  showSubmissions Boolean @default(true)
+  showPrices      Boolean @default(true)
+  showRejected    Boolean @default(false)
+
+  lastOpenedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([requestId])
 }

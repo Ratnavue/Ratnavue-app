@@ -10,10 +10,13 @@ import {
   SubmissionDialog,
   SubmissionStatusPicker,
 } from "@/components/admin/external-buyers/SubmissionForms";
+import { ShareLinks } from "@/components/admin/external-buyers/ShareLinks";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { SUBMISSION_STATUSES, SUBMISSION_STATUS_LABELS, SUBMISSION_STATUS_STYLES, formatAmount, formatMoney } from "@/lib/external-buyers-shared";
 import { ledgerDate, toDateInput, todayInColombo } from "@/lib/trade-shared";
+import { shareState } from "@/lib/external-share";
+import { SITE_URL } from "@/lib/seo";
 
 export default async function ExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]">) {
   const { requestId } = await params;
@@ -24,6 +27,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
       items: { orderBy: { sortOrder: "asc" } },
       media: { orderBy: { sortOrder: "asc" } },
       submissions: { orderBy: [{ submittedOn: "desc" }, { createdAt: "desc" }], include: { media: { orderBy: { sortOrder: "asc" } } } },
+      shares: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!request) notFound();
@@ -80,6 +84,23 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
           <ExternalMediaGallery owner={{ requestId: request.id }} items={request.media.map((m) => ({ id: m.id, url: m.url, type: m.type }))} />
         </div>
       </section>
+
+      <ShareLinks
+        requestId={request.id}
+        shares={request.shares.map((sh) => ({
+          id: sh.id,
+          url: `${SITE_URL}/shared/${sh.token}`,
+          code: sh.code,
+          maxOpens: sh.maxOpens,
+          opens: sh.opens,
+          expiresOn: sh.expiresAt ? sh.expiresAt.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }) : null,
+          state: shareState(sh),
+          showSubmissions: sh.showSubmissions,
+          showPrices: sh.showPrices,
+          showRejected: sh.showRejected,
+          lastOpened: sh.lastOpenedAt ? sh.lastOpenedAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" }) : null,
+        }))}
+      />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <div>

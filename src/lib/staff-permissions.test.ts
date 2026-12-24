@@ -72,6 +72,7 @@ describe("staffCanAccessPath / firstStaffPath / nav", () => {
       "/admin/messages",
       "/admin/quotes",
       "/admin/sourcing",
+      "/admin/external-buyers",
       "/admin/design-studio",
     ]);
   });

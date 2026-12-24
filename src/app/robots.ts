@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/seo";
 // Search results stay crawlable (their links lead to products) but are
 // noindexed on the page itself.
 export default function robots(): MetadataRoute.Robots {
-  const privateAreas = ["/admin", "/account", "/checkout", "/api/"];
+  const privateAreas = ["/admin", "/account", "/checkout", "/shared", "/api/"];
   return {
     rules: [
       {

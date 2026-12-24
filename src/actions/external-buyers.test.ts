@@ -31,17 +31,69 @@ const request = {
 };
 
 describe("who can use these", () => {
-  it.each(["STAFF", "CUSTOMER"])("refuses a %s every action", async (role) => {
-    signIn(role);
+  it.each([
+    ["a customer", "CUSTOMER", [...STAFF_AREAS]],
+    ["staff without the requests area", "STAFF", STAFF_AREAS.filter((a) => a !== "requests")],
+  ])("refuses %s every action", async (_who, role, permissions) => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "u1", name: "Ravi", role, staffMarketScope: "both", staffPermissions: permissions } } as never);
     for (const action of Object.values(actions) as ((...args: unknown[]) => Promise<unknown>)[]) {
       await expect(action("x", "y", "z"), action.name).rejects.toThrow("FORBIDDEN");
     }
   });
 
-  it("keeps the pages closed to staff with every area switched on", () => {
-    for (const path of ["external-buyers", "external-buyers/b1", "external-buyers/requests/r1"]) {
-      expect(staffCanAccessPath([...STAFF_AREAS], `/admin/${path}`), path).toBe(false);
+  it("lets staff with the requests area in", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "u1", name: "Ravi", role: "STAFF", staffMarketScope: "lk", staffPermissions: ["requests"] } } as never);
+    prismaMock.externalSubmission.findUnique.mockResolvedValue({ requestId: "r1" } as never);
+    expect(await actions.setExternalSubmissionStatusAction("s1", "ACCEPTED")).toEqual({ ok: true });
+  });
+
+  it("opens the pages to staff with the requests area, and only them", () => {
+    for (const path of ["external-buyers", "external-buyers/b1", "external-buyers/requests/r1/edit"]) {
+      expect(staffCanAccessPath(["requests"], `/admin/${path}`), path).toBe(true);
+      expect(staffCanAccessPath(STAFF_AREAS.filter((a) => a !== "requests"), `/admin/${path}`), path).toBe(false);
     }
+  });
+});
+
+describe("share links", () => {
+  it("makes a new link with a random token and code, open as often as they like", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+
+    const result = await actions.saveExternalShareAction(null, "r1", { code: "", access: "PERMANENT", maxOpens: "5", expiresOn: "", showSubmissions: "on", showPrices: "on" });
+
+    expect(result).toEqual({ ok: true });
+    const data = prismaMock.externalRequestShare.create.mock.calls[0][0].data;
+    expect(data).toMatchObject({ requestId: "r1", maxOpens: null, expiresAt: null, showSubmissions: true, showPrices: true, showRejected: false });
+    expect(data.token).toMatch(/^[A-Za-z0-9_-]{24}$/);
+    expect(data.code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+  });
+
+  it("limits the opens and ends on the chosen day in Sri Lanka", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+
+    await actions.saveExternalShareAction(null, "r1", { code: "pearl 42", access: "LIMITED", maxOpens: "3", expiresOn: "2026-12-31" });
+
+    expect(prismaMock.externalRequestShare.create.mock.calls[0][0].data).toMatchObject({
+      code: "PEARL42",
+      maxOpens: 3,
+      expiresAt: new Date("2026-12-31T23:59:59+05:30"),
+      showSubmissions: false,
+    });
+  });
+
+  it("asks how many opens a limited link gets", async () => {
+    expect(await actions.saveExternalShareAction(null, "r1", { access: "LIMITED", maxOpens: "" })).toEqual({ ok: false, error: "Enter how many times it can be opened." });
+  });
+
+  it("keeps the code and the count unless told otherwise", async () => {
+    prismaMock.externalRequestShare.updateMany.mockResolvedValue({ count: 1 });
+
+    await actions.saveExternalShareAction("sh1", "r1", { code: "", access: "PERMANENT", showSubmissions: "on" });
+    expect(prismaMock.externalRequestShare.updateMany.mock.calls[0][0].data).not.toHaveProperty("code");
+    expect(prismaMock.externalRequestShare.updateMany.mock.calls[0][0].data).not.toHaveProperty("opens");
+
+    await actions.saveExternalShareAction("sh1", "r1", { code: "NEWCODE", access: "PERMANENT", resetOpens: "on" });
+    expect(prismaMock.externalRequestShare.updateMany.mock.calls[1][0]).toMatchObject({ where: { id: "sh1", requestId: "r1" }, data: { code: "NEWCODE", opens: 0 } });
   });
 });
 

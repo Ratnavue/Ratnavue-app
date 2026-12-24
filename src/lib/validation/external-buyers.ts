@@ -44,3 +44,28 @@ export const externalSubmissionSchema = z.object({
   currency,
   note: optionalText(4000),
 });
+
+const checkbox = z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean());
+
+/** A share link's settings. A blank code gets a new random one. */
+export const externalShareSchema = z
+  .object({
+    code: z.preprocess(
+      (v) => (typeof v === "string" ? v.replace(/\s+/g, "").toUpperCase() : v),
+      z.union([z.literal(""), z.string().regex(/^[A-Z0-9]{4,32}$/, "Use 4 to 32 letters and digits for the code.")]),
+    ).nullish().transform((v) => v || null),
+    access: z.enum(["PERMANENT", "LIMITED"], { error: "Choose how often it can be opened." }),
+    maxOpens: z.preprocess(blankToNull, z.coerce.number().int("Use a whole number of opens.").min(1, "Allow at least one open.").max(10_000, "That's too many opens.").nullable()),
+    expiresOn: z.preprocess(blankToNull, day.nullable()),
+    showSubmissions: checkbox,
+    showPrices: checkbox,
+    showRejected: checkbox,
+    resetOpens: checkbox,
+  })
+  .refine((v) => v.access === "PERMANENT" || v.maxOpens != null, { message: "Enter how many times it can be opened.", path: ["maxOpens"] })
+  .transform(({ access, maxOpens, expiresOn, ...rest }) => ({
+    ...rest,
+    maxOpens: access === "LIMITED" ? maxOpens : null,
+    // Open until the end of that day in Sri Lanka.
+    expiresAt: expiresOn ? new Date(expiresOn.getTime() + (24 * 60 - 330) * 60 * 1000 - 1000) : null,
+  }));
