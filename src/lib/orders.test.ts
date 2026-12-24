@@ -344,21 +344,21 @@ describe("cancelPendingOrder", () => {
     const result = await cancelPendingOrder("order-1");
 
     expect(result).toEqual({ cancelled: false });
-    expect(prismaMock.order.update).not.toHaveBeenCalled();
+    expect(prismaMock.order.updateMany).not.toHaveBeenCalled();
   });
 
   it("cancels a pending order and releases only its RESERVED items back to AVAILABLE", async () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({
       ...baseOrder, status: "PENDING_PAYMENT", items: [{ gemstoneId: "gem-1", jewelryId: null }],
     } as never);
-    prismaMock.order.update.mockResolvedValue({} as never);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.gemstone.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.notification.create.mockResolvedValue({} as never);
 
     const result = await cancelPendingOrder("order-1");
 
     expect(result).toEqual({ cancelled: true });
-    expect(prismaMock.order.update).toHaveBeenCalledWith({ where: { id: "order-1" }, data: { status: "CANCELLED" } });
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({ where: { id: "order-1", status: "PENDING_PAYMENT" }, data: { status: "CANCELLED" } });
     expect(prismaMock.gemstone.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ["gem-1"] }, stockStatus: "RESERVED" },
       data: { stockStatus: "AVAILABLE" },
@@ -369,7 +369,7 @@ describe("cancelPendingOrder", () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({
       ...baseOrder, status: "PENDING_PAYMENT", items: [{ id: "item-1", gemstoneId: null, jewelryId: "jew-1", jewelryVariantId: "variant-1", variantHold: "RESERVED" }],
     } as never);
-    prismaMock.order.update.mockResolvedValue({} as never);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.jewelryVariant.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.jewelryVariant.findMany.mockResolvedValue([{ id: "variant-1", jewelryId: "jew-1", quantity: 1, reservedCount: 0 }] as never);
     prismaMock.jewelryVariant.count.mockResolvedValue(1);
@@ -391,7 +391,7 @@ describe("cancelPendingOrder", () => {
 
   it("notifies the customer by default (an admin cancelling on their behalf)", async () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, status: "PENDING_PAYMENT", items: [] } as never);
-    prismaMock.order.update.mockResolvedValue({} as never);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.notification.create.mockResolvedValue({} as never);
 
     await cancelPendingOrder("order-1");
@@ -401,10 +401,23 @@ describe("cancelPendingOrder", () => {
 
   it("skips the notification when the customer cancels their own order", async () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, status: "PENDING_PAYMENT", items: [] } as never);
-    prismaMock.order.update.mockResolvedValue({} as never);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
 
     await cancelPendingOrder("order-1", { notifyCustomer: false });
 
+    expect(prismaMock.notification.create).not.toHaveBeenCalled();
+  });
+
+  it("leaves an order alone that was paid while it was being cancelled", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({
+      ...baseOrder, status: "PENDING_PAYMENT", items: [{ gemstoneId: "gem-1", jewelryId: null }],
+    } as never);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 0 });
+
+    const result = await cancelPendingOrder("order-1");
+
+    expect(result).toEqual({ cancelled: false });
+    expect(prismaMock.gemstone.updateMany).not.toHaveBeenCalled();
     expect(prismaMock.notification.create).not.toHaveBeenCalled();
   });
 });
@@ -803,7 +816,7 @@ describe("order updates for a walk-in sale", () => {
   it("are emailed to the buyer's own address", async () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, userId: null, user: null, status: "PENDING_PAYMENT", items: [] } as never);
     prismaMock.order.findUnique.mockResolvedValue({ buyerEmail: "walkin@example.com", market: "lk", userId: null } as never);
-    prismaMock.order.update.mockResolvedValue({} as never);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
     vi.mocked(sendEmail).mockClear();
     vi.mocked(sendEmail).mockResolvedValue({ ok: true });
 

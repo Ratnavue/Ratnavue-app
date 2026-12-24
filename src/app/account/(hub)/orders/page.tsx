@@ -3,6 +3,7 @@ import Link from "@/components/ui/MarketLink";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sweepStaleCardOrders } from "@/lib/stale-card-orders";
 import { OrderCard, orderCardInclude } from "@/components/account/OrderCard";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,8 @@ export default async function AccountOrdersPage({ searchParams }: PageProps<"/ac
   // without having to scan the whole list — see components/checkout/ReturnStatus.tsx.
   const highlight = typeof sp.highlight === "string" ? sp.highlight : null;
 
+  // A card checkout left unpaid for hours shows as cancelled, not pending.
+  await sweepStaleCardOrders();
   const statuses = TAB_STATUSES[tab];
   const [orders, groups] = await Promise.all([
     prisma.order.findMany({

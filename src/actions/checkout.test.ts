@@ -9,6 +9,7 @@ vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/market", () => ({ getMarket: vi.fn() }));
 vi.mock("@/lib/checkout", () => ({ buildCheckoutBreakdown: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: vi.fn().mockResolvedValue({ get: () => undefined }) }));
+vi.mock("next/server", () => ({ after: vi.fn() }));
 
 function checkoutFormData(overrides: Record<string, string> = {}): FormData {
   const fd = new FormData();

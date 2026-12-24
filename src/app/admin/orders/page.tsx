@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { sweepStaleCardOrders } from "@/lib/stale-card-orders";
 import { auth } from "@/lib/auth";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
@@ -52,6 +53,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     ...(market ? { market } : {}),
     ...(q ? { OR: [{ orderNumber: { contains: q, mode: "insensitive" as const } }, { user: { email: { contains: q, mode: "insensitive" as const } } }] } : {}),
   };
+  // Abandoned card checkouts drop out of "awaiting payment" (lib/stale-card-orders.ts).
+  await sweepStaleCardOrders();
   const [orders, total, lkPayments] = await Promise.all([
     prisma.order.findMany({
       where,

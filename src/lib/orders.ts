@@ -323,7 +323,11 @@ export async function cancelPendingOrder(orderId: string, options: { notifyCusto
   const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
   if (order.status !== "PENDING_PAYMENT") return { cancelled: false };
 
-  await prisma.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } });
+  // Only while it is still unpaid: a payment landing between the read
+  // above and this write (PayHere's notification racing the automatic
+  // sweep in lib/stale-card-orders.ts, say) must win, not be overwritten.
+  const { count } = await prisma.order.updateMany({ where: { id: order.id, status: "PENDING_PAYMENT" }, data: { status: "CANCELLED" } });
+  if (count === 0) return { cancelled: false };
 
   const gemstoneIds = order.items.map((i) => i.gemstoneId).filter((id): id is string => id != null);
   const variantJewelryItems = order.items.filter((i) => i.jewelryVariantId != null);

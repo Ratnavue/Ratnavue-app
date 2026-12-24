@@ -4,6 +4,7 @@ import { purgeRecycleBin } from "@/lib/recycle-bin";
 import { INGEST_JOBS, type IngestJob } from "@/lib/export-intel/runner";
 import { sendCartReminders, sendNewArrivals } from "@/lib/marketing-emails";
 import { secretMatches } from "@/lib/secure-compare";
+import { cancelStaleCardOrders } from "@/lib/stale-card-orders";
 
 // The export dashboard's daily data sync, and emptying what has been in the
 // recycle bin for 30 days (see vercel.json's crons). Vercel
@@ -23,6 +24,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/cron/[job]">) {
   }
   const { job } = await ctx.params;
   if (job === "emails") return NextResponse.json(await runEmails());
+  if (job === "orders") return NextResponse.json(await cancelStaleCardOrders());
   if (job === "all") {
     // First, as the syncs can use up the time; and never in their way.
     const purged = await purgeRecycleBin().catch((error) => {
@@ -31,7 +33,12 @@ export async function GET(req: Request, ctx: RouteContext<"/api/cron/[job]">) {
     });
     // Before the syncs too: they can use up the time.
     const emails = await runEmails();
-    return NextResponse.json({ ...(await runAllJobs()), recycleBin: purged, emails });
+    // The daily backstop for unpaid card orders, also swept as pages load.
+    const staleCardOrders = await cancelStaleCardOrders().catch((error) => {
+      console.error("Could not cancel unpaid card orders:", error);
+      return null;
+    });
+    return NextResponse.json({ ...(await runAllJobs()), recycleBin: purged, emails, staleCardOrders });
   }
   if (!(INGEST_JOBS as readonly string[]).includes(job)) return new NextResponse("Unknown job", { status: 404 });
   return NextResponse.json(await runJob(job as IngestJob));

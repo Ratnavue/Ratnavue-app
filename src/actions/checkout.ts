@@ -1,11 +1,13 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { buildCheckoutBreakdown } from "@/lib/checkout";
 import { buildPayhereCheckoutFields, payhereCheckoutUrl, type PayhereCheckoutFields } from "@/lib/payhere";
 import { nextOrderNumber } from "@/lib/orders";
+import { sweepStaleCardOrders } from "@/lib/stale-card-orders";
 import { createNotification } from "@/lib/notifications";
 import { alertNewOrder } from "@/lib/staff-alerts";
 import { reserveVariantUnits } from "@/lib/variant-stock";
@@ -42,6 +44,8 @@ export type InitiateCheckoutResult =
 export async function initiateRetailCheckout(formData: FormData): Promise<InitiateCheckoutResult> {
   const session = await auth();
   if (!session?.user) return { ok: false, error: "Sign in required." };
+  // Tidies up earlier abandoned card checkouts, after the response.
+  after(sweepStaleCardOrders);
 
   const market = await getMarket();
   // The Sri Lanka store delivers within Sri Lanka only (v1), so the country
