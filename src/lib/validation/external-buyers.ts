@@ -2,15 +2,17 @@ import { z } from "zod";
 import { blankToNull, day, optionalEmail, optionalText } from "@/lib/validation/trade";
 
 // The back office's external buyers (see lib/external-buyers-shared.ts).
+// Messages are keys under externalBuyers in messages/*.json; the actions
+// translate them (actions/external-buyers.ts's failed()).
 
 const MAX_MONEY = 1_000_000_000;
-const currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Use a three-letter currency code, like USD.");
+const currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "errors.currency");
 /** Blank means no figure: an open budget, or no price given yet. */
-const optionalMoney = (what: string) =>
-  z.preprocess(blankToNull, z.coerce.number({ error: `Check the ${what}.` }).positive(`Check the ${what}.`).max(MAX_MONEY, `Check the ${what}.`).nullable());
+const optionalMoney = (key: string) =>
+  z.preprocess(blankToNull, z.coerce.number({ error: key }).positive(key).max(MAX_MONEY, key).nullable());
 
 export const externalBuyerSchema = z.object({
-  name: z.string().trim().min(1, "Enter the buyer's name.").max(200),
+  name: z.string().trim().min(1, "errors.buyerName").max(200, "errors.tooLong"),
   company: optionalText(200),
   country: optionalText(100),
   phone: optionalText(50),
@@ -19,9 +21,9 @@ export const externalBuyerSchema = z.object({
 });
 
 export const externalRequestItemSchema = z.object({
-  variety: z.string().trim().min(1, "Enter the variety on each line.").max(100),
-  amount: z.coerce.number({ error: "Check the amount on each line." }).positive("Check the amount on each line.").max(1_000_000, "Check the amount on each line."),
-  unit: z.enum(["PCS", "CT"], { error: "Choose pcs or ct." }),
+  variety: z.string().trim().min(1, "errors.variety").max(100, "errors.tooLong"),
+  amount: z.coerce.number({ error: "errors.amount" }).positive("errors.amount").max(1_000_000, "errors.amount"),
+  unit: z.enum(["PCS", "CT"], { error: "errors.unit" }),
   shape: optionalText(100),
   clarity: optionalText(100),
 });
@@ -29,18 +31,18 @@ export const externalRequestItemSchema = z.object({
 export const externalRequestSchema = z.object({
   title: optionalText(200),
   openedOn: day,
-  status: z.enum(["OPEN", "FULFILLED", "CLOSED"]).default("OPEN"),
-  budget: optionalMoney("budget"),
+  status: z.enum(["OPEN", "FULFILLED", "CLOSED"], { error: "errors.status" }).default("OPEN"),
+  budget: optionalMoney("errors.budget"),
   budgetCurrency: currency,
   note: optionalText(4000),
-  items: z.array(externalRequestItemSchema).min(1, "Add at least one variety.").max(50, "That's too many lines."),
+  items: z.array(externalRequestItemSchema).min(1, "errors.atLeastOne").max(50, "errors.tooManyLines"),
 });
 
 export const externalSubmissionSchema = z.object({
   submittedOn: day,
-  status: z.enum(["PENDING", "ON_HOLD", "ACCEPTED", "REJECTED"]).default("PENDING"),
+  status: z.enum(["PENDING", "ON_HOLD", "ACCEPTED", "REJECTED"], { error: "errors.status" }).default("PENDING"),
   description: optionalText(300),
-  price: optionalMoney("price"),
+  price: optionalMoney("errors.price"),
   currency,
   note: optionalText(4000),
 });
@@ -52,17 +54,17 @@ export const externalShareSchema = z
   .object({
     code: z.preprocess(
       (v) => (typeof v === "string" ? v.replace(/\s+/g, "").toUpperCase() : v),
-      z.union([z.literal(""), z.string().regex(/^[A-Z0-9]{4,32}$/, "Use 4 to 32 letters and digits for the code.")]),
+      z.union([z.literal(""), z.string().regex(/^[A-Z0-9]{4,32}$/, "errors.code")]),
     ).nullish().transform((v) => v || null),
-    access: z.enum(["PERMANENT", "LIMITED"], { error: "Choose how often it can be opened." }),
-    maxOpens: z.preprocess(blankToNull, z.coerce.number().int("Use a whole number of opens.").min(1, "Allow at least one open.").max(10_000, "That's too many opens.").nullable()),
+    access: z.enum(["PERMANENT", "LIMITED"], { error: "errors.access" }),
+    maxOpens: z.preprocess(blankToNull, z.coerce.number({ error: "errors.opens" }).int("errors.opens").min(1, "errors.opens").max(10_000, "errors.opens").nullable()),
     expiresOn: z.preprocess(blankToNull, day.nullable()),
     showSubmissions: checkbox,
     showPrices: checkbox,
     showRejected: checkbox,
     resetOpens: checkbox,
   })
-  .refine((v) => v.access === "PERMANENT" || v.maxOpens != null, { message: "Enter how many times it can be opened.", path: ["maxOpens"] })
+  .refine((v) => v.access === "PERMANENT" || v.maxOpens != null, { message: "errors.opensRequired", path: ["maxOpens"] })
   .transform(({ access, maxOpens, expiresOn, ...rest }) => ({
     ...rest,
     maxOpens: access === "LIMITED" ? maxOpens : null,

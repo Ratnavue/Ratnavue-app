@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { RequestForm } from "@/components/admin/external-buyers/RequestForm";
@@ -6,7 +7,7 @@ import { requestSuggestions } from "@/lib/external-buyers";
 import { toDateInput, todayInColombo } from "@/lib/trade-shared";
 
 export default async function EditExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]/edit">) {
-  const { requestId } = await params;
+  const [{ requestId }, t] = await Promise.all([params, getTranslations("externalBuyers")]);
   const [request, suggestions] = await Promise.all([
     prisma.externalRequest.findUnique({ where: { id: requestId }, include: { buyer: { select: { name: true } }, items: { orderBy: { sortOrder: "asc" } } } }),
     requestSuggestions(),
@@ -15,8 +16,8 @@ export default async function EditExternalRequestPage({ params }: PageProps<"/ad
   const back = `/admin/external-buyers/requests/${request.id}`;
   return (
     <div>
-      <BackLink href={back} label="Back to the request" />
-      <h1 className="mb-6 font-serif text-3xl text-charcoal">Edit {request.buyer.name}&apos;s request</h1>
+      <BackLink href={back} label={t("backToRequest")} />
+      <h1 className="mb-6 font-serif text-3xl text-charcoal">{t("editRequestOf", { name: request.buyer.name })}</h1>
       <RequestForm
         buyerId={request.buyerId}
         today={todayInColombo()}

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { ShareCodeForm } from "@/components/shared/ShareCodeForm";
 import { Badge } from "@/components/ui/Badge";
 import { hasSharePass, shareState } from "@/lib/external-share";
-import { SUBMISSION_STATUS_STYLES } from "@/lib/external-buyers-shared";
+import { SUBMISSION_STATUS_STYLES, externalFormatters } from "@/lib/external-buyers-shared";
 
 // A request shared with the external buyer it belongs to (see
 // lib/external-share.ts). Only what the share allows: never the notes kept
@@ -14,23 +14,6 @@ import { SUBMISSION_STATUS_STYLES } from "@/lib/external-buyers-shared";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("sharedRequest");
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
-}
-
-/** Dates, amounts and money in the visitor's language. Dates are calendar days stored as midnight UTC. */
-function formatters(locale: string, t: Awaited<ReturnType<typeof getTranslations<"sharedRequest">>>) {
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  return {
-    date: (d: Date) => date.format(d),
-    amount: (amount: number, unit: string) => t(unit === "CT" ? "ct" : "pcs", { amount: number.format(amount) }),
-    money: (amount: number, currency: string) => {
-      try {
-        return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
-      } catch {
-        return `${currency} ${number.format(amount)}`;
-      }
-    },
-  };
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -60,7 +43,7 @@ function Gallery({ items }: { items: { id: string; url: string; type: string }[]
 export default async function SharedRequestPage({ params }: PageProps<"/shared/[token]">) {
   const [{ token }, t, locale] = await Promise.all([params, getTranslations("sharedRequest"), getLocale()]);
   if (token.length > 64) notFound();
-  const f = formatters(locale, t);
+  const f = externalFormatters(locale, t);
   const share = await prisma.externalRequestShare.findUnique({ where: { token } });
   if (!share) notFound();
 

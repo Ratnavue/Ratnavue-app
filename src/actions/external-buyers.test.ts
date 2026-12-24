@@ -6,6 +6,15 @@ import { deleteUploadedFile, inspectDirectUpload } from "@/lib/media";
 import { STAFF_AREAS, staffCanAccessPath } from "@/lib/staff-permissions";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+// Errors come back in the page's language, from the real message files.
+const intl = vi.hoisted(() => ({ locale: "en" }));
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl");
+  return {
+    getTranslations: async (namespace: string) =>
+      createTranslator({ locale: intl.locale, messages: (await import(`../../messages/${intl.locale}.json`)).default, namespace: namespace as never }),
+  };
+});
 vi.mock("@/lib/media", () => ({
   createDirectUpload: vi.fn(async () => ({ key: "k.jpg", uploadUrl: "https://upload", type: "IMAGE" })),
   inspectDirectUpload: vi.fn(),
@@ -14,6 +23,7 @@ vi.mock("@/lib/media", () => ({
 
 const signIn = (role: string) => vi.mocked(auth).mockResolvedValue({ user: { id: "u1", name: "Ravi", role, staffMarketScope: "both", staffPermissions: [...STAFF_AREAS] } } as never);
 beforeEach(() => {
+  intl.locale = "en";
   signIn("ADMIN");
   vi.mocked(deleteUploadedFile).mockClear();
 });
@@ -122,6 +132,12 @@ describe("requests", () => {
         },
       },
     });
+  });
+
+  it("says what's wrong in the page's language", async () => {
+    intl.locale = "de";
+    expect(await actions.saveExternalRequestAction(null, "b1", { ...request, items: [] })).toEqual({ ok: false, error: "Fügen Sie mindestens eine Sorte hinzu." });
+    expect(await actions.saveExternalRequestAction(null, "b1", { ...request, openedOn: "" })).toEqual({ ok: false, error: "Wählen Sie ein Datum." });
   });
 
   it("needs at least one variety, and an amount on each", async () => {

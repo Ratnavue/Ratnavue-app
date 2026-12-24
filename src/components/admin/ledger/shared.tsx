@@ -11,8 +11,9 @@ import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 /** Runs a ledger action: pending and error state, then either goes where the
- * action says or confirms with a toast and refreshes in place. */
-export function useLedgerAction() {
+ * action says or confirms with a toast and refreshes in place. Pages shown
+ * in other languages pass their own words for the toast and the error. */
+export function useLedgerAction(words: { saved?: string; failed?: string } = {}) {
   const router = useRouter();
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -31,11 +32,11 @@ export function useLedgerAction() {
         if (result.redirectTo) {
           router.push(result.redirectTo);
         } else {
-          toast("Saved");
+          toast(words.saved ?? "Saved");
           router.refresh();
         }
       } catch {
-        setError("Something went wrong. Please try again.");
+        setError(words.failed ?? "Something went wrong. Please try again.");
       }
     });
   }
@@ -64,9 +65,9 @@ export function CostTypeSelect({ types, value, defaultValue, ...props }: Omit<Re
   );
 }
 
-export function DeleteButton({ action, message, label = "Delete" }: { action: () => Promise<ActionResult>; message: string; label?: string }) {
+export function DeleteButton({ action, message, label = "Delete", words }: { action: () => Promise<ActionResult>; message: string; label?: string; words?: { saved?: string; failed?: string; cancel?: string } }) {
   const confirm = useConfirm();
-  const { run, error, pending } = useLedgerAction();
+  const { run, error, pending } = useLedgerAction(words);
   return (
     <span>
       <button
@@ -74,7 +75,7 @@ export function DeleteButton({ action, message, label = "Delete" }: { action: ()
         disabled={pending}
         className="text-xs text-red-700 underline disabled:opacity-50"
         onClick={async () => {
-          if (await confirm(message, { confirmLabel: label, danger: true })) run(action);
+          if (await confirm(message, { confirmLabel: label, cancelLabel: words?.cancel, danger: true })) run(action);
         }}
       >
         {label}

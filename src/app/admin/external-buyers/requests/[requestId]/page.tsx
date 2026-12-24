@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { ExternalMediaGallery } from "@/components/admin/external-buyers/ExternalMedia";
@@ -13,13 +14,14 @@ import {
 import { ShareLinks } from "@/components/admin/external-buyers/ShareLinks";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
-import { SUBMISSION_STATUSES, SUBMISSION_STATUS_LABELS, SUBMISSION_STATUS_STYLES, formatAmount, formatMoney } from "@/lib/external-buyers-shared";
-import { ledgerDate, toDateInput, todayInColombo } from "@/lib/trade-shared";
+import { SUBMISSION_STATUSES, SUBMISSION_STATUS_STYLES, externalFormatters } from "@/lib/external-buyers-shared";
+import { toDateInput, todayInColombo } from "@/lib/trade-shared";
 import { shareState } from "@/lib/external-share";
 import { SITE_URL } from "@/lib/seo";
 
 export default async function ExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]">) {
-  const { requestId } = await params;
+  const [{ requestId }, t, locale] = await Promise.all([params, getTranslations("externalBuyers"), getLocale()]);
+  const f = externalFormatters(locale, t);
   const request = await prisma.externalRequest.findUnique({
     where: { id: requestId },
     include: {
@@ -36,18 +38,18 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
 
   return (
     <div>
-      <BackLink href={`/admin/external-buyers/${request.buyer.id}`} label={`Back to ${request.buyer.name}`} />
+      <BackLink href={`/admin/external-buyers/${request.buyer.id}`} label={t("backTo", { name: request.buyer.name })} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-charcoal">{request.title ?? `${request.buyer.name}'s request`}</h1>
+          <h1 className="font-serif text-3xl text-charcoal">{request.title ?? t("requestOf", { name: request.buyer.name })}</h1>
           <p className="mt-1 text-sm text-charcoal/65">
             <Link href={`/admin/external-buyers/${request.buyer.id}`} className="hover:text-gold-deep">{request.buyer.name}</Link>
-            {request.buyer.country && ` · ${request.buyer.country}`} · Opened {ledgerDate(request.openedOn)}
+            {request.buyer.country && ` · ${request.buyer.country}`} · {t("opened", { date: f.date(request.openedOn) })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <RequestStatusPicker id={request.id} value={request.status} />
-          <LinkButton href={`/admin/external-buyers/requests/${request.id}/edit`} size="sm" variant="outline">Edit</LinkButton>
+          <LinkButton href={`/admin/external-buyers/requests/${request.id}/edit`} size="sm" variant="outline">{t("common.edit")}</LinkButton>
           <DeleteRequest id={request.id} />
         </div>
       </div>
@@ -57,29 +59,29 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-                <th className="py-2 pr-4">Variety</th>
-                <th className="py-2 pr-4">Amount</th>
-                <th className="py-2 pr-4">Shape</th>
-                <th className="py-2">Expected clarity</th>
+                <th className="py-2 pr-4">{t("request.variety")}</th>
+                <th className="py-2 pr-4">{t("request.amount")}</th>
+                <th className="py-2 pr-4">{t("request.shape")}</th>
+                <th className="py-2">{t("request.clarity")}</th>
               </tr>
             </thead>
             <tbody>
               {request.items.map((item) => (
                 <tr key={item.id} className="border-b border-border-subtle/60 last:border-0">
                   <td className="py-2 pr-4 text-charcoal">{item.variety}</td>
-                  <td className="py-2 pr-4 tabular-nums text-charcoal">{formatAmount(Number(item.amount), item.unit)}</td>
-                  <td className="py-2 pr-4 text-charcoal/80">{item.shape ?? "Any"}</td>
-                  <td className="py-2 text-charcoal/80">{item.clarity ?? "Any"}</td>
+                  <td className="py-2 pr-4 tabular-nums text-charcoal">{f.amount(Number(item.amount), item.unit)}</td>
+                  <td className="py-2 pr-4 text-charcoal/80">{item.shape ?? t("request.any")}</td>
+                  <td className="py-2 text-charcoal/80">{item.clarity ?? t("request.any")}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="mt-4 text-sm text-charcoal">
-          <span className="text-charcoal/65">Budget: </span>{formatMoney(request.budget == null ? null : Number(request.budget), request.budgetCurrency)}
+          <span className="text-charcoal/65">{t("request.budget")}: </span>{request.budget == null ? t("openBudget") : f.money(Number(request.budget), request.budgetCurrency)}
         </p>
         {request.note && <p className="mt-2 whitespace-pre-line text-sm text-charcoal/80">{request.note}</p>}
-        <h2 className="mt-5 text-sm font-medium text-charcoal">The buyer&apos;s photos and videos</h2>
+        <h2 className="mt-5 text-sm font-medium text-charcoal">{t("request.buyerMedia")}</h2>
         <div className="mt-2">
           <ExternalMediaGallery owner={{ requestId: request.id }} items={request.media.map((m) => ({ id: m.id, url: m.url, type: m.type }))} />
         </div>
@@ -98,19 +100,19 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
           showSubmissions: sh.showSubmissions,
           showPrices: sh.showPrices,
           showRejected: sh.showRejected,
-          lastOpened: sh.lastOpenedAt ? sh.lastOpenedAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" }) : null,
+          lastOpenedAt: sh.lastOpenedAt ? sh.lastOpenedAt.toISOString() : null,
         }))}
       />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif text-xl text-charcoal">Submissions</h2>
-          {counts.length > 0 && <p className="mt-1 text-xs text-charcoal/65">{counts.map((c) => `${c.n} ${SUBMISSION_STATUS_LABELS[c.status].toLowerCase()}`).join(" · ")}</p>}
+          <h2 className="font-serif text-xl text-charcoal">{t("request.submissions")}</h2>
+          {counts.length > 0 && <p className="mt-1 text-xs text-charcoal/65">{counts.map((c) => t("statusCount", { count: c.n, status: t(`submissionStatus.${c.status}`) })).join(" · ")}</p>}
         </div>
         <SubmissionDialog requestId={request.id} today={today} defaultCurrency={request.budgetCurrency} />
       </div>
       {request.submissions.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-charcoal/65">Nothing offered yet. Add a submission for each stone or parcel you send the buyer.</p>
+        <p className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-charcoal/65">{t("request.noSubmissions")}</p>
       ) : (
         <ul className="mt-3 space-y-4">
           {request.submissions.map((s, i) => (
@@ -118,11 +120,11 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium text-charcoal">
-                    {s.description ?? `Submission ${request.submissions.length - i}`}
-                    <Badge className={`ml-2 ${SUBMISSION_STATUS_STYLES[s.status]}`}>{SUBMISSION_STATUS_LABELS[s.status]}</Badge>
+                    {s.description ?? t("request.submissionN", { number: request.submissions.length - i })}
+                    <Badge className={`ml-2 ${SUBMISSION_STATUS_STYLES[s.status]}`}>{t(`submissionStatus.${s.status}`)}</Badge>
                   </p>
                   <p className="mt-1 text-xs text-charcoal/65">
-                    Sent {ledgerDate(s.submittedOn)} · {formatMoney(s.price == null ? null : Number(s.price), s.currency, "No price given")}
+                    {t("request.sent", { date: f.date(s.submittedOn) })} · {s.price == null ? t("request.noPrice") : f.money(Number(s.price), s.currency)}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
