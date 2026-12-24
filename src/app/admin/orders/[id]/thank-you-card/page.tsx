@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { ThankYouCardPrinter } from "@/components/admin/ThankYouCardPrinter";
@@ -9,7 +10,7 @@ const firstImage = { where: { type: "IMAGE" as const }, orderBy: { sortOrder: "a
 
 export default async function OrderThankYouCardPage({ params }: PageProps<"/admin/orders/[id]/thank-you-card">) {
   const { id } = await params;
-  const [order, session, { templates, defaultId }, business] = await Promise.all([
+  const [order, session, { templates, defaultId }, business, t] = await Promise.all([
     prisma.order.findUnique({
       where: { id },
       select: {
@@ -24,6 +25,7 @@ export default async function OrderThankYouCardPage({ params }: PageProps<"/admi
     auth(),
     getThankYouTemplates(),
     getCardBusiness(),
+    getTranslations("admin.orders.card"),
   ]);
   if (!order) notFound();
   // Same market scope as the order page itself.
@@ -42,11 +44,11 @@ export default async function OrderThankYouCardPage({ params }: PageProps<"/admi
       initialName={firstName(order.user?.name || order.shipName)}
       items={items}
       backHref={`/admin/orders/${id}`}
-      backLabel={`Back to order ${order.orderNumber}`}
+      backLabel={t("backToOrder", { order: order.orderNumber })}
       canDesign={session?.user?.role === "ADMIN"}
       fileName={`thank-you-${order.orderNumber}`}
       cardDate={order.createdAt.toISOString()}
-      cardDateLabel="order's"
+      cardDateKind="order"
     />
   );
 }

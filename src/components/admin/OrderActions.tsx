@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { markOrderPaid, cancelOrderAsAdmin } from "@/actions/orders";
 import { useAdminAction } from "@/lib/hooks/useAdminAction";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/Button";
 export function OrderActions({
   orderId, orderNumber, canCancel = true, canMarkPaid = true, cancelConfirmText,
 }: { orderId: string; orderNumber: string; canCancel?: boolean; canMarkPaid?: boolean; cancelConfirmText?: string }) {
+  const t = useTranslations("admin.orders.actions");
   const router = useRouter();
   const { pending, error, run } = useAdminAction();
   const confirm = useConfirm();
@@ -36,9 +38,9 @@ export function OrderActions({
             size="sm"
             variant="gold"
             disabled={pending}
-            onClick={() => handleClick(markOrderPaid, `Confirm the bank transfer for ${orderNumber} has arrived? The items will be marked sold.`)}
+            onClick={() => handleClick(markOrderPaid, t("markPaidConfirm", { order: orderNumber }))}
           >
-            Mark paid
+            {t("markPaid")}
           </Button>
         )}
         {canCancel && (
@@ -47,9 +49,9 @@ export function OrderActions({
             size="sm"
             variant="outline"
             disabled={pending}
-            onClick={() => handleClick(cancelOrderAsAdmin, cancelConfirmText ?? `Cancel ${orderNumber}? Its held items go back on sale.`)}
+            onClick={() => handleClick(cancelOrderAsAdmin, cancelConfirmText ?? t("cancelConfirm", { order: orderNumber }))}
           >
-            Cancel
+            {t("cancel")}
           </Button>
         )}
       </div>

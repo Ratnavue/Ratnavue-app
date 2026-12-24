@@ -1,0 +1,154 @@
+/**
+ * The English messages admin actions send back (errors and "done" notes),
+ * matched to keys under admin.messages so the admin can read them in their
+ * own language. The actions and the rules behind them keep writing plain
+ * English; this turns that text into the admin's language on screen.
+ *
+ * Each template is the exact English with {placeholders} for the parts
+ * that vary (an order number, an amount, an item's name). A message can be
+ * several sentences, each its own template ("Moved to RV-1. Paid in full.");
+ * every one has to match, or the English is shown as it is.
+ *
+ * admin-messages.test.ts checks the English catalog holds these same
+ * templates.
+ */
+export const ADMIN_MESSAGE_TEMPLATES = {
+  orderNotFound: "Order not found.",
+  onlyWireMarkPaid: "Only bank-transfer orders can be marked paid by hand.",
+  notAwaitingPayment: "This order isn't awaiting payment.",
+  noShippingDetails: "The customer hasn't added shipping details for this order yet.",
+  depositFailed: "Couldn't confirm the deposit.",
+  collectFailed: "Couldn't record this order as collected.",
+  checkDetails: "Check the details you entered.",
+  agentSaveFailed: "Couldn't save delivery-agent details.",
+  invalidShipping: "Invalid shipping details.",
+  shipFailed: "Couldn't mark this order shipped.",
+  reasonRequired: "A reason is required.",
+  reasonTooLong: "Reason is limited to 1000 characters.",
+  revertFailed: "Couldn't revert this order.",
+  notShippedYet: "This order isn't marked shipped yet.",
+  codOnlyDeposit: "Only a cash-on-delivery order can have a deposit confirmed.",
+  noDepositRequired: "This order doesn't require a deposit.",
+  codOnlyCollect: "Only a cash-on-delivery order is collected this way.",
+  deliveredFailed: "Payment was recorded, but marking delivered failed — try again.",
+  codOnlyAgent: "Only a cash-on-delivery order has delivery-agent details.",
+  shipBeforeAgent: "Ship this order before adding delivery-agent details.",
+  onlyPaidRevert: "Only a paid order can be reverted to unpaid.",
+  enterCarrier: "Enter a carrier",
+  enterTracking: "Enter a tracking number",
+  enterWebAddress: "Enter a web address starting with https://",
+  checkPayment: "Check the payment details.",
+  futureDate: "The date received can't be in the future.",
+  enterMoveTarget: "Enter the order number to move it to.",
+  chooseStatus: "Choose a status.",
+  cancelledNoPayments: "This order is cancelled — it can't take payments.",
+  amountAboveZero: "Enter an amount above zero.",
+  alreadyPaid: "This order is already paid in full.",
+  moreThanOwed: "That's more than the {amount} still owed.",
+  recordedOwed: "Recorded — {amount} still owed.",
+  paymentNotFound: "Payment not found.",
+  noOrder: "No order {order}.",
+  sameOrder: "That's the order it's already on.",
+  currencyMismatch: "{order} is in {target}, this payment is in {source}.",
+  targetCancelled: "{order} is cancelled.",
+  targetOwesLess: "{order} only owes {owed} — this payment is {amount}.",
+  moved: "Moved to {order}.",
+  sourceOwing: "{order} now has {amount} owing — change its status if needed.",
+  deletedOwing: "Deleted — {amount} now owing.",
+  deleted: "Deleted.",
+  statusChangeImpossible: "That change isn't possible from this order's current status.",
+  markedPaidAgain: "Marked paid again.",
+  soldElsewhere: "{item} has since been sold elsewhere.",
+  markedPaid: "Marked paid.",
+  revertedMoveHint: "Reverted to unpaid. Move or delete its payments if the money didn't land.",
+  stillHasPayments: "It still has {amount} in payments — move or delete them first.",
+  cancelFailed: "This order couldn't be cancelled.",
+  cancelledBackOnSale: "Cancelled — its items are back on sale.",
+  paidWaitingShipping: "Paid in full — it will be marked paid once the customer adds shipping details.",
+  paidButSold: "Paid in full, but {item} has since been sold elsewhere — the order was left as it is.",
+  paidMarked: "Paid in full — the order is now marked paid.",
+  paidAgain: "Paid in full again — the order is back to paid.",
+  paidInFull: "Paid in full.",
+  checkForm: "Check the form and try again.",
+  attachReceipt: "Attach a receipt file for a bank-transfer sale.",
+  uploadFailed: "Couldn't upload the receipt.",
+  addItem: "Add at least one item.",
+  addItemShort: "Add at least one item",
+  checkPrices: "Check the price on every item.",
+  customerNotFound: "Customer not found.",
+  gemNotFound: "One of the selected gemstones could not be found.",
+  jewelryNotFound: "One of the selected jewelry pieces could not be found.",
+  variantNotFound: "That variant could not be found.",
+  noLongerAvailable: "{item} is no longer available.",
+  lineNeedsItem: "Every line needs a gemstone or jewelry item.",
+  paidMoreThanTotal: "The amount paid can't be more than the total.",
+  wireNeedsBoth: "A bank-transfer payment needs both a payment reference and a receipt file.",
+  justTaken: "One of the selected items was just taken elsewhere — refresh and try again.",
+  checkEmail: "Check the email address.",
+  negativePaid: "The amount paid can't be negative.",
+  selectCustomer: "Look up and select a customer, or choose walk-in.",
+  refundNotFound: "Refund request not found.",
+  alreadyResolved: "This request has already been resolved.",
+  enterPartial: "Enter a partial refund amount.",
+  checkRate: "Check the exchange rate.",
+  notDollarOrder: "That isn't a dollar order.",
+} as const;
+
+export type AdminMessageKey = keyof typeof ADMIN_MESSAGE_TEMPLATES;
+
+interface Rule {
+  key: AdminMessageKey;
+  re: RegExp;
+  names: string[];
+}
+
+function escape(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Anchored at the start, and each match must end where a sentence does
+// (at a space or the end), so "Add at least one item" can't eat the start
+// of a longer sentence. Longest templates first, so the most specific wins.
+const RULES: Rule[] = (Object.entries(ADMIN_MESSAGE_TEMPLATES) as [AdminMessageKey, string][])
+  .sort((a, b) => b[1].length - a[1].length)
+  .map(([key, template]) => {
+    const names: string[] = [];
+    const source = template
+      .split(/(\{\w+\})/)
+      .map((part) => {
+        const name = /^\{(\w+)\}$/.exec(part)?.[1];
+        if (!name) return escape(part);
+        names.push(name);
+        // A varying part never runs across a sentence break (". "), so a
+        // template that starts with one can't swallow the sentences before it.
+        return "((?:(?!\\.\\s).)+?)";
+      })
+      .join("");
+    return { key, names, re: new RegExp(`^${source}(?=\\s|$)`) };
+  });
+
+/** The message's sentences as keys and values, or null when any part isn't one we know. */
+export function matchAdminMessage(text: string): { key: AdminMessageKey; values: Record<string, string> }[] | null {
+  const parts: { key: AdminMessageKey; values: Record<string, string> }[] = [];
+  let rest = text.trim();
+  while (rest) {
+    const hit = RULES.map((rule) => ({ rule, m: rule.re.exec(rest) })).find((x) => x.m);
+    if (!hit?.m) return null;
+    parts.push({ key: hit.rule.key, values: Object.fromEntries(hit.rule.names.map((n, i) => [n, hit.m![i + 1]])) });
+    rest = rest.slice(hit.m[0].length).trim();
+  }
+  return parts.length ? parts : null;
+}
+
+/** Puts a message into the admin's language, or leaves it as it is. */
+export function translateAdminMessage(text: string, translate: (key: AdminMessageKey, values: Record<string, string>) => string | null): string {
+  const parts = matchAdminMessage(text);
+  if (!parts) return text;
+  const out: string[] = [];
+  for (const part of parts) {
+    const words = translate(part.key, part.values);
+    if (words == null) return text;
+    out.push(words);
+  }
+  return out.join(" ");
+}

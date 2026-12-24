@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useOptionalToast } from "@/components/providers/ToastProvider";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -21,25 +23,31 @@ type ActionResult = { ok: true } | { ok: false; error: string };
  * it's worth being precise. useOptionalToast (not useToast) so this still
  * works in an isolated unit test that renders the hook with no provider
  * tree around it — it just silently skips the toast in that case.
+ *
+ * Admin-only: the default toast, the fallback error and any English the
+ * action sends back come out in the admin's language (admin.common and
+ * admin.messages), so it needs the admin layout's messages around it.
  */
 export function useAdminAction() {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useBusyTransition();
   const toast = useOptionalToast();
+  const t = useTranslations("admin.common");
+  const message = useAdminMessage();
 
-  function run(fn: () => Promise<ActionResult>, onSuccess?: () => void, successMessage = "Saved") {
+  function run(fn: () => Promise<ActionResult>, onSuccess?: () => void, successMessage = t("saved")) {
     setError(null);
     startTransition(async () => {
       try {
         const result = await fn();
         if (!result.ok) {
-          setError(result.error);
+          setError(message(result.error));
           return;
         }
         toast?.(successMessage, "success");
         onSuccess?.();
       } catch {
-        setError("Something went wrong. Please try again.");
+        setError(t("failed"));
       }
     });
   }

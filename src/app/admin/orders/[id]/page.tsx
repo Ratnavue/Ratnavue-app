@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { pollChatMessages } from "@/actions/chat";
@@ -34,16 +35,9 @@ const STATUS_STYLES: Record<string, string> = {
   PAYMENT_REVERSED: "bg-red-50 text-red-700 border-red-200",
 };
 
-const METHOD_LABELS: Record<string, string> = {
-  PAYHERE_CARD: "Card (PayHere)",
-  WIRE_TRANSFER: "Bank transfer",
-  COD: "Cash on delivery",
-  CASH: "Cash",
-};
-
 export default async function AdminOrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
   const { id } = await params;
-  const [order, session] = await Promise.all([
+  const [order, session, t, locale] = await Promise.all([
     prisma.order.findUnique({
       where: { id },
       include: {
@@ -59,8 +53,11 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
       },
     }),
     auth(),
+    getTranslations("admin"),
+    getLocale(),
   ]);
   if (!order) notFound();
+  const d = (key: string, values?: Record<string, string | number>) => t(`orders.detail.${key}`, values);
 
   // Same "not found" whether the id is wrong or just out of this staff
   // member's assigned market — never confirms an order exists but is out
@@ -75,14 +72,14 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
 
   // A walk-in sale has no account, so no chat thread either.
   const initialMessages = order.userId ? await pollChatMessages("order", id) : [];
-  const walkInName = order.shipName.trim() || "Name not given";
+  const walkInName = order.shipName.trim() || d("nameNotGiven");
   const currency = order.currency === "LKR" ? "LKR" : "USD";
 
   const latestRate = !isStaff && currency === "USD" ? ((await latestFxRates()).get("LKR")?.rate ?? null) : null;
 
   return (
     <div className="max-w-6xl">
-      <BackLink href="/admin/orders" label="Back to Orders" />
+      <BackLink href="/admin/orders" label={d("back")} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-mono text-2xl text-charcoal">{order.orderNumber}</h1>
@@ -95,35 +92,35 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                 · {order.user.email}
               </>
             ) : (
-              <>Walk-in customer · {walkInName}</>
+              <>{d("walkIn", { name: walkInName })}</>
             )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/admin/orders/${order.id}/thank-you-card`} className="mr-1 rounded-full border border-gold px-3 py-1 text-xs text-gold-deep hover:bg-gold/10">
-            Thank-you card
+            {d("thankYouCard")}
           </Link>
           {/* Changing the customer, prices or deleting lives on the Sales page
               (password-protected) — same rule as lib/sales.ts's SALE_WHERE. */}
           {!isStaff && (["PAID", "SHIPPED", "DELIVERED"].includes(order.status) || (order.manualSale && order.status !== "CANCELLED")) && (
             <Link href={`/admin/sales/${order.id}`} className="mr-1 rounded-full border border-charcoal/30 px-3 py-1 text-xs text-charcoal hover:border-charcoal">
-              Edit sale / customer
+              {d("editSale")}
             </Link>
           )}
           {order.manualSale && (
-            <Badge className="border-sapphire-soft/30 bg-sapphire-soft/15 text-sapphire">Manual Sale</Badge>
+            <Badge className="border-sapphire-soft/30 bg-sapphire-soft/15 text-sapphire">{t("orders.badge.manualSale")}</Badge>
           )}
           {order.needsPointsApproval && (
-            <Badge className="border-amber-300 bg-amber-50 text-amber-800">Needs Points Approval</Badge>
+            <Badge className="border-amber-300 bg-amber-50 text-amber-800">{t("orders.badge.needsPoints")}</Badge>
           )}
-          <Badge className={STATUS_STYLES[order.status] ?? ""}>{order.status.replaceAll("_", " ")}</Badge>
+          <Badge className={STATUS_STYLES[order.status] ?? ""}>{t.has(`orderStatus.${order.status}`) ? t(`orderStatus.${order.status}`) : order.status.replaceAll("_", " ")}</Badge>
         </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
-            <p className="border-b border-border-subtle px-5 py-3 text-xs font-medium uppercase tracking-wide text-charcoal/65">Items</p>
+            <p className="border-b border-border-subtle px-5 py-3 text-xs font-medium uppercase tracking-wide text-charcoal/65">{d("items")}</p>
             <div className="divide-y divide-border-subtle px-5">
               {order.items.map((item) => {
                 const product = item.gemstone ?? item.jewelry;
@@ -166,9 +163,9 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
           />
 
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Shipping Address</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{d("shippingAddress")}</p>
             {order.needsShippingDetails ? (
-              <p className="mt-2 text-sm text-charcoal/60">Awaiting the customer&apos;s shipping details.</p>
+              <p className="mt-2 text-sm text-charcoal/60">{d("awaitingShipping")}</p>
             ) : (
               <address className="mt-2 text-sm not-italic leading-relaxed text-charcoal/80">
                 {order.shipName}
@@ -198,18 +195,18 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
 
         <div className="space-y-6 max-lg:order-first">
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Total</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{d("total")}</p>
             <p className="mt-2 font-serif text-xl text-charcoal">{formatPrice(order.total, currency)}</p>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-charcoal/60">Payment method</dt>
-                <dd className="text-charcoal">{METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod}</dd>
+                <dt className="text-charcoal/60">{d("paymentMethod")}</dt>
+                <dd className="text-charcoal">{t.has(`paymentMethod.${order.paymentMethod}`) ? t(`paymentMethod.${order.paymentMethod}`) : order.paymentMethod}</dd>
               </div>
               {order.codDepositRequired && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-charcoal/60">Deposit</dt>
+                  <dt className="text-charcoal/60">{d("deposit")}</dt>
                   <dd className="text-charcoal">
-                    {formatPrice(order.codDepositAmount!, currency)} {order.codDepositPaidAt ? "— received" : "— awaiting transfer"}
+                    {d(order.codDepositPaidAt ? "depositReceived" : "depositAwaiting", { amount: formatPrice(order.codDepositAmount!, currency) })}
                   </dd>
                 </div>
               )}
@@ -217,22 +214,22 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                 <>
                   {order.codAgentName && (
                     <div className="flex justify-between gap-3">
-                      <dt className="text-charcoal/60">Delivery agent</dt>
+                      <dt className="text-charcoal/60">{d("agent")}</dt>
                       <dd className="text-charcoal">{order.codAgentName}</dd>
                     </div>
                   )}
                   {order.codAgentReference && (
                     <div className="flex justify-between gap-3">
-                      <dt className="text-charcoal/60">Agent reference</dt>
+                      <dt className="text-charcoal/60">{d("agentRef")}</dt>
                       <dd className="text-charcoal">{order.codAgentReference}</dd>
                     </div>
                   )}
                   {order.codTrackingUrl && (
                     <div className="flex justify-between gap-3">
-                      <dt className="text-charcoal/60">Tracking</dt>
+                      <dt className="text-charcoal/60">{d("tracking")}</dt>
                       <dd>
                         <a href={safeHref(order.codTrackingUrl)} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline hover:text-charcoal">
-                          Track delivery
+                          {d("trackDelivery")}
                         </a>
                       </dd>
                     </div>
@@ -241,28 +238,28 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
               )}
               {order.pointsRedeemed > 0 && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-charcoal/60">Points used</dt>
-                  <dd className="text-charcoal">{order.pointsRedeemed.toLocaleString()} (−{formatPrice(order.pointsDiscountAmount, currency)})</dd>
+                  <dt className="text-charcoal/60">{d("pointsUsed")}</dt>
+                  <dd className="text-charcoal">{order.pointsRedeemed.toLocaleString(locale)} (−{formatPrice(order.pointsDiscountAmount, currency)})</dd>
                 </div>
               )}
               {order.carrier && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-charcoal/60">Carrier</dt>
+                  <dt className="text-charcoal/60">{d("carrier")}</dt>
                   <dd className="text-charcoal">{order.carrier} · {order.trackingNumber}</dd>
                 </div>
               )}
               {order.manualPaymentReference && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-charcoal/60">Payment reference</dt>
+                  <dt className="text-charcoal/60">{d("paymentRef")}</dt>
                   <dd className="text-charcoal">{order.manualPaymentReference}</dd>
                 </div>
               )}
               {order.manualReceiptUrl && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-charcoal/60">Receipt</dt>
+                  <dt className="text-charcoal/60">{d("receipt")}</dt>
                   <dd>
                     <a href={order.manualReceiptUrl} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline hover:text-charcoal">
-                      View file
+                      {d("viewFile")}
                     </a>
                   </dd>
                 </div>
@@ -272,17 +269,17 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
           </div>
 
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Customer</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{d("customer")}</p>
             {order.user ? (
               <>
                 <p className="mt-2 text-sm text-charcoal">{order.user.name ?? order.user.email}</p>
                 <p className="text-xs text-charcoal/60">{order.user.email}</p>
                 <p className="mt-2 text-sm text-charcoal/70">
-                  Rewards balance: <span className="font-medium text-charcoal">{order.user.pointsBalance.toLocaleString()}</span> points
+                  {t.rich("orders.detail.rewards", { points: order.user.pointsBalance.toLocaleString(locale), b: (chunks) => <span className="font-medium text-charcoal">{chunks}</span> })}
                 </p>
                 {!isStaff && (
                   <Link href={`/admin/customers/${order.user.id}`} className="mt-1 inline-block text-xs text-gold underline">
-                    View customer history
+                    {d("history")}
                   </Link>
                 )}
               </>
@@ -291,17 +288,17 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                 <p className="mt-2 text-sm text-charcoal">{walkInName}</p>
                 {order.shipPhone && <p className="text-xs text-charcoal/60">{order.shipPhone}</p>}
                 {order.buyerEmail && <p className="text-xs text-charcoal/60">{order.buyerEmail}</p>}
-                <p className="mt-2 text-xs text-charcoal/55">Walk-in sale — no account, so no points or messages.</p>
+                <p className="mt-2 text-xs text-charcoal/55">{d("walkInNote")}</p>
               </>
             )}
           </div>
 
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Actions</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{d("actions")}</p>
             <div className="mt-3 space-y-3">
               {!isStaff && order.shippingToBeArranged && <ClearShippingToBeArrangedButton orderId={order.id} />}
               {!isStaff && order.needsPointsApproval && <ClearPointsApprovalButton orderId={order.id} />}
-              {order.needsShippingDetails && <p className="text-xs text-charcoal/60">Awaiting customer&apos;s shipping details.</p>}
+              {order.needsShippingDetails && <p className="text-xs text-charcoal/60">{d("awaitingShippingShort")}</p>}
               {order.status === "PENDING_PAYMENT" && order.paymentMethod === "WIRE_TRANSFER" && (!order.needsShippingDetails || !isStaff) && (
                 <OrderActions orderId={order.id} orderNumber={order.orderNumber} canCancel={!isStaff} canMarkPaid={!order.needsShippingDetails} />
               )}
@@ -313,7 +310,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                   canMarkPaid={false}
                   cancelConfirmText={
                     order.codDepositPaidAt
-                      ? `Cancel ${order.orderNumber}? Its deposit has already been received and will NOT be refunded automatically — arrange that separately before cancelling.`
+                      ? d("codCancelPaid", { order: order.orderNumber })
                       : undefined
                   }
                 />
@@ -341,9 +338,9 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
               )}
               {order.status === "PAYMENT_REVERSED" && order.paymentReversedReason && (
                 <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-                  <p className="font-medium">Reverted to unpaid</p>
+                  <p className="font-medium">{d("reverted")}</p>
                   <p className="mt-1">{order.paymentReversedReason}</p>
-                  {order.paymentReversedAt && <p className="mt-1 text-red-700/70">{order.paymentReversedAt.toLocaleString()}</p>}
+                  {order.paymentReversedAt && <p className="mt-1 text-red-700/70">{order.paymentReversedAt.toLocaleString(locale)}</p>}
                 </div>
               )}
             </div>

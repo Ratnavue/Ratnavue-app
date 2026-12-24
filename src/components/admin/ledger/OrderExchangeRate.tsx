@@ -1,16 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { setOrderExchangeRateAction } from "@/actions/trade";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label } from "@/components/ui/Field";
 import { useLedgerAction } from "@/components/admin/ledger/shared";
 import { ledgerMoney } from "@/lib/trade-shared";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 
 /** That day's dollar rate on a store order, so the ledger counts it in rupees. */
 export function OrderExchangeRate({ orderId, total, initial, latest }: { orderId: string; total: number; initial: number | null; latest: number | null }) {
+  const t = useTranslations("admin.orders.rate");
+  const common = useTranslations("admin.common");
+  const message = useAdminMessage();
   const [rate, setRate] = useState(String(initial ?? ""));
-  const { run, error, pending } = useLedgerAction();
+  const { run, error, pending } = useLedgerAction({ saved: common("saved"), failed: common("failed") });
+  const latestRounded = latest ? Math.round(latest * 100) / 100 : null;
   return (
     <form
       className="mt-4 border-t border-border-subtle pt-4"
@@ -19,16 +25,16 @@ export function OrderExchangeRate({ orderId, total, initial, latest }: { orderId
         run(() => setOrderExchangeRateAction(orderId, rate));
       }}
     >
-      <Label htmlFor="order-rate">Exchange rate that day (rupees for $1)</Label>
+      <Label htmlFor="order-rate">{t("label")}</Label>
       <div className="flex gap-2">
-        <Input id="order-rate" type="number" min="0" step="any" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="Not set" />
-        <Button type="submit" size="sm" variant="outline" disabled={pending}>{pending ? "Saving..." : "Save"}</Button>
+        <Input id="order-rate" type="number" min="0" step="any" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t("notSet")} />
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>{pending ? common("saving") : common("save")}</Button>
       </div>
-      {latest && !rate && (
-        <button type="button" onClick={() => setRate(String(Math.round(latest * 100) / 100))} className="mt-1.5 text-xs text-gold-deep underline">{`Use the latest rate, ${Math.round(latest * 100) / 100}`}</button>
+      {latestRounded && !rate && (
+        <button type="button" onClick={() => setRate(String(latestRounded))} className="mt-1.5 text-xs text-gold-deep underline">{t("useLatest", { rate: latestRounded })}</button>
       )}
-      <FieldHint>{Number(rate) > 0 ? `The order comes to ${ledgerMoney(total * Number(rate), "LKR")}.` : "Internal only. The ledger counts this order in dollars until you add it."}</FieldHint>
-      <FieldError>{error ?? undefined}</FieldError>
+      <FieldHint>{Number(rate) > 0 ? t("comesTo", { amount: ledgerMoney(total * Number(rate), "LKR") }) : t("internal")}</FieldHint>
+      <FieldError>{error ? message(error) : undefined}</FieldError>
     </form>
   );
 }

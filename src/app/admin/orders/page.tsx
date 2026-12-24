@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { sweepStaleCardOrders } from "@/lib/stale-card-orders";
 import { auth } from "@/lib/auth";
@@ -18,7 +19,6 @@ import { cn } from "@/lib/utils";
 
 const STATUSES = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED", "PAYMENT_FAILED", "CANCELLED", "PAYMENT_REVERSED"];
 const PAGE_SIZE = 20;
-const METHOD_LABELS: Record<string, string> = { PAYHERE_CARD: "Card (PayHere)", WIRE_TRANSFER: "Bank transfer", COD: "Cash on delivery", CASH: "Cash" };
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING_PAYMENT: "bg-amber-50 text-amber-800 border-amber-200",
@@ -35,7 +35,9 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   const status = typeof sp.status === "string" ? sp.status : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const session = await auth();
+  const [session, t, locale] = await Promise.all([auth(), getTranslations("admin"), getLocale()]);
+  const method = (m: string) => (t.has(`paymentMethod.${m}`) ? t(`paymentMethod.${m}`) : m);
+  const statusLabel = (s: string) => (t.has(`orderStatus.${s}`) ? t(`orderStatus.${s}`) : s.replaceAll("_", " "));
   const isStaff = session?.user?.role === "STAFF";
   const staffScope = session?.user?.staffMarketScope ?? null;
 
@@ -70,19 +72,17 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   return (
     <div>
-      {!isStaff && <BackLink href="/admin" label="Back to Dashboard" />}
+      {!isStaff && <BackLink href="/admin" label={t("orders.list.backToDashboard")} />}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-charcoal">{isStaff ? "Orders" : "Retail Orders"}</h1>
+          <h1 className="font-serif text-3xl text-charcoal">{isStaff ? t("orders.list.titleStaff") : t("orders.list.title")}</h1>
           <p className="mt-1 text-sm text-charcoal/60">
-            {isStaff
-              ? "Orders you're able to manage — add tracking, mark bank transfers paid, or revert a payment if something's wrong."
-              : "Direct-purchase orders: card payments settle automatically through PayHere; Sri Lanka store bank transfers stay pending (their items held) until you mark them paid once the money arrives."}
+            {isStaff ? t("orders.list.introStaff") : t("orders.list.intro")}
           </p>
         </div>
         {!isStaff && (
           <Link href="/admin/orders/manual/new" className="shrink-0">
-            <Button type="button" variant="outline" size="sm">Record Manual Sale</Button>
+            <Button type="button" variant="outline" size="sm">{t("orders.list.recordManualSale")}</Button>
           </Link>
         )}
       </div>
@@ -94,12 +94,12 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
       )}
 
       <div className="mt-6">
-        <AdminSearchBox placeholder="Search by order number or email..." />
+        <AdminSearchBox placeholder={t("orders.list.search")} />
       </div>
 
       {(!isStaff || staffScope === "both") && (
       <div className="mt-4 flex flex-wrap gap-2">
-        {([["All stores", undefined], ["International", "intl"], ["Sri Lanka", "lk"]] as const).map(([label, value]) => (
+        {([[t("store.all"), undefined], [t("store.intl"), "intl"], [t("store.lk"), "lk"]] as const).map(([label, value]) => (
           <Link
             key={label}
             href={`/admin/orders?${new URLSearchParams({ ...(status ? { status } : {}), ...(value ? { market: value } : {}), ...(q ? { q } : {}) }).toString()}`}
@@ -116,7 +116,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           href={`/admin/orders?${new URLSearchParams({ ...(market ? { market } : {}), ...(q ? { q } : {}) }).toString()}`}
           className={cn("rounded-full border px-3 py-1 text-xs", !status ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
         >
-          All
+          {t("orders.list.allStatuses")}
         </Link>
         {STATUSES.map((s) => (
           <Link
@@ -124,7 +124,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             href={`/admin/orders?${new URLSearchParams({ status: s, ...(market ? { market } : {}), ...(q ? { q } : {}) }).toString()}`}
             className={cn("rounded-full border px-3 py-1 text-xs", status === s ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
           >
-            {s.replaceAll("_", " ")}
+            {statusLabel(s)}
           </Link>
         ))}
       </div>
@@ -133,15 +133,15 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Order #</th>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Store</th>
-              <th className="px-4 py-3">Payment</th>
-              <th className="px-4 py-3">Total</th>
-              <th className="px-4 py-3">Shipping To</th>
-              <th className="px-4 py-3">Placed</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3">{t("orders.list.col.order")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.customer")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.store")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.payment")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.total")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.shipTo")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.placed")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.status")}</th>
+              <th className="px-4 py-3">{t("orders.list.col.actions")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
@@ -151,34 +151,34 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                   <Link href={`/admin/orders/${o.id}`} className="whitespace-nowrap hover:text-gold-deep hover:underline">{o.orderNumber}</Link>
                   {(o.quoteRequestId || o.sourcingRequestId) && (
                     <span className="ml-2 rounded-full border border-border-subtle px-2 py-0.5 font-sans text-[10px] uppercase tracking-wide text-charcoal/55">
-                      {o.quoteRequestId ? "Quote" : "Sourcing"}
+                      {o.quoteRequestId ? t("orders.badge.quote") : t("orders.badge.sourcing")}
                     </span>
                   )}
                   {o.manualSale && (
                     <span className="ml-2 rounded-full border border-sapphire-soft/30 bg-sapphire-soft/15 px-2 py-0.5 font-sans text-[10px] uppercase tracking-wide text-sapphire">
-                      Manual Sale
+                      {t("orders.badge.manualSale")}
                     </span>
                   )}
                   {o.shippingToBeArranged && (
                     <span className="ml-2 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-sans text-[10px] uppercase tracking-wide text-amber-800">
-                      Shipping TBD
+                      {t("orders.badge.shippingTbd")}
                     </span>
                   )}
                   {o.needsPointsApproval && (
                     <span className="ml-2 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-sans text-[10px] uppercase tracking-wide text-amber-800">
-                      Needs Points Approval
+                      {t("orders.badge.needsPoints")}
                     </span>
                   )}
                 </td>
-                <td data-label="Customer" className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{o.user ? o.user.email : <span className="text-charcoal/60">Walk-in · {o.shipName.trim() || "name not given"}</span>}</td>
-                <td data-label="Store" className={`${CARD_TD} text-charcoal/70`}>{o.market === "lk" ? "Sri Lanka" : "International"}</td>
-                <td data-label="Payment" className={`${CARD_TD} text-charcoal/70`}>{METHOD_LABELS[o.paymentMethod] ?? o.paymentMethod}</td>
-                <td data-label="Total" className={`${CARD_TD} text-charcoal/70`}>{formatPrice(o.total, o.currency === "LKR" ? "LKR" : "USD")}{o.currency === "LKR" ? "" : ` ${o.currency}`}</td>
-                <td data-label="Shipping to" className={`${CARD_TD} text-charcoal/70`}>{o.needsShippingDetails ? "—" : `${o.shipCity}, ${o.shipCountry}`}</td>
-                <td data-label="Placed" className={`${CARD_TD} text-charcoal/70`}>{o.createdAt.toLocaleDateString()}</td>
-                <td data-label="Status" className={CARD_SECOND}><Badge className={STATUS_STYLES[o.status] ?? ""}>{o.status.replaceAll("_", " ")}</Badge></td>
+                <td data-label={t("orders.list.col.customer")} className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{o.user ? o.user.email : <span className="text-charcoal/60">{t("orders.list.walkIn", { name: o.shipName.trim() || t("orders.list.nameNotGiven") })}</span>}</td>
+                <td data-label={t("orders.list.col.store")} className={`${CARD_TD} text-charcoal/70`}>{o.market === "lk" ? t("store.lk") : t("store.intl")}</td>
+                <td data-label={t("orders.list.col.payment")} className={`${CARD_TD} text-charcoal/70`}>{method(o.paymentMethod)}</td>
+                <td data-label={t("orders.list.col.total")} className={`${CARD_TD} text-charcoal/70`}>{formatPrice(o.total, o.currency === "LKR" ? "LKR" : "USD")}{o.currency === "LKR" ? "" : ` ${o.currency}`}</td>
+                <td data-label={t("orders.list.col.shipTo")} className={`${CARD_TD} text-charcoal/70`}>{o.needsShippingDetails ? "—" : `${o.shipCity}, ${o.shipCountry}`}</td>
+                <td data-label={t("orders.list.col.placed")} className={`${CARD_TD} text-charcoal/70`}>{o.createdAt.toLocaleDateString(locale)}</td>
+                <td data-label={t("orders.list.col.status")} className={CARD_SECOND}><Badge className={STATUS_STYLES[o.status] ?? ""}>{statusLabel(o.status)}</Badge></td>
                 <td className={CARD_TD_ACTIONS}>
-                  {o.needsShippingDetails && <p className="text-xs text-charcoal/60">Awaiting customer&apos;s shipping details</p>}
+                  {o.needsShippingDetails && <p className="text-xs text-charcoal/60">{t("orders.list.awaitingShipping")}</p>}
                   {o.status === "PENDING_PAYMENT" && o.paymentMethod === "WIRE_TRANSFER" && (!o.needsShippingDetails || !isStaff) && <OrderActions orderId={o.id} orderNumber={o.orderNumber} canCancel={!isStaff} canMarkPaid={!o.needsShippingDetails} />}
                   {!o.needsShippingDetails && o.status === "PAID" && <ShipOrderForm orderId={o.id} orderNumber={o.orderNumber} />}
                   {!isStaff && o.status === "SHIPPED" && (
@@ -191,18 +191,18 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                     <p className="text-xs text-charcoal/60">{o.carrier} · {o.trackingNumber}</p>
                   )}
                   {o.status === "DELIVERED" && o.deliveredAt && (
-                    <p className="text-xs text-charcoal/60">Delivered {o.deliveredAt.toLocaleDateString()}</p>
+                    <p className="text-xs text-charcoal/60">{t("orders.list.delivered", { date: o.deliveredAt.toLocaleDateString(locale) })}</p>
                   )}
                   {o.status === "PAID" && (
                     <p className="mt-1 text-xs">
-                      <Link href={`/admin/orders/${o.id}`} className="text-red-700 underline">Revert to unpaid</Link>
+                      <Link href={`/admin/orders/${o.id}`} className="text-red-700 underline">{t("orders.list.revert")}</Link>
                     </p>
                   )}
                 </td>
               </tr>
             ))}
             {orders.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={9} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No orders found.</td></tr>
+              <tr className="max-lg:block"><td colSpan={9} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{t("orders.list.empty")}</td></tr>
             )}
           </tbody>
         </table>

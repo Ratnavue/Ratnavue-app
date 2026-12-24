@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Download, ImagePlus, Loader2, Printer } from "lucide-react";
 import { Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -41,7 +42,7 @@ export function ThankYouCardPrinter({
   canDesign,
   fileName,
   cardDate,
-  cardDateLabel,
+  cardDateKind,
 }: {
   templates: ThankYouTemplate[];
   defaultId: string;
@@ -56,12 +57,15 @@ export function ThankYouCardPrinter({
   fileName: string;
   /** ISO date that picks a seasonal template (the order's date, or today). */
   cardDate: string;
-  /** What that date is, e.g. "order placed" or "today". */
-  cardDateLabel: string;
+  /** What that date is: the order's, or today's. */
+  cardDateKind: "order" | "today";
 }) {
+  const t = useTranslations("admin.orders.card");
+  const locale = useLocale();
+  const n = (v: number) => v.toLocaleString(locale);
   const picked = pickTemplate(templates, defaultId, new Date(cardDate));
   const [templateId, setTemplateId] = useState(picked.template.id);
-  const base = templates.find((t) => t.id === templateId) ?? templates[0];
+  const base = templates.find((tpl) => tpl.id === templateId) ?? templates[0];
   const [name, setName] = useState(initialName);
   // Per-card wording; null = the template's own.
   const [message, setMessage] = useState<string | null>(null);
@@ -115,7 +119,7 @@ export function ThankYouCardPrinter({
       const blob = kind === "png" ? await cardPng(canvas, plan.dpi) : await cardPdf(canvas, paper);
       download(blob, `${fileName}-${paper}.${kind}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The card couldn't be exported.");
+      setError(e instanceof Error && e.message ? e.message : t("exportFailed"));
     } finally {
       setBusy(null);
     }
@@ -127,7 +131,7 @@ export function ThankYouCardPrinter({
     try {
       await printCard(exportCard.current, paper);
     } catch {
-      setError("The print dialog couldn't be opened.");
+      setError(t("printFailed"));
     }
   }
 
@@ -147,7 +151,7 @@ export function ThankYouCardPrinter({
             {busy === "pdf" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} PDF
           </Button>
           <Button type="button" variant="gold" onClick={print}>
-            <Printer size={16} /> Print
+            <Printer size={16} /> {t("print")}
           </Button>
         </div>
       </div>
@@ -155,7 +159,7 @@ export function ThankYouCardPrinter({
       <div className="grid gap-8 print:block xl:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="space-y-4 print:hidden">
           <div>
-            <Label htmlFor="card-template">Template</Label>
+            <Label htmlFor="card-template">{t("template")}</Label>
             <Select
               id="card-template"
               value={templateId}
@@ -165,28 +169,31 @@ export function ThankYouCardPrinter({
                 setSignOff(null);
               }}
             >
-              {templates.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                  {t.id === defaultId ? " (default)" : ""}
-                  {t.season ? ` · ${formatSeason(t.season)}` : ""}
+              {templates.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name}
+                  {tpl.id === defaultId ? ` ${t("default")}` : ""}
+                  {tpl.season ? ` · ${formatSeason(tpl.season)}` : ""}
                 </option>
               ))}
             </Select>
             <p className="mt-1 text-xs text-charcoal/55">
               {picked.seasonal
-                ? `Picked for the season: ${picked.template.name}, as the ${cardDateLabel} date is ${new Date(cardDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: CARD_TIME_ZONE })}.`
-                : `No seasonal template covers the ${cardDateLabel} date, so the default is used.`}
+                ? t(cardDateKind === "order" ? "seasonOrder" : "seasonToday", {
+                    name: picked.template.name,
+                    date: new Date(cardDate).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: CARD_TIME_ZONE }),
+                  })
+                : t(cardDateKind === "order" ? "noSeasonOrder" : "noSeasonToday")}
             </p>
             {canDesign && (
               <Link href="/admin/thank-you-cards" className="mt-1 inline-block text-xs text-gold-deep underline">
-                Design templates
+                {t("design")}
               </Link>
             )}
           </div>
 
           <div>
-            <Label htmlFor="card-paper">Paper size</Label>
+            <Label htmlFor="card-paper">{t("paper")}</Label>
             <Select id="card-paper" value={paper} onChange={(e) => setPaper(e.target.value as PaperSize)}>
               {PAPER_SIZE_KEYS.map((k) => <option key={k} value={k}>{PAPER_SIZES[k].label}</option>)}
             </Select>
@@ -194,10 +201,10 @@ export function ThankYouCardPrinter({
 
           {box && (
             <div>
-              <Label>Photo</Label>
+              <Label>{t("photo")}</Label>
               <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border-subtle px-3 py-2 text-sm text-charcoal/75 hover:border-gold">
                 <ImagePlus size={16} className="text-gold-deep" />
-                <span className="min-w-0 truncate">{ownPhoto ? ownPhoto.name : "Use the original photo file (sharpest)"}</span>
+                <span className="min-w-0 truncate">{ownPhoto ? ownPhoto.name : t("useOriginal")}</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/tiff,image/heic"
@@ -211,52 +218,50 @@ export function ThankYouCardPrinter({
               </label>
               {ownPhoto && (
                 <button type="button" onClick={() => setOwnPhoto(null)} className="mt-1 text-xs text-charcoal/60 underline">
-                  Use the listing photo instead
+                  {t("useListing")}
                 </button>
               )}
               <p className="mt-1 text-xs text-charcoal/50">
-                Listing photos uploaded now are kept at up to 4000 px (older ones at 1600 px). A file chosen here stays
-                on this computer and is used at its full size.
+                {t("photoNote")}
               </p>
             </div>
           )}
 
           <div className="rounded-lg border border-border-subtle bg-surface p-3 text-xs text-charcoal/70">
             <p>
-              <span className="font-medium text-charcoal">Export size:</span> {plan.widthPx.toLocaleString()} × {plan.heightPx.toLocaleString()} px ·{" "}
-              {plan.dpi.toLocaleString()} dpi on {paper.toUpperCase()}
+              <span className="font-medium text-charcoal">{t("exportSize")}</span>{" "}
+              {t("exportDims", { width: n(plan.widthPx), height: n(plan.heightPx), dpi: n(plan.dpi), paper: paper.toUpperCase() })}
             </p>
             {box && knownPhotoSize && (
               <p className="mt-1">
-                Photo {knownPhotoSize.width.toLocaleString()} × {knownPhotoSize.height.toLocaleString()} px
-                {plan.photoDpi !== null && <> — sharp up to {plan.photoDpi.toLocaleString()} dpi at this size</>}
-                {plan.capped && " (export capped at the browser's limit)"}
+                {t("photoDims", { width: n(knownPhotoSize.width), height: n(knownPhotoSize.height) })}
+                {plan.photoDpi !== null && ` ${t("sharpUpTo", { dpi: n(plan.photoDpi) })}`}
+                {plan.capped && ` ${t("capped")}`}
               </p>
             )}
             {soft && (
               <p className="mt-1 font-medium text-amber-700">
-                This photo is under {MIN_PRINT_DPI} dpi at {paper.toUpperCase()}, so it may print soft. Use the original photo
-                file, or a smaller paper size.
+                {t("soft", { min: MIN_PRINT_DPI, paper: paper.toUpperCase() })}
               </p>
             )}
           </div>
 
           <div>
-            <Label htmlFor="card-name">Customer&apos;s name</Label>
-            <Input id="card-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Leave empty to skip the greeting" />
+            <Label htmlFor="card-name">{t("name")}</Label>
+            <Input id="card-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} />
           </div>
           <div>
-            <Label htmlFor="card-message">Message</Label>
+            <Label htmlFor="card-message">{t("message")}</Label>
             <Textarea id="card-message" value={template.message} onChange={(e) => setMessage(e.target.value)} maxLength={500} className="min-h-32" />
-            <p className="mt-1 text-xs text-charcoal/50">For this card only. {PLACEHOLDER_HELP}.</p>
+            <p className="mt-1 text-xs text-charcoal/50">{t("messageHint", { help: PLACEHOLDER_HELP })}</p>
           </div>
           <div>
-            <Label htmlFor="card-signoff">Sign-off</Label>
+            <Label htmlFor="card-signoff">{t("signOff")}</Label>
             <Input id="card-signoff" value={template.signOff} onChange={(e) => setSignOff(e.target.value)} maxLength={80} />
           </div>
           {(message !== null || signOff !== null) && (
             <button type="button" onClick={() => { setMessage(null); setSignOff(null); }} className="text-xs text-charcoal/60 underline">
-              Reset to the template&apos;s wording
+              {t("reset")}
             </button>
           )}
           {error && <p className="text-sm text-red-700">{error}</p>}

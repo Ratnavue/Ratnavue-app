@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../messages/en.json";
 import { ShipOrderForm } from "./ShipOrderForm";
 import { markOrderShippedByAdmin } from "@/actions/orders";
 
@@ -16,7 +18,7 @@ describe("ShipOrderForm", () => {
     vi.mocked(markOrderShippedByAdmin).mockRejectedValue(new Error("boom"));
     const user = userEvent.setup();
 
-    render(<ShipOrderForm orderId="order_1" orderNumber="RV-1001" />);
+    render(<NextIntlClientProvider locale="en" messages={messages}><ShipOrderForm orderId="order_1" orderNumber="RV-1001" /></NextIntlClientProvider>);
     await user.click(screen.getByRole("button", { name: "Mark shipped" }));
 
     const dialog = screen.getByRole("dialog");
