@@ -44,7 +44,7 @@ export default async function AdminQuoteDetailPage({ params }: PageProps<"/admin
   const referenceImages = (quote.referenceImages as string[] | null) ?? [];
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <BackLink href="/admin/quotes" label={t("quotes.back")} />
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-charcoal">{t("quotes.heading")}</h1>

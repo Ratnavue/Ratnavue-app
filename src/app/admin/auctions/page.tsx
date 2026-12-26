@@ -4,7 +4,6 @@ import { getPageVisibility } from "@/lib/page-visibility";
 import { getAuctionDisplayState, auctionItemLabel, highestBid } from "@/lib/auctions";
 import { AuctionStateBadge } from "@/components/ui/Badge";
 import { PageVisibilityControl } from "@/components/admin/PageVisibilityControl";
-import { BackLink } from "@/components/admin/BackLink";
 import { Pagination } from "@/components/ui/Pagination";
 import { Button } from "@/components/ui/Button";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
@@ -36,7 +35,6 @@ export default async function AdminAuctionsPage({ searchParams }: PageProps<"/ad
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-charcoal">Auctions</h1>
         <div className="flex items-center gap-3">

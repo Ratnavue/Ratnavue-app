@@ -1531,8 +1531,11 @@
       "closeMenu": "மெனுவை மூடு",
       "language": "மொழி",
       "browse": "அனைத்து அம்சங்களையும் காண்க",
-      "hideMenu": "மெனுவை மறை",
-      "showMenu": "மெனுவைக் காட்டு"
+      "hideMenu": "மெனுவைச் சுருக்கு",
+      "showMenu": "மெனுவை விரி",
+      "search": "மெனுவில் தேடு",
+      "roleAdmin": "நிர்வாகி",
+      "roleStaff": "பணியாளர்"
     },
     "dashboard": {
       "title": "டாஷ்போர்டு",
@@ -3960,6 +3963,11 @@
         "noMatch": "Nothing matches that search.",
         "empty": "Nothing recorded yet."
       }
+    },
+    "topbar": {
+      "trail": "நீங்கள் இருக்கும் இடம்",
+      "new": "புதியது",
+      "viewStore": "கடையைப் பார்"
     }
   },
   "chat": {

@@ -27,7 +27,7 @@ export default async function AdminSourcingDetailPage({ params }: PageProps<"/ad
   ]);
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <BackLink href="/admin/sourcing" label={t("sourcing.back")} />
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-charcoal">{t("sourcing.heading")}</h1>

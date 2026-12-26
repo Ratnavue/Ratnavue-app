@@ -37,7 +37,7 @@ export default async function ExportOverviewPage() {
   const priorTotal = priorTrend ? priorTrend["7103"] + priorTrend["7113"] : null;
 
   return (
-    <div className="max-w-7xl">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">Export Overview</h1>

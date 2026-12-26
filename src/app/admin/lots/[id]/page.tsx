@@ -49,7 +49,7 @@ export default async function LotPage({ params }: PageProps<"/admin/lots/[id]">)
   ].filter((c) => c.value >= 0.01);
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <BackLink href="/admin/lots" label={t("back")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{lot.name}</h1>

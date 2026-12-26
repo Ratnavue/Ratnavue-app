@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { Panel, Stat } from "@/components/admin/ledger/Panel";
 import { MakingExpenseForm, MakingExpenseList } from "@/components/admin/ledger/MakingForms";
 import { LinkButton } from "@/components/ui/Button";
@@ -43,11 +42,10 @@ export default async function MakingCostsPage({ searchParams }: PageProps<"/admi
     getExpenseTypes(),
     prisma.tradeExpense.findMany({ where: { AND: [MAKING, { spentAt: { gte: new Date(`${today.slice(0, 4)}-01-01T00:00:00Z`) } }] }, select: { amount: true, currency: true } }),
   ]);
-  const [t, tCommon] = await Promise.all([getTranslations("admin.ledger.makingCosts"), getTranslations("admin.common")]);
+  const t = await getTranslations("admin.ledger.makingCosts");
 
   return (
-    <div className="max-w-5xl">
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>

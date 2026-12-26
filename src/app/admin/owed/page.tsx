@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { OwedList, type OwedRow } from "@/components/admin/ledger/OwedList";
 import { Panel, Stat } from "@/components/admin/ledger/Panel";
 import { moneyByCurrency } from "@/lib/payments-shared";
@@ -15,11 +14,10 @@ export default async function OwedPage() {
   const [{ toMe, toGiveBack, toSuppliers }, orders] = await Promise.all([getOwedRows(), prisma.order.count({ where: { status: "PENDING_PAYMENT" } })]);
   const late = (rows: OwedRow[]) => rows.filter((r) => r.dueOn && r.dueOn.getTime() < Date.parse(`${today}T00:00:00Z`));
   const iOwe = [...toSuppliers, ...toGiveBack];
-  const [t, tCommon] = await Promise.all([getTranslations("admin.ledger.owed"), getTranslations("admin.common")]);
+  const t = await getTranslations("admin.ledger.owed");
 
   return (
-    <div className="max-w-5xl">
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
+    <div>
       <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-1 max-w-prose text-sm text-charcoal/65">{t("intro")}</p>
 

@@ -3,7 +3,6 @@ import { toggleBundleActive } from "@/actions/bundles";
 import { BundleBuilder } from "@/components/admin/BundleBuilder";
 import { ToggleActiveButton } from "@/components/admin/ToggleActiveButton";
 import { DeleteBundleButton } from "@/components/admin/DeleteBundleButton";
-import { BackLink } from "@/components/admin/BackLink";
 import { Pagination } from "@/components/ui/Pagination";
 import { formatPrice } from "@/lib/utils";
 
@@ -26,7 +25,6 @@ export default async function AdminBundlesPage({ searchParams }: PageProps<"/adm
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Bundles</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Curated sets of 2+ existing items sold together — the discount applies automatically once every item in a

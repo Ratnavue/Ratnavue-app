@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { SpecialtyRow } from "@/components/admin/SpecialtyRow";
 import { CreateSpecialtyForm } from "@/components/admin/CreateSpecialtyForm";
-import { BackLink } from "@/components/admin/BackLink";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY } from "@/components/admin/responsive-table";
 
 export default async function AdminSpecialtiesPage() {
@@ -12,7 +11,6 @@ export default async function AdminSpecialtiesPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Specialities</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Optical phenomena and other speciality tags — colour change, star, cat&apos;s eye and the like. Tick them on a

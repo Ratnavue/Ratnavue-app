@@ -2,7 +2,6 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { PaymentStatusBadge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { CartContentForm } from "@/components/admin/CartContentForm";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { getPageContent, DEFAULT_CART_CONTENT } from "@/lib/page-content";
@@ -38,7 +37,6 @@ export default async function AdminCartsPage({ searchParams }: PageProps<"/admin
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Submitted Carts</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         A customer submits their cart once they&apos;re ready to pay for one or more accepted quotes/sourcing

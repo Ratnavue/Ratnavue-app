@@ -78,7 +78,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
   const latestRate = !isStaff && currency === "USD" ? ((await latestFxRates()).get("LKR")?.rate ?? null) : null;
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <BackLink href="/admin/orders" label={d("back")} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

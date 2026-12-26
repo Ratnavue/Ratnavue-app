@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 import { SALE_STATUS_STYLES, SALE_WHERE } from "@/lib/sales";
@@ -59,7 +58,6 @@ export default async function AdminSalesPage({ searchParams }: PageProps<"/admin
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">Sales</h1>

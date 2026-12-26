@@ -46,7 +46,7 @@ export default async function AdminCustomerDetailPage({ params }: PageProps<"/ad
   const disabledLabel = describeDisabledWith(customer, { until: (date) => tPeople("disabled.until", { date: date.toLocaleDateString(locale) }), permanent: tPeople("disabled.permanent") });
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <BackLink href="/admin/customers" label={tc("back")} />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-serif text-3xl text-charcoal">{customer.name}</h1>

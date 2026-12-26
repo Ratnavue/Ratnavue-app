@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { dateTag } from "@/lib/trade-shared";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { Pagination } from "@/components/ui/Pagination";
 
@@ -19,7 +18,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/admin/a
     prisma.activityLog.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
     prisma.activityLog.count({ where }),
   ]);
-  const [t, tCommon, locale] = await Promise.all([getTranslations("admin.ledger.activity"), getTranslations("admin.common"), getLocale()]);
+  const [t, locale] = await Promise.all([getTranslations("admin.ledger.activity"), getLocale()]);
   const tag = dateTag(locale);
   const days = new Map<string, typeof entries>();
   for (const e of entries) {
@@ -28,7 +27,6 @@ export default async function ActivityPage({ searchParams }: PageProps<"/admin/a
   }
   return (
     <div className="max-w-4xl">
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-1 max-w-prose text-sm text-charcoal/65">{t("intro")}</p>
       <div className="mt-4"><AdminSearchBox placeholder={t("search")} /></div>

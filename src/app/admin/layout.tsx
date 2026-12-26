@@ -5,9 +5,10 @@ import { auth } from "@/lib/auth";
 import { APP_PATH_HEADER } from "@/lib/market-shared";
 import { firstStaffPath, staffCanAccessPath } from "@/lib/staff-permissions";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { clientMessages } from "@/lib/client-messages";
-import { ADMIN_NAV_COOKIE, AdminSidebar } from "@/components/admin/AdminSidebar";
+import { ADMIN_NAV_COOKIE, ADMIN_NAV_OPEN_COOKIE, AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { getActiveCustomLocales } from "@/lib/locales";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Ratnavue Admin" }, robots: { index: false } };
@@ -37,6 +38,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
 
   const [locale, customLocales, messages, cookieStore] = await Promise.all([getLocale(), getActiveCustomLocales(), getMessages(), cookies()]);
   const navHidden = cookieStore.get(ADMIN_NAV_COOKIE)?.value === "hidden";
+  const openCookie = cookieStore.get(ADMIN_NAV_OPEN_COOKIE)?.value;
+  const openAreas = openCookie === undefined ? null : decodeURIComponent(openCookie).split(",").filter(Boolean);
+  const roleLabel = (await getTranslations("admin.sidebar"))(session.user.role === "STAFF" ? "roleStaff" : "roleAdmin");
+  const user = { name: session.user.name || session.user.email || "", role: roleLabel };
   const language = { locale, customLocales: customLocales.map((l) => ({ code: l.code, nativeName: l.nativeName })) };
 
   return (
@@ -63,12 +68,17 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     // The admin namespaces of messages/*.json reach only these pages (lib/client-messages.ts).
     <NextIntlClientProvider messages={clientMessages(messages, { admin: true })}>
     <div data-theme="light" className="admin-shell flex min-h-[calc(100vh-1px)] flex-col bg-ivory-soft text-charcoal print:block print:bg-white lg:flex-row">
-      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} hidden={navHidden} />
+      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} user={user} hidden={navHidden} openAreas={openAreas} />
       {/* relative: lets AdminPageLoader (the Suspense fallback — see
           admin/loading.tsx) cover this box exactly via `absolute inset-0`
           — see the matching comment on MainWrapper's <main> for why a
           percentage height on the loader itself isn't reliable here. */}
-      <div className="relative min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AdminTopBar role={session.user.role} staffPermissions={session.user.staffPermissions} />
+        {/* Wide enough to use a big screen, capped so a table on a very wide
+            one doesn't stretch past reading. */}
+        <div className="relative mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">{children}</div>
+      </div>
     </div>
     </NextIntlClientProvider>
   );

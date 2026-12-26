@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { BuyerDialog } from "@/components/admin/external-buyers/BuyerForms";
 import { Badge } from "@/components/ui/Badge";
@@ -40,7 +39,6 @@ export default async function ExternalBuyersPage({ searchParams }: PageProps<"/a
 
   return (
     <div>
-      <BackLink href="/admin" label={t("backToDashboard")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>

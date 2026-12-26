@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getCommerceSettings } from "@/lib/commerce-settings";
 import { CommerceSettingsForm } from "@/components/admin/CommerceSettingsForm";
 import { PaymentMethodsManager, type PaymentMethodRow } from "@/components/admin/PaymentMethodsManager";
-import { BackLink } from "@/components/admin/BackLink";
 import { resolvePaymentMethods, paymentMethodsFor } from "@/lib/payment-methods";
 import { getPaymentMethodOverrides } from "@/lib/payment-method-settings";
 import { MARKETS, type Market } from "@/lib/market-shared";
@@ -21,7 +20,6 @@ export default async function AdminCommerceSettingsPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Commerce Settings</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Tax, shipping currency conversion, and handling fee inputs for the retail checkout — see also{" "}

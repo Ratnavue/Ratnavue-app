@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BackLink } from "@/components/admin/BackLink";
 import { Panel } from "@/components/admin/ledger/Panel";
 import { DeleteOut, MarkBackDialog, SendOutDialog } from "@/components/admin/ledger/StonesOutForms";
 import { dueKey, dueStatus } from "@/lib/payments-shared";
@@ -19,13 +18,12 @@ export default async function StonesOutPage() {
     getStockBook(),
     getHolders(),
   ]);
-  const [t, tPurpose, tCommon, locale] = await Promise.all([getTranslations("admin.ledger.stonesOut"), getTranslations("admin.ledger.out.purpose"), getTranslations("admin.common"), getLocale()]);
+  const [t, tPurpose, locale] = await Promise.all([getTranslations("admin.ledger.stonesOut"), getTranslations("admin.ledger.out.purpose"), getLocale()]);
   const purposeLabel = (key: string) => tPurpose(key in OUT_PURPOSES ? key : "other");
   const daysOut = (sent: Date) => Math.max(0, Math.round((Date.parse(`${today}T00:00:00Z`) - sent.getTime()) / 86_400_000));
 
   return (
-    <div className="max-w-5xl">
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>

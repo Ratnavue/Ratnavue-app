@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { DeleteDocument, DocumentDialog } from "@/components/admin/BusinessDocuments";
 import { Badge } from "@/components/ui/Badge";
 import { DOCUMENT_KINDS, DOCUMENT_KIND_KEYS, documentName, expiryStatus, type DocumentKind } from "@/lib/business-documents-shared";
@@ -18,7 +17,6 @@ export default async function BusinessDocumentsPage() {
 
   return (
     <div className="max-w-4xl">
-      <BackLink href="/admin" label="Back to Dashboard" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">Business Documents</h1>

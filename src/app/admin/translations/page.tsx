@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { flattenEnglishKeys, flattenToMap, type Messages } from "@/lib/translations";
 import { getAllCustomLocales } from "@/lib/locales";
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from "@/i18n/request";
-import { BackLink } from "@/components/admin/BackLink";
 import { TranslationManager } from "@/components/admin/TranslationManager";
 import { LocaleManager } from "@/components/admin/LocaleManager";
 
@@ -44,7 +43,6 @@ export default async function AdminTranslationsPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Translations</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Search for any text shown on the site, then set its translation for any language — saved changes go live

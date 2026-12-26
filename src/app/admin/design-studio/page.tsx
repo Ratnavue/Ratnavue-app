@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { PageVisibilityControl } from "@/components/admin/PageVisibilityControl";
 import { getPageVisibility } from "@/lib/page-visibility";
 import { DesignStudio, type InitialDesign } from "@/components/design-studio/DesignStudio";
@@ -23,7 +22,6 @@ export default async function AdminDesignStudioPage({ searchParams }: PageProps<
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Design Studio</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         A 2D sketch tool for jewelry layouts — split the canvas into views, copy a segment between them, and repeat a

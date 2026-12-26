@@ -199,6 +199,50 @@
   --color-action-ink: var(--color-night);
 }
 
+/* Back-office cards and panels (the shared "rounded-xl border" box) get a
+   soft lift off the page, a little more when they are links you can open.
+   :where() keeps these at zero specificity, so a page's own shadow wins. */
+:where(.admin-shell) :where(.rounded-xl.border, .rounded-lg.border.bg-surface) {
+  box-shadow: 0 1px 2px rgb(20 20 30 / 0.04), 0 2px 8px -2px rgb(20 20 30 / 0.05);
+}
+:where(.admin-shell) :where(a.rounded-xl.border) {
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+:where(.admin-shell) :where(a.rounded-xl.border):hover {
+  box-shadow: 0 2px 4px rgb(20 20 30 / 0.05), 0 8px 20px -6px rgb(20 20 30 / 0.12);
+  transform: translateY(-1px);
+}
+/* Table headers read as headers: a quiet band behind them. */
+:where(.admin-shell) :where(table thead tr) {
+  background: rgb(20 20 30 / 0.025);
+}
+
+/* The dark sidebar's own scroll bar: thin and quiet. */
+.admin-nav-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+
+/* Pop-up menus (the top bar's New menu) open with a short fade and drop. */
+.admin-pop {
+  animation: admin-pop 0.14s ease-out;
+  transform-origin: top right;
+}
+@keyframes admin-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-pop {
+    animation: none;
+  }
+  :where(.admin-shell) :where(a.rounded-xl.border):hover {
+    transform: none;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST } from "@/components/admin/responsive-table";
 
@@ -27,11 +26,10 @@ export default async function AdminBusinessAccountsPage({ searchParams }: PagePr
     prisma.businessAccount.count({ where }),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const [t, tCommon, locale] = await Promise.all([getTranslations("admin.people.business"), getTranslations("admin.common"), getLocale()]);
+  const [t, locale] = await Promise.all([getTranslations("admin.people.business"), getLocale()]);
 
   return (
     <div>
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
 

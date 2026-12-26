@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getUnreadCountsFor } from "@/lib/chat";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminMessagesInbox, type InboxRow } from "@/components/admin/AdminMessagesInbox";
 import { cn } from "@/lib/utils";
 import type { ConfiguredSpec } from "@/lib/validation/quote";
@@ -46,7 +45,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
   const sort = sp.sort === "unread" ? "unread" : "recent";
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const [session, t, common] = await Promise.all([auth(), getTranslations("admin.requests.messages"), getTranslations("admin.common")]);
+  const [session, t] = await Promise.all([auth(), getTranslations("admin.requests.messages")]);
 
   const supportChatLabel = t("supportChat");
   const [quotes, sourcing, general] = await Promise.all([
@@ -143,7 +142,6 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
 
   return (
     <div>
-      <BackLink href="/admin" label={common("backToDashboard")} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
         {totalUnread > 0 && (

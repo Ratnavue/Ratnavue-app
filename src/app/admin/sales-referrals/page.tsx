@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { SalesReferralManager, type PromoterSummary } from "@/components/admin/SalesReferralManager";
 import { SalesReferralPayoutQueue, type PayoutRequestRow } from "@/components/admin/SalesReferralPayoutQueue";
 
@@ -51,7 +50,6 @@ export default async function AdminSalesReferralsPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Sales Referrals</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Designate existing admin/staff users as sales promoters — they earn 50% of the profit on any sale attributed

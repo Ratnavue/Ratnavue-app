@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { createOrigin, toggleOriginActive } from "@/actions/master-data";
 import { CreateSimpleForm } from "@/components/admin/CreateSimpleForm";
 import { ToggleActiveButton } from "@/components/admin/ToggleActiveButton";
-import { BackLink } from "@/components/admin/BackLink";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 
 export default async function AdminOriginsPage() {
@@ -11,7 +10,6 @@ export default async function AdminOriginsPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Origins</h1>
       <p className="mt-1 text-sm text-charcoal/60">Ceylon origin is called out prominently across the storefront.</p>
 

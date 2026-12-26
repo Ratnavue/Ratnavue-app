@@ -24,7 +24,7 @@ export default async function MakerPage({ params }: PageProps<"/admin/makers/[id
   const pieces = new Set(maker.expenses.flatMap((e) => e.jewelryLinks.map((l) => l.jewelry.id)));
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <BackLink href="/admin/makers" label={t("back")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{maker.name}</h1>

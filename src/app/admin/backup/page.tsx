@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { Panel } from "@/components/admin/ledger/Panel";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
@@ -11,10 +10,9 @@ import { dateTag, periodPresets, todayInColombo } from "@/lib/trade-shared";
 export default async function BackupPage() {
   const last = await prisma.activityLog.findFirst({ where: { summary: "Downloaded a backup" }, orderBy: { createdAt: "desc" }, select: { createdAt: true, byName: true } });
   const year = periodPresets(todayInColombo()).find((p) => p.key === "thisYear")!;
-  const [t, tCommon, tc, locale] = await Promise.all([getTranslations("admin.ledger.backup"), getTranslations("admin.common"), getTranslations("admin.ledger.common"), getLocale()]);
+  const [t, tc, locale] = await Promise.all([getTranslations("admin.ledger.backup"), getTranslations("admin.ledger.common"), getLocale()]);
   return (
     <div className="max-w-3xl">
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
 
       <Panel className="mt-6" title={t("excelTitle")} hint={t("excelHint")}>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { GenerateDiscountCodeForm } from "@/components/admin/GenerateDiscountCodeForm";
 import { DeleteDiscountCodeButton } from "@/components/admin/DeleteDiscountCodeButton";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
@@ -43,7 +42,6 @@ export default async function AdminDiscountCodesPage({ searchParams }: PageProps
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Discount Codes</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Fixed-amount codes a customer can apply to their cart — site-wide or tied to one customer, with an optional

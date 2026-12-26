@@ -1531,8 +1531,11 @@
       "closeMenu": "Fechar menu",
       "language": "Idioma",
       "browse": "Ver todas as funções",
-      "hideMenu": "Ocultar menu",
-      "showMenu": "Mostrar menu"
+      "hideMenu": "Recolher menu",
+      "showMenu": "Expandir menu",
+      "search": "Pesquisar no menu",
+      "roleAdmin": "Administrador",
+      "roleStaff": "Equipe"
     },
     "dashboard": {
       "title": "Painel",
@@ -3960,6 +3963,11 @@
         "noMatch": "Nothing matches that search.",
         "empty": "Nothing recorded yet."
       }
+    },
+    "topbar": {
+      "trail": "Onde você está",
+      "new": "Novo",
+      "viewStore": "Ver loja"
     }
   },
   "chat": {

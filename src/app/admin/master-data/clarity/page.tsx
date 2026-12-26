@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ClarityRow } from "@/components/admin/ClarityRow";
 import { CreateClarityForm } from "@/components/admin/CreateClarityForm";
-import { BackLink } from "@/components/admin/BackLink";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY } from "@/components/admin/responsive-table";
 
 export default async function AdminClarityPage() {
@@ -9,7 +8,6 @@ export default async function AdminClarityPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Clarity Scale</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         A simplified colored-gemstone clarity scale (not the diamond GIA scale), shown to customers on product pages and the configurator.

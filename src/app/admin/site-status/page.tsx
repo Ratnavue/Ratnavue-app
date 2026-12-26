@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getSiteBannerSettings } from "@/lib/site-banner";
 import { SiteStatusForm } from "@/components/admin/SiteStatusForm";
-import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmailTestCard } from "@/components/admin/EmailTestCard";
@@ -42,7 +41,6 @@ export default async function AdminSiteStatusPage({ searchParams }: PageProps<"/
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Site Status</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         A dismissible banner above the navigation on each storefront — browsing, search and checkout stay exactly as they are either way.

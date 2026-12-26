@@ -1531,8 +1531,11 @@
       "closeMenu": "මෙනුව වසන්න",
       "language": "භාෂාව",
       "browse": "සියලු විශේෂාංග බලන්න",
-      "hideMenu": "මෙනුව සඟවන්න",
-      "showMenu": "මෙනුව පෙන්වන්න"
+      "hideMenu": "මෙනුව හකුළන්න",
+      "showMenu": "මෙනුව විහිදන්න",
+      "search": "මෙනුවේ සොයන්න",
+      "roleAdmin": "පරිපාලක",
+      "roleStaff": "කාර්ය මණ්ඩලය"
     },
     "dashboard": {
       "title": "උපකරණ පුවරුව",
@@ -3960,6 +3963,11 @@
         "noMatch": "Nothing matches that search.",
         "empty": "Nothing recorded yet."
       }
+    },
+    "topbar": {
+      "trail": "ඔබ සිටින තැන",
+      "new": "නව",
+      "viewStore": "සාප්පුව බලන්න"
     }
   },
   "chat": {

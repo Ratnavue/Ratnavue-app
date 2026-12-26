@@ -5,7 +5,6 @@ import { marketFilterFor } from "@/lib/rbac";
 import type { ReviewStatus } from "@prisma/client";
 import { ReviewModerationRow } from "@/components/admin/ReviewModerationRow";
 import { Badge } from "@/components/ui/Badge";
-import { BackLink } from "@/components/admin/BackLink";
 import { Pagination } from "@/components/ui/Pagination";
 
 const TABS: { value: ReviewStatus | "ALL"; label: string }[] = [
@@ -56,7 +55,6 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Reviews</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Every review is from a verified purchase — nothing here is ever fabricated. Approve or reject before it can

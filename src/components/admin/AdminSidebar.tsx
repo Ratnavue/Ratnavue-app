@@ -4,269 +4,245 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ChevronDown, ExternalLink, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
-import { EXPORT_LINKS, navKey, staffCanAccessPath, staffNavLinks } from "@/lib/staff-permissions";
+import { navKey } from "@/lib/staff-permissions";
+import { menuFor, menuLeaves, menuLocate, type MenuGroup, type MenuNode } from "@/lib/admin-menu";
 import { FormBusy } from "@/components/layout/BusyOverlay";
 import { AdminLanguageSelect } from "@/components/admin/AdminLanguageSelect";
 import { AdminNavSearch } from "@/components/admin/AdminNavSearch";
+import { MENU_ICONS } from "@/components/admin/admin-menu-icons";
 import type { NavEntry } from "@/lib/admin-nav-search";
 
-/** Whether the desktop sidebar is put away ("hidden") — read by admin/layout.tsx. */
+/** Whether the desktop sidebar is folded down to its icons ("hidden") — read by admin/layout.tsx. */
 export const ADMIN_NAV_COOKIE = "admin-nav";
+/** Which areas of the sidebar are open, comma-separated — read by admin/layout.tsx so the page draws them the same way. */
+export const ADMIN_NAV_OPEN_COOKIE = "admin-nav-open";
 
 interface Language {
   locale: string;
   customLocales: { code: string; nativeName: string }[];
 }
 
-const NAV = [
-  { href: "/admin", label: "Dashboard", exact: true },
-  { href: "/admin/analytics", label: "Analytics" },
-  { href: "/admin/gems", label: "Gemstones" },
-  { href: "/admin/jewelry", label: "Jewelry" },
-  { href: "/admin/media", label: "Media" },
-  { href: "/admin/messages", label: "Messages" },
-  { href: "/admin/quotes", label: "Quote Requests" },
-  { href: "/admin/sourcing", label: "Sourcing Requests" },
-  { href: "/admin/external-buyers", label: "External Buyers" },
-  { href: "/admin/design-studio", label: "Design Studio" },
-  { href: "/admin/carts", label: "Submitted Carts" },
-  { href: "/admin/discount-codes", label: "Discount Codes" },
-  { href: "/admin/bundles", label: "Bundles" },
-  { href: "/admin/reviews", label: "Reviews" },
-  { href: "/admin/auctions", label: "Auctions" },
-  { href: "/admin/invoices", label: "Invoices" },
-  { href: "/admin/customers", label: "Customers" },
-  { href: "/admin/staff", label: "Staff Accounts" },
-  { href: "/admin/wholesale-applications", label: "Wholesale Applications" },
-  { href: "/admin/sales", label: "Sales" },
-  { href: "/admin/orders", label: "Retail Orders" },
-  { href: "/admin/commerce-settings", label: "Commerce Settings" },
-  { href: "/admin/site-status", label: "Site Status" },
-  { href: "/admin/shipping-zones", label: "Shipping Zones" },
-  { href: "/admin/translations", label: "Translations" },
-  { href: "/admin/sales-referrals", label: "Sales Referrals" },
-];
+export interface SidebarUser {
+  name: string;
+  role: string;
+}
 
-// The private ledger: the business's own books, never shown to customers.
-const BUSINESS = [
-  { href: "/admin/quick", label: "Quick Actions" },
-  { href: "/admin/ledger", label: "Performance & Ledger" },
-  { href: "/admin/expenses", label: "Expenses" },
-  { href: "/admin/owed", label: "Money Owed" },
-  { href: "/admin/lots", label: "Lots" },
-  { href: "/admin/stones-out", label: "Stones Out" },
-  { href: "/admin/stock-report", label: "Stock Report" },
-  { href: "/admin/suppliers", label: "Suppliers" },
-  { href: "/admin/makers", label: "Makers & Designers" },
-  { href: "/admin/making-costs", label: "Making Costs" },
-  { href: "/admin/customers/manual", label: "Manual Customers" },
-  { href: "/admin/taxes", label: "Tax Payments" },
-  { href: "/admin/expense-types", label: "Cost Types" },
-  { href: "/admin/documents", label: "Business Documents" },
-  { href: "/admin/business-profile", label: "Business Profile" },
-  { href: "/admin/thank-you-cards", label: "Thank-you Cards" },
-  { href: "/admin/backup", label: "Backup & Excel" },
-  { href: "/admin/activity", label: "Activity" },
-  { href: "/admin/recycle-bin", label: "Recycle Bin" },
-];
+function setCookie(name: string, value: string) {
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/admin; max-age=31536000; samesite=lax`;
+}
 
-const MASTER_DATA = [
-  { href: "/admin/master-data/minerals", label: "Minerals" },
-  { href: "/admin/master-data/cuts", label: "Cuts" },
-  { href: "/admin/master-data/clarity", label: "Clarity Scale" },
-  { href: "/admin/master-data/specialties", label: "Specialities" },
-  { href: "/admin/master-data/treatments", label: "Treatments" },
-  { href: "/admin/master-data/origins", label: "Origins" },
-  { href: "/admin/master-data/certification-labs", label: "Certification Labs" },
-];
-
-const PAGE_CONTENT = [
-  { href: "/admin/content/home", label: "Home Page" },
-  { href: "/admin/content/about", label: "About Page" },
-  { href: "/admin/content/social", label: "Social Profiles" },
-  { href: "/admin/content/social-reviews", label: "Social Reviews" },
-  { href: "/admin/promotions", label: "Seasonal Promotions" },
-  { href: "/admin/site-looks", label: "Seasonal Looks & Effects" },
-  { href: "/admin/alt-collections", label: "Collections" },
-];
-
-const REWARDS = [
-  { href: "/admin/loyalty-settings", label: "Loyalty Settings" },
-  { href: "/admin/referrals", label: "Referrals" },
-  { href: "/admin/business-accounts", label: "Business Accounts" },
-];
-
-// Things to do, not just pages to open — found only through the search.
-// adminOnly ones never show for staff; the rest show when the staff
-// member's areas cover the page.
-const TASKS = [
-  { href: "/admin/external-buyers", key: "sourcingRequest", english: "Register a buyer's sourcing request" },
-  { href: "/admin/orders/manual/new", key: "manualSale", english: "Record a manual sale", adminOnly: true },
-  { href: "/admin/gems/new", key: "addGem", english: "Add a gemstone" },
-  { href: "/admin/jewelry/new", key: "addJewelry", english: "Add a jewelry piece" },
-  { href: "/admin/auctions/new", key: "newAuction", english: "Start an auction", adminOnly: true },
-  { href: "/admin/ledger/new", key: "ledgerSale", english: "Record a ledger sale", adminOnly: true },
-];
-
-// A STAFF account only sees the areas an admin switched on for them (see
-// lib/staff-permissions.ts) — proxy.ts/admin/layout.tsx and every action do
-// the real enforcement; this is just what they're shown.
-
-// Shared by both the always-visible desktop sidebar and the mobile
-// full-screen drawer, so the two link lists can't drift apart.
-function NavLinks({ pathname, onNavigate, role, staffPermissions, language, shortcut }: { pathname: string; onNavigate?: () => void; role: string; staffPermissions: string[]; language: Language; shortcut?: boolean }) {
+// The sidebar is drawn from the same tree as the tile menu (lib/admin-menu.ts),
+// already cut down to a STAFF member's own areas, so the two can't drift
+// apart. Tasks ("Add a gemstone") live in the search and the top bar's New
+// menu; the sidebar lists pages.
+function useLabels() {
   const t = useTranslations("admin");
-  const [query, setQuery] = useState("");
-  // An entry added without a translation yet shows its English label.
-  const label = (item: { href: string; label: string }) => (t.has(`nav.${navKey(item.href)}`) ? t(`nav.${navKey(item.href)}` as "nav.dashboard") : item.label);
-  const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
+  return {
+    page: (href: string) => (t.has(`nav.${navKey(href)}`) ? t(`nav.${navKey(href)}` as "nav.dashboard") : href),
+    group: (g: MenuGroup) => t(`menu.groups.${g.key}` as "menu.groups.sales"),
+    task: (key: string) => t(`search.tasks.${key}` as "search.tasks.addGem"),
+  };
+}
 
-  function section(items: typeof NAV) {
-    return items.map((item) => (
-      <Link
-        key={item.href}
-        href={item.href}
-        onClick={onNavigate}
-        className={cn(
-          "block rounded-md px-3 py-2 text-sm transition-colors hover:bg-white/10 hover:text-cream",
-          isActive(item.href, item.exact) && "bg-white/10 text-cream"
-        )}
-      >
-        {label(item)}
-      </Link>
-    ));
-  }
+function NavTree({ menu, pathname, openKeys, onToggle, onNavigate }: { menu: MenuGroup[]; pathname: string; openKeys: Set<string>; onToggle: (key: string) => void; onNavigate?: () => void }) {
+  const label = useLabels();
+  const here = menuLocate(menu, pathname);
+  const activeHref = here?.page.href;
+  const activeAreas = new Set(here?.trail.map((g) => g.key));
 
-  const isStaff = role === "STAFF";
-  const groups: [string | undefined, { href: string; label: string }[]][] = isStaff
-    ? [[undefined, staffNavLinks(staffPermissions)]]
-    : [
-        [undefined, NAV],
-        [t("sidebar.myBusiness"), BUSINESS],
-        [t("sidebar.export"), EXPORT_LINKS],
-        [t("sidebar.masterData"), MASTER_DATA],
-        [t("sidebar.cms"), PAGE_CONTENT],
-        [t("sidebar.rewards"), REWARDS],
-      ];
-  const entries: NavEntry[] = [
-    ...TASKS.filter((task) => !isStaff || (!task.adminOnly && staffCanAccessPath(staffPermissions, task.href))).map((task) => ({
-      href: task.href,
-      label: t(`search.tasks.${task.key}` as "search.tasks.addGem"),
-      english: task.english,
-      group: t("search.tasksGroup"),
-    })),
-    ...groups.flatMap(([group, items]) => items.map((item) => ({ href: item.href, label: label(item), english: item.label, group }))),
-  ];
-  const search = (
-    <>
-      <AdminNavSearch entries={entries} query={query} onQuery={setQuery} onNavigate={onNavigate} shortcut={shortcut} />
-      {!query && (
-        <Link
-          href="/admin/menu"
-          onClick={onNavigate}
-          className={cn("mt-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-white/10 hover:text-cream", pathname === "/admin/menu" && "bg-white/10 text-cream")}
-        >
-          <LayoutGrid size={15} aria-hidden className="text-gold" /> {t("sidebar.browse")}
-        </Link>
-      )}
-    </>
-  );
-
-  if (isStaff) {
-    return (
-      <>
-        {search}
-        {!query && <div className="mt-4 space-y-1">{section(staffNavLinks(staffPermissions))}</div>}
-        <div className="mt-8"><AdminLanguageSelect {...language} /></div>
-        <Link href="/" onClick={onNavigate} className="mt-3 block px-3 text-xs text-cream/40 hover:text-cream/70">
-          {t("sidebar.backToStore")}
-        </Link>
-        <form action={signOutAction} className="mt-2">
-          <FormBusy />
-          <button type="submit" className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-cream/40 transition-colors hover:text-cream/70">
-            <LogOut size={13} /> {t("sidebar.signOut")}
-          </button>
-        </form>
-      </>
-    );
+  function pages(nodes: MenuNode[]) {
+    return nodes.map((n) => {
+      if (n.kind === "task") return null;
+      if (n.kind === "group") {
+        return (
+          <li key={n.key} className="pt-2">
+            <p className="px-3 pb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-cream/35">{label.group(n)}</p>
+            <ul className="space-y-px">{pages(n.items)}</ul>
+          </li>
+        );
+      }
+      const active = n.href === activeHref;
+      return (
+        <li key={n.href}>
+          <Link
+            href={n.href}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "relative block rounded-md px-3 py-1.5 text-[13px] transition-colors",
+              active ? "bg-white/10 font-medium text-cream before:absolute before:inset-y-1.5 before:-left-[9px] before:w-0.5 before:rounded-full before:bg-gold" : "text-cream/60 hover:bg-white/5 hover:text-cream"
+            )}
+          >
+            {label.page(n.href)}
+          </Link>
+        </li>
+      );
+    });
   }
 
   return (
+    <ul className="space-y-0.5">
+      {menu.map((area) => {
+        const Icon = MENU_ICONS[area.key];
+        const open = openKeys.has(area.key);
+        const holdsActive = activeAreas.has(area.key);
+        return (
+          <li key={area.key}>
+            <button
+              type="button"
+              onClick={() => onToggle(area.key)}
+              aria-expanded={open}
+              className={cn(
+                "group flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] font-medium transition-colors hover:bg-white/5",
+                holdsActive ? "text-cream" : "text-cream/75 hover:text-cream"
+              )}
+            >
+              <Icon size={16} aria-hidden className={cn("shrink-0 transition-colors", holdsActive ? "text-gold" : "text-cream/45 group-hover:text-cream/80")} />
+              <span className="flex-1 truncate">{label.group(area)}</span>
+              {holdsActive && !open && <span aria-hidden className="size-1.5 rounded-full bg-gold" />}
+              <ChevronDown size={14} aria-hidden className={cn("shrink-0 text-cream/35 transition-transform duration-200", !open && "-rotate-90")} />
+            </button>
+            {/* Grid rows 0fr → 1fr animates the open/close without measuring heights. */}
+            <div className={cn("grid transition-[grid-template-rows] duration-200 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+              <div className="overflow-hidden">
+                <ul className="mb-1.5 ml-[18px] mt-0.5 space-y-px border-l border-white/10 pl-2" inert={!open}>
+                  {pages(area.items)}
+                </ul>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// Shared by the desktop sidebar and the phone's full-screen drawer, so the
+// two can't drift apart.
+function NavBody({ menu, pathname, openKeys, onToggle, onNavigate, shortcut }: { menu: MenuGroup[]; pathname: string; openKeys: Set<string>; onToggle: (key: string) => void; onNavigate?: () => void; shortcut?: boolean }) {
+  const t = useTranslations("admin");
+  const label = useLabels();
+  const [query, setQuery] = useState("");
+  const entries: NavEntry[] = [
+    ...menuLeaves(menu).flatMap((n): NavEntry[] => (n.kind === "task" ? [{ href: n.href, label: label.task(n.task), english: n.task, group: t("search.tasksGroup") }] : [])),
+    ...menu.flatMap((area) => menuLeaves(area.items).flatMap((n): NavEntry[] => (n.kind === "page" ? [{ href: n.href, label: label.page(n.href), english: n.href.slice("/admin".length).replaceAll(/[/-]/g, " "), group: label.group(area) }] : []))),
+  ];
+  return (
     <>
-      {search}
+      <AdminNavSearch entries={entries} query={query} onQuery={setQuery} onNavigate={onNavigate} shortcut={shortcut} />
       {!query && (
-      <>
-      <div className="mt-4 space-y-1">{section(NAV)}</div>
-
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.myBusiness")}</p>
-      <div className="mt-2 space-y-1">{section(BUSINESS)}</div>
-
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.export")}</p>
-      <div className="mt-2 space-y-1">{section(EXPORT_LINKS)}</div>
-
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.masterData")}</p>
-      <div className="mt-2 space-y-1">{section(MASTER_DATA)}</div>
-
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.cms")}</p>
-      <div className="mt-2 space-y-1">{section(PAGE_CONTENT)}</div>
-
-      <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.rewards")}</p>
-      <div className="mt-2 space-y-1">{section(REWARDS)}</div>
-      </>
+        <>
+          <Link
+            href="/admin/menu"
+            onClick={onNavigate}
+            className={cn("mt-2 flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors hover:bg-white/5 hover:text-cream", pathname === "/admin/menu" ? "bg-white/10 text-cream" : "text-cream/75")}
+          >
+            <LayoutGrid size={16} aria-hidden className="text-gold" /> {t("sidebar.browse")}
+          </Link>
+          <div className="my-3 border-t border-white/10" />
+          <NavTree menu={menu} pathname={pathname} openKeys={openKeys} onToggle={onToggle} onNavigate={onNavigate} />
+        </>
       )}
-
-      <div className="mt-8"><AdminLanguageSelect {...language} /></div>
-      <Link href="/" onClick={onNavigate} className="mt-3 block px-3 text-xs text-cream/40 hover:text-cream/70">
-        {t("sidebar.backToStore")}
-      </Link>
-
-      {/* Admin had no sign-out affordance anywhere in /admin/* before this —
-          the only way out was to already know to go to /account first. */}
-      <form action={signOutAction} className="mt-2">
-        <FormBusy />
-        <button
-          type="submit"
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-cream/40 transition-colors hover:text-cream/70"
-        >
-          <LogOut size={13} /> {t("sidebar.signOut")}
-        </button>
-      </form>
     </>
   );
 }
 
-function Logo({ children }: { children: ReactNode }) {
+function Footer({ user, language, onNavigate }: { user: SidebarUser; language: Language; onNavigate?: () => void }) {
+  const t = useTranslations("admin.sidebar");
   return (
-    <Link href="/admin" className="block px-2 font-serif text-xl text-cream">
-      {children}
+    <div className="space-y-3 border-t border-white/10 pt-4">
+      <AdminLanguageSelect {...language} />
+      <div className="flex items-center gap-2.5 rounded-lg bg-white/5 px-2.5 py-2">
+        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gold/90 font-serif text-sm font-semibold text-night">
+          {(user.name.trim()[0] ?? "?").toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] text-cream">{user.name}</p>
+          <p className="text-[11px] uppercase tracking-wide text-cream/40">{user.role}</p>
+        </div>
+        <Link href="/" onClick={onNavigate} title={t("backToStore")} aria-label={t("backToStore")} className="rounded p-1.5 text-cream/45 transition-colors hover:bg-white/10 hover:text-cream">
+          <ExternalLink size={15} />
+        </Link>
+        <form action={signOutAction}>
+          <FormBusy />
+          <button type="submit" title={t("signOut")} aria-label={t("signOut")} className="rounded p-1.5 text-cream/45 transition-colors hover:bg-white/10 hover:text-cream">
+            <LogOut size={15} />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function Logo({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
+  return (
+    <Link href="/admin" className={cn("flex items-center gap-2.5 font-serif text-xl text-cream", compact ? "justify-center" : "px-1")}>
+      <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-gold to-gold-deep font-serif text-lg font-semibold text-night shadow-sm">R</span>
+      {!compact && <span className="truncate">{children}</span>}
     </Link>
   );
 }
 
-export function AdminSidebar({ role, staffPermissions = [], language, hidden: startHidden = false }: { role: string; staffPermissions?: string[]; language: Language; hidden?: boolean }) {
+export function AdminSidebar({
+  role,
+  staffPermissions = [],
+  language,
+  user,
+  hidden: startHidden = false,
+  openAreas,
+}: {
+  role: string;
+  staffPermissions?: string[];
+  language: Language;
+  user: SidebarUser;
+  hidden?: boolean;
+  /** The areas left open last time, or null when there's no record yet. */
+  openAreas: string[] | null;
+}) {
   const t = useTranslations("admin.sidebar");
+  const tGroups = useTranslations("admin.menu.groups");
   const pathname = usePathname();
+  const menu = menuFor(role, staffPermissions);
   const [open, setOpen] = useState(false);
-  // The desktop sidebar can be put away for more room; a cookie keeps the
-  // choice, so the server draws the page the same way next time.
+  // Folded down to icons for more room; a cookie keeps the choice, so the
+  // server draws the page the same way next time.
   const [hidden, setHidden] = useState(startHidden);
   function toggleHidden() {
     const next = !hidden;
     setHidden(next);
-    document.cookie = `${ADMIN_NAV_COOKIE}=${next ? "hidden" : "shown"}; path=/admin; max-age=31536000; samesite=lax`;
+    setCookie(ADMIN_NAV_COOKIE, next ? "hidden" : "shown");
   }
 
-  // Close the drawer on navigation. Adjusted during render (React's
-  // documented pattern for "reset state when a prop changes") rather than
-  // in an effect, which would set state synchronously right after the
-  // first render and trigger an extra one.
+  // Open areas: the ones left open last time, and always the one holding
+  // the page you're on (opened again when you arrive at a page elsewhere).
+  const activeArea = () => menuLocate(menu, pathname)?.trail[0]?.key;
+  const [openKeys, setOpenKeys] = useState(() => {
+    const keys = new Set(openAreas ?? []);
+    const here = activeArea();
+    if (here) keys.add(here);
+    return keys;
+  });
+  function toggleArea(key: string) {
+    const next = new Set(openKeys);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setOpenKeys(next);
+    setCookie(ADMIN_NAV_OPEN_COOKIE, [...next].join(","));
+  }
+
+  // Close the drawer, and open the area you've arrived in, on navigation.
+  // Adjusted during render (React's documented pattern for "reset state
+  // when a prop changes") rather than in an effect, which would set state
+  // synchronously right after the first render and trigger an extra one.
   const [lastPathname, setLastPathname] = useState(pathname);
   if (pathname !== lastPathname) {
     setLastPathname(pathname);
     if (open) setOpen(false);
+    const here = activeArea();
+    if (here && !openKeys.has(here)) setOpenKeys(new Set([...openKeys, here]));
   }
 
   useEffect(() => {
@@ -278,71 +254,93 @@ export function AdminSidebar({ role, staffPermissions = [], language, hidden: st
     };
   }, [open]);
 
+  const activeKey = menuLocate(menu, pathname)?.trail[0]?.key;
+
   return (
     <>
-      {/* Mobile top bar: the permanent 240px desktop sidebar has no room on
-          a phone screen — it used to render unconditionally and squeeze
-          every admin page's real content into a ~130px sliver. Below lg,
-          navigation instead lives behind this bar's toggle. */}
+      {/* Phone top bar: below lg the navigation lives behind this bar's toggle. */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-white/10 bg-night px-4 py-3 print:hidden lg:hidden">
         <Logo>{t("title")}</Logo>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={t("toggleMenu")}
-          className="text-cream"
-        >
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t("toggleMenu")} className="text-cream">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
       {open && (
         // flex h-dvh flex-col + overflow-hidden on this outer box, with
-        // overflow-y-auto on a separate inner flex-1 region below — not
-        // overflow-y-auto directly on this fixed element. The two
-        // combined (scrolling a position:fixed element via its own
-        // overflow) is a known WebKit/iOS Safari bug where touch-scroll
-        // silently does nothing; Navbar.tsx's mobile menu already solves
-        // this the same way. The link list has grown past one phone
-        // screen (25+ entries across three sections), so this isn't
-        // optional here.
+        // overflow-y-auto on a separate inner region: scrolling a
+        // position:fixed element by its own overflow silently does nothing
+        // on iOS Safari (Navbar.tsx's mobile menu solves it the same way).
         <div className="fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden bg-night text-cream/80 lg:hidden">
-          <div className="flex shrink-0 items-center justify-between px-6 py-6">
+          <div className="flex shrink-0 items-center justify-between px-5 py-5">
             <Logo>{t("title")}</Logo>
             <button type="button" onClick={() => setOpen(false)} aria-label={t("closeMenu")} className="text-cream">
               <X size={22} />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-4 pb-8">
-            <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} role={role} staffPermissions={staffPermissions} language={language} />
+          <div className="flex-1 overflow-y-auto px-4 pb-4">
+            <NavBody menu={menu} pathname={pathname} openKeys={openKeys} onToggle={toggleArea} onNavigate={() => setOpen(false)} />
+          </div>
+          <div className="shrink-0 px-4 pb-6">
+            <Footer user={user} language={language} onNavigate={() => setOpen(false)} />
           </div>
         </div>
       )}
 
-      {/* Desktop sidebar, lg+ only. Sticky with its own scroll, so the search
-          stays in reach however far down a page is read. */}
+      {/* Desktop, lg+: sticky at full height, the list scrolling on its own
+          between the logo and the account box, so both stay in reach. */}
       {hidden ? (
-        <button
-          type="button"
-          onClick={toggleHidden}
-          aria-label={t("showMenu")}
-          title={t("showMenu")}
-          className="fixed left-0 top-4 z-30 hidden rounded-r-md border border-l-0 border-white/10 bg-night p-1.5 text-cream/80 shadow-md hover:text-cream print:hidden lg:block"
-        >
-          <PanelLeftOpen size={18} />
-        </button>
-      ) : (
-      <nav className="hidden w-60 shrink-0 border-r border-white/10 bg-night px-4 py-8 text-cream/80 print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
-        <div className="flex items-center justify-between gap-2">
-          <Logo>{t("title")}</Logo>
-          <button type="button" onClick={toggleHidden} aria-label={t("hideMenu")} title={t("hideMenu")} className="rounded p-1 text-cream/50 hover:bg-white/10 hover:text-cream">
-            <PanelLeftClose size={18} />
+        <nav aria-label={t("title")} className="hidden w-[68px] shrink-0 flex-col items-center gap-1 border-r border-white/10 bg-night py-5 print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen">
+          <Logo compact>{t("title")}</Logo>
+          <button type="button" onClick={toggleHidden} aria-label={t("showMenu")} title={t("showMenu")} className="mt-3 rounded-md p-2 text-cream/55 transition-colors hover:bg-white/10 hover:text-cream">
+            <PanelLeftOpen size={18} />
           </button>
-        </div>
-        <div className="mt-8">
-          <NavLinks pathname={pathname} role={role} staffPermissions={staffPermissions} language={language} shortcut />
-        </div>
-      </nav>
+          <button type="button" onClick={toggleHidden} aria-label={t("search")} title={t("search")} className="rounded-md p-2 text-cream/55 transition-colors hover:bg-white/10 hover:text-cream">
+            <Search size={18} />
+          </button>
+          <div className="my-2 w-8 border-t border-white/10" />
+          <div className="flex flex-1 flex-col items-center gap-1 overflow-y-auto">
+            <Link href="/admin/menu" title={t("browse")} aria-label={t("browse")} className={cn("rounded-md p-2 transition-colors hover:bg-white/10", pathname === "/admin/menu" ? "bg-white/10 text-gold" : "text-gold/80")}>
+              <LayoutGrid size={18} />
+            </Link>
+            {menu.map((area) => {
+              const Icon = MENU_ICONS[area.key];
+              const active = area.key === activeKey;
+              return (
+                <Link
+                  key={area.key}
+                  href={`/admin/menu?${new URLSearchParams({ at: area.key })}`}
+                  title={tGroups(area.key)}
+                  aria-label={tGroups(area.key)}
+                  className={cn("relative rounded-md p-2 transition-colors hover:bg-white/10 hover:text-cream", active ? "bg-white/10 text-gold" : "text-cream/55")}
+                >
+                  <Icon size={18} />
+                </Link>
+              );
+            })}
+          </div>
+          <form action={signOutAction}>
+            <FormBusy />
+            <button type="submit" title={t("signOut")} aria-label={t("signOut")} className="rounded-md p-2 text-cream/45 transition-colors hover:bg-white/10 hover:text-cream">
+              <LogOut size={17} />
+            </button>
+          </form>
+        </nav>
+      ) : (
+        <nav aria-label={t("title")} className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-night text-cream/80 print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen">
+          <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-4 pt-5">
+            <Logo>{t("title")}</Logo>
+            <button type="button" onClick={toggleHidden} aria-label={t("hideMenu")} title={t("hideMenu")} className="rounded p-1 text-cream/45 transition-colors hover:bg-white/10 hover:text-cream">
+              <PanelLeftClose size={18} />
+            </button>
+          </div>
+          <div className="admin-nav-scroll flex-1 overflow-y-auto px-3 pb-4">
+            <NavBody menu={menu} pathname={pathname} openKeys={openKeys} onToggle={toggleArea} shortcut />
+          </div>
+          <div className="shrink-0 px-3 pb-4">
+            <Footer user={user} language={language} />
+          </div>
+        </nav>
       )}
     </>
   );

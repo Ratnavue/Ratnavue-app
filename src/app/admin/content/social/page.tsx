@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
-import { BackLink } from "@/components/admin/BackLink";
 import { MarketTabs, parseAdminMarket } from "@/components/admin/MarketTabs";
 import { SocialProfilesManager } from "@/components/admin/SocialProfilesManager";
 
@@ -24,7 +23,6 @@ export default async function AdminSocialProfilesPage({ searchParams }: PageProp
 
   return (
     <div>
-      {user.role === "ADMIN" && <BackLink href="/admin" label="Back to Dashboard" />}
       <h1 className="font-serif text-3xl text-charcoal">Social Profiles</h1>
       <p className="mt-1 max-w-3xl text-sm text-charcoal/60">
         Your social media accounts on any site — add each one&apos;s link, plus a logo and/or a name. They show in this

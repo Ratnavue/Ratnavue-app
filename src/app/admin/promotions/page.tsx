@@ -8,7 +8,6 @@ import { METAL_TYPES } from "@/lib/gem-constants";
 import { SEASONAL_THEME_KEYS, type SeasonalThemeKey } from "@/lib/seasonal-themes";
 import { SeasonalContentForm } from "@/components/admin/SeasonalContentForm";
 import { PageVisibilityControl } from "@/components/admin/PageVisibilityControl";
-import { BackLink } from "@/components/admin/BackLink";
 
 function pieceTypeLabel(pieceType: string): string {
   return pieceType.charAt(0) + pieceType.slice(1).toLowerCase();
@@ -90,7 +89,6 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-charcoal">Seasonal Promotions</h1>
         <Link href={lk ? "/lk/promotions" : "/promotions"} target="_blank" className="text-sm text-gold underline">

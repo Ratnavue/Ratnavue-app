@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { BackLink } from "@/components/admin/BackLink";
 import { BarChart } from "@/components/admin/charts/BarChart";
 import { MonthlyMoneyChart } from "@/components/admin/charts/MonthlyMoneyChart";
 import { ExpenseForm, ExpenseList } from "@/components/admin/ledger/Expenses";
@@ -60,7 +59,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
     getUnpaidSales(),
     getUnpaidLots(),
   ]);
-  const [t, tc, tCommon, locale] = await Promise.all([getTranslations("admin.ledger.overview"), getTranslations("admin.ledger.common"), getTranslations("admin.common"), getLocale()]);
+  const [t, tc, locale] = await Promise.all([getTranslations("admin.ledger.overview"), getTranslations("admin.ledger.common"), getLocale()]);
   const kindLabel = (key: (typeof KIND_FILTERS)[number][0]) => (key === "all" ? tc("all") : tc(`kind.${key}`));
 
   // Currencies are never added together: each gets its own section. Rupees
@@ -75,7 +74,6 @@ export default async function LedgerPage({ searchParams }: PageProps<"/admin/led
 
   return (
     <div>
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>

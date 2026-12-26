@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { Badge } from "@/components/ui/Badge";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND } from "@/components/admin/responsive-table";
@@ -39,7 +38,6 @@ export default async function AdminReferralsPage({ searchParams }: PageProps<"/a
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Referrals</h1>
 
       <div className="mt-4">

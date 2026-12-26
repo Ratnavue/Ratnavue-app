@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { toggleCutActive } from "@/actions/master-data";
 import { ToggleActiveButton } from "@/components/admin/ToggleActiveButton";
-import { BackLink } from "@/components/admin/BackLink";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 
 export default async function AdminCutsPage() {
@@ -9,7 +8,6 @@ export default async function AdminCutsPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Cuts</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         This is the fixed set of 18 standard gem cuts. You can enable or disable which ones are selectable, but new

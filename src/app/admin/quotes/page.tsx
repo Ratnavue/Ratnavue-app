@@ -8,7 +8,6 @@ import { Pagination } from "@/components/ui/Pagination";
 import { cn, formatPrice } from "@/lib/utils";
 import { resolveGemColor } from "@/components/gem-visualizer/color";
 import { getQuoteGemVisual } from "@/lib/quote-visual";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 
@@ -16,7 +15,7 @@ const STATUSES = ["SUBMITTED", "UNDER_REVIEW", "QUOTED", "ACCEPTED", "DECLINED",
 const PAGE_SIZE = 20;
 
 export default async function AdminQuotesPage({ searchParams }: PageProps<"/admin/quotes">) {
-  const [sp, t, ts, common, locale] = await Promise.all([searchParams, getTranslations("admin.requests"), getTranslations("quoteStatus"), getTranslations("admin.common"), getLocale()]);
+  const [sp, t, ts, locale] = await Promise.all([searchParams, getTranslations("admin.requests"), getTranslations("quoteStatus"), getLocale()]);
   const status = typeof sp.status === "string" ? sp.status : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
@@ -53,7 +52,6 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
 
   return (
     <div>
-      <BackLink href="/admin" label={common("backToDashboard")} />
       <h1 className="font-serif text-3xl text-charcoal">{t("quotes.title")}</h1>
 
       <div className="mt-4">

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { BackLink } from "@/components/admin/BackLink";
 import { BarChart } from "@/components/admin/charts/BarChart";
 import { Panel, Stat } from "@/components/admin/ledger/Panel";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
@@ -25,11 +24,10 @@ export default async function StockReportPage({ searchParams }: PageProps<"/admi
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
   const uncosted = rows.filter((r) => r.cost === null).length;
   const currencies = (["LKR", "USD"] as const).filter((c) => rows.some((r) => r.currency === c && r.cost));
-  const [t, tCommon] = await Promise.all([getTranslations("admin.ledger.stockReport"), getTranslations("admin.common")]);
+  const t = await getTranslations("admin.ledger.stockReport");
 
   return (
     <div>
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-1 max-w-prose text-sm text-charcoal/65">{t("intro")}</p>
 

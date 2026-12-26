@@ -1531,8 +1531,11 @@
       "closeMenu": "Close menu",
       "language": "Language",
       "browse": "Browse all features",
-      "hideMenu": "Hide menu",
-      "showMenu": "Show menu"
+      "hideMenu": "Collapse menu",
+      "showMenu": "Expand menu",
+      "search": "Search the menu",
+      "roleAdmin": "Admin",
+      "roleStaff": "Staff"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -3960,6 +3963,11 @@
         "noMatch": "Nothing matches that search.",
         "empty": "Nothing recorded yet."
       }
+    },
+    "topbar": {
+      "trail": "Where you are",
+      "new": "New",
+      "viewStore": "View store"
     }
   },
   "chat": {

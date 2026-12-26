@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import en from "../../messages/en.json";
-import { ADMIN_MENU, menuCount, menuFor, menuTrail, type MenuNode } from "@/lib/admin-menu";
+import { ADMIN_MENU, menuCount, menuFor, menuLeaves, menuLocate, menuTrail, type MenuNode } from "@/lib/admin-menu";
 import { navKey, staffCanAccessPath } from "@/lib/staff-permissions";
 
 const leaves = (nodes: MenuNode[]): Exclude<MenuNode, { kind: "group" }>[] => nodes.flatMap((n) => (n.kind === "group" ? leaves(n.items) : [n]));
@@ -39,5 +39,27 @@ describe("admin menu", () => {
   it("lets any staff member with an area open the menu", () => {
     expect(staffCanAccessPath(["reviews"], "/admin/menu")).toBe(true);
     expect(staffCanAccessPath([], "/admin/menu")).toBe(false);
+  });
+});
+
+describe("finding a page in the menu", () => {
+  it("names the areas and the page an address belongs to", () => {
+    const found = menuLocate(ADMIN_MENU, "/admin/lots/abc");
+    expect(found?.trail.map((g) => g.key)).toEqual(["business", "stock"]);
+    expect(found?.page.href).toBe("/admin/lots");
+  });
+
+  it("prefers the closest page and keeps the dashboard to itself", () => {
+    expect(menuLocate(ADMIN_MENU, "/admin/customers/manual/7")?.page.href).toBe("/admin/customers/manual");
+    expect(menuLocate(ADMIN_MENU, "/admin/customers/7")?.page.href).toBe("/admin/customers");
+    expect(menuLocate(ADMIN_MENU, "/admin")?.page.href).toBe("/admin");
+    expect(menuLocate(ADMIN_MENU, "/admin/menu")).toBeNull();
+    expect(menuLocate(ADMIN_MENU, "/admin/gemstones")).toBeNull();
+  });
+
+  it("lists every page and task", () => {
+    const all = menuLeaves(ADMIN_MENU);
+    expect(all.some((n) => n.kind === "task" && n.task === "addGem")).toBe(true);
+    expect(all.some((n) => n.kind === "page" && n.href === "/admin/gems")).toBe(true);
   });
 });

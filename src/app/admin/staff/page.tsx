@@ -6,7 +6,6 @@ import { describeDisabledWith } from "@/lib/user-status";
 import { STAFF_AREAS } from "@/lib/staff-permissions";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY } from "@/components/admin/responsive-table";
 import { StaffAccountRow } from "@/components/admin/StaffAccountRow";
-import { BackLink } from "@/components/admin/BackLink";
 
 export default async function AdminStaffPage() {
   const staff = await prisma.user.findMany({
@@ -14,11 +13,10 @@ export default async function AdminStaffPage() {
     orderBy: { createdAt: "desc" },
     select: { id: true, name: true, email: true, staffMarketScope: true, staffPermissions: true, disabledAt: true, disabledUntil: true, disabledReason: true, createdAt: true },
   });
-  const [t, tPeople, tCommon, locale] = await Promise.all([getTranslations("admin.people.staff"), getTranslations("admin.people"), getTranslations("admin.common"), getLocale()]);
+  const [t, tPeople, locale] = await Promise.all([getTranslations("admin.people.staff"), getTranslations("admin.people"), getLocale()]);
 
   return (
     <div>
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>

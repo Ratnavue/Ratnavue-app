@@ -76,3 +76,29 @@ export function menuTrail(menu: MenuGroup[], at: string): MenuGroup[] | null {
 export function menuCount(node: MenuGroup): number {
   return node.items.reduce((n, item) => n + (item.kind === "group" ? menuCount(item) : 1), 0);
 }
+
+/** Every page and task under some nodes, at any depth. */
+export function menuLeaves(nodes: MenuNode[]): (MenuPage | MenuTask)[] {
+  return nodes.flatMap((n) => (n.kind === "group" ? menuLeaves(n.items) : [n]));
+}
+
+/**
+ * Where an address sits in the menu: the areas leading to it and the page it
+ * belongs to — the page with the longest address that is this one or a
+ * parent of it (/admin/gems/123 belongs to Gemstones). The dashboard
+ * (/admin) only counts for itself. Null when no page owns the address.
+ */
+export function menuLocate(menu: MenuGroup[], pathname: string): { trail: MenuGroup[]; page: MenuPage } | null {
+  let best: { trail: MenuGroup[]; page: MenuPage } | null = null;
+  const walk = (nodes: MenuNode[], trail: MenuGroup[]) => {
+    for (const n of nodes) {
+      if (n.kind === "group") walk(n.items, [...trail, n]);
+      else if (n.kind === "page") {
+        const owns = n.href === "/admin" ? pathname === "/admin" : pathname === n.href || pathname.startsWith(`${n.href}/`);
+        if (owns && (!best || n.href.length > best.page.href.length)) best = { trail, page: n };
+      }
+    }
+  };
+  walk(menu, []);
+  return best;
+}

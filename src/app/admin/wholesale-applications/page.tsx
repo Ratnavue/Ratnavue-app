@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { WholesaleStatusBadge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { WholesaleApplicationActions } from "@/components/admin/WholesaleApplicationActions";
 import { CreateWholesaleAccountForm } from "@/components/admin/CreateWholesaleAccountForm";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
@@ -34,11 +33,10 @@ export default async function AdminWholesaleApplicationsPage({ searchParams }: P
     prisma.user.count({ where }),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const [t, tStatus, tCommon, locale] = await Promise.all([getTranslations("admin.people.wholesale"), getTranslations("admin.people.wholesaleStatus"), getTranslations("admin.common"), getLocale()]);
+  const [t, tStatus, locale] = await Promise.all([getTranslations("admin.people.wholesale"), getTranslations("admin.people.wholesaleStatus"), getLocale()]);
 
   return (
     <div>
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
         <CreateWholesaleAccountForm />

@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { dateTag } from "@/lib/trade-shared";
-import { BackLink } from "@/components/admin/BackLink";
 import { BinActions } from "@/components/admin/ledger/BackOffice";
 import { BIN_DAYS, BIN_KINDS, type BinKind } from "@/lib/recycle-bin";
 
@@ -9,10 +8,9 @@ const day = (d: Date, locale: string) => d.toLocaleDateString(dateTag(locale), {
 
 export default async function RecycleBinPage() {
   const records = await prisma.deletedRecord.findMany({ orderBy: { deletedAt: "desc" }, select: { id: true, kind: true, label: true, byName: true, deletedAt: true } });
-  const [t, tCommon, locale] = await Promise.all([getTranslations("admin.ledger.bin"), getTranslations("admin.common"), getLocale()]);
+  const [t, locale] = await Promise.all([getTranslations("admin.ledger.bin"), getLocale()]);
   return (
     <div className="max-w-4xl">
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-1 max-w-prose text-sm text-charcoal/65">{t("intro", { days: BIN_DAYS })}</p>
       <ul className="mt-6 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface px-5">

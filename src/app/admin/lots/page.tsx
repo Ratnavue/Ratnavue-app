@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { LotDialog } from "@/components/admin/ledger/LotForms";
 import { CostRecovered } from "@/components/admin/ledger/Panel";
@@ -24,12 +23,11 @@ export default async function LotsPage({ searchParams }: PageProps<"/admin/lots"
   const [book, latestRates, suppliers] = await Promise.all([getStockBook(), getLatestRates(), getSupplierOptions()]);
   const matches = book.lots.filter((lot) => [lot.name, lot.note, lot.supplier?.name, lot.trackingNo, lotCode(lot.number), ...lot.stockItems.map((i) => i.name)].some((text) => text?.toLowerCase().includes(q.toLowerCase())));
   const lots = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const [t, tc, tCommon, locale] = await Promise.all([getTranslations("admin.ledger.lots"), getTranslations("admin.ledger.common"), getTranslations("admin.common"), getLocale()]);
+  const [t, tc, locale] = await Promise.all([getTranslations("admin.ledger.lots"), getTranslations("admin.ledger.common"), getLocale()]);
   const stage = (key: string | null) => (stageKey(key) ? tc(`stage.${stageKey(key)}`) : null);
 
   return (
     <div>
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>

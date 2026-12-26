@@ -1,31 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import {
-  Archive, BarChart3, BookOpen, Boxes, ChevronRight, Database, FileText, Gem, Gift, Globe, LayoutGrid, Plus, Settings, Ship, ShoppingBag, Users, Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronRight, FileText, LayoutGrid, Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
-import { menuCount, menuFor, menuTrail, type MenuIcon, type MenuNode } from "@/lib/admin-menu";
+import { menuCount, menuFor, menuTrail, type MenuNode } from "@/lib/admin-menu";
 import { navKey } from "@/lib/staff-permissions";
+import { MENU_ICONS } from "@/components/admin/admin-menu-icons";
 
 export const metadata = { title: "Menu" };
 
-const ICONS: Record<MenuIcon, LucideIcon> = {
-  insights: BarChart3,
-  sales: ShoppingBag,
-  catalog: Gem,
-  customers: Users,
-  business: BookOpen,
-  money: Wallet,
-  stock: Boxes,
-  records: Archive,
-  masterData: Database,
-  website: Globe,
-  rewards: Gift,
-  export: Ship,
-  settings: Settings,
-};
+const ICONS = MENU_ICONS;
 
 const TILE = "group flex min-h-28 flex-col justify-between gap-3 rounded-xl border p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
 

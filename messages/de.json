@@ -1531,8 +1531,11 @@
       "closeMenu": "Menü schließen",
       "language": "Sprache",
       "browse": "Alle Funktionen",
-      "hideMenu": "Menü ausblenden",
-      "showMenu": "Menü einblenden"
+      "hideMenu": "Menü einklappen",
+      "showMenu": "Menü ausklappen",
+      "search": "Menü durchsuchen",
+      "roleAdmin": "Admin",
+      "roleStaff": "Mitarbeiter"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -3960,6 +3963,11 @@
         "noMatch": "Nothing matches that search.",
         "empty": "Nothing recorded yet."
       }
+    },
+    "topbar": {
+      "trail": "Wo Sie sind",
+      "new": "Neu",
+      "viewStore": "Shop ansehen"
     }
   },
   "chat": {

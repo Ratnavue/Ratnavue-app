@@ -9,7 +9,6 @@ import { StockBadge, Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { ToggleFeaturedButton } from "@/components/admin/ToggleFeaturedButton";
-import { BackLink } from "@/components/admin/BackLink";
 import { StoreFilterTabs, ListingStatusFilterTabs, parseStoreFilter, parseListingStatusFilter } from "@/components/admin/StoreFilterTabs";
 import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
 import { parseItemNumber } from "@/lib/item-number";
@@ -26,7 +25,7 @@ const PAGE_SIZE = 20;
 export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/gems">) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
-  const [session, t, ts, common, locale] = await Promise.all([auth(), getTranslations("admin.catalog"), getTranslations("admin.store"), getTranslations("admin.common"), getLocale()]);
+  const [session, t, ts, locale] = await Promise.all([auth(), getTranslations("admin.catalog"), getTranslations("admin.store"), getLocale()]);
   const user = session?.user;
   if (!user || !hasStaffArea(user, "catalog")) notFound();
   const staff = user.role === "STAFF";
@@ -66,7 +65,6 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
 
   return (
     <div>
-      {!staff && <BackLink href="/admin" label={common("backToDashboard")} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl text-charcoal">{t("gems.title")}</h1>
         <div className="flex gap-2">

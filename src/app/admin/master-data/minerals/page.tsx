@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { MineralRow } from "@/components/admin/MineralRow";
 import { CreateMineralForm } from "@/components/admin/CreateMineralForm";
-import { BackLink } from "@/components/admin/BackLink";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY } from "@/components/admin/responsive-table";
 
 export default async function AdminMineralsPage() {
@@ -9,7 +8,6 @@ export default async function AdminMineralsPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Minerals</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Each stone&apos;s colour range limits the colour picker in the gem configurator and admin gemstone form.

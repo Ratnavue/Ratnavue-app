@@ -19,7 +19,7 @@ export default async function AdminSupportDetailPage({ params }: PageProps<"/adm
   ]);
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <BackLink href="/admin/messages" label={t("support.back")} />
       <h1 className="font-serif text-3xl text-charcoal">{t("messages.supportChat")}</h1>
 

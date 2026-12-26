@@ -5,7 +5,6 @@ import { sweepStaleCardOrders } from "@/lib/stale-card-orders";
 import { auth } from "@/lib/auth";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { OrderActions } from "@/components/admin/OrderActions";
 import { ShipOrderForm } from "@/components/admin/ShipOrderForm";
 import { MarkDeliveredButton } from "@/components/admin/MarkDeliveredButton";
@@ -72,7 +71,6 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   return (
     <div>
-      {!isStaff && <BackLink href="/admin" label={t("orders.list.backToDashboard")} />}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{isStaff ? t("orders.list.titleStaff") : t("orders.list.title")}</h1>

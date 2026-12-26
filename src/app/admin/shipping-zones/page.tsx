@@ -3,7 +3,6 @@ import { ShippingZoneRow } from "@/components/admin/ShippingZoneRow";
 import { CreateShippingZoneForm } from "@/components/admin/CreateShippingZoneForm";
 import { ShippingWeightTierRow } from "@/components/admin/ShippingWeightTierRow";
 import { CreateShippingWeightTierForm } from "@/components/admin/CreateShippingWeightTierForm";
-import { BackLink } from "@/components/admin/BackLink";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY } from "@/components/admin/responsive-table";
 
 export default async function AdminShippingZonesPage() {
@@ -11,7 +10,6 @@ export default async function AdminShippingZonesPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Shipping Zones</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Flat EMS rate per order by destination — there&apos;s no public EMS rate API, so these are seeded with

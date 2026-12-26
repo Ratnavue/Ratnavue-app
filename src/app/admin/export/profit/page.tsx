@@ -49,7 +49,7 @@ export default async function ExportProfitPage() {
   const destName = new Map(destinations.map((d) => [d.iso2, d.name]));
 
   return (
-    <div className="max-w-7xl">
+    <div>
       <BackLink href="/admin/export" label="Back to Export Overview" />
       <h1 className="font-serif text-3xl text-charcoal">Profit Check</h1>
       <p className="mt-1 text-sm text-charcoal/60">Will this item make money in that country? Every cost from Sri Lanka to the buyer, at today&apos;s rates.</p>

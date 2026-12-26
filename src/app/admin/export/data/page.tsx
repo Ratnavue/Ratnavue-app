@@ -37,7 +37,7 @@ export default async function ExportDataPage() {
   const cronReady = !!process.env.CRON_SECRET;
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <BackLink href="/admin/export" label="Back to Export Overview" />
       <h1 className="font-serif text-3xl text-charcoal">Data &amp; sources</h1>
       <p className="mt-1 text-sm text-charcoal/60">

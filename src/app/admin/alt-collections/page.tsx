@@ -6,7 +6,6 @@ import { getAllCollections } from "@/lib/collections";
 import { SUBCULTURE_LIST } from "@/lib/subculture-collections";
 import { METAL_TYPES } from "@/lib/gem-constants";
 import { SubcultureContentForm } from "@/components/admin/SubcultureContentForm";
-import { BackLink } from "@/components/admin/BackLink";
 
 function pieceTypeLabel(pieceType: string): string {
   return pieceType.charAt(0) + pieceType.slice(1).toLowerCase();
@@ -53,7 +52,6 @@ export default async function AdminAltCollectionsPage() {
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Collections</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Themed landing pages at /collections/&lt;slug&gt;. Five come built in; create your own with{" "}

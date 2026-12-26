@@ -2,12 +2,20 @@ import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
 import { navKey } from "@/lib/staff-permissions";
+import { ADMIN_MENU, menuLeaves } from "@/lib/admin-menu";
 import { SUPPORTED_LOCALES } from "@/i18n/request";
 
 // Every link in the admin menus has its name in every language, so the
-// sidebar never mixes English into a translated menu.
-const sources = ["src/components/admin/AdminSidebar.tsx", "src/lib/staff-permissions.ts"].map((f) => fs.readFileSync(path.join(process.cwd(), f), "utf8"));
-const hrefs = [...new Set(sources.flatMap((s) => [...s.matchAll(/\{ href: "(\/admin[^"]*)", label: "/g)].map((m) => m[1])))];
+// sidebar never mixes English into a translated menu. The sidebar, the tile
+// menu and the top bar all draw from lib/admin-menu.ts; staff links from
+// lib/staff-permissions.ts.
+const staffSource = fs.readFileSync(path.join(process.cwd(), "src/lib/staff-permissions.ts"), "utf8");
+const hrefs = [
+  ...new Set([
+    ...menuLeaves(ADMIN_MENU).flatMap((n) => (n.kind === "page" ? [n.href] : [])),
+    ...[...staffSource.matchAll(/\{ href: "(\/admin[^"]*)", label: "/g)].map((m) => m[1]),
+  ]),
+];
 
 describe("admin menu translations", () => {
   it("finds the menu links", () => {

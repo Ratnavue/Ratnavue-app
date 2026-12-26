@@ -5,7 +5,6 @@ import { SpecialtyChips } from "@/components/admin/SpecialtyChips";
 import { specialtiesMatch } from "@/lib/supplier-specialties";
 import { getKnownSpecialties } from "@/lib/suppliers";
 import { cn } from "@/lib/utils";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { SupplierDialog } from "@/components/admin/ledger/SupplierForms";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
@@ -24,7 +23,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
     getKnownSpecialties(),
     getTranslations("admin.supplierTags"),
   ]);
-  const [t, tCommon] = await Promise.all([getTranslations("admin.ledger.suppliers"), getTranslations("admin.common")]);
+  const t = await getTranslations("admin.ledger.suppliers");
   // Searched here rather than in the query: part of a speciality tag matches too.
   const needle = q.toLowerCase();
   const suppliers = q ? all.filter((s) => [s.name, s.role, s.phone, s.email].some((v) => v?.toLowerCase().includes(needle)) || specialtiesMatch(s.specialties, q)) : all;
@@ -38,7 +37,6 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
 
   return (
     <div>
-      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>

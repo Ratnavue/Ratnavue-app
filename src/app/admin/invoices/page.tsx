@@ -3,7 +3,6 @@ import { Printer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import { Pagination } from "@/components/ui/Pagination";
-import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 
@@ -31,7 +30,6 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
       <h1 className="font-serif text-3xl text-charcoal">Invoices</h1>
       <p className="mt-1 text-sm text-charcoal/60">
         Created automatically whenever a quote is marked Accepted — see a quote&apos;s Documents panel to accept one.

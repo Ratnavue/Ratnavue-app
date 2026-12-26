@@ -7,7 +7,6 @@ import { setHomeImage } from "@/actions/page-content";
 import { HomeContentForm } from "@/components/admin/HomeContentForm";
 import { HeroSlidesManager } from "@/components/admin/HeroSlidesManager";
 import { ContentImageField } from "@/components/admin/ContentImageField";
-import { BackLink } from "@/components/admin/BackLink";
 import { FeaturedOrderSection } from "@/components/admin/FeaturedOrderSection";
 import { MarketTabs, parseAdminMarket } from "@/components/admin/MarketTabs";
 
@@ -22,7 +21,6 @@ export default async function AdminHomeContentPage({ searchParams }: PageProps<"
 
   return (
     <div>
-      {user.role === "ADMIN" && <BackLink href="/admin" label="Back to Dashboard" />}
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-charcoal">Home Page Content</h1>
         <Link href={market === "lk" ? "/lk" : "/"} target="_blank" className="text-sm text-gold underline">

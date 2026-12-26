@@ -40,7 +40,7 @@ export default async function ExportCountryPage({ params }: PageProps<"/admin/ex
   }
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <BackLink href="/admin/export" label="Back to Export Overview" />
       <h1 className="font-serif text-3xl text-charcoal">{destination.name}</h1>
       <p className="mt-1 text-sm text-charcoal/60">

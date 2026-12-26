@@ -5,7 +5,6 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
 import { getHomeContent } from "@/lib/page-content";
-import { BackLink } from "@/components/admin/BackLink";
 import { MarketTabs, parseAdminMarket } from "@/components/admin/MarketTabs";
 import { SocialReviewsManager } from "@/components/admin/SocialReviewsManager";
 
@@ -30,7 +29,6 @@ export default async function AdminSocialReviewsPage({ searchParams }: PageProps
 
   return (
     <div>
-      {user.role === "ADMIN" && <BackLink href="/admin" label="Back to Dashboard" />}
       <h1 className="font-serif text-3xl text-charcoal">Social Reviews</h1>
       <p className="mt-1 max-w-3xl text-sm text-charcoal/60">
         Show what customers say about you on Facebook and Instagram. Copy in their review or comment, add a link to
