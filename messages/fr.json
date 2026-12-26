@@ -2199,7 +2199,7 @@
     },
     "search": {
       "label": "Rechercher dans l'admin",
-      "placeholder": "Rechercher pages et tâches…",
+      "placeholder": "Rechercher pages, tâches, fiches…",
       "clear": "Effacer la recherche",
       "noResults": "Aucun résultat.",
       "tasksGroup": "Tâche",
@@ -4053,6 +4053,29 @@
       "invalid": "Ce n'est pas un numéro valide pour {country}.",
       "whatsapp": "WhatsApp",
       "whatsappHint": "facultatif, s'il diffère du téléphone"
+    },
+    "palette": {
+      "title": "Recherche",
+      "placeholder": "Tapez une page, une tâche, un numéro d'article, une commande, un nom…",
+      "recent": "Ouverts récemment",
+      "pages": "Pages et tâches",
+      "records": "Fiches",
+      "nothing": "Rien trouvé pour « {query} ».",
+      "hint": "Commencez à taper pour chercher.",
+      "move": "naviguer",
+      "open": "ouvrir",
+      "close": "fermer",
+      "searches": "Numéros d'article, commandes, personnes, ventes",
+      "kinds": {
+        "gem": "Pierre",
+        "jewelry": "Bijou",
+        "order": "Commande",
+        "customer": "Client",
+        "manualCustomer": "Client manuel",
+        "supplier": "Fournisseur",
+        "buyer": "Acheteur externe",
+        "sale": "Vente du registre"
+      }
     }
   },
   "chat": {

@@ -9,6 +9,8 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { clientMessages } from "@/lib/client-messages";
 import { ADMIN_NAV_COOKIE, ADMIN_NAV_OPEN_COOKIE, AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
+import { AdminCommandPalette } from "@/components/admin/AdminCommandPalette";
+import { getAttention, navCounts } from "@/lib/admin-attention";
 import { getActiveCustomLocales } from "@/lib/locales";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Ratnavue Admin" }, robots: { index: false } };
@@ -36,7 +38,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     redirect("/unauthorized");
   }
 
-  const [locale, customLocales, messages, cookieStore] = await Promise.all([getLocale(), getActiveCustomLocales(), getMessages(), cookies()]);
+  const [locale, customLocales, messages, cookieStore, attention] = await Promise.all([getLocale(), getActiveCustomLocales(), getMessages(), cookies(), getAttention(session.user).catch(() => [])]);
   const navHidden = cookieStore.get(ADMIN_NAV_COOKIE)?.value === "hidden";
   const openCookie = cookieStore.get(ADMIN_NAV_OPEN_COOKIE)?.value;
   const openAreas = openCookie === undefined ? null : decodeURIComponent(openCookie).split(",").filter(Boolean);
@@ -68,7 +70,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     // The admin namespaces of messages/*.json reach only these pages (lib/client-messages.ts).
     <NextIntlClientProvider messages={clientMessages(messages, { admin: true })}>
     <div data-theme="light" className="admin-shell flex min-h-[calc(100vh-1px)] flex-col bg-ivory-soft text-charcoal print:block print:bg-white lg:flex-row">
-      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} user={user} hidden={navHidden} openAreas={openAreas} />
+      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} user={user} hidden={navHidden} openAreas={openAreas} counts={navCounts(attention)} />
+      <AdminCommandPalette role={session.user.role} staffPermissions={session.user.staffPermissions} />
       {/* relative: lets AdminPageLoader (the Suspense fallback — see
           admin/loading.tsx) cover this box exactly via `absolute inset-0`
           — see the matching comment on MainWrapper's <main> for why a

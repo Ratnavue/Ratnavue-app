@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronDown, ChevronRight, ExternalLink, Home, LayoutGrid, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Home, LayoutGrid, Plus, Search } from "lucide-react";
+import { openAdminPalette } from "@/components/admin/AdminCommandPalette";
 import { cn } from "@/lib/utils";
 import { navKey } from "@/lib/staff-permissions";
 import { menuFor, menuLeaves, menuLocate, type MenuTask } from "@/lib/admin-menu";
@@ -69,6 +70,14 @@ export function AdminTopBar({ role, staffPermissions = [] }: { role: string; sta
         </ol>
       </nav>
 
+      <button
+        type="button"
+        onClick={openAdminPalette}
+        title={`${t("search.label")} (Ctrl K)`}
+        className="hidden min-w-44 items-center gap-2 rounded-md border border-border-subtle bg-white px-2.5 py-1.5 text-xs text-charcoal/50 shadow-sm transition-colors hover:border-gold hover:text-charcoal md:flex"
+      >
+        <Search size={13} aria-hidden /> <span className="flex-1 truncate text-left">{t("search.placeholder")}</span>
+      </button>
       {tasks.length > 0 && <NewMenu tasks={tasks} />}
       <Link
         href="/"

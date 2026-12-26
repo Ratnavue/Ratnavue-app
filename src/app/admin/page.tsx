@@ -5,11 +5,10 @@ import {
   AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, ChevronRight, Clock, Gavel, Gem, HandCoins, Inbox, LayoutGrid, MessageSquare, MessagesSquare,
   PackageCheck, Receipt, RotateCcw, Search, ShoppingBag, Sparkles, Star, ThumbsUp, Truck, Users, type LucideIcon,
 } from "lucide-react";
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
-import { getAuctionDisplayState } from "@/lib/auctions";
+import { getAttention, type AttentionKey } from "@/lib/admin-attention";
 import { moneyByCurrency } from "@/lib/payments-shared";
 import { getOwedRows } from "@/lib/trade-payments";
 import { dateTag, ledgerMoney, monthlyTotals, todayInColombo } from "@/lib/trade-shared";
@@ -19,23 +18,22 @@ import { cn } from "@/lib/utils";
 import { MonthlyMoneyChart } from "@/components/admin/charts/MonthlyMoneyChart";
 
 const TIME_ZONE = "Asia/Colombo";
-const DAY = 24 * 60 * 60 * 1000;
 
-/** The moment `n` days back from now. */
-function daysAgo(n: number): Date {
-  const d = new Date();
-  d.setTime(d.getTime() - n * DAY);
-  return d;
-}
-
-interface Attention {
-  key: string;
-  count: number;
-  href: string;
-  icon: LucideIcon;
-  /** Waiting on you for money or a customer: shown first, in amber. */
-  urgent?: boolean;
-}
+const ATTENTION_ICONS: Record<AttentionKey, LucideIcon> = {
+  unread: MessagesSquare,
+  buyerReplies: MessageSquare,
+  toShip: Truck,
+  refunds: RotateCcw,
+  quotes: Receipt,
+  sourcing: Search,
+  buyerReactions: ThumbsUp,
+  awaitingPayment: Clock,
+  auctions: Gavel,
+  wholesale: Users,
+  reviews: Star,
+  owedLate: HandCoins,
+  stonesLate: Gem,
+};
 
 // One page for two audiences. An ADMIN sees everything. A STAFF member with
 // the "dashboard" area sees only the figures for their own store(s), and
@@ -53,7 +51,6 @@ export default async function AdminDashboardPage() {
   const inMarket = scoped ? { market: scoped } : {};
   const can = (area: "orders" | "catalog" | "requests" | "reviews") => hasStaffArea(user, area);
   const showRequests = can("requests");
-  const showOrders = can("orders");
 
   // This month and the five before it, by the business's calendar (Sri Lanka).
   const today = todayInColombo();
@@ -63,41 +60,17 @@ export default async function AdminDashboardPage() {
   const sixMonthsAgo = new Date(Date.UTC(year, month - 6, 1));
   const endOfToday = new Date(`${today}T23:59:59.999Z`);
   const ymd = (d: Date) => d.toISOString().slice(0, 10);
-  const weekAgo = daysAgo(7);
   const none = <T,>(value: T) => Promise.resolve(value);
 
-  const [
-    gemCount, jewelryCount, soldGems, pendingOrders, toShip, refunds, newQuotes, newSourcing, customerCount, recentQuotes, recentSourcing,
-    closedActiveAuctions, owed, stonesOut, unreadThreads, buyerComments, buyerReactions, pendingWholesale, pendingReviews, activity, ledger,
-  ] = await Promise.all([
+  const [gemCount, jewelryCount, soldGems, customerCount, recentQuotes, recentSourcing, owed, stonesOut, activity, ledger] = await Promise.all([
     prisma.gemstone.count({ where: inMarket }),
     prisma.jewelryPiece.count({ where: inMarket }),
     prisma.gemstone.count({ where: { stockStatus: "SOLD", ...inMarket } }),
-    prisma.order.count({ where: { status: "PENDING_PAYMENT", ...inMarket } }),
-    showOrders ? prisma.order.count({ where: { status: "PAID", ...inMarket } }) : none(0),
-    showOrders ? prisma.refundRequest.count({ where: { status: "REQUESTED", order: inMarket } }) : none(0),
-    showRequests ? prisma.quoteRequest.count({ where: { status: "SUBMITTED" } }) : none(0),
-    showRequests ? prisma.sourcingRequest.count({ where: { status: "SUBMITTED" } }) : none(0),
     isAdmin ? prisma.user.count({ where: { role: "CUSTOMER" } }) : none(0),
     showRequests ? prisma.quoteRequest.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { user: true, gemstone: true, jewelry: true } }) : none([]),
     showRequests ? prisma.sourcingRequest.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { user: true } }) : none([]),
-    // Effective state is computed, not stored (see lib/auctions.ts), so
-    // "awaiting confirmation" can't be a plain `where` filter.
-    isAdmin ? prisma.auction.findMany({ where: { status: "ACTIVE", endsAt: { lt: new Date() } }, include: { bids: true } }) : none([]),
     isAdmin ? getOwedRows() : none(null),
     isAdmin ? prisma.stoneOut.findMany({ where: { backOn: null }, select: { dueOn: true } }) : none([]),
-    // Conversations with a customer message the shop hasn't opened since.
-    showRequests
-      ? prisma.$queryRaw<{ n: bigint | number }[]>(Prisma.sql`
-          SELECT COUNT(DISTINCT m."threadId") AS n
-          FROM "ChatMessage" m JOIN "ChatThread" t ON t.id = m."threadId"
-          WHERE m."senderRole"::text = 'CUSTOMER' AND (t."lastReadByAdminAt" IS NULL OR m."createdAt" > t."lastReadByAdminAt")`)
-      : none([{ n: 0 }]),
-    // External buyers' comments of the last month, to find the ones still waiting on a reply.
-    showRequests ? prisma.externalComment.findMany({ where: { createdAt: { gte: daysAgo(30) } }, orderBy: { createdAt: "asc" }, select: { requestId: true, fromBuyer: true } }) : none([]),
-    showRequests ? prisma.externalSubmission.findMany({ where: { buyerRespondedAt: { gte: weekAgo }, buyerResponse: { not: null } }, select: { requestId: true } }) : none([]),
-    isAdmin ? prisma.user.count({ where: { wholesaleStatus: "PENDING" } }) : none(0),
-    can("reviews") ? prisma.review.count({ where: { status: "PENDING" } }) : none(0),
     isAdmin ? prisma.activityLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }) : none([]),
     isAdmin ? getLedgerEntries(sixMonthsAgo, endOfToday) : none(null),
   ]);
@@ -115,33 +88,11 @@ export default async function AdminDashboardPage() {
   const amountsOf = (list: typeof expensesNow, group: string) => list.find((g) => g.group === group)?.amounts ?? [];
   const monthName = (d: Date) => d.toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
 
-  const awaitingConfirmation = closedActiveAuctions.filter((a) => getAuctionDisplayState(a) === "AWAITING_CONFIRMATION").length;
   const startOfToday = Date.parse(`${today}T00:00:00Z`);
   const late = (rows: { dueOn: Date | null }[]) => rows.filter((r) => r.dueOn && r.dueOn.getTime() < startOfToday).length;
   const sum = (rows: { deal: { owed: number; currency: string } }[]) => moneyByCurrency(rows.map((r) => ({ amount: Math.abs(r.deal.owed), currency: r.deal.currency })));
 
-  // A buyer's request is waiting on you when its latest comment is theirs.
-  const lastWord = new Map<string, boolean>();
-  for (const c of buyerComments) lastWord.set(c.requestId, c.fromBuyer);
-  const awaitingReply = [...lastWord.values()].filter(Boolean).length;
-  const reactedRequests = new Set(buyerReactions.map((r) => r.requestId)).size;
-
-  const attention: Attention[] = [
-    { key: "unread", count: Number(unreadThreads[0]?.n ?? 0), href: "/admin/messages", icon: MessagesSquare, urgent: true },
-    { key: "buyerReplies", count: awaitingReply, href: "/admin/external-buyers", icon: MessageSquare, urgent: true },
-    { key: "toShip", count: toShip, href: "/admin/orders?status=PAID", icon: Truck, urgent: true },
-    { key: "refunds", count: refunds, href: "/admin/orders", icon: RotateCcw, urgent: true },
-    { key: "quotes", count: newQuotes, href: "/admin/quotes?status=SUBMITTED", icon: Receipt },
-    { key: "sourcing", count: newSourcing, href: "/admin/sourcing?status=SUBMITTED", icon: Search },
-    { key: "buyerReactions", count: reactedRequests, href: "/admin/external-buyers", icon: ThumbsUp },
-    { key: "awaitingPayment", count: showOrders || isAdmin ? pendingOrders : 0, href: "/admin/orders?status=PENDING_PAYMENT", icon: Clock },
-    { key: "auctions", count: awaitingConfirmation, href: "/admin/auctions", icon: Gavel },
-    { key: "wholesale", count: pendingWholesale, href: "/admin/wholesale-applications?status=PENDING", icon: Users },
-    { key: "reviews", count: pendingReviews, href: "/admin/reviews?status=PENDING", icon: Star },
-    { key: "owedLate", count: owed ? late(owed.toMe) : 0, href: "/admin/owed", icon: HandCoins, urgent: true },
-    { key: "stonesLate", count: late(stonesOut), href: "/admin/stones-out", icon: Gem, urgent: true },
-  ].filter((a) => a.count > 0);
-  attention.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));
+  const attention = (await getAttention(user, { owed })).map((a) => ({ ...a, icon: ATTENTION_ICONS[a.key] }));
 
   // Money, in rupees (the books' own currency); dollar sales show beside it.
   const months = ledger ? monthlyTotals(ledger.entries.filter((e) => e.currency === "LKR"), sixMonthsAgo, endOfToday, locale) : [];

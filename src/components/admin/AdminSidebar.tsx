@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,9 +11,9 @@ import { navKey } from "@/lib/staff-permissions";
 import { menuFor, menuLeaves, menuLocate, type MenuGroup, type MenuNode } from "@/lib/admin-menu";
 import { FormBusy } from "@/components/layout/BusyOverlay";
 import { AdminLanguageSelect } from "@/components/admin/AdminLanguageSelect";
-import { AdminNavSearch } from "@/components/admin/AdminNavSearch";
+import { openAdminPalette } from "@/components/admin/AdminCommandPalette";
+import { navCountsAction } from "@/actions/admin-nav";
 import { MENU_ICONS } from "@/components/admin/admin-menu-icons";
-import type { NavEntry } from "@/lib/admin-nav-search";
 
 /** Whether the desktop sidebar is folded down to its icons ("hidden") — read by admin/layout.tsx. */
 export const ADMIN_NAV_COOKIE = "admin-nav";
@@ -23,6 +23,25 @@ export const ADMIN_NAV_OPEN_COOKIE = "admin-nav-open";
 interface Language {
   locale: string;
   customLocales: { code: string; nativeName: string }[];
+}
+
+/** Per page, how many things wait there (lib/admin-attention.ts). */
+export type NavCounts = Record<string, { count: number; urgent: boolean }>;
+
+/** "12", or "99+" past that. */
+const countText = (n: number) => (n > 99 ? "99+" : String(n));
+
+function CountBadge({ count, urgent, className }: { count: number; urgent: boolean; className?: string }) {
+  return (
+    <span className={cn("min-w-5 shrink-0 rounded-full px-1.5 py-px text-center text-[10px] font-semibold tabular-nums leading-4", urgent ? "bg-amber-400 text-night" : "bg-white/15 text-cream", className)}>
+      {countText(count)}
+    </span>
+  );
+}
+
+/** Everything waiting under an area, at any depth. */
+function areaCount(area: MenuGroup, counts: NavCounts): { count: number; urgent: boolean } {
+  return menuLeaves(area.items).reduce<{ count: number; urgent: boolean }>((sum, n) => (n.kind === "page" && counts[n.href] ? { count: sum.count + counts[n.href].count, urgent: sum.urgent || counts[n.href].urgent } : sum), { count: 0, urgent: false });
 }
 
 export interface SidebarUser {
@@ -47,7 +66,7 @@ function useLabels() {
   };
 }
 
-function NavTree({ menu, pathname, openKeys, onToggle, onNavigate }: { menu: MenuGroup[]; pathname: string; openKeys: Set<string>; onToggle: (key: string) => void; onNavigate?: () => void }) {
+function NavTree({ menu, pathname, openKeys, onToggle, onNavigate, counts }: { menu: MenuGroup[]; pathname: string; openKeys: Set<string>; onToggle: (key: string) => void; onNavigate?: () => void; counts: NavCounts }) {
   const label = useLabels();
   const here = menuLocate(menu, pathname);
   const activeHref = here?.page.href;
@@ -65,6 +84,7 @@ function NavTree({ menu, pathname, openKeys, onToggle, onNavigate }: { menu: Men
         );
       }
       const active = n.href === activeHref;
+      const waiting = counts[n.href];
       return (
         <li key={n.href}>
           <Link
@@ -72,11 +92,12 @@ function NavTree({ menu, pathname, openKeys, onToggle, onNavigate }: { menu: Men
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative block rounded-md px-3 py-1.5 text-[13px] transition-colors",
+              "relative flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] transition-colors",
               active ? "bg-white/10 font-medium text-cream before:absolute before:inset-y-1.5 before:-left-[9px] before:w-0.5 before:rounded-full before:bg-gold" : "text-cream/60 hover:bg-white/5 hover:text-cream"
             )}
           >
-            {label.page(n.href)}
+            <span className="min-w-0 flex-1 truncate">{label.page(n.href)}</span>
+            {waiting && <CountBadge count={waiting.count} urgent={waiting.urgent} />}
           </Link>
         </li>
       );
@@ -89,6 +110,7 @@ function NavTree({ menu, pathname, openKeys, onToggle, onNavigate }: { menu: Men
         const Icon = MENU_ICONS[area.key];
         const open = openKeys.has(area.key);
         const holdsActive = activeAreas.has(area.key);
+        const waiting = areaCount(area, counts);
         return (
           <li key={area.key}>
             <button
@@ -102,7 +124,7 @@ function NavTree({ menu, pathname, openKeys, onToggle, onNavigate }: { menu: Men
             >
               <Icon size={16} aria-hidden className={cn("shrink-0 transition-colors", holdsActive ? "text-gold" : "text-cream/45 group-hover:text-cream/80")} />
               <span className="flex-1 truncate">{label.group(area)}</span>
-              {holdsActive && !open && <span aria-hidden className="size-1.5 rounded-full bg-gold" />}
+              {!open && waiting.count > 0 ? <CountBadge count={waiting.count} urgent={waiting.urgent} /> : holdsActive && !open && <span aria-hidden className="size-1.5 rounded-full bg-gold" />}
               <ChevronDown size={14} aria-hidden className={cn("shrink-0 text-cream/35 transition-transform duration-200", !open && "-rotate-90")} />
             </button>
             {/* Grid rows 0fr → 1fr animates the open/close without measuring heights. */}
@@ -122,30 +144,32 @@ function NavTree({ menu, pathname, openKeys, onToggle, onNavigate }: { menu: Men
 
 // Shared by the desktop sidebar and the phone's full-screen drawer, so the
 // two can't drift apart.
-function NavBody({ menu, pathname, openKeys, onToggle, onNavigate, shortcut }: { menu: MenuGroup[]; pathname: string; openKeys: Set<string>; onToggle: (key: string) => void; onNavigate?: () => void; shortcut?: boolean }) {
+function NavBody({ menu, pathname, openKeys, onToggle, onNavigate, counts }: { menu: MenuGroup[]; pathname: string; openKeys: Set<string>; onToggle: (key: string) => void; onNavigate?: () => void; counts: NavCounts }) {
   const t = useTranslations("admin");
-  const label = useLabels();
-  const [query, setQuery] = useState("");
-  const entries: NavEntry[] = [
-    ...menuLeaves(menu).flatMap((n): NavEntry[] => (n.kind === "task" ? [{ href: n.href, label: label.task(n.task), english: n.task, group: t("search.tasksGroup") }] : [])),
-    ...menu.flatMap((area) => menuLeaves(area.items).flatMap((n): NavEntry[] => (n.kind === "page" ? [{ href: n.href, label: label.page(n.href), english: n.href.slice("/admin".length).replaceAll(/[/-]/g, " "), group: label.group(area) }] : []))),
-  ];
   return (
     <>
-      <AdminNavSearch entries={entries} query={query} onQuery={setQuery} onNavigate={onNavigate} shortcut={shortcut} />
-      {!query && (
-        <>
-          <Link
-            href="/admin/menu"
-            onClick={onNavigate}
-            className={cn("mt-2 flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors hover:bg-white/5 hover:text-cream", pathname === "/admin/menu" ? "bg-white/10 text-cream" : "text-cream/75")}
-          >
-            <LayoutGrid size={16} aria-hidden className="text-gold" /> {t("sidebar.browse")}
-          </Link>
-          <div className="my-3 border-t border-white/10" />
-          <NavTree menu={menu} pathname={pathname} openKeys={openKeys} onToggle={onToggle} onNavigate={onNavigate} />
-        </>
-      )}
+      {/* Opens the Ctrl K search (AdminCommandPalette), which finds pages, tasks and records. */}
+      <button
+        type="button"
+        onClick={() => {
+          onNavigate?.();
+          openAdminPalette();
+        }}
+        title={`${t("search.label")} (Ctrl K)`}
+        aria-keyshortcuts="Control+K Meta+K /"
+        className="flex w-full items-center gap-2 rounded-md border border-white/10 bg-white/5 px-2.5 py-2 text-left text-sm text-cream/45 transition-colors hover:border-gold/50 hover:text-cream/80"
+      >
+        <Search size={14} aria-hidden /> <span className="truncate">{t("search.placeholder")}</span>
+      </button>
+      <Link
+        href="/admin/menu"
+        onClick={onNavigate}
+        className={cn("mt-2 flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors hover:bg-white/5 hover:text-cream", pathname === "/admin/menu" ? "bg-white/10 text-cream" : "text-cream/75")}
+      >
+        <LayoutGrid size={16} aria-hidden className="text-gold" /> {t("sidebar.browse")}
+      </Link>
+      <div className="my-3 border-t border-white/10" />
+      <NavTree menu={menu} pathname={pathname} openKeys={openKeys} onToggle={onToggle} onNavigate={onNavigate} counts={counts} />
     </>
   );
 }
@@ -193,6 +217,7 @@ export function AdminSidebar({
   user,
   hidden: startHidden = false,
   openAreas,
+  counts: startCounts = {},
 }: {
   role: string;
   staffPermissions?: string[];
@@ -201,6 +226,8 @@ export function AdminSidebar({
   hidden?: boolean;
   /** The areas left open last time, or null when there's no record yet. */
   openAreas: string[] | null;
+  /** What's waiting, per page, as the page was drawn; fetched again as the admin moves around. */
+  counts?: NavCounts;
 }) {
   const t = useTranslations("admin.sidebar");
   const tGroups = useTranslations("admin.menu.groups");
@@ -245,6 +272,31 @@ export function AdminSidebar({
     if (here && !openKeys.has(here)) setOpenKeys(new Set([...openKeys, here]));
   }
 
+  // Counts again on arriving at another page, and every minute while the tab is in view.
+  const [counts, setCounts] = useState<NavCounts>(startCounts);
+  const firstPath = useRef(pathname);
+  useEffect(() => {
+    let live = true;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      navCountsAction()
+        .then((next) => {
+          if (live) setCounts(next);
+        })
+        .catch(() => {
+          // Keep the last counts; the next tick tries again.
+        });
+    };
+    if (pathname !== firstPath.current) refresh();
+    const timer = setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [pathname]);
+
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -261,9 +313,15 @@ export function AdminSidebar({
       {/* Phone top bar: below lg the navigation lives behind this bar's toggle. */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-white/10 bg-night px-4 py-3 print:hidden lg:hidden">
         <Logo>{t("title")}</Logo>
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t("toggleMenu")} className="text-cream">
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-4">
+          <button type="button" onClick={openAdminPalette} aria-label={t("search")} className="text-cream/80">
+            <Search size={20} />
+          </button>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t("toggleMenu")} className="relative text-cream">
+            {open ? <X size={22} /> : <Menu size={22} />}
+            {!open && Object.values(counts).some((c) => c.urgent) && <span aria-hidden className="absolute -right-1 -top-1 size-2.5 rounded-full bg-amber-400 ring-2 ring-night" />}
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -279,7 +337,7 @@ export function AdminSidebar({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-4 pb-4">
-            <NavBody menu={menu} pathname={pathname} openKeys={openKeys} onToggle={toggleArea} onNavigate={() => setOpen(false)} />
+            <NavBody menu={menu} pathname={pathname} openKeys={openKeys} onToggle={toggleArea} onNavigate={() => setOpen(false)} counts={counts} />
           </div>
           <div className="shrink-0 px-4 pb-6">
             <Footer user={user} language={language} onNavigate={() => setOpen(false)} />
@@ -295,7 +353,7 @@ export function AdminSidebar({
           <button type="button" onClick={toggleHidden} aria-label={t("showMenu")} title={t("showMenu")} className="mt-3 rounded-md p-2 text-cream/55 transition-colors hover:bg-white/10 hover:text-cream">
             <PanelLeftOpen size={18} />
           </button>
-          <button type="button" onClick={toggleHidden} aria-label={t("search")} title={t("search")} className="rounded-md p-2 text-cream/55 transition-colors hover:bg-white/10 hover:text-cream">
+          <button type="button" onClick={openAdminPalette} aria-label={t("search")} title={`${t("search")} (Ctrl K)`} className="rounded-md p-2 text-cream/55 transition-colors hover:bg-white/10 hover:text-cream">
             <Search size={18} />
           </button>
           <div className="my-2 w-8 border-t border-white/10" />
@@ -306,6 +364,7 @@ export function AdminSidebar({
             {menu.map((area) => {
               const Icon = MENU_ICONS[area.key];
               const active = area.key === activeKey;
+              const waiting = areaCount(area, counts);
               return (
                 <Link
                   key={area.key}
@@ -315,6 +374,7 @@ export function AdminSidebar({
                   className={cn("relative rounded-md p-2 transition-colors hover:bg-white/10 hover:text-cream", active ? "bg-white/10 text-gold" : "text-cream/55")}
                 >
                   <Icon size={18} />
+                  {waiting.count > 0 && <CountBadge count={waiting.count} urgent={waiting.urgent} className="absolute -right-1.5 -top-1 min-w-4 px-1 text-[9px] leading-3.5" />}
                 </Link>
               );
             })}
@@ -335,7 +395,7 @@ export function AdminSidebar({
             </button>
           </div>
           <div className="admin-nav-scroll flex-1 overflow-y-auto px-3 pb-4">
-            <NavBody menu={menu} pathname={pathname} openKeys={openKeys} onToggle={toggleArea} shortcut />
+            <NavBody menu={menu} pathname={pathname} openKeys={openKeys} onToggle={toggleArea} counts={counts} />
           </div>
           <div className="shrink-0 px-3 pb-4">
             <Footer user={user} language={language} />

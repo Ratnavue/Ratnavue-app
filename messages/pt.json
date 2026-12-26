@@ -2198,8 +2198,8 @@
       }
     },
     "search": {
-      "label": "Pesquisar páginas do admin",
-      "placeholder": "Pesquisar páginas e tarefas…",
+      "label": "Pesquisar no painel",
+      "placeholder": "Pesquisar páginas, tarefas, registros…",
       "clear": "Limpar pesquisa",
       "noResults": "Nada encontrado.",
       "tasksGroup": "Tarefa",
@@ -4053,6 +4053,29 @@
       "invalid": "Não é um número válido para {country}.",
       "whatsapp": "WhatsApp",
       "whatsappHint": "opcional, se não for o telefone"
+    },
+    "palette": {
+      "title": "Pesquisar",
+      "placeholder": "Digite uma página, uma tarefa, um número de item, um pedido, um nome…",
+      "recent": "Abertos recentemente",
+      "pages": "Páginas e tarefas",
+      "records": "Registros",
+      "nothing": "Nada encontrado para “{query}”.",
+      "hint": "Comece a digitar para pesquisar.",
+      "move": "mover",
+      "open": "abrir",
+      "close": "fechar",
+      "searches": "Números de item, pedidos, pessoas, vendas",
+      "kinds": {
+        "gem": "Gema",
+        "jewelry": "Joia",
+        "order": "Pedido",
+        "customer": "Cliente",
+        "manualCustomer": "Cliente manual",
+        "supplier": "Fornecedor",
+        "buyer": "Comprador externo",
+        "sale": "Venda do livro"
+      }
     }
   },
   "chat": {

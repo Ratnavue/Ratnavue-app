@@ -2198,8 +2198,8 @@
       }
     },
     "search": {
-      "label": "Admin-Seiten durchsuchen",
-      "placeholder": "Seiten und Aufgaben suchen…",
+      "label": "Admin durchsuchen",
+      "placeholder": "Seiten, Aufgaben, Einträge suchen…",
       "clear": "Suche leeren",
       "noResults": "Keine Treffer.",
       "tasksGroup": "Aufgabe",
@@ -4053,6 +4053,29 @@
       "invalid": "Das ist keine gültige Nummer für {country}.",
       "whatsapp": "WhatsApp",
       "whatsappHint": "optional, falls nicht die Telefonnummer"
+    },
+    "palette": {
+      "title": "Suche",
+      "placeholder": "Seite, Aufgabe, Artikelnummer, Bestellung, Name eingeben…",
+      "recent": "Zuletzt geöffnet",
+      "pages": "Seiten und Aufgaben",
+      "records": "Einträge",
+      "nothing": "Nichts gefunden für „{query}“.",
+      "hint": "Tippen Sie, um zu suchen.",
+      "move": "bewegen",
+      "open": "öffnen",
+      "close": "schließen",
+      "searches": "Artikelnummern, Bestellungen, Personen, Verkäufe",
+      "kinds": {
+        "gem": "Edelstein",
+        "jewelry": "Schmuck",
+        "order": "Bestellung",
+        "customer": "Kunde",
+        "manualCustomer": "Manueller Kunde",
+        "supplier": "Lieferant",
+        "buyer": "Externer Käufer",
+        "sale": "Buchverkauf"
+      }
     }
   },
   "chat": {

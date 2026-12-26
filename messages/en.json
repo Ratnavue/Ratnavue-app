@@ -2198,8 +2198,8 @@
       }
     },
     "search": {
-      "label": "Search admin pages",
-      "placeholder": "Search pages and tasks…",
+      "label": "Search the admin",
+      "placeholder": "Search pages, tasks, records…",
       "clear": "Clear search",
       "noResults": "Nothing matches.",
       "tasksGroup": "Task",
@@ -4053,6 +4053,29 @@
       "invalid": "That isn't a valid number for {country}.",
       "whatsapp": "WhatsApp",
       "whatsappHint": "optional, if it isn't the phone"
+    },
+    "palette": {
+      "title": "Search",
+      "placeholder": "Type a page, a task, an item number, an order, a name…",
+      "recent": "Recently opened",
+      "pages": "Pages and tasks",
+      "records": "Records",
+      "nothing": "Nothing found for “{query}”.",
+      "hint": "Start typing to search.",
+      "move": "to move",
+      "open": "to open",
+      "close": "to close",
+      "searches": "Item numbers, orders, people, sales",
+      "kinds": {
+        "gem": "Gemstone",
+        "jewelry": "Jewelry",
+        "order": "Order",
+        "customer": "Customer",
+        "manualCustomer": "Manual customer",
+        "supplier": "Supplier",
+        "buyer": "External buyer",
+        "sale": "Ledger sale"
+      }
     }
   },
   "chat": {
