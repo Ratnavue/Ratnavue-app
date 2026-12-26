@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { ToggleFeaturedButton } from "@/components/admin/ToggleFeaturedButton";
 import { StoreFilterTabs, ListingStatusFilterTabs, parseStoreFilter, parseListingStatusFilter } from "@/components/admin/StoreFilterTabs";
-import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
+import { ListingStatusMenu } from "@/components/admin/ListingStatusMenu";
+import { CatalogPeekButton, CatalogPeekDrawer } from "@/components/admin/CatalogPeek";
 import { parseItemNumber } from "@/lib/item-number";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
-import { CatalogBulkSelectionProvider, CatalogRowCheckbox, CatalogBulkToolbar } from "@/components/admin/CatalogBulkSelection";
+import { CatalogBulkSelectionProvider, CatalogRowCheckbox, CatalogBulkToolbar, CatalogSelectAll } from "@/components/admin/CatalogBulkSelection";
 import { formatPrice } from "@/lib/utils";
 import { SpecialtyBadges } from "@/components/catalog/SpecialtyBadges";
 import { SPECIALTY_TAGS_INCLUDE } from "@/lib/gem-constants";
@@ -94,14 +95,15 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
       {!scopedMarket && <StoreFilterTabs basePath="/admin/gems" current={store} q={q} status={status} />}
       <ListingStatusFilterTabs basePath="/admin/gems" current={status} q={q} market={scopedMarket ? undefined : store} />
 
-      <CatalogBulkSelectionProvider>
+      <CatalogBulkSelectionProvider items={gems.map((x) => ({ id: x.id, status: x.listingStatus }))}>
+        <CatalogPeekDrawer kind="gemstone" ids={gems.map((x) => x.id)} />
         <CatalogBulkToolbar kind="gemstone" />
         <div className="mt-4 relative overflow-x-auto rounded-xl border border-border-subtle bg-surface">
           <table className={CARD_TABLE}>
             <thead className={CARD_THEAD}>
               <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
                 <th className="w-10 px-4 py-3">
-                  <span className="sr-only">{t("list.select")}</span>
+                  <CatalogSelectAll />
                 </th>
                 <th className="w-10 px-4 py-3">
                   <span className="sr-only">{t("list.featured")}</span>
@@ -136,7 +138,10 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
                   </td>
                   <td data-label={t("list.itemNumber")} className={`${CARD_TD} whitespace-nowrap font-mono text-xs text-charcoal/70`}>{gem.itemNumber}</td>
                   <td className={CARD_FIRST}>
-                    <Link href={`/admin/gems/${gem.id}`} className="text-charcoal hover:text-gold">{gem.name}</Link>
+                    <div className="flex items-center gap-1">
+                      <Link href={`/admin/gems/${gem.id}`} className="text-charcoal hover:text-gold">{gem.name}</Link>
+                      <CatalogPeekButton id={gem.id} name={gem.name} />
+                    </div>
                     <SpecialtyBadges specialties={gem.specialtyTags} className="mt-1" />
                   </td>
                   <td data-label={t("list.store")} className={CARD_TD}>
@@ -173,7 +178,7 @@ export default async function AdminGemsPage({ searchParams }: PageProps<"/admin/
                       : gem.retailPrice != null ? formatPrice(gem.retailPrice) : "—"}
                   </td>
                   <td data-label={t("list.stock")} className={CARD_SECOND}><StockBadge status={gem.stockStatus} /></td>
-                  <td data-label={t("list.listing")} className={CARD_TD}><ListingStatusBadge status={gem.listingStatus} /></td>
+                  <td data-label={t("list.listing")} className={CARD_TD}><ListingStatusMenu kind="gemstone" id={gem.id} status={gem.listingStatus} /></td>
                   <td data-label={t("list.visitors")} className={`${CARD_TD} text-charcoal/70`}>{(visitorCounts.get(gem.id) ?? 0).toLocaleString(locale)}</td>
                 </tr>
               ))}

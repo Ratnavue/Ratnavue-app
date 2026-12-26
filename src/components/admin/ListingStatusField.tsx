@@ -32,7 +32,7 @@ export function ListingStatusField({ defaultValue = "DRAFT" }: { defaultValue?: 
   );
 }
 
-const BADGE_STYLES: Record<ListingStatus, string> = {
+export const LISTING_BADGE_STYLES: Record<ListingStatus, string> = {
   DRAFT: "bg-charcoal/5 text-charcoal/65 border-charcoal/15",
   FINISHED: "bg-sapphire-soft/15 text-sapphire border-sapphire-soft/30",
   LIVE: "bg-emerald-50 text-emerald-800 border-emerald-200",
@@ -40,5 +40,5 @@ const BADGE_STYLES: Record<ListingStatus, string> = {
 
 export function ListingStatusBadge({ status }: { status: ListingStatus }) {
   const t = useTranslations("admin.catalog.listing");
-  return <Badge className={BADGE_STYLES[status]}>{t(`${status}.label`)}</Badge>;
+  return <Badge className={LISTING_BADGE_STYLES[status]}>{t(`${status}.label`)}</Badge>;
 }

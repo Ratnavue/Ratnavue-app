@@ -234,8 +234,30 @@
     transform: translateY(-4px) scale(0.98);
   }
 }
+/* Toasts and the floating selection bar rise from the bottom. */
+.admin-toast {
+  animation: admin-rise 0.18s ease-out;
+}
+@keyframes admin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* The quick-view panel slides in from the right. */
+.admin-drawer {
+  animation: admin-drawer-in 0.2s ease-out;
+}
+@keyframes admin-drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .admin-pop {
+  .admin-pop,
+  .admin-toast,
+  .admin-drawer {
     animation: none;
   }
   :where(.admin-shell) :where(a.rounded-xl.border):hover {

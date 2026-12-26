@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { ToggleFeaturedButton } from "@/components/admin/ToggleFeaturedButton";
 import { StoreFilterTabs, ListingStatusFilterTabs, parseStoreFilter, parseListingStatusFilter } from "@/components/admin/StoreFilterTabs";
-import { ListingStatusBadge } from "@/components/admin/ListingStatusField";
+import { ListingStatusMenu } from "@/components/admin/ListingStatusMenu";
+import { CatalogPeekButton, CatalogPeekDrawer } from "@/components/admin/CatalogPeek";
 import { parseItemNumber } from "@/lib/item-number";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
-import { CatalogBulkSelectionProvider, CatalogRowCheckbox, CatalogBulkToolbar } from "@/components/admin/CatalogBulkSelection";
+import { CatalogBulkSelectionProvider, CatalogRowCheckbox, CatalogBulkToolbar, CatalogSelectAll } from "@/components/admin/CatalogBulkSelection";
 import { formatPrice } from "@/lib/utils";
 import { getListingVisitorCounts } from "@/lib/visits";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND } from "@/components/admin/responsive-table";
@@ -90,14 +91,15 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
       <StoreFilterTabs basePath="/admin/jewelry" current={store} q={q} status={status} />
       <ListingStatusFilterTabs basePath="/admin/jewelry" current={status} q={q} market={scopedMarket ? undefined : store} />
 
-      <CatalogBulkSelectionProvider>
+      <CatalogBulkSelectionProvider items={pieces.map((x) => ({ id: x.id, status: x.listingStatus }))}>
+        <CatalogPeekDrawer kind="jewelry" ids={pieces.map((x) => x.id)} />
         <CatalogBulkToolbar kind="jewelry" />
         <div className="mt-4 relative overflow-x-auto rounded-xl border border-border-subtle bg-surface">
           <table className={CARD_TABLE}>
             <thead className={CARD_THEAD}>
               <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
                 <th className="w-10 px-4 py-3">
-                  <span className="sr-only">{t("list.select")}</span>
+                  <CatalogSelectAll />
                 </th>
                 <th className="w-10 px-4 py-3">
                   <span className="sr-only">{t("list.featured")}</span>
@@ -128,7 +130,10 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
                   </td>
                   <td data-label={t("list.itemNumber")} className={`${CARD_TD} whitespace-nowrap font-mono text-xs text-charcoal/70`}>{piece.itemNumber}</td>
                   <td className={CARD_FIRST}>
-                    <Link href={`/admin/jewelry/${piece.id}`} className="text-charcoal hover:text-gold">{piece.name}</Link>
+                    <div className="flex items-center gap-1">
+                      <Link href={`/admin/jewelry/${piece.id}`} className="text-charcoal hover:text-gold">{piece.name}</Link>
+                      <CatalogPeekButton id={piece.id} name={piece.name} />
+                    </div>
                   </td>
                   <td data-label={t("list.store")} className={CARD_TD}>
                     <Badge className={piece.market === "lk" ? "border-gold/40 bg-gold/15 text-charcoal" : "border-border-subtle bg-charcoal/5 text-charcoal/70"}>
@@ -151,7 +156,7 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
                       </div>
                     )}
                   </td>
-                  <td data-label={t("list.listing")} className={CARD_TD}><ListingStatusBadge status={piece.listingStatus} /></td>
+                  <td data-label={t("list.listing")} className={CARD_TD}><ListingStatusMenu kind="jewelry" id={piece.id} status={piece.listingStatus} /></td>
                   <td data-label={t("list.visitors")} className={`${CARD_TD} text-charcoal/70`}>{(visitorCounts.get(piece.id) ?? 0).toLocaleString(locale)}</td>
                 </tr>
               ))}

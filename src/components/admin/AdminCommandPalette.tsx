@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { navKey } from "@/lib/staff-permissions";
 import { menuFor, menuLeaves, menuLocate } from "@/lib/admin-menu";
 import { searchAdminNav, type NavEntry } from "@/lib/admin-nav-search";
+import { withSavedFilters } from "@/lib/admin-filter-memory";
 import { searchAdminRecordsAction, type RecordHit, type RecordKind } from "@/actions/admin-nav";
 import { MENU_ICONS } from "@/components/admin/admin-menu-icons";
 
@@ -192,7 +193,7 @@ export function AdminCommandPalette({ role, staffPermissions = [] }: { role: str
   function go(row: Row) {
     if (row.group === t("palette.records")) remember({ href: row.href, title: row.title });
     hide();
-    router.push(row.href);
+    router.push(withSavedFilters(row.href, pathname));
   }
 
   if (!open) return null;
