@@ -6,7 +6,7 @@ import type { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireStaffArea } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
-import { createDirectUpload, deleteUploadedFile, inspectDirectUpload } from "@/lib/media";
+import { createDirectPdfUpload, createDirectUpload, deleteUploadedFile, inspectDirectPdf, inspectDirectUpload, isDirectPdfKey } from "@/lib/media";
 import { externalBuyerSchema, externalRequestSchema, externalShareSchema, externalSubmissionSchema, quickSupplierSchema } from "@/lib/validation/external-buyers";
 import { newShareCode, newShareToken } from "@/lib/external-share";
 import { REQUEST_STATUSES, SUBMISSION_STATUSES } from "@/lib/external-buyers-shared";
@@ -128,11 +128,12 @@ export async function deleteExternalRequestAction(id: string): Promise<ActionRes
 // ---- Submissions ----------------------------------------------------------
 
 /** Adds a submission to `requestId`, or (with `id`) changes one. */
-export async function saveExternalSubmissionAction(id: string | null, requestId: string, input: unknown): Promise<ActionResult> {
+export async function saveExternalSubmissionAction(id: string | null, requestId: string, input: unknown): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const user = await requireStaffArea("requests");
   const parsed = externalSubmissionSchema.safeParse(input);
   if (!parsed.success) return failed(parsed.error);
   const data = parsed.data;
+  const editing = id !== null;
   if (data.supplierId && !(await prisma.supplier.findUnique({ where: { id: data.supplierId }, select: { id: true } }))) return failed("errors.supplierGone");
   if (id) {
     const { count } = await prisma.externalSubmission.updateMany({ where: { id }, data });
@@ -140,11 +141,11 @@ export async function saveExternalSubmissionAction(id: string | null, requestId:
   } else {
     const request = await prisma.externalRequest.findUnique({ where: { id: requestId }, select: { id: true } });
     if (!request) return failed("errors.requestDeleted");
-    await prisma.externalSubmission.create({ data: { ...data, requestId } });
+    id = (await prisma.externalSubmission.create({ data: { ...data, requestId }, select: { id: true } })).id;
   }
-  await logActivity(user, `${id ? "Edited" : "Added"} a submission to an external buyer request`, requestPath(requestId));
+  await logActivity(user, `${editing ? "Edited" : "Added"} a submission to an external buyer request`, requestPath(requestId));
   refresh();
-  return { ok: true };
+  return { ok: true, id };
 }
 
 /** Registers a supplier from the submission popup, when the one it came from isn't on file yet.
@@ -182,13 +183,13 @@ export async function deleteExternalSubmissionAction(id: string): Promise<Action
   return { ok: true };
 }
 
-// ---- Photos and videos ----------------------------------------------------
+// ---- Photos, videos and PDFs ----------------------------------------------
 
 /** Step 1 of an upload: a short-lived link the browser sends the file to. */
 export async function requestExternalMediaUpload(input: { contentType: string; size: number }): Promise<{ ok: true; key: string; uploadUrl: string } | { ok: false; error: string }> {
   await requireStaffArea("requests");
   try {
-    const { key, uploadUrl } = await createDirectUpload(input.contentType, input.size);
+    const { key, uploadUrl } = input.contentType === "application/pdf" ? await createDirectPdfUpload(input.size) : await createDirectUpload(input.contentType, input.size);
     return { ok: true, key, uploadUrl };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Could not start the upload." };
@@ -196,22 +197,24 @@ export async function requestExternalMediaUpload(input: { contentType: string; s
 }
 
 /** Step 2: once the file is up, attach it to a request or a submission. */
-export async function addExternalMediaAction(input: { key: string; requestId?: string; submissionId?: string }): Promise<ActionResult> {
+export async function addExternalMediaAction(input: { key: string; requestId?: string; submissionId?: string; fileName?: string; certificate?: boolean }): Promise<ActionResult> {
   await requireStaffArea("requests");
   if (!input.requestId === !input.submissionId) return failed("errors.missingOwner");
   const owner = input.requestId
     ? await prisma.externalRequest.findUnique({ where: { id: input.requestId }, select: { id: true } })
     : await prisma.externalSubmission.findUnique({ where: { id: input.submissionId! }, select: { id: true } });
   if (!owner) return failed("errors.deletedWhileUploading");
+  // A PDF keeps type IMAGE; its .pdf url says what it is (externalFileKind).
   let file: { url: string; type: "IMAGE" | "VIDEO" };
   try {
-    file = await inspectDirectUpload(input.key);
+    file = isDirectPdfKey(input.key) ? { ...(await inspectDirectPdf(input.key)), type: "IMAGE" } : await inspectDirectUpload(input.key);
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "The upload didn't complete." };
   }
   const where = input.requestId ? { requestId: input.requestId } : { submissionId: input.submissionId };
   const count = await prisma.externalMedia.count({ where });
-  await prisma.externalMedia.create({ data: { ...where, url: file.url, type: file.type, sortOrder: count } });
+  const fileName = input.fileName?.trim().slice(0, 200) || null;
+  await prisma.externalMedia.create({ data: { ...where, url: file.url, type: file.type, fileName, certificate: input.certificate === true, sortOrder: count } });
   refresh();
   return { ok: true };
 }

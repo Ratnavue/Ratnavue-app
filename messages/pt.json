@@ -1100,7 +1100,9 @@
       "HEATED": "Aquecida",
       "UNHEATED": "Não aquecida"
     },
-    "heatLabel": "Aquecimento"
+    "heatLabel": "Aquecimento",
+    "certificate": "Certificado",
+    "pdf": "PDF"
   },
   "externalBuyers": {
     "title": "Compradores externos",
@@ -1211,7 +1213,10 @@
       "mediaLater": "Adicione as fotos e vídeos depois de a guardar.",
       "statusLabel": "Estado da proposta",
       "delete": "Eliminar",
-      "deleteConfirm": "Eliminar esta proposta, com as fotos e vídeos? Não é possível anular."
+      "deleteConfirm": "Eliminar esta proposta, com as fotos e vídeos? Não é possível anular.",
+      "askingPrice": "Preço pedido pelo vendedor (opcional)",
+      "askingHint": "Só você vê o preço pedido e o fornecedor; um link compartilhado mostra apenas o preço oferecido.",
+      "files": "Fotos, vídeos e documentos"
     },
     "request": {
       "statusLabel": "Estado do pedido",
@@ -1229,10 +1234,13 @@
       "submissionN": "Proposta {number}",
       "sent": "Enviada a {date}",
       "noPrice": "Sem preço indicado",
-      "heat": "Aquecimento"
+      "heat": "Aquecimento",
+      "offered": "Oferecido por {price}",
+      "asking": "vendedor pede {price}",
+      "margin": "margem {amount}"
     },
     "media": {
-      "add": "Adicionar fotos ou vídeos",
+      "add": "Adicionar fotos, vídeos ou PDFs",
       "uploadFailed": "{file}: o envio falhou.",
       "removePhotoConfirm": "Remover esta foto?",
       "removeVideoConfirm": "Remover este vídeo?",
@@ -1240,7 +1248,14 @@
       "cancel": "Cancelar",
       "video": "Vídeo",
       "removePhoto": "Remover esta foto",
-      "removeVideo": "Remover este vídeo"
+      "removeVideo": "Remover este vídeo",
+      "addCertificate": "Anexar um certificado (opcional)",
+      "certificate": "Certificado",
+      "pdf": "PDF",
+      "removePdf": "Remover este PDF",
+      "removePdfConfirm": "Remover este PDF?",
+      "removeCertificate": "Remover este certificado",
+      "removeCertificateConfirm": "Remover este certificado?"
     },
     "share": {
       "title": "Partilhar com o comprador",

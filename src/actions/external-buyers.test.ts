@@ -18,6 +18,9 @@ vi.mock("next-intl/server", async () => {
 vi.mock("@/lib/media", () => ({
   createDirectUpload: vi.fn(async () => ({ key: "k.jpg", uploadUrl: "https://upload", type: "IMAGE" })),
   inspectDirectUpload: vi.fn(),
+  createDirectPdfUpload: vi.fn(async () => ({ key: "k.pdf", uploadUrl: "https://upload" })),
+  inspectDirectPdf: vi.fn(async (key: string) => ({ url: `/media/${key}` })),
+  isDirectPdfKey: (key: string) => key.endsWith(".pdf"),
   deleteUploadedFile: vi.fn(async () => {}),
 }));
 
@@ -193,12 +196,15 @@ describe("requests", () => {
 describe("submissions", () => {
   it("adds one to a request, pending unless said otherwise", async () => {
     prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+    prismaMock.externalSubmission.create.mockResolvedValue({ id: "s9" } as never);
 
-    const result = await actions.saveExternalSubmissionAction(null, "r1", { submittedOn: "2026-12-22", description: "Sapphire 5.1 ct", price: "1800", currency: "USD", note: "" });
+    const result = await actions.saveExternalSubmissionAction(null, "r1", { submittedOn: "2026-12-22", description: "Sapphire 5.1 ct", price: "1800", askingPrice: "1500", currency: "USD", note: "" });
 
-    expect(result).toEqual({ ok: true });
+    // The new one's id, so the popup can send its files to it.
+    expect(result).toEqual({ ok: true, id: "s9" });
     expect(prismaMock.externalSubmission.create).toHaveBeenCalledWith({
-      data: { submittedOn: new Date("2026-12-22T00:00:00Z"), status: "PENDING", description: "Sapphire 5.1 ct", price: 1800, currency: "USD", note: null, supplierId: null, requestId: "r1" },
+      data: { submittedOn: new Date("2026-12-22T00:00:00Z"), status: "PENDING", description: "Sapphire 5.1 ct", price: 1800, askingPrice: 1500, currency: "USD", note: null, supplierId: null, requestId: "r1" },
+      select: { id: true },
     });
   });
 
@@ -210,7 +216,8 @@ describe("submissions", () => {
     expect(await actions.saveExternalSubmissionAction(null, "r1", input)).toEqual({ ok: false, error: "That supplier was deleted. Choose another." });
 
     prismaMock.supplier.findUnique.mockResolvedValue({ id: "sup1" } as never);
-    expect(await actions.saveExternalSubmissionAction(null, "r1", input)).toEqual({ ok: true });
+    prismaMock.externalSubmission.create.mockResolvedValue({ id: "s9" } as never);
+    expect(await actions.saveExternalSubmissionAction(null, "r1", input)).toEqual({ ok: true, id: "s9" });
     expect(prismaMock.externalSubmission.create.mock.calls[0][0].data).toMatchObject({ supplierId: "sup1" });
   });
 
@@ -220,7 +227,7 @@ describe("submissions", () => {
     prismaMock.supplier.findUnique.mockResolvedValue({ id: "sup1" } as never);
     prismaMock.supplier.create.mockResolvedValue({ id: "sup2", name: "Nimal" } as never);
 
-    expect(await actions.saveExternalSubmissionAction("s1", "r1", { submittedOn: "2026-12-22", currency: "LKR", supplierId: "sup1" })).toEqual({ ok: true });
+    expect(await actions.saveExternalSubmissionAction("s1", "r1", { submittedOn: "2026-12-22", currency: "LKR", supplierId: "sup1" })).toEqual({ ok: true, id: "s1" });
     expect(prismaMock.externalSubmission.updateMany.mock.calls[0][0].data).toMatchObject({ supplierId: "sup1" });
     expect(await actions.addSupplierFromSubmissionAction({ name: "Nimal" })).toEqual({ ok: true, supplier: { id: "sup2", name: "Nimal" } });
   });
@@ -256,7 +263,17 @@ describe("photos and videos", () => {
     const result = await actions.addExternalMediaAction({ key: "k.mp4", submissionId: "s1" });
 
     expect(result).toEqual({ ok: true });
-    expect(prismaMock.externalMedia.create).toHaveBeenCalledWith({ data: { submissionId: "s1", url: "/media/k.mp4", type: "VIDEO", sortOrder: 2 } });
+    expect(prismaMock.externalMedia.create).toHaveBeenCalledWith({ data: { submissionId: "s1", url: "/media/k.mp4", type: "VIDEO", fileName: null, certificate: false, sortOrder: 2 } });
+  });
+
+  it("takes a PDF certificate, keeping its name", async () => {
+    prismaMock.externalSubmission.findUnique.mockResolvedValue({ id: "s1" } as never);
+    prismaMock.externalMedia.count.mockResolvedValue(0);
+
+    expect(await actions.requestExternalMediaUpload({ contentType: "application/pdf", size: 1000 })).toEqual({ ok: true, key: "k.pdf", uploadUrl: "https://upload" });
+    expect(await actions.addExternalMediaAction({ key: "k.pdf", submissionId: "s1", fileName: "GRS report.pdf", certificate: true })).toEqual({ ok: true });
+    expect(inspectDirectUpload).not.toHaveBeenCalled();
+    expect(prismaMock.externalMedia.create).toHaveBeenCalledWith({ data: { submissionId: "s1", url: "/media/k.pdf", type: "IMAGE", fileName: "GRS report.pdf", certificate: true, sortOrder: 0 } });
   });
 
   it("refuses a key that isn't a finished upload", async () => {

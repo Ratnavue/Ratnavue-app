@@ -65,3 +65,10 @@ export function externalFormatters(locale: string, t: UnitT) {
     list: (parts: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(parts),
   };
 }
+
+/** What an attached file is. A PDF is stored with type IMAGE; its .pdf url tells it apart. */
+export type ExternalFileKind = "IMAGE" | "VIDEO" | "PDF";
+export function externalFileKind(file: { url: string; type: string }): ExternalFileKind {
+  if (/\.pdf$/i.test(file.url)) return "PDF";
+  return file.type === "VIDEO" ? "VIDEO" : "IMAGE";
+}

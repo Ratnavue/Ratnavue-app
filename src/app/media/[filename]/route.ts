@@ -37,12 +37,13 @@ function fileResponse(buffer: Buffer, filename: string): Response {
   });
 }
 
-const VIDEO_EXT = /\.(mp4|webm|mov)$/i;
+// Videos and PDFs: both can be past what one response here may carry.
+const VIDEO_EXT = /\.(mp4|webm|mov|pdf)$/i;
 
 export async function GET(_req: Request, ctx: RouteContext<"/media/[filename]">) {
   const { filename } = await ctx.params;
 
-  // Video: redirect to a short-lived signed Storage URL instead of
+  // Video (and PDF): redirect to a short-lived signed Storage URL instead of
   // buffering it here — a serverless response tops out around 4.5MB, and
   // this route can't do Range requests, which is what makes a <video>
   // seekable. Cached for less than the signature's own 1h lifetime, so a

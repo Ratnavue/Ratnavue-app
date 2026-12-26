@@ -1100,7 +1100,9 @@
       "HEATED": "Heated",
       "UNHEATED": "Unheated"
     },
-    "heatLabel": "Heat"
+    "heatLabel": "Heat",
+    "certificate": "Certificate",
+    "pdf": "PDF"
   },
   "externalBuyers": {
     "title": "External Buyers",
@@ -1211,7 +1213,10 @@
       "mediaLater": "Add its photos and videos once it's saved.",
       "statusLabel": "Submission status",
       "delete": "Delete",
-      "deleteConfirm": "Delete this submission, with its photos and videos? This can't be undone."
+      "deleteConfirm": "Delete this submission, with its photos and videos? This can't be undone.",
+      "askingPrice": "Seller's asking price (optional)",
+      "askingHint": "Only you see the asking price and the supplier; a shared link shows just the price offered.",
+      "files": "Photos, videos and documents"
     },
     "request": {
       "statusLabel": "Request status",
@@ -1229,10 +1234,13 @@
       "submissionN": "Submission {number}",
       "sent": "Sent {date}",
       "noPrice": "No price given",
-      "heat": "Heat"
+      "heat": "Heat",
+      "offered": "Offered at {price}",
+      "asking": "seller asks {price}",
+      "margin": "margin {amount}"
     },
     "media": {
-      "add": "Add photos or videos",
+      "add": "Add photos, videos or PDFs",
       "uploadFailed": "{file}: upload failed.",
       "removePhotoConfirm": "Remove this photo?",
       "removeVideoConfirm": "Remove this video?",
@@ -1240,7 +1248,14 @@
       "cancel": "Cancel",
       "video": "Video",
       "removePhoto": "Remove this photo",
-      "removeVideo": "Remove this video"
+      "removeVideo": "Remove this video",
+      "addCertificate": "Attach a certificate (optional)",
+      "certificate": "Certificate",
+      "pdf": "PDF",
+      "removePdf": "Remove this PDF",
+      "removePdfConfirm": "Remove this PDF?",
+      "removeCertificate": "Remove this certificate",
+      "removeCertificateConfirm": "Remove this certificate?"
     },
     "share": {
       "title": "Share with the buyer",

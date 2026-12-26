@@ -49,6 +49,8 @@ export const externalSubmissionSchema = z.object({
   status: z.enum(["PENDING", "ON_HOLD", "ACCEPTED", "REJECTED"], { error: "errors.status" }).default("PENDING"),
   description: optionalText(300),
   price: optionalMoney("errors.price"),
+  /** What the seller asks for it. Admin-only. */
+  askingPrice: optionalMoney("errors.price"),
   currency,
   note: optionalText(4000),
   /** Who it came from: one of the ledger's suppliers. */

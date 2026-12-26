@@ -1100,7 +1100,9 @@
       "HEATED": "Calentada",
       "UNHEATED": "Sin calentar"
     },
-    "heatLabel": "Calentamiento"
+    "heatLabel": "Calentamiento",
+    "certificate": "Certificado",
+    "pdf": "PDF"
   },
   "externalBuyers": {
     "title": "Compradores externos",
@@ -1211,7 +1213,10 @@
       "mediaLater": "Añada sus fotos y vídeos cuando esté guardada.",
       "statusLabel": "Estado de la propuesta",
       "delete": "Eliminar",
-      "deleteConfirm": "¿Eliminar esta propuesta, con sus fotos y vídeos? No se puede deshacer."
+      "deleteConfirm": "¿Eliminar esta propuesta, con sus fotos y vídeos? No se puede deshacer.",
+      "askingPrice": "Precio que pide el vendedor (opcional)",
+      "askingHint": "Solo usted ve el precio pedido y el proveedor; un enlace compartido muestra solo el precio ofrecido.",
+      "files": "Fotos, vídeos y documentos"
     },
     "request": {
       "statusLabel": "Estado de la solicitud",
@@ -1229,10 +1234,13 @@
       "submissionN": "Propuesta {number}",
       "sent": "Enviada el {date}",
       "noPrice": "Sin precio",
-      "heat": "Calentamiento"
+      "heat": "Calentamiento",
+      "offered": "Ofrecido a {price}",
+      "asking": "el vendedor pide {price}",
+      "margin": "margen {amount}"
     },
     "media": {
-      "add": "Añadir fotos o vídeos",
+      "add": "Añadir fotos, vídeos o PDF",
       "uploadFailed": "{file}: no se pudo subir.",
       "removePhotoConfirm": "¿Quitar esta foto?",
       "removeVideoConfirm": "¿Quitar este vídeo?",
@@ -1240,7 +1248,14 @@
       "cancel": "Cancelar",
       "video": "Vídeo",
       "removePhoto": "Quitar esta foto",
-      "removeVideo": "Quitar este vídeo"
+      "removeVideo": "Quitar este vídeo",
+      "addCertificate": "Adjuntar un certificado (opcional)",
+      "certificate": "Certificado",
+      "pdf": "PDF",
+      "removePdf": "Quitar este PDF",
+      "removePdfConfirm": "¿Quitar este PDF?",
+      "removeCertificate": "Quitar este certificado",
+      "removeCertificateConfirm": "¿Quitar este certificado?"
     },
     "share": {
       "title": "Compartir con el comprador",

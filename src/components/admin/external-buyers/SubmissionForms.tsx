@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   deleteExternalRequestAction,
@@ -12,9 +13,13 @@ import {
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { useWords } from "@/components/admin/external-buyers/useWords";
 import { Button } from "@/components/ui/Button";
-import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
+import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { SupplierPicker, type SupplierOption } from "@/components/admin/external-buyers/SupplierPicker";
+import { CERTIFICATE_ACCEPT, ExternalMediaGallery, FILE_ACCEPT, uploadExternalFiles, type MediaItem } from "@/components/admin/external-buyers/ExternalMedia";
+import { useToast } from "@/components/providers/ToastProvider";
+import { useBusyState } from "@/lib/hooks/useBusy";
+import { useUploadText } from "@/lib/hooks/useUploadText";
 import { COMMON_CURRENCIES, REQUEST_STATUSES, SUBMISSION_STATUSES } from "@/lib/external-buyers-shared";
 
 export interface SubmissionInitial {
@@ -23,17 +28,46 @@ export interface SubmissionInitial {
   status: string;
   description: string | null;
   price: string;
+  askingPrice: string;
   currency: string;
   note: string | null;
   supplier?: SupplierOption | null;
+  media?: MediaItem[];
 }
 
-/** Adds a stone offered for a request, or edits one. Photos and videos go on its card. */
+/** Adds a stone offered for a request, or edits one, with its photos,
+ * videos, PDFs and certificate. A new one's files go up once it's saved. */
 export function SubmissionDialog({ requestId, initial, today, defaultCurrency, suppliers }: { requestId: string; initial?: SubmissionInitial; today: string; defaultCurrency: string; suppliers: SupplierOption[] }) {
   const t = useTranslations("externalBuyers");
   const [open, setOpen] = useState(false);
-  const { run, error, pending } = useLedgerAction(useWords());
+  const words = useWords();
+  const { run, error, pending } = useLedgerAction(words);
+  const router = useRouter();
+  const toast = useToast();
+  const uploadText = useUploadText();
+  const files = useRef<HTMLInputElement>(null);
+  const certificate = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useBusyState(false);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const idPrefix = initial ? `sub-${initial.id}` : "sub-new";
+
+  /** A new submission's chosen files, sent once it exists. Failures are told, not fatal: the submission is saved. */
+  async function sendFiles(submissionId: string) {
+    const picked = [
+      { list: Array.from(files.current?.files ?? []), certificate: false },
+      { list: Array.from(certificate.current?.files ?? []), certificate: true },
+    ].filter((p) => p.list.length > 0);
+    if (picked.length === 0) return;
+    setUploading(true);
+    const failures: string[] = [];
+    for (const p of picked) {
+      failures.push(...(await uploadExternalFiles(p.list, { submissionId }, { certificate: p.certificate, onStatus: setUploadStatus, text: uploadText, failedText: (file) => t("media.uploadFailed", { file }) })));
+    }
+    setUploading(false);
+    setUploadStatus(null);
+    if (failures.length) toast(failures.join(" "), "error");
+    router.refresh();
+  }
   return (
     <>
       <Button type="button" size="sm" variant={initial ? "outline" : "gold"} onClick={() => setOpen(true)}>{initial ? t("common.edit") : t("submissionForm.add")}</Button>
@@ -43,7 +77,11 @@ export function SubmissionDialog({ requestId, initial, today, defaultCurrency, s
           onSubmit={(e) => {
             e.preventDefault();
             const v = formValues(e.currentTarget);
-            run(() => saveExternalSubmissionAction(initial?.id ?? null, requestId, v), () => setOpen(false));
+            run(async () => {
+              const result = await saveExternalSubmissionAction(initial?.id ?? null, requestId, v);
+              if (result.ok && !initial) await sendFiles(result.id);
+              return result;
+            }, () => setOpen(false));
           }}
         >
           <div className="sm:col-span-2">
@@ -68,19 +106,41 @@ export function SubmissionDialog({ requestId, initial, today, defaultCurrency, s
             <Input id={`${idPrefix}-price`} name="price" type="number" inputMode="decimal" min="0.01" step="0.01" defaultValue={initial?.price ?? ""} />
           </div>
           <div>
+            <Label htmlFor={`${idPrefix}-asking`}>{t("submissionForm.askingPrice")}</Label>
+            <Input id={`${idPrefix}-asking`} name="askingPrice" type="number" inputMode="decimal" min="0.01" step="0.01" defaultValue={initial?.askingPrice ?? ""} />
+          </div>
+          <div>
             <Label htmlFor={`${idPrefix}-currency`}>{t("common.currency")}</Label>
             <Input id={`${idPrefix}-currency`} name="currency" required maxLength={3} list={`${idPrefix}-currencies`} autoComplete="off" defaultValue={initial?.currency ?? defaultCurrency} className="uppercase" />
             <datalist id={`${idPrefix}-currencies`}>{COMMON_CURRENCIES.map((c) => <option key={c} value={c} />)}</datalist>
           </div>
+          <p className="-mt-2 text-xs text-charcoal/65 sm:col-span-2">{t("submissionForm.askingHint")}</p>
           <div className="sm:col-span-2">
             <Label htmlFor={`${idPrefix}-note`}>{t("common.noteOptional")}</Label>
             <Textarea id={`${idPrefix}-note`} name="note" maxLength={4000} defaultValue={initial?.note ?? ""} />
-            {!initial && <FieldHint>{t("submissionForm.mediaLater")}</FieldHint>}
+          </div>
+          <div className="sm:col-span-2">
+            <p className="text-sm font-medium text-charcoal">{t("submissionForm.files")}</p>
+            {initial ? (
+              <ExternalMediaGallery owner={{ submissionId: initial.id }} items={initial.media ?? []} compact />
+            ) : (
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor={`${idPrefix}-files`}>{t("media.add")}</Label>
+                  <input ref={files} id={`${idPrefix}-files`} type="file" multiple accept={FILE_ACCEPT} className="mt-1 block max-w-full text-sm" />
+                </div>
+                <div>
+                  <Label htmlFor={`${idPrefix}-cert`}>{t("media.addCertificate")}</Label>
+                  <input ref={certificate} id={`${idPrefix}-cert`} type="file" accept={CERTIFICATE_ACCEPT} className="mt-1 block max-w-full text-sm" />
+                </div>
+              </div>
+            )}
+            {uploadStatus && <p className="mt-2 text-xs text-charcoal/70">{uploadStatus}</p>}
           </div>
           <FieldError className="sm:col-span-2">{error ?? undefined}</FieldError>
           <div className="flex justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
-            <Button type="submit" variant="gold" disabled={pending}>{pending ? t("common.saving") : t("common.save")}</Button>
+            <Button type="submit" variant="gold" disabled={pending || uploading}>{pending || uploading ? t("common.saving") : t("common.save")}</Button>
           </div>
         </form>
       </Modal>

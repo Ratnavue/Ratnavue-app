@@ -3535,6 +3535,8 @@ model ExternalSubmission {
   status      ExternalSubmissionStatus @default(PENDING)
   description String?
   price       Decimal?                 @db.Decimal(14, 2)
+  // What the seller is asking, in the same currency. Admin-only: never on a share link.
+  askingPrice Decimal?                 @db.Decimal(14, 2)
   currency    String                   @default("USD")
   note        String?                  @db.Text
 
@@ -3560,8 +3562,14 @@ model ExternalMedia {
   submissionId String?
   submission   ExternalSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
 
+  // A PDF is stored with type IMAGE and a url ending in .pdf
+  // (lib/external-buyers-shared.ts, externalFileKind).
   url       String
   type      MediaType
+  // The name the file was uploaded with, shown for PDFs.
+  fileName    String?
+  // A lab report or certificate, shown apart from the photos.
+  certificate Boolean   @default(false)
   sortOrder Int       @default(0)
 
   createdAt DateTime @default(now())

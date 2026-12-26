@@ -1100,7 +1100,9 @@
       "HEATED": "Erhitzt",
       "UNHEATED": "Unerhitzt"
     },
-    "heatLabel": "Erhitzung"
+    "heatLabel": "Erhitzung",
+    "certificate": "Zertifikat",
+    "pdf": "PDF"
   },
   "externalBuyers": {
     "title": "Externe Käufer",
@@ -1211,7 +1213,10 @@
       "mediaLater": "Fotos und Videos fügen Sie hinzu, sobald es gespeichert ist.",
       "statusLabel": "Status des Angebots",
       "delete": "Löschen",
-      "deleteConfirm": "Dieses Angebot mit seinen Fotos und Videos löschen? Das lässt sich nicht rückgängig machen."
+      "deleteConfirm": "Dieses Angebot mit seinen Fotos und Videos löschen? Das lässt sich nicht rückgängig machen.",
+      "askingPrice": "Preisvorstellung des Verkäufers (optional)",
+      "askingHint": "Nur Sie sehen die Preisvorstellung und den Lieferanten; ein geteilter Link zeigt nur den angebotenen Preis.",
+      "files": "Fotos, Videos und Dokumente"
     },
     "request": {
       "statusLabel": "Status der Anfrage",
@@ -1229,10 +1234,13 @@
       "submissionN": "Angebot {number}",
       "sent": "Gesendet am {date}",
       "noPrice": "Kein Preis angegeben",
-      "heat": "Erhitzung"
+      "heat": "Erhitzung",
+      "offered": "Angeboten für {price}",
+      "asking": "Verkäufer verlangt {price}",
+      "margin": "Marge {amount}"
     },
     "media": {
-      "add": "Fotos oder Videos hinzufügen",
+      "add": "Fotos, Videos oder PDFs hinzufügen",
       "uploadFailed": "{file}: Hochladen fehlgeschlagen.",
       "removePhotoConfirm": "Dieses Foto entfernen?",
       "removeVideoConfirm": "Dieses Video entfernen?",
@@ -1240,7 +1248,14 @@
       "cancel": "Abbrechen",
       "video": "Video",
       "removePhoto": "Dieses Foto entfernen",
-      "removeVideo": "Dieses Video entfernen"
+      "removeVideo": "Dieses Video entfernen",
+      "addCertificate": "Zertifikat anhängen (optional)",
+      "certificate": "Zertifikat",
+      "pdf": "PDF",
+      "removePdf": "Dieses PDF entfernen",
+      "removePdfConfirm": "Dieses PDF entfernen?",
+      "removeCertificate": "Dieses Zertifikat entfernen",
+      "removeCertificateConfirm": "Dieses Zertifikat entfernen?"
     },
     "share": {
       "title": "Mit dem Käufer teilen",

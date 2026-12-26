@@ -1100,7 +1100,9 @@
       "HEATED": "Chauffée",
       "UNHEATED": "Non chauffée"
     },
-    "heatLabel": "Chauffe"
+    "heatLabel": "Chauffe",
+    "certificate": "Certificat",
+    "pdf": "PDF"
   },
   "externalBuyers": {
     "title": "Acheteurs externes",
@@ -1211,7 +1213,10 @@
       "mediaLater": "Ajoutez ses photos et vidéos une fois qu'elle est enregistrée.",
       "statusLabel": "Statut de la proposition",
       "delete": "Supprimer",
-      "deleteConfirm": "Supprimer cette proposition, avec ses photos et vidéos ? C'est définitif."
+      "deleteConfirm": "Supprimer cette proposition, avec ses photos et vidéos ? C'est définitif.",
+      "askingPrice": "Prix demandé par le vendeur (facultatif)",
+      "askingHint": "Vous seul voyez le prix demandé et le fournisseur ; un lien partagé n'affiche que le prix proposé.",
+      "files": "Photos, vidéos et documents"
     },
     "request": {
       "statusLabel": "Statut de la demande",
@@ -1229,10 +1234,13 @@
       "submissionN": "Proposition {number}",
       "sent": "Envoyée le {date}",
       "noPrice": "Aucun prix indiqué",
-      "heat": "Chauffe"
+      "heat": "Chauffe",
+      "offered": "Proposé à {price}",
+      "asking": "le vendeur demande {price}",
+      "margin": "marge {amount}"
     },
     "media": {
-      "add": "Ajouter des photos ou des vidéos",
+      "add": "Ajouter des photos, vidéos ou PDF",
       "uploadFailed": "{file} : échec de l'envoi.",
       "removePhotoConfirm": "Retirer cette photo ?",
       "removeVideoConfirm": "Retirer cette vidéo ?",
@@ -1240,7 +1248,14 @@
       "cancel": "Annuler",
       "video": "Vidéo",
       "removePhoto": "Retirer cette photo",
-      "removeVideo": "Retirer cette vidéo"
+      "removeVideo": "Retirer cette vidéo",
+      "addCertificate": "Joindre un certificat (facultatif)",
+      "certificate": "Certificat",
+      "pdf": "PDF",
+      "removePdf": "Retirer ce PDF",
+      "removePdfConfirm": "Retirer ce PDF ?",
+      "removeCertificate": "Retirer ce certificat",
+      "removeCertificateConfirm": "Retirer ce certificat ?"
     },
     "share": {
       "title": "Partager avec l'acheteur",

@@ -89,7 +89,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
         {request.note && <p className="mt-2 whitespace-pre-line text-sm text-charcoal/80">{request.note}</p>}
         <h2 className="mt-5 text-sm font-medium text-charcoal">{t("request.buyerMedia")}</h2>
         <div className="mt-2">
-          <ExternalMediaGallery owner={{ requestId: request.id }} items={request.media.map((m) => ({ id: m.id, url: m.url, type: m.type }))} />
+          <ExternalMediaGallery owner={{ requestId: request.id }} items={request.media.map((m) => ({ id: m.id, url: m.url, type: m.type, fileName: m.fileName, certificate: m.certificate }))} />
         </div>
       </section>
 
@@ -130,7 +130,9 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                     <Badge className={`ml-2 ${SUBMISSION_STATUS_STYLES[s.status]}`}>{t(`submissionStatus.${s.status}`)}</Badge>
                   </p>
                   <p className="mt-1 text-xs text-charcoal/65">
-                    {t("request.sent", { date: f.date(s.submittedOn) })} · {s.price == null ? t("request.noPrice") : f.money(Number(s.price), s.currency)}
+                    {t("request.sent", { date: f.date(s.submittedOn) })} · {s.price == null ? t("request.noPrice") : t("request.offered", { price: f.money(Number(s.price), s.currency) })}
+                    {s.askingPrice != null && ` · ${t("request.asking", { price: f.money(Number(s.askingPrice), s.currency) })}`}
+                    {s.price != null && s.askingPrice != null && ` · ${t("request.margin", { amount: f.money(Number(s.price) - Number(s.askingPrice), s.currency) })}`}
                     {s.supplier && (
                       <>
                         {" · "}
@@ -153,6 +155,8 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                       status: s.status,
                       description: s.description,
                       price: s.price == null ? "" : String(Number(s.price)),
+                      askingPrice: s.askingPrice == null ? "" : String(Number(s.askingPrice)),
+                      media: s.media.map((m) => ({ id: m.id, url: m.url, type: m.type, fileName: m.fileName, certificate: m.certificate })),
                       currency: s.currency,
                       note: s.note,
                       supplier: s.supplier,
@@ -163,7 +167,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
               </div>
               {s.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/80">{s.note}</p>}
               <div className="mt-4">
-                <ExternalMediaGallery owner={{ submissionId: s.id }} items={s.media.map((m) => ({ id: m.id, url: m.url, type: m.type }))} />
+                <ExternalMediaGallery owner={{ submissionId: s.id }} items={s.media.map((m) => ({ id: m.id, url: m.url, type: m.type, fileName: m.fileName, certificate: m.certificate }))} />
               </div>
             </li>
           ))}

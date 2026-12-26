@@ -259,6 +259,34 @@ export async function inspectDirectUpload(key: string): Promise<{ url: string; t
   return { url: `/media/${key}`, type };
 }
 
+// PDFs (certificates, reports) sent straight from the browser, for the
+// external buyers pages. Their own key pattern, so the catalog's upload
+// check (isDirectUploadKey) still takes only photos and videos.
+export const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const PDF_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$/;
+
+export function isDirectPdfKey(key: string): boolean {
+  return PDF_KEY.test(key);
+}
+
+export async function createDirectPdfUpload(size: number): Promise<{ key: string; uploadUrl: string }> {
+  if (size <= 0) throw new Error("The file is empty.");
+  if (size > MAX_PDF_BYTES) throw new Error(`PDFs can be at most ${MAX_PDF_BYTES / 1024 / 1024}MB.`);
+  await ensureBucket();
+  const key = `${randomUUID()}.pdf`;
+  const uploadUrl = await getSignedUrl(storageClient(), new PutObjectCommand({ Bucket: MEDIA_BUCKET, Key: key, ContentType: "application/pdf" }), { expiresIn: 600 });
+  return { key, uploadUrl };
+}
+
+export async function inspectDirectPdf(key: string): Promise<{ url: string }> {
+  if (!isDirectPdfKey(key)) throw new Error("Invalid upload reference.");
+  const head = await storageClient().send(new HeadObjectCommand({ Bucket: MEDIA_BUCKET, Key: key }));
+  const size = head.ContentLength ?? 0;
+  if (size <= 0) throw new Error("The upload didn't complete — please try again.");
+  if (size > MAX_PDF_BYTES) throw new Error("PDF is too large.");
+  return { url: `/media/${key}` };
+}
+
 // Videos are served by redirecting to a short-lived signed Storage URL:
 // /media/[filename] otherwise buffers the whole object into one response,
 // which a serverless host caps at ~4.5MB and which can't do Range requests

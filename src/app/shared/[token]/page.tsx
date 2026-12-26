@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { ShareCodeForm } from "@/components/shared/ShareCodeForm";
 import { Badge } from "@/components/ui/Badge";
 import { hasSharePass, shareState } from "@/lib/external-share";
-import { SUBMISSION_STATUS_STYLES, externalFormatters } from "@/lib/external-buyers-shared";
+import { SUBMISSION_STATUS_STYLES, externalFileKind, externalFormatters } from "@/lib/external-buyers-shared";
 
 // A request shared with the external buyer it belongs to (see
 // lib/external-share.ts). Only what the share allows: never the notes kept
@@ -20,11 +20,30 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8">{children}</div>;
 }
 
-function Gallery({ items }: { items: { id: string; url: string; type: string }[] }) {
+type GalleryItem = { id: string; url: string; type: string; fileName: string | null; certificate: boolean };
+
+/** Photos and videos as tiles; PDFs and certificates as links to open. */
+function Gallery({ items, words }: { items: GalleryItem[]; words: { certificate: string; pdf: string } }) {
   if (items.length === 0) return null;
+  const files = items.filter((m) => m.certificate || externalFileKind(m) === "PDF");
+  const tiles = items.filter((m) => !files.includes(m));
   return (
+    <>
+    {files.length > 0 && (
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {files.map((m) => (
+          <li key={m.id}>
+            <a href={m.url} target="_blank" rel="noopener noreferrer" className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-xs hover:underline ${m.certificate ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-border-subtle bg-surface text-charcoal"}`}>
+              <span className="font-medium">{m.certificate ? words.certificate : words.pdf}</span>
+              {m.fileName && <span className="max-w-56 truncate text-charcoal/65">{m.fileName}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    {tiles.length > 0 && (
     <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {items.map((m) => (
+      {tiles.map((m) => (
         <li key={m.id} className="overflow-hidden rounded-lg border border-border-subtle bg-charcoal/5">
           {m.type === "VIDEO" ? (
             <video src={m.url} controls playsInline preload="metadata" className="aspect-square w-full bg-night object-contain" />
@@ -37,6 +56,8 @@ function Gallery({ items }: { items: { id: string; url: string; type: string }[]
         </li>
       ))}
     </ul>
+    )}
+    </>
   );
 }
 
@@ -85,11 +106,14 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
         // None at all when the share leaves them out.
         take: share.showSubmissions ? undefined : 0,
         include: { media: { orderBy: { sortOrder: "asc" } } },
+        // What the seller asks, and who they are, stay in the back office.
+        omit: { askingPrice: true, supplierId: true, note: true },
       },
     },
   });
   if (!request) notFound();
   const submissions = request.submissions;
+  const fileWords = { certificate: t("certificate"), pdf: t("pdf") };
 
   return (
     <Shell>
@@ -128,7 +152,7 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
         {request.media.length > 0 && (
           <>
             <h2 className="mt-5 text-sm font-medium text-charcoal">{t("yourMedia")}</h2>
-            <Gallery items={request.media} />
+            <Gallery items={request.media} words={fileWords} />
           </>
         )}
       </section>
@@ -150,7 +174,7 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
                     {f.date(s.submittedOn)}
                     {share.showPrices && s.price != null && ` · ${f.money(Number(s.price), s.currency)}`}
                   </p>
-                  <Gallery items={s.media} />
+                  <Gallery items={s.media} words={fileWords} />
                 </li>
               ))}
             </ul>
