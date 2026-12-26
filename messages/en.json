@@ -1617,7 +1617,26 @@
       "uploadIncomplete": "The upload didn't complete — please try again.",
       "videoTooLarge": "Video is too large.",
       "imageTooLarge": "Image is too large.",
-      "badGlb": "That doesn't look like a valid .glb (glTF binary) 3D model file."
+      "badGlb": "That doesn't look like a valid .glb (glTF binary) 3D model file.",
+      "emailTaken": "An account with this email already exists.",
+      "chooseStores": "Choose which store(s) they can manage.",
+      "areaRequired": "Switch on at least one area.",
+      "areaRequiredShort": "Switch on at least one area",
+      "userNotFound": "User not found.",
+      "alreadyStaff": "This person is already staff — change their access from the list below.",
+      "cantBeStaff": "This account can't be made staff.",
+      "notStaff": "Not a staff account.",
+      "cantDisableSelf": "You can't disable your own account.",
+      "adminCantDisable": "An admin account can't be disabled.",
+      "chooseFutureDate": "Choose a date in the future.",
+      "wholesaleNotFound": "Wholesale application not found.",
+      "enterFullName": "Please enter a full name",
+      "enterValidEmail": "Enter a valid email address",
+      "passwordMin": "Password must be at least 8 characters",
+      "businessNameRequired": "Business name is required",
+      "businessRegRequired": "Business registration number is required",
+      "customerHasSales": "This customer has sales recorded, so they can't be deleted.",
+      "accountNotFound": "That account couldn't be found."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pending payment",
@@ -2521,6 +2540,238 @@
         "ringSizeHint": "A US size, such as 7 or 7.5, also shows its inside diameter in mm on the page.",
         "styleTags": "Style Tags (comma-separated)",
         "styleTagsPlaceholder": "Bridal, Everyday, Statement"
+      }
+    },
+    "people": {
+      "customerType": {
+        "RETAIL": "Retail",
+        "WHOLESALE": "Wholesale",
+        "MANUAL": "Manual"
+      },
+      "wholesaleStatus": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "disabled": {
+        "until": "Disabled until {date}",
+        "permanent": "Disabled permanently"
+      },
+      "pointsReason": {
+        "EARNED_PURCHASE": "Earned from a purchase",
+        "REDEEMED_CHECKOUT": "Redeemed at checkout",
+        "REFERRAL_BONUS_REFERRER": "Referral bonus",
+        "REFERRAL_BONUS_REFEREE": "Welcome bonus (referred)",
+        "ADMIN_ADJUSTMENT": "Adjustment",
+        "GEM_DIG_BONUS": "Gem dig bonus"
+      },
+      "areas": {
+        "dashboard": {
+          "label": "Dashboard & analytics",
+          "short": "Dashboard",
+          "description": "See the dashboard and the revenue and order analytics for their store(s). Profit, cost prices, points, referrals and other business-wide figures stay admin-only."
+        },
+        "orders": {
+          "label": "Orders",
+          "short": "Orders",
+          "description": "Mark bank transfers paid, add tracking, revert a payment, chat on an order."
+        },
+        "catalog": {
+          "label": "Gems & Jewelry",
+          "short": "Gems & Jewelry",
+          "description": "Add and edit listings, photos, stock and visibility, put items in collections and set their order. No deleting, featuring, cost price, or price changes on existing items."
+        },
+        "content": {
+          "label": "Home & About pages, social profiles & reviews",
+          "short": "Home, About & Social",
+          "description": "Edit the text, images and slideshow on the home page (limited to their store) and the About page, and add, edit or hide their store's social profiles and social reviews (not delete). Not promotions, payment instructions, page visibility or pricing."
+        },
+        "requests": {
+          "label": "Messages, quotes & sourcing",
+          "short": "Messages & requests",
+          "description": "Reply to chats, work quote and sourcing requests, and keep the external buyers, their requests and share links. These have no store, so they aren't limited by market."
+        },
+        "reviews": {
+          "label": "Review moderation",
+          "short": "Reviews",
+          "description": "Approve or reject customer reviews."
+        },
+        "export": {
+          "label": "Export intelligence",
+          "short": "Export",
+          "description": "Use the export dashboard and profit check, and keep its duty, VAT, price and fare data up to date. Shows item cost prices for the profit check."
+        }
+      },
+      "emailLanguage": {
+        "label": "Email language",
+        "hint": "The welcome email is written in this language. Once they sign in, their emails follow the language they use the site in."
+      },
+      "customers": {
+        "title": "Customers",
+        "back": "Back to Customers",
+        "search": "Search by name or email...",
+        "all": "All",
+        "name": "Name",
+        "email": "Email",
+        "type": "Type",
+        "joined": "Joined",
+        "quotes": "Quotes",
+        "sourcing": "Sourcing",
+        "empty": "No registered customers yet."
+      },
+      "customer": {
+        "joined": "Joined {date}",
+        "reg": "Reg. {number}",
+        "points": "Rewards points",
+        "orders": "Orders",
+        "pointsUsed": "{count, plural, one {# pt used} other {# pts used}}",
+        "noOrders": "No orders yet.",
+        "privateSales": "Private sales",
+        "mergedWith": "Merged with <link>{name}</link>, registered by hand. The customer never sees these.",
+        "noPrivateSales": "No private sales.",
+        "quotes": "Quote Requests",
+        "configuredGem": "Configured gem",
+        "noQuotes": "No quote requests.",
+        "sourcing": "Sourcing Requests",
+        "noSourcing": "No sourcing requests."
+      },
+      "manual": {
+        "title": "Manual customers",
+        "intro": "People you registered yourself. If one signs up with the same name and email, they're merged automatically; otherwise open them to merge by hand.",
+        "search": "Search by name, email or phone...",
+        "contact": "Contact",
+        "account": "Account",
+        "sales": "Sales",
+        "none": "None",
+        "merged": "Merged: {email}",
+        "notRegistered": "Not registered",
+        "noMatch": "Nobody matches that search.",
+        "empty": "No manual customers yet."
+      },
+      "manualDetail": {
+        "back": "Back to Manual customers",
+        "noContact": "No contact details",
+        "owes": "They owe you",
+        "salesSoFar": "Sales so far",
+        "salesCount": "{count, plural, one {# private sale} other {# private sales}}",
+        "account": "Registered account",
+        "accountHint": "Merges by itself if they sign up with the same name and email. If they used different details, find the account here.",
+        "mergedWith": "Merged with <link>{name}</link> ({email})",
+        "sales": "Sales",
+        "salesHint": "The customer never sees these, even after merging.",
+        "recordSale": "Record a sale",
+        "noSales": "No sales yet."
+      },
+      "manualForms": {
+        "edit": "Edit",
+        "add": "Add customer",
+        "editTitle": "Edit customer",
+        "addTitle": "Add a customer",
+        "name": "Name",
+        "email": "Email (optional)",
+        "phone": "Phone (optional)",
+        "note": "Note (optional)",
+        "delete": "Delete",
+        "deleteConfirm": "Delete {name}?",
+        "unlinkConfirm": "Undo the merge with this account? Both stay, just separately.",
+        "unlink": "Undo merge",
+        "findAccount": "Find a registered account",
+        "findPlaceholder": "Name or email",
+        "find": "Find",
+        "noName": "No name",
+        "mergeConfirm": "Merge {name} with {email}? They won't see any of these sales.",
+        "merge": "Merge",
+        "noneFound": "No registered customer found."
+      },
+      "staff": {
+        "title": "Staff Accounts",
+        "intro": "Choose exactly which parts of the back office each staff member gets. Orders, gems, jewelry and reviews are also limited to the store(s) you pick. Nothing outside the areas you switch on (discount codes, settings, customers, analytics, deleting items, cost prices…) is ever available to a staff account. Changes apply on their next page load.",
+        "member": "Staff member",
+        "store": "Store",
+        "status": "Status",
+        "actions": "Actions",
+        "empty": "No staff accounts yet.",
+        "added": "Added {date}",
+        "noAreas": "No areas on — can't open anything.",
+        "intl": "International",
+        "lk": "Sri Lanka",
+        "bothStores": "Both stores",
+        "intlOnly": "International only",
+        "lkOnly": "Sri Lanka only",
+        "areaFor": "{area} for {name}",
+        "active": "Active",
+        "revoke": "Revoke access",
+        "revokeConfirm": "Revoke {name}'s staff access? Their account becomes a normal customer account — this can be undone by creating a new staff account for the same email later.",
+        "revokeLabel": "Revoke Access",
+        "storeAccess": "Store access",
+        "storeHint": "Which store's orders, gems, jewelry and reviews they can see and change.",
+        "canManage": "What they can manage",
+        "name": "Name",
+        "email": "Email",
+        "tempPassword": "Temporary password",
+        "tempPasswordHint": "Emailed to them along with a link to change it — at least 8 characters.",
+        "create": "Create Staff Account",
+        "createTitle": "Create a staff account",
+        "creating": "Creating...",
+        "createAccount": "Create Account",
+        "addExisting": "Add Existing User",
+        "grantTitle": "Give an existing user staff access",
+        "find": "Find by email or name",
+        "findPlaceholder": "At least 2 characters",
+        "search": "Search",
+        "searchFailed": "Search failed. Please try again.",
+        "noneFound": "No matching customer accounts. Admins and existing staff aren't listed.",
+        "change": "Change",
+        "grant": "Give staff access"
+      },
+      "disable": {
+        "enable": "Enable",
+        "enableConfirm": "Switch {name}'s account back on? They'll be able to sign in again straight away.",
+        "enableLabel": "Enable account",
+        "open": "Disable…",
+        "title": "Disable {name}",
+        "intro": "A disabled account can't sign in, and a staff member loses all back-office access straight away.",
+        "temporary": "Temporarily",
+        "temporaryHint": "Switches back on by itself on the date you pick.",
+        "backOn": "Back on from",
+        "permanent": "Permanently",
+        "permanentHint": "Stays off until an admin enables it again.",
+        "reason": "Reason (only visible to admins)",
+        "pickDate": "Choose the date it switches back on.",
+        "disabling": "Disabling...",
+        "submit": "Disable account"
+      },
+      "wholesale": {
+        "title": "Wholesale Applications",
+        "intro": "Approval doesn't gate anything else in the app today — an applicant can already browse, request quotes, and buy retail while pending. This is purely the review record.",
+        "search": "Search by name or email...",
+        "all": "All",
+        "business": "Business",
+        "contact": "Contact",
+        "reg": "Reg. #",
+        "applied": "Applied",
+        "status": "Status",
+        "empty": "No wholesale applications found.",
+        "approve": "Approve",
+        "reject": "Reject",
+        "rejectConfirm": "Reject this wholesale application?",
+        "register": "Register Wholesale Account",
+        "registerTitle": "Register a wholesale account",
+        "contactName": "Contact name",
+        "businessName": "Business name",
+        "businessRegNo": "Business registration number",
+        "tempPasswordHint": "Emailed to the customer along with a link to change it — at least 8 characters."
+      },
+      "business": {
+        "title": "Business Accounts",
+        "intro": "One row per wholesale team — created automatically when a wholesale application is approved.",
+        "search": "Search by company or owner email...",
+        "business": "Business",
+        "owner": "Owner",
+        "members": "Members",
+        "orders": "Orders",
+        "created": "Created",
+        "empty": "No business accounts yet."
       }
     }
   },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
@@ -25,45 +26,43 @@ export default async function ManualCustomersPage({ searchParams }: PageProps<"/
     }),
     prisma.manualCustomer.count({ where }),
   ]);
+  const [t, tType, tc] = await Promise.all([getTranslations("admin.people.manual"), getTranslations("admin.people.customerType"), getTranslations("admin.people.customers")]);
 
   return (
     <div>
-      <BackLink href="/admin/customers" label="Back to Customers" />
+      <BackLink href="/admin/customers" label={tc("back")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-charcoal">Manual customers</h1>
-          <p className="mt-1 max-w-prose text-sm text-charcoal/65">
-            People you registered yourself. If one signs up with the same name and email, they&apos;re merged
-            automatically; otherwise open them to merge by hand.
-          </p>
+          <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+          <p className="mt-1 max-w-prose text-sm text-charcoal/65">{t("intro")}</p>
         </div>
         <ManualCustomerDialog />
       </div>
-      <div className="mt-4"><AdminSearchBox placeholder="Search by name, email or phone..." /></div>
+      <div className="mt-4"><AdminSearchBox placeholder={t("search")} /></div>
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Contact</th>
-              <th className="px-4 py-3">Account</th>
-              <th className="px-4 py-3">Sales</th>
+              <th className="px-4 py-3">{tc("name")}</th>
+              <th className="px-4 py-3">{tc("type")}</th>
+              <th className="px-4 py-3">{t("contact")}</th>
+              <th className="px-4 py-3">{t("account")}</th>
+              <th className="px-4 py-3">{t("sales")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
             {customers.map((c) => (
               <tr key={c.id} className={CARD_TR}>
                 <td className={CARD_FIRST}><Link href={`/admin/customers/manual/${c.id}`} className="text-charcoal hover:text-gold-deep">{c.name}</Link></td>
-                <td data-label="Type" className={CARD_SECOND}><Badge className="border-border-subtle bg-charcoal/5 text-charcoal/75">Manual</Badge></td>
-                <td data-label="Contact" className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[c.email, c.phone].filter(Boolean).join(" · ") || "None"}</td>
-                <td data-label="Account" className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{c.user ? `Merged: ${c.user.email}` : "Not registered"}</td>
-                <td data-label="Sales" className={`${CARD_TD} text-charcoal/75`}>{c._count.sales}</td>
+                <td data-label={tc("type")} className={CARD_SECOND}><Badge className="border-border-subtle bg-charcoal/5 text-charcoal/75">{tType("MANUAL")}</Badge></td>
+                <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[c.email, c.phone].filter(Boolean).join(" · ") || t("none")}</td>
+                <td data-label={t("account")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{c.user ? t("merged", { email: c.user.email }) : t("notRegistered")}</td>
+                <td data-label={t("sales")} className={`${CARD_TD} text-charcoal/75`}>{c._count.sales}</td>
               </tr>
             ))}
             {customers.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q ? "Nobody matches that search." : "No manual customers yet."}</td></tr>
+              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q ? t("noMatch") : t("empty")}</td></tr>
             )}
           </tbody>
         </table>

@@ -6,6 +6,15 @@ export function isUserDisabled(user: { disabledAt: Date | null; disabledUntil: D
 }
 
 export function describeDisabled(user: { disabledAt: Date | null; disabledUntil: Date | null }, now: Date = new Date()): string | null {
+  return describeDisabledWith(user, { until: (date) => `Disabled until ${date.toLocaleDateString()}`, permanent: "Disabled permanently" }, now);
+}
+
+/** describeDisabled in the caller's words (the admin screens pass their language's). */
+export function describeDisabledWith(
+  user: { disabledAt: Date | null; disabledUntil: Date | null },
+  words: { until: (date: Date) => string; permanent: string },
+  now: Date = new Date(),
+): string | null {
   if (!isUserDisabled(user, now)) return null;
-  return user.disabledUntil ? `Disabled until ${user.disabledUntil.toLocaleDateString()}` : "Disabled permanently";
+  return user.disabledUntil ? words.until(user.disabledUntil) : words.permanent;
 }

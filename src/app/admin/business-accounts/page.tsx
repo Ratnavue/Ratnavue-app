@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { Pagination } from "@/components/ui/Pagination";
 import { BackLink } from "@/components/admin/BackLink";
@@ -26,42 +27,43 @@ export default async function AdminBusinessAccountsPage({ searchParams }: PagePr
     prisma.businessAccount.count({ where }),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const [t, tCommon, locale] = await Promise.all([getTranslations("admin.people.business"), getTranslations("admin.common"), getLocale()]);
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
-      <h1 className="font-serif text-3xl text-charcoal">Business Accounts</h1>
-      <p className="mt-1 text-sm text-charcoal/60">One row per wholesale team — created automatically when a wholesale application is approved.</p>
+      <BackLink href="/admin" label={tCommon("backToDashboard")} />
+      <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+      <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
 
       <div className="mt-4">
-        <AdminSearchBox placeholder="Search by company or owner email..." />
+        <AdminSearchBox placeholder={t("search")} />
       </div>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Business</th>
-              <th className="px-4 py-3">Owner</th>
-              <th className="px-4 py-3">Members</th>
-              <th className="px-4 py-3">Orders</th>
-              <th className="px-4 py-3">Created</th>
+              <th className="px-4 py-3">{t("business")}</th>
+              <th className="px-4 py-3">{t("owner")}</th>
+              <th className="px-4 py-3">{t("members")}</th>
+              <th className="px-4 py-3">{t("orders")}</th>
+              <th className="px-4 py-3">{t("created")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
             {accounts.map((b) => (
               <tr key={b.id} className={CARD_TR}>
                 <td className={`${CARD_FIRST} text-charcoal`}>{b.name}</td>
-                <td data-label="Owner" className={CARD_TD}>
+                <td data-label={t("owner")} className={CARD_TD}>
                   <Link href={`/admin/customers/${b.ownerId}`} className="text-charcoal hover:text-gold">{b.owner.name ?? b.owner.email}</Link>
                 </td>
-                <td data-label="Members" className={`${CARD_TD} text-charcoal/70`}>{b._count.members}</td>
-                <td data-label="Orders" className={`${CARD_TD} text-charcoal/70`}>{b._count.orders}</td>
-                <td data-label="Created" className={`${CARD_TD} text-charcoal/70`}>{b.createdAt.toLocaleDateString()}</td>
+                <td data-label={t("members")} className={`${CARD_TD} text-charcoal/70`}>{b._count.members}</td>
+                <td data-label={t("orders")} className={`${CARD_TD} text-charcoal/70`}>{b._count.orders}</td>
+                <td data-label={t("created")} className={`${CARD_TD} text-charcoal/70`}>{b.createdAt.toLocaleDateString(locale)}</td>
               </tr>
             ))}
             {accounts.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No business accounts yet.</td></tr>
+              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{t("empty")}</td></tr>
             )}
           </tbody>
         </table>

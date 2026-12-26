@@ -1617,7 +1617,26 @@
       "uploadIncomplete": "L'envoi n'a pas abouti — veuillez réessayer.",
       "videoTooLarge": "La vidéo est trop lourde.",
       "imageTooLarge": "L'image est trop lourde.",
-      "badGlb": "Cela ne ressemble pas à un fichier de modèle 3D .glb (glTF binaire) valide."
+      "badGlb": "Cela ne ressemble pas à un fichier de modèle 3D .glb (glTF binaire) valide.",
+      "emailTaken": "Un compte avec cet e-mail existe déjà.",
+      "chooseStores": "Choisissez la ou les boutiques qu’ils peuvent gérer.",
+      "areaRequired": "Activez au moins un domaine.",
+      "areaRequiredShort": "Activez au moins un domaine",
+      "userNotFound": "Utilisateur introuvable.",
+      "alreadyStaff": "Cette personne fait déjà partie du personnel — modifiez son accès dans la liste ci-dessous.",
+      "cantBeStaff": "Ce compte ne peut pas devenir membre du personnel.",
+      "notStaff": "Ce n’est pas un compte du personnel.",
+      "cantDisableSelf": "Vous ne pouvez pas désactiver votre propre compte.",
+      "adminCantDisable": "Un compte administrateur ne peut pas être désactivé.",
+      "chooseFutureDate": "Choisissez une date future.",
+      "wholesaleNotFound": "Demande grossiste introuvable.",
+      "enterFullName": "Veuillez saisir un nom complet",
+      "enterValidEmail": "Saisissez une adresse e-mail valide",
+      "passwordMin": "Le mot de passe doit comporter au moins 8 caractères",
+      "businessNameRequired": "Le nom de l’entreprise est obligatoire",
+      "businessRegRequired": "Le numéro d’immatriculation est obligatoire",
+      "customerHasSales": "Ce client a des ventes enregistrées, il ne peut donc pas être supprimé.",
+      "accountNotFound": "Ce compte est introuvable."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Paiement en attente",
@@ -2521,6 +2540,238 @@
         "ringSizeHint": "Une taille américaine, comme 7 ou 7,5, affiche aussi son diamètre intérieur en mm sur la page.",
         "styleTags": "Étiquettes de style (séparées par des virgules)",
         "styleTagsPlaceholder": "Mariage, Quotidien, Statement"
+      }
+    },
+    "people": {
+      "customerType": {
+        "RETAIL": "Particulier",
+        "WHOLESALE": "Grossiste",
+        "MANUAL": "Manuel"
+      },
+      "wholesaleStatus": {
+        "PENDING": "En attente",
+        "APPROVED": "Approuvée",
+        "REJECTED": "Refusée"
+      },
+      "disabled": {
+        "until": "Désactivé jusqu’au {date}",
+        "permanent": "Désactivé définitivement"
+      },
+      "pointsReason": {
+        "EARNED_PURCHASE": "Gagnés lors d’un achat",
+        "REDEEMED_CHECKOUT": "Utilisés au paiement",
+        "REFERRAL_BONUS_REFERRER": "Bonus de parrainage",
+        "REFERRAL_BONUS_REFEREE": "Bonus de bienvenue (parrainé)",
+        "ADMIN_ADJUSTMENT": "Ajustement",
+        "GEM_DIG_BONUS": "Bonus de fouille de gemmes"
+      },
+      "areas": {
+        "dashboard": {
+          "label": "Tableau de bord et analyses",
+          "short": "Tableau de bord",
+          "description": "Voir le tableau de bord et les analyses de revenus et de commandes de leur(s) boutique(s). Le bénéfice, les prix de revient, les points, les parrainages et les autres chiffres globaux restent réservés aux administrateurs."
+        },
+        "orders": {
+          "label": "Commandes",
+          "short": "Commandes",
+          "description": "Marquer les virements comme payés, ajouter le suivi, annuler un paiement, discuter sur une commande."
+        },
+        "catalog": {
+          "label": "Gemmes et bijoux",
+          "short": "Gemmes et bijoux",
+          "description": "Ajouter et modifier les fiches, photos, stocks et la visibilité, placer des articles dans des collections et fixer leur ordre. Pas de suppression, de mise en avant, de prix de revient ni de changement de prix sur les articles existants."
+        },
+        "content": {
+          "label": "Pages Accueil et À propos, profils sociaux et avis",
+          "short": "Accueil, À propos et Social",
+          "description": "Modifier le texte, les images et le diaporama de la page d’accueil (limité à leur boutique) et la page À propos, et ajouter, modifier ou masquer les profils sociaux et avis sociaux de leur boutique (sans suppression). Pas les promotions, instructions de paiement, visibilité des pages ni les prix."
+        },
+        "requests": {
+          "label": "Messages, devis et recherche de pierres",
+          "short": "Messages et demandes",
+          "description": "Répondre aux discussions, traiter les demandes de devis et de recherche, et gérer les acheteurs externes, leurs demandes et liens de partage. Ils n’appartiennent à aucune boutique, donc ne sont pas limités par marché."
+        },
+        "reviews": {
+          "label": "Modération des avis",
+          "short": "Avis",
+          "description": "Approuver ou refuser les avis clients."
+        },
+        "export": {
+          "label": "Veille export",
+          "short": "Export",
+          "description": "Utiliser le tableau de bord export et le contrôle de marge, et tenir à jour ses données de droits, TVA, prix et tarifs. Affiche les prix de revient des articles pour le contrôle de marge."
+        }
+      },
+      "emailLanguage": {
+        "label": "Langue des e-mails",
+        "hint": "L’e-mail de bienvenue est rédigé dans cette langue. Une fois connectés, leurs e-mails suivent la langue dans laquelle ils utilisent le site."
+      },
+      "customers": {
+        "title": "Clients",
+        "back": "Retour aux clients",
+        "search": "Rechercher par nom ou e-mail...",
+        "all": "Tous",
+        "name": "Nom",
+        "email": "E-mail",
+        "type": "Type",
+        "joined": "Inscription",
+        "quotes": "Devis",
+        "sourcing": "Recherches",
+        "empty": "Aucun client inscrit pour l’instant."
+      },
+      "customer": {
+        "joined": "Inscrit le {date}",
+        "reg": "Immat. {number}",
+        "points": "Points de fidélité",
+        "orders": "Commandes",
+        "pointsUsed": "{count, plural, one {# pt utilisé} other {# pts utilisés}}",
+        "noOrders": "Aucune commande pour l’instant.",
+        "privateSales": "Ventes privées",
+        "mergedWith": "Fusionné avec <link>{name}</link>, enregistré à la main. Le client ne les voit jamais.",
+        "noPrivateSales": "Aucune vente privée.",
+        "quotes": "Demandes de devis",
+        "configuredGem": "Gemme configurée",
+        "noQuotes": "Aucune demande de devis.",
+        "sourcing": "Demandes de recherche",
+        "noSourcing": "Aucune demande de recherche."
+      },
+      "manual": {
+        "title": "Clients manuels",
+        "intro": "Les personnes que vous avez enregistrées vous-même. Si l’une s’inscrit avec le même nom et le même e-mail, elle est fusionnée automatiquement ; sinon, ouvrez-la pour la fusionner à la main.",
+        "search": "Rechercher par nom, e-mail ou téléphone...",
+        "contact": "Contact",
+        "account": "Compte",
+        "sales": "Ventes",
+        "none": "Aucun",
+        "merged": "Fusionné : {email}",
+        "notRegistered": "Non inscrit",
+        "noMatch": "Personne ne correspond à cette recherche.",
+        "empty": "Aucun client manuel pour l’instant."
+      },
+      "manualDetail": {
+        "back": "Retour aux clients manuels",
+        "noContact": "Aucune coordonnée",
+        "owes": "Ils vous doivent",
+        "salesSoFar": "Ventes à ce jour",
+        "salesCount": "{count, plural, one {# vente privée} other {# ventes privées}}",
+        "account": "Compte inscrit",
+        "accountHint": "Fusionne tout seul s’ils s’inscrivent avec le même nom et le même e-mail. S’ils ont utilisé d’autres coordonnées, trouvez le compte ici.",
+        "mergedWith": "Fusionné avec <link>{name}</link> ({email})",
+        "sales": "Ventes",
+        "salesHint": "Le client ne les voit jamais, même après la fusion.",
+        "recordSale": "Enregistrer une vente",
+        "noSales": "Aucune vente pour l’instant."
+      },
+      "manualForms": {
+        "edit": "Modifier",
+        "add": "Ajouter un client",
+        "editTitle": "Modifier le client",
+        "addTitle": "Ajouter un client",
+        "name": "Nom",
+        "email": "E-mail (facultatif)",
+        "phone": "Téléphone (facultatif)",
+        "note": "Note (facultatif)",
+        "delete": "Supprimer",
+        "deleteConfirm": "Supprimer {name} ?",
+        "unlinkConfirm": "Annuler la fusion avec ce compte ? Les deux restent, simplement séparés.",
+        "unlink": "Annuler la fusion",
+        "findAccount": "Trouver un compte inscrit",
+        "findPlaceholder": "Nom ou e-mail",
+        "find": "Chercher",
+        "noName": "Sans nom",
+        "mergeConfirm": "Fusionner {name} avec {email} ? Ils ne verront aucune de ces ventes.",
+        "merge": "Fusionner",
+        "noneFound": "Aucun client inscrit trouvé."
+      },
+      "staff": {
+        "title": "Comptes du personnel",
+        "intro": "Choisissez précisément les parties de l’administration que reçoit chaque membre du personnel. Les commandes, gemmes, bijoux et avis sont aussi limités à la ou aux boutiques choisies. Rien en dehors des domaines activés (codes promo, réglages, clients, analyses, suppression d’articles, prix de revient…) n’est jamais accessible à un compte du personnel. Les changements s’appliquent au prochain chargement de page.",
+        "member": "Membre du personnel",
+        "store": "Boutique",
+        "status": "Statut",
+        "actions": "Actions",
+        "empty": "Aucun compte du personnel pour l’instant.",
+        "added": "Ajouté le {date}",
+        "noAreas": "Aucun domaine activé — ne peut rien ouvrir.",
+        "intl": "International",
+        "lk": "Sri Lanka",
+        "bothStores": "Les deux boutiques",
+        "intlOnly": "International uniquement",
+        "lkOnly": "Sri Lanka uniquement",
+        "areaFor": "{area} pour {name}",
+        "active": "Actif",
+        "revoke": "Retirer l’accès",
+        "revokeConfirm": "Retirer l’accès personnel de {name} ? Son compte devient un compte client normal — cela peut être annulé plus tard en créant un nouveau compte du personnel avec le même e-mail.",
+        "revokeLabel": "Retirer l’accès",
+        "storeAccess": "Accès aux boutiques",
+        "storeHint": "De quelle boutique ils peuvent voir et modifier les commandes, gemmes, bijoux et avis.",
+        "canManage": "Ce qu’ils peuvent gérer",
+        "name": "Nom",
+        "email": "E-mail",
+        "tempPassword": "Mot de passe temporaire",
+        "tempPasswordHint": "Envoyé par e-mail avec un lien pour le changer — au moins 8 caractères.",
+        "create": "Créer un compte du personnel",
+        "createTitle": "Créer un compte du personnel",
+        "creating": "Création...",
+        "createAccount": "Créer le compte",
+        "addExisting": "Ajouter un utilisateur existant",
+        "grantTitle": "Donner l’accès personnel à un utilisateur existant",
+        "find": "Chercher par e-mail ou nom",
+        "findPlaceholder": "Au moins 2 caractères",
+        "search": "Chercher",
+        "searchFailed": "La recherche a échoué. Veuillez réessayer.",
+        "noneFound": "Aucun compte client correspondant. Les administrateurs et le personnel existant ne sont pas listés.",
+        "change": "Changer",
+        "grant": "Donner l’accès personnel"
+      },
+      "disable": {
+        "enable": "Réactiver",
+        "enableConfirm": "Réactiver le compte de {name} ? La personne pourra se reconnecter immédiatement.",
+        "enableLabel": "Réactiver le compte",
+        "open": "Désactiver…",
+        "title": "Désactiver {name}",
+        "intro": "Un compte désactivé ne peut pas se connecter, et un membre du personnel perd immédiatement tout accès à l’administration.",
+        "temporary": "Temporairement",
+        "temporaryHint": "Se réactive tout seul à la date choisie.",
+        "backOn": "Réactivé à partir du",
+        "permanent": "Définitivement",
+        "permanentHint": "Reste désactivé jusqu’à ce qu’un administrateur le réactive.",
+        "reason": "Motif (visible uniquement par les administrateurs)",
+        "pickDate": "Choisissez la date de réactivation.",
+        "disabling": "Désactivation...",
+        "submit": "Désactiver le compte"
+      },
+      "wholesale": {
+        "title": "Demandes grossistes",
+        "intro": "L’approbation ne restreint rien d’autre dans l’application aujourd’hui — un demandeur peut déjà parcourir, demander des devis et acheter au détail pendant l’attente. C’est uniquement la trace de l’examen.",
+        "search": "Rechercher par nom ou e-mail...",
+        "all": "Toutes",
+        "business": "Entreprise",
+        "contact": "Contact",
+        "reg": "N° d’immat.",
+        "applied": "Demandée le",
+        "status": "Statut",
+        "empty": "Aucune demande grossiste trouvée.",
+        "approve": "Approuver",
+        "reject": "Refuser",
+        "rejectConfirm": "Refuser cette demande grossiste ?",
+        "register": "Inscrire un compte grossiste",
+        "registerTitle": "Inscrire un compte grossiste",
+        "contactName": "Nom du contact",
+        "businessName": "Nom de l’entreprise",
+        "businessRegNo": "Numéro d’immatriculation",
+        "tempPasswordHint": "Envoyé par e-mail au client avec un lien pour le changer — au moins 8 caractères."
+      },
+      "business": {
+        "title": "Comptes entreprise",
+        "intro": "Une ligne par équipe grossiste — créée automatiquement à l’approbation d’une demande grossiste.",
+        "search": "Rechercher par entreprise ou e-mail du titulaire...",
+        "business": "Entreprise",
+        "owner": "Titulaire",
+        "members": "Membres",
+        "orders": "Commandes",
+        "created": "Créé le",
+        "empty": "Aucun compte entreprise pour l’instant."
       }
     }
   },

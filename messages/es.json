@@ -1617,7 +1617,26 @@
       "uploadIncomplete": "La subida no se completó; inténtelo de nuevo.",
       "videoTooLarge": "El vídeo es demasiado grande.",
       "imageTooLarge": "La imagen es demasiado grande.",
-      "badGlb": "Eso no parece un archivo de modelo 3D .glb (glTF binario) válido."
+      "badGlb": "Eso no parece un archivo de modelo 3D .glb (glTF binario) válido.",
+      "emailTaken": "Ya existe una cuenta con este correo.",
+      "chooseStores": "Elija qué tienda(s) pueden gestionar.",
+      "areaRequired": "Active al menos un área.",
+      "areaRequiredShort": "Active al menos un área",
+      "userNotFound": "Usuario no encontrado.",
+      "alreadyStaff": "Esta persona ya es del personal: cambie su acceso en la lista de abajo.",
+      "cantBeStaff": "Esta cuenta no puede pasar a ser del personal.",
+      "notStaff": "No es una cuenta del personal.",
+      "cantDisableSelf": "No puede desactivar su propia cuenta.",
+      "adminCantDisable": "Una cuenta de administrador no se puede desactivar.",
+      "chooseFutureDate": "Elija una fecha futura.",
+      "wholesaleNotFound": "Solicitud mayorista no encontrada.",
+      "enterFullName": "Introduzca un nombre completo",
+      "enterValidEmail": "Introduzca un correo electrónico válido",
+      "passwordMin": "La contraseña debe tener al menos 8 caracteres",
+      "businessNameRequired": "El nombre de la empresa es obligatorio",
+      "businessRegRequired": "El número de registro mercantil es obligatorio",
+      "customerHasSales": "Este cliente tiene ventas registradas, así que no se puede eliminar.",
+      "accountNotFound": "No se encontró esa cuenta."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pago pendiente",
@@ -2521,6 +2540,238 @@
         "ringSizeHint": "Una talla de EE. UU., como 7 o 7,5, también muestra su diámetro interior en mm en la página.",
         "styleTags": "Etiquetas de estilo (separadas por comas)",
         "styleTagsPlaceholder": "Nupcial, Diario, Llamativo"
+      }
+    },
+    "people": {
+      "customerType": {
+        "RETAIL": "Minorista",
+        "WHOLESALE": "Mayorista",
+        "MANUAL": "Manual"
+      },
+      "wholesaleStatus": {
+        "PENDING": "Pendiente",
+        "APPROVED": "Aprobada",
+        "REJECTED": "Rechazada"
+      },
+      "disabled": {
+        "until": "Desactivada hasta el {date}",
+        "permanent": "Desactivada permanentemente"
+      },
+      "pointsReason": {
+        "EARNED_PURCHASE": "Ganados por una compra",
+        "REDEEMED_CHECKOUT": "Canjeados al pagar",
+        "REFERRAL_BONUS_REFERRER": "Bono por recomendación",
+        "REFERRAL_BONUS_REFEREE": "Bono de bienvenida (recomendado)",
+        "ADMIN_ADJUSTMENT": "Ajuste",
+        "GEM_DIG_BONUS": "Bono de excavación de gemas"
+      },
+      "areas": {
+        "dashboard": {
+          "label": "Panel y análisis",
+          "short": "Panel",
+          "description": "Ver el panel y los análisis de ingresos y pedidos de su(s) tienda(s). El beneficio, los precios de coste, los puntos, las recomendaciones y otras cifras globales del negocio siguen siendo solo para administradores."
+        },
+        "orders": {
+          "label": "Pedidos",
+          "short": "Pedidos",
+          "description": "Marcar transferencias bancarias como pagadas, añadir seguimiento, revertir un pago, chatear en un pedido."
+        },
+        "catalog": {
+          "label": "Gemas y joyería",
+          "short": "Gemas y joyería",
+          "description": "Añadir y editar fichas, fotos, existencias y visibilidad, poner artículos en colecciones y fijar su orden. Sin eliminar, destacar, precio de coste ni cambios de precio en artículos existentes."
+        },
+        "content": {
+          "label": "Páginas de Inicio y Nosotros, perfiles sociales y reseñas",
+          "short": "Inicio, Nosotros y Social",
+          "description": "Editar el texto, las imágenes y el carrusel de la página de inicio (limitado a su tienda) y la página Nosotros, y añadir, editar u ocultar los perfiles sociales y reseñas sociales de su tienda (no eliminar). No promociones, instrucciones de pago, visibilidad de páginas ni precios."
+        },
+        "requests": {
+          "label": "Mensajes, presupuestos y búsqueda de piedras",
+          "short": "Mensajes y solicitudes",
+          "description": "Responder chats, trabajar solicitudes de presupuesto y de búsqueda, y gestionar los compradores externos, sus solicitudes y enlaces compartidos. No pertenecen a ninguna tienda, así que no se limitan por mercado."
+        },
+        "reviews": {
+          "label": "Moderación de reseñas",
+          "short": "Reseñas",
+          "description": "Aprobar o rechazar reseñas de clientes."
+        },
+        "export": {
+          "label": "Inteligencia de exportación",
+          "short": "Exportación",
+          "description": "Usar el panel de exportación y la verificación de beneficio, y mantener al día sus datos de aranceles, IVA, precios y fletes. Muestra los precios de coste de los artículos para la verificación de beneficio."
+        }
+      },
+      "emailLanguage": {
+        "label": "Idioma del correo",
+        "hint": "El correo de bienvenida se escribe en este idioma. Cuando inicien sesión, sus correos siguen el idioma en que usan el sitio."
+      },
+      "customers": {
+        "title": "Clientes",
+        "back": "Volver a Clientes",
+        "search": "Buscar por nombre o correo...",
+        "all": "Todos",
+        "name": "Nombre",
+        "email": "Correo",
+        "type": "Tipo",
+        "joined": "Alta",
+        "quotes": "Presupuestos",
+        "sourcing": "Búsquedas",
+        "empty": "Aún no hay clientes registrados."
+      },
+      "customer": {
+        "joined": "Alta el {date}",
+        "reg": "Reg. {number}",
+        "points": "Puntos de recompensa",
+        "orders": "Pedidos",
+        "pointsUsed": "{count, plural, one {# pto. usado} other {# ptos. usados}}",
+        "noOrders": "Aún no hay pedidos.",
+        "privateSales": "Ventas privadas",
+        "mergedWith": "Fusionado con <link>{name}</link>, registrado a mano. El cliente nunca las ve.",
+        "noPrivateSales": "Sin ventas privadas.",
+        "quotes": "Solicitudes de presupuesto",
+        "configuredGem": "Gema configurada",
+        "noQuotes": "Sin solicitudes de presupuesto.",
+        "sourcing": "Solicitudes de búsqueda",
+        "noSourcing": "Sin solicitudes de búsqueda."
+      },
+      "manual": {
+        "title": "Clientes manuales",
+        "intro": "Personas que registró usted. Si alguna se da de alta con el mismo nombre y correo, se fusiona automáticamente; si no, ábrala para fusionarla a mano.",
+        "search": "Buscar por nombre, correo o teléfono...",
+        "contact": "Contacto",
+        "account": "Cuenta",
+        "sales": "Ventas",
+        "none": "Ninguno",
+        "merged": "Fusionado: {email}",
+        "notRegistered": "No registrado",
+        "noMatch": "Nadie coincide con esa búsqueda.",
+        "empty": "Aún no hay clientes manuales."
+      },
+      "manualDetail": {
+        "back": "Volver a Clientes manuales",
+        "noContact": "Sin datos de contacto",
+        "owes": "Le deben",
+        "salesSoFar": "Ventas hasta ahora",
+        "salesCount": "{count, plural, one {# venta privada} other {# ventas privadas}}",
+        "account": "Cuenta registrada",
+        "accountHint": "Se fusiona sola si se dan de alta con el mismo nombre y correo. Si usaron otros datos, busque la cuenta aquí.",
+        "mergedWith": "Fusionado con <link>{name}</link> ({email})",
+        "sales": "Ventas",
+        "salesHint": "El cliente nunca las ve, ni siquiera tras la fusión.",
+        "recordSale": "Registrar una venta",
+        "noSales": "Aún no hay ventas."
+      },
+      "manualForms": {
+        "edit": "Editar",
+        "add": "Añadir cliente",
+        "editTitle": "Editar cliente",
+        "addTitle": "Añadir un cliente",
+        "name": "Nombre",
+        "email": "Correo (opcional)",
+        "phone": "Teléfono (opcional)",
+        "note": "Nota (opcional)",
+        "delete": "Eliminar",
+        "deleteConfirm": "¿Eliminar a {name}?",
+        "unlinkConfirm": "¿Deshacer la fusión con esta cuenta? Ambos se mantienen, solo que por separado.",
+        "unlink": "Deshacer fusión",
+        "findAccount": "Buscar una cuenta registrada",
+        "findPlaceholder": "Nombre o correo",
+        "find": "Buscar",
+        "noName": "Sin nombre",
+        "mergeConfirm": "¿Fusionar a {name} con {email}? No verán ninguna de estas ventas.",
+        "merge": "Fusionar",
+        "noneFound": "No se encontró ningún cliente registrado."
+      },
+      "staff": {
+        "title": "Cuentas del personal",
+        "intro": "Elija exactamente qué partes de la administración recibe cada miembro del personal. Los pedidos, gemas, joyas y reseñas además se limitan a la(s) tienda(s) que elija. Nada fuera de las áreas que active (códigos de descuento, ajustes, clientes, análisis, eliminar artículos, precios de coste…) está nunca disponible para una cuenta del personal. Los cambios se aplican en su siguiente carga de página.",
+        "member": "Miembro del personal",
+        "store": "Tienda",
+        "status": "Estado",
+        "actions": "Acciones",
+        "empty": "Aún no hay cuentas del personal.",
+        "added": "Añadido el {date}",
+        "noAreas": "Ninguna área activa: no puede abrir nada.",
+        "intl": "Internacional",
+        "lk": "Sri Lanka",
+        "bothStores": "Ambas tiendas",
+        "intlOnly": "Solo internacional",
+        "lkOnly": "Solo Sri Lanka",
+        "areaFor": "{area} para {name}",
+        "active": "Activa",
+        "revoke": "Revocar acceso",
+        "revokeConfirm": "¿Revocar el acceso de personal de {name}? Su cuenta pasa a ser una cuenta de cliente normal; se puede deshacer creando más adelante una nueva cuenta de personal con el mismo correo.",
+        "revokeLabel": "Revocar acceso",
+        "storeAccess": "Acceso a tiendas",
+        "storeHint": "De qué tienda pueden ver y cambiar pedidos, gemas, joyas y reseñas.",
+        "canManage": "Qué pueden gestionar",
+        "name": "Nombre",
+        "email": "Correo",
+        "tempPassword": "Contraseña temporal",
+        "tempPasswordHint": "Se les envía por correo junto con un enlace para cambiarla; al menos 8 caracteres.",
+        "create": "Crear cuenta de personal",
+        "createTitle": "Crear una cuenta de personal",
+        "creating": "Creando...",
+        "createAccount": "Crear cuenta",
+        "addExisting": "Añadir usuario existente",
+        "grantTitle": "Dar acceso de personal a un usuario existente",
+        "find": "Buscar por correo o nombre",
+        "findPlaceholder": "Al menos 2 caracteres",
+        "search": "Buscar",
+        "searchFailed": "La búsqueda falló. Inténtelo de nuevo.",
+        "noneFound": "No hay cuentas de cliente que coincidan. No se listan administradores ni personal existente.",
+        "change": "Cambiar",
+        "grant": "Dar acceso de personal"
+      },
+      "disable": {
+        "enable": "Activar",
+        "enableConfirm": "¿Volver a activar la cuenta de {name}? Podrá iniciar sesión de nuevo de inmediato.",
+        "enableLabel": "Activar cuenta",
+        "open": "Desactivar…",
+        "title": "Desactivar a {name}",
+        "intro": "Una cuenta desactivada no puede iniciar sesión, y un miembro del personal pierde todo acceso a la administración de inmediato.",
+        "temporary": "Temporalmente",
+        "temporaryHint": "Se reactiva sola en la fecha que elija.",
+        "backOn": "Reactivada desde",
+        "permanent": "Permanentemente",
+        "permanentHint": "Sigue desactivada hasta que un administrador la active de nuevo.",
+        "reason": "Motivo (solo visible para administradores)",
+        "pickDate": "Elija la fecha en que se reactiva.",
+        "disabling": "Desactivando...",
+        "submit": "Desactivar cuenta"
+      },
+      "wholesale": {
+        "title": "Solicitudes mayoristas",
+        "intro": "Hoy la aprobación no restringe nada más en la aplicación: un solicitante ya puede navegar, pedir presupuestos y comprar al por menor mientras está pendiente. Es solo el registro de la revisión.",
+        "search": "Buscar por nombre o correo...",
+        "all": "Todas",
+        "business": "Empresa",
+        "contact": "Contacto",
+        "reg": "N.º reg.",
+        "applied": "Solicitada",
+        "status": "Estado",
+        "empty": "No se encontraron solicitudes mayoristas.",
+        "approve": "Aprobar",
+        "reject": "Rechazar",
+        "rejectConfirm": "¿Rechazar esta solicitud mayorista?",
+        "register": "Registrar cuenta mayorista",
+        "registerTitle": "Registrar una cuenta mayorista",
+        "contactName": "Nombre de contacto",
+        "businessName": "Nombre de la empresa",
+        "businessRegNo": "Número de registro mercantil",
+        "tempPasswordHint": "Se envía por correo al cliente junto con un enlace para cambiarla; al menos 8 caracteres."
+      },
+      "business": {
+        "title": "Cuentas de empresa",
+        "intro": "Una fila por equipo mayorista: se crea automáticamente al aprobar una solicitud mayorista.",
+        "search": "Buscar por empresa o correo del titular...",
+        "business": "Empresa",
+        "owner": "Titular",
+        "members": "Miembros",
+        "orders": "Pedidos",
+        "created": "Creada",
+        "empty": "Aún no hay cuentas de empresa."
       }
     }
   },

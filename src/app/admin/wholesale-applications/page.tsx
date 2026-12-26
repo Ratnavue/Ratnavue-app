@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { WholesaleStatusBadge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
@@ -33,21 +34,19 @@ export default async function AdminWholesaleApplicationsPage({ searchParams }: P
     prisma.user.count({ where }),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const [t, tStatus, tCommon, locale] = await Promise.all([getTranslations("admin.people.wholesale"), getTranslations("admin.people.wholesaleStatus"), getTranslations("admin.common"), getLocale()]);
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
+      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl text-charcoal">Wholesale Applications</h1>
+        <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
         <CreateWholesaleAccountForm />
       </div>
-      <p className="mt-1 text-sm text-charcoal/60">
-        Approval doesn&apos;t gate anything else in the app today — an applicant can already browse, request quotes,
-        and buy retail while pending. This is purely the review record.
-      </p>
+      <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
 
       <div className="mt-4">
-        <AdminSearchBox placeholder="Search by name or email..." />
+        <AdminSearchBox placeholder={t("search")} />
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -55,7 +54,7 @@ export default async function AdminWholesaleApplicationsPage({ searchParams }: P
           href={`/admin/wholesale-applications${q ? `?q=${encodeURIComponent(q)}` : ""}`}
           className={cn("rounded-full border px-3 py-1 text-xs", !status ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
         >
-          All
+          {t("all")}
         </Link>
         {STATUSES.map((s) => (
           <Link
@@ -63,7 +62,7 @@ export default async function AdminWholesaleApplicationsPage({ searchParams }: P
             href={`/admin/wholesale-applications?status=${s}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className={cn("rounded-full border px-3 py-1 text-xs", status === s ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
           >
-            {s.charAt(0) + s.slice(1).toLowerCase()}
+            {tStatus(s)}
           </Link>
         ))}
       </div>
@@ -72,11 +71,11 @@ export default async function AdminWholesaleApplicationsPage({ searchParams }: P
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Business</th>
-              <th className="px-4 py-3">Contact</th>
-              <th className="px-4 py-3">Reg. #</th>
-              <th className="px-4 py-3">Applied</th>
-              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">{t("business")}</th>
+              <th className="px-4 py-3">{t("contact")}</th>
+              <th className="px-4 py-3">{t("reg")}</th>
+              <th className="px-4 py-3">{t("applied")}</th>
+              <th className="px-4 py-3">{t("status")}</th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
@@ -88,20 +87,20 @@ export default async function AdminWholesaleApplicationsPage({ searchParams }: P
                     {a.businessName ?? "—"}
                   </Link>
                 </td>
-                <td data-label="Contact" className={`${CARD_TD} text-charcoal/70`}>
+                <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/70`}>
                   {a.name} · {a.email}
                   {a.phone && <span> · {a.phone}</span>}
                 </td>
-                <td data-label="Reg. #" className={`${CARD_TD} text-charcoal/70`}>{a.businessRegNo ?? "—"}</td>
-                <td data-label="Applied" className={`${CARD_TD} text-charcoal/70`}>{a.createdAt.toLocaleDateString()}</td>
-                <td data-label="Status" className={`${CARD_SECOND}`}><WholesaleStatusBadge status={a.wholesaleStatus ?? "PENDING"} /></td>
+                <td data-label={t("reg")} className={`${CARD_TD} text-charcoal/70`}>{a.businessRegNo ?? "—"}</td>
+                <td data-label={t("applied")} className={`${CARD_TD} text-charcoal/70`}>{a.createdAt.toLocaleDateString(locale)}</td>
+                <td data-label={t("status")} className={`${CARD_SECOND}`}><WholesaleStatusBadge status={a.wholesaleStatus ?? "PENDING"} /></td>
                 <td className={`${CARD_TD_ACTIONS}`}>
                   {a.wholesaleStatus === "PENDING" && <WholesaleApplicationActions userId={a.id} />}
                 </td>
               </tr>
             ))}
             {applications.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={6} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No wholesale applications found.</td></tr>
+              <tr className="max-lg:block"><td colSpan={6} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{t("empty")}</td></tr>
             )}
           </tbody>
         </table>

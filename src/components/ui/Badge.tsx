@@ -81,5 +81,6 @@ const WHOLESALE_STATUS_STYLES: Record<string, string> = {
 };
 
 export function WholesaleStatusBadge({ status }: { status: string }) {
-  return <Badge className={WHOLESALE_STATUS_STYLES[status] ?? ""}>{status.charAt(0) + status.slice(1).toLowerCase()}</Badge>;
+  const t = useTranslations("admin.people.wholesaleStatus");
+  return <Badge className={WHOLESALE_STATUS_STYLES[status] ?? ""}>{t.has(status) ? t(status) : status}</Badge>;
 }

@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { searchUsersForStaff, grantStaffAccess } from "@/actions/staff";
 import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/staff-permissions";
+import { STAFF_AREAS } from "@/lib/staff-permissions";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 
 type Candidate = { id: string; name: string | null; email: string };
 
@@ -25,6 +27,10 @@ export function GrantStaffAccessForm() {
   const [areas, setAreas] = useState<string[]>(["orders"]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useBusyState(false);
+  const t = useTranslations("admin.people.staff");
+  const tAreas = useTranslations("admin.people.areas");
+  const tCommon = useTranslations("admin.common");
+  const message = useAdminMessage();
 
   function reset() {
     setQuery("");
@@ -46,7 +52,7 @@ export function GrantStaffAccessForm() {
     try {
       setResults(await searchUsersForStaff(query));
     } catch {
-      setError("Search failed. Please try again.");
+      setError(t("searchFailed"));
     } finally {
       setPending(false);
     }
@@ -59,13 +65,13 @@ export function GrantStaffAccessForm() {
     try {
       const result = await grantStaffAccess(selected.id, scope, areas);
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
         return;
       }
       close();
       router.refresh();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(tCommon("failed"));
     } finally {
       setPending(false);
     }
@@ -73,13 +79,13 @@ export function GrantStaffAccessForm() {
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={() => setOpen(true)}>Add Existing User</Button>
-      <Modal open={open} onClose={close} title="Give an existing user staff access">
+      <Button type="button" variant="outline" onClick={() => setOpen(true)}>{t("addExisting")}</Button>
+      <Modal open={open} onClose={close} title={t("grantTitle")}>
         <div className="space-y-4">
           {!selected ? (
             <>
               <div>
-                <Label htmlFor="gs-query">Find by email or name</Label>
+                <Label htmlFor="gs-query">{t("find")}</Label>
                 <div className="flex gap-2">
                   <Input
                     id="gs-query"
@@ -91,12 +97,12 @@ export function GrantStaffAccessForm() {
                         void handleSearch();
                       }
                     }}
-                    placeholder="At least 2 characters"
+                    placeholder={t("findPlaceholder")}
                   />
-                  <Button type="button" variant="gold" disabled={pending || query.trim().length < 2} onClick={handleSearch}>Search</Button>
+                  <Button type="button" variant="gold" disabled={pending || query.trim().length < 2} onClick={handleSearch}>{t("search")}</Button>
                 </div>
               </div>
-              {results && results.length === 0 && <p className="text-sm text-charcoal/60">No matching customer accounts. Admins and existing staff aren&apos;t listed.</p>}
+              {results && results.length === 0 && <p className="text-sm text-charcoal/60">{t("noneFound")}</p>}
               {results && results.length > 0 && (
                 <ul className="divide-y divide-border-subtle rounded-lg border border-border-subtle">
                   {results.map((u) => (
@@ -117,18 +123,18 @@ export function GrantStaffAccessForm() {
                   {selected.name ?? selected.email}
                   <span className="block text-xs text-charcoal/60">{selected.email}</span>
                 </span>
-                <button type="button" className="text-xs text-gold underline" onClick={() => setSelected(null)}>Change</button>
+                <button type="button" className="text-xs text-gold underline" onClick={() => setSelected(null)}>{t("change")}</button>
               </div>
               <div>
-                <Label htmlFor="gs-scope">Store access</Label>
+                <Label htmlFor="gs-scope">{t("storeAccess")}</Label>
                 <Select id="gs-scope" value={scope} onChange={(e) => setScope(e.target.value)}>
-                  <option value="intl">International only</option>
-                  <option value="lk">Sri Lanka only</option>
-                  <option value="both">Both stores</option>
+                  <option value="intl">{t("intlOnly")}</option>
+                  <option value="lk">{t("lkOnly")}</option>
+                  <option value="both">{t("bothStores")}</option>
                 </Select>
               </div>
               <fieldset>
-                <legend className="mb-1 text-sm font-medium text-charcoal">What they can manage</legend>
+                <legend className="mb-1 text-sm font-medium text-charcoal">{t("canManage")}</legend>
                 <div className="space-y-2">
                   {STAFF_AREAS.map((area) => (
                     <label key={area} className="flex items-start gap-2 text-sm text-charcoal/80">
@@ -139,8 +145,8 @@ export function GrantStaffAccessForm() {
                         className="mt-1 accent-gold"
                       />
                       <span>
-                        <span className="font-medium text-charcoal">{STAFF_AREA_LABELS[area].label}</span>
-                        <span className="block text-xs text-charcoal/55">{STAFF_AREA_LABELS[area].description}</span>
+                        <span className="font-medium text-charcoal">{tAreas(`${area}.label`)}</span>
+                        <span className="block text-xs text-charcoal/55">{tAreas(`${area}.description`)}</span>
                       </span>
                     </label>
                   ))}
@@ -150,10 +156,10 @@ export function GrantStaffAccessForm() {
           )}
           <FieldError>{error ?? undefined}</FieldError>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={close}>{tCommon("cancel")}</Button>
             {selected && (
               <Button type="button" variant="gold" disabled={pending || areas.length === 0} onClick={handleGrant}>
-                {pending ? "Saving..." : "Give staff access"}
+                {pending ? tCommon("saving") : t("grant")}
               </Button>
             )}
           </div>

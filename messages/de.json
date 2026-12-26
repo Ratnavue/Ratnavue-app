@@ -1617,7 +1617,26 @@
       "uploadIncomplete": "Der Upload wurde nicht abgeschlossen — bitte erneut versuchen.",
       "videoTooLarge": "Das Video ist zu groß.",
       "imageTooLarge": "Das Bild ist zu groß.",
-      "badGlb": "Das sieht nicht nach einer gültigen .glb-3D-Modelldatei (glTF binär) aus."
+      "badGlb": "Das sieht nicht nach einer gültigen .glb-3D-Modelldatei (glTF binär) aus.",
+      "emailTaken": "Ein Konto mit dieser E-Mail existiert bereits.",
+      "chooseStores": "Wählen Sie, welche Shops sie verwalten dürfen.",
+      "areaRequired": "Schalten Sie mindestens einen Bereich ein.",
+      "areaRequiredShort": "Schalten Sie mindestens einen Bereich ein",
+      "userNotFound": "Nutzer nicht gefunden.",
+      "alreadyStaff": "Diese Person ist bereits Mitarbeiter — ändern Sie den Zugang in der Liste unten.",
+      "cantBeStaff": "Dieses Konto kann nicht zum Mitarbeiter gemacht werden.",
+      "notStaff": "Kein Mitarbeiterkonto.",
+      "cantDisableSelf": "Sie können Ihr eigenes Konto nicht sperren.",
+      "adminCantDisable": "Ein Admin-Konto kann nicht gesperrt werden.",
+      "chooseFutureDate": "Wählen Sie ein Datum in der Zukunft.",
+      "wholesaleNotFound": "Großhandelsantrag nicht gefunden.",
+      "enterFullName": "Bitte geben Sie einen vollständigen Namen ein",
+      "enterValidEmail": "Geben Sie eine gültige E-Mail-Adresse ein",
+      "passwordMin": "Das Passwort muss mindestens 8 Zeichen lang sein",
+      "businessNameRequired": "Firmenname ist erforderlich",
+      "businessRegRequired": "Handelsregisternummer ist erforderlich",
+      "customerHasSales": "Für diesen Kunden sind Verkäufe erfasst, daher kann er nicht gelöscht werden.",
+      "accountNotFound": "Dieses Konto wurde nicht gefunden."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Zahlung ausstehend",
@@ -2521,6 +2540,238 @@
         "ringSizeHint": "Eine US-Größe wie 7 oder 7,5 zeigt auf der Seite auch den Innendurchmesser in mm.",
         "styleTags": "Stil-Schlagwörter (durch Komma getrennt)",
         "styleTagsPlaceholder": "Braut, Alltag, Statement"
+      }
+    },
+    "people": {
+      "customerType": {
+        "RETAIL": "Einzelhandel",
+        "WHOLESALE": "Großhandel",
+        "MANUAL": "Manuell"
+      },
+      "wholesaleStatus": {
+        "PENDING": "Ausstehend",
+        "APPROVED": "Genehmigt",
+        "REJECTED": "Abgelehnt"
+      },
+      "disabled": {
+        "until": "Gesperrt bis {date}",
+        "permanent": "Dauerhaft gesperrt"
+      },
+      "pointsReason": {
+        "EARNED_PURCHASE": "Für einen Kauf erhalten",
+        "REDEEMED_CHECKOUT": "An der Kasse eingelöst",
+        "REFERRAL_BONUS_REFERRER": "Empfehlungsbonus",
+        "REFERRAL_BONUS_REFEREE": "Willkommensbonus (empfohlen)",
+        "ADMIN_ADJUSTMENT": "Korrektur",
+        "GEM_DIG_BONUS": "Edelstein-Grabungsbonus"
+      },
+      "areas": {
+        "dashboard": {
+          "label": "Dashboard & Analysen",
+          "short": "Dashboard",
+          "description": "Dashboard sowie Umsatz- und Bestellanalysen für ihren Shop bzw. ihre Shops sehen. Gewinn, Einkaufspreise, Punkte, Empfehlungen und andere unternehmensweite Zahlen bleiben Admins vorbehalten."
+        },
+        "orders": {
+          "label": "Bestellungen",
+          "short": "Bestellungen",
+          "description": "Banküberweisungen als bezahlt markieren, Sendungsverfolgung hinzufügen, eine Zahlung zurücksetzen, im Bestellchat schreiben."
+        },
+        "catalog": {
+          "label": "Edelsteine & Schmuck",
+          "short": "Edelsteine & Schmuck",
+          "description": "Angebote, Fotos, Bestand und Sichtbarkeit anlegen und bearbeiten, Artikel Kollektionen zuordnen und ihre Reihenfolge festlegen. Kein Löschen, Hervorheben, kein Einkaufspreis und keine Preisänderungen an bestehenden Artikeln."
+        },
+        "content": {
+          "label": "Startseite & Über uns, Social-Media-Profile & Bewertungen",
+          "short": "Startseite, Über uns & Social",
+          "description": "Texte, Bilder und Diashow der Startseite (nur ihr Shop) und der Seite „Über uns“ bearbeiten sowie die Social-Media-Profile und Social-Bewertungen ihres Shops hinzufügen, bearbeiten oder ausblenden (nicht löschen). Keine Aktionen, Zahlungsanweisungen, Seitensichtbarkeit oder Preise."
+        },
+        "requests": {
+          "label": "Nachrichten, Angebote & Beschaffung",
+          "short": "Nachrichten & Anfragen",
+          "description": "Auf Chats antworten, Angebots- und Beschaffungsanfragen bearbeiten und die externen Käufer, ihre Anfragen und Freigabelinks pflegen. Diese gehören zu keinem Shop und sind daher nicht nach Markt beschränkt."
+        },
+        "reviews": {
+          "label": "Bewertungsmoderation",
+          "short": "Bewertungen",
+          "description": "Kundenbewertungen freigeben oder ablehnen."
+        },
+        "export": {
+          "label": "Export-Analyse",
+          "short": "Export",
+          "description": "Das Export-Dashboard und die Gewinnprüfung nutzen und deren Zoll-, MwSt.-, Preis- und Frachtdaten aktuell halten. Zeigt für die Gewinnprüfung die Einkaufspreise der Artikel."
+        }
+      },
+      "emailLanguage": {
+        "label": "E-Mail-Sprache",
+        "hint": "Die Willkommens-E-Mail wird in dieser Sprache verfasst. Sobald sie sich anmelden, folgen ihre E-Mails der Sprache, in der sie die Website nutzen."
+      },
+      "customers": {
+        "title": "Kunden",
+        "back": "Zurück zu den Kunden",
+        "search": "Nach Name oder E-Mail suchen...",
+        "all": "Alle",
+        "name": "Name",
+        "email": "E-Mail",
+        "type": "Art",
+        "joined": "Registriert",
+        "quotes": "Angebote",
+        "sourcing": "Beschaffung",
+        "empty": "Noch keine registrierten Kunden."
+      },
+      "customer": {
+        "joined": "Registriert am {date}",
+        "reg": "Reg.-Nr. {number}",
+        "points": "Prämienpunkte",
+        "orders": "Bestellungen",
+        "pointsUsed": "{count, plural, one {# Pkt. eingelöst} other {# Pkt. eingelöst}}",
+        "noOrders": "Noch keine Bestellungen.",
+        "privateSales": "Private Verkäufe",
+        "mergedWith": "Zusammengeführt mit <link>{name}</link>, von Hand erfasst. Der Kunde sieht diese nie.",
+        "noPrivateSales": "Keine privaten Verkäufe.",
+        "quotes": "Angebotsanfragen",
+        "configuredGem": "Konfigurierter Edelstein",
+        "noQuotes": "Keine Angebotsanfragen.",
+        "sourcing": "Beschaffungsanfragen",
+        "noSourcing": "Keine Beschaffungsanfragen."
+      },
+      "manual": {
+        "title": "Manuelle Kunden",
+        "intro": "Personen, die Sie selbst erfasst haben. Registriert sich jemand mit demselben Namen und derselben E-Mail, wird er automatisch zusammengeführt; andernfalls öffnen Sie ihn, um von Hand zusammenzuführen.",
+        "search": "Nach Name, E-Mail oder Telefon suchen...",
+        "contact": "Kontakt",
+        "account": "Konto",
+        "sales": "Verkäufe",
+        "none": "Keine",
+        "merged": "Zusammengeführt: {email}",
+        "notRegistered": "Nicht registriert",
+        "noMatch": "Niemand passt zu dieser Suche.",
+        "empty": "Noch keine manuellen Kunden."
+      },
+      "manualDetail": {
+        "back": "Zurück zu den manuellen Kunden",
+        "noContact": "Keine Kontaktdaten",
+        "owes": "Offen bei Ihnen",
+        "salesSoFar": "Bisherige Verkäufe",
+        "salesCount": "{count, plural, one {# privater Verkauf} other {# private Verkäufe}}",
+        "account": "Registriertes Konto",
+        "accountHint": "Wird automatisch zusammengeführt, wenn sie sich mit demselben Namen und derselben E-Mail registrieren. Haben sie andere Angaben verwendet, suchen Sie das Konto hier.",
+        "mergedWith": "Zusammengeführt mit <link>{name}</link> ({email})",
+        "sales": "Verkäufe",
+        "salesHint": "Der Kunde sieht diese nie, auch nicht nach dem Zusammenführen.",
+        "recordSale": "Verkauf erfassen",
+        "noSales": "Noch keine Verkäufe."
+      },
+      "manualForms": {
+        "edit": "Bearbeiten",
+        "add": "Kunde hinzufügen",
+        "editTitle": "Kunde bearbeiten",
+        "addTitle": "Einen Kunden hinzufügen",
+        "name": "Name",
+        "email": "E-Mail (optional)",
+        "phone": "Telefon (optional)",
+        "note": "Notiz (optional)",
+        "delete": "Löschen",
+        "deleteConfirm": "{name} löschen?",
+        "unlinkConfirm": "Zusammenführung mit diesem Konto aufheben? Beide bleiben bestehen, nur getrennt.",
+        "unlink": "Zusammenführung aufheben",
+        "findAccount": "Registriertes Konto suchen",
+        "findPlaceholder": "Name oder E-Mail",
+        "find": "Suchen",
+        "noName": "Kein Name",
+        "mergeConfirm": "{name} mit {email} zusammenführen? Diese Verkäufe sehen sie nicht.",
+        "merge": "Zusammenführen",
+        "noneFound": "Kein registrierter Kunde gefunden."
+      },
+      "staff": {
+        "title": "Mitarbeiterkonten",
+        "intro": "Legen Sie genau fest, welche Bereiche des Backoffice jedes Teammitglied erhält. Bestellungen, Edelsteine, Schmuck und Bewertungen sind zusätzlich auf die gewählten Shops beschränkt. Nichts außerhalb der eingeschalteten Bereiche (Rabattcodes, Einstellungen, Kunden, Analysen, Löschen von Artikeln, Einkaufspreise…) ist je für ein Mitarbeiterkonto verfügbar. Änderungen gelten beim nächsten Seitenaufruf.",
+        "member": "Mitarbeiter",
+        "store": "Shop",
+        "status": "Status",
+        "actions": "Aktionen",
+        "empty": "Noch keine Mitarbeiterkonten.",
+        "added": "Hinzugefügt am {date}",
+        "noAreas": "Keine Bereiche aktiv — kann nichts öffnen.",
+        "intl": "International",
+        "lk": "Sri Lanka",
+        "bothStores": "Beide Shops",
+        "intlOnly": "Nur International",
+        "lkOnly": "Nur Sri Lanka",
+        "areaFor": "{area} für {name}",
+        "active": "Aktiv",
+        "revoke": "Zugang entziehen",
+        "revokeConfirm": "Mitarbeiterzugang von {name} entziehen? Das Konto wird zu einem normalen Kundenkonto — rückgängig machen lässt sich das, indem Sie später ein neues Mitarbeiterkonto für dieselbe E-Mail anlegen.",
+        "revokeLabel": "Zugang entziehen",
+        "storeAccess": "Shop-Zugang",
+        "storeHint": "Welche Bestellungen, Edelsteine, Schmuckstücke und Bewertungen welches Shops sie sehen und ändern können.",
+        "canManage": "Was sie verwalten dürfen",
+        "name": "Name",
+        "email": "E-Mail",
+        "tempPassword": "Vorläufiges Passwort",
+        "tempPasswordHint": "Wird ihnen zusammen mit einem Link zum Ändern per E-Mail gesendet — mindestens 8 Zeichen.",
+        "create": "Mitarbeiterkonto anlegen",
+        "createTitle": "Ein Mitarbeiterkonto anlegen",
+        "creating": "Wird angelegt...",
+        "createAccount": "Konto anlegen",
+        "addExisting": "Bestehenden Nutzer hinzufügen",
+        "grantTitle": "Einem bestehenden Nutzer Mitarbeiterzugang geben",
+        "find": "Nach E-Mail oder Name suchen",
+        "findPlaceholder": "Mindestens 2 Zeichen",
+        "search": "Suchen",
+        "searchFailed": "Suche fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "noneFound": "Keine passenden Kundenkonten. Admins und bestehende Mitarbeiter werden nicht aufgeführt.",
+        "change": "Ändern",
+        "grant": "Mitarbeiterzugang geben"
+      },
+      "disable": {
+        "enable": "Aktivieren",
+        "enableConfirm": "Konto von {name} wieder aktivieren? Die Person kann sich sofort wieder anmelden.",
+        "enableLabel": "Konto aktivieren",
+        "open": "Sperren…",
+        "title": "{name} sperren",
+        "intro": "Ein gesperrtes Konto kann sich nicht anmelden, und ein Mitarbeiter verliert sofort jeden Backoffice-Zugang.",
+        "temporary": "Vorübergehend",
+        "temporaryHint": "Wird am gewählten Datum automatisch wieder aktiviert.",
+        "backOn": "Wieder aktiv ab",
+        "permanent": "Dauerhaft",
+        "permanentHint": "Bleibt gesperrt, bis ein Admin es wieder aktiviert.",
+        "reason": "Grund (nur für Admins sichtbar)",
+        "pickDate": "Wählen Sie das Datum, an dem es wieder aktiviert wird.",
+        "disabling": "Wird gesperrt...",
+        "submit": "Konto sperren"
+      },
+      "wholesale": {
+        "title": "Großhandelsanträge",
+        "intro": "Die Genehmigung schränkt derzeit nichts anderes in der App ein — ein Antragsteller kann schon während der Prüfung stöbern, Angebote anfragen und zum Einzelhandelspreis kaufen. Dies ist nur der Prüfnachweis.",
+        "search": "Nach Name oder E-Mail suchen...",
+        "all": "Alle",
+        "business": "Unternehmen",
+        "contact": "Kontakt",
+        "reg": "Reg.-Nr.",
+        "applied": "Beantragt",
+        "status": "Status",
+        "empty": "Keine Großhandelsanträge gefunden.",
+        "approve": "Genehmigen",
+        "reject": "Ablehnen",
+        "rejectConfirm": "Diesen Großhandelsantrag ablehnen?",
+        "register": "Großhandelskonto registrieren",
+        "registerTitle": "Ein Großhandelskonto registrieren",
+        "contactName": "Ansprechpartner",
+        "businessName": "Firmenname",
+        "businessRegNo": "Handelsregisternummer",
+        "tempPasswordHint": "Wird dem Kunden zusammen mit einem Link zum Ändern per E-Mail gesendet — mindestens 8 Zeichen."
+      },
+      "business": {
+        "title": "Geschäftskonten",
+        "intro": "Eine Zeile pro Großhandelsteam — wird automatisch angelegt, wenn ein Großhandelsantrag genehmigt wird.",
+        "search": "Nach Firma oder E-Mail des Inhabers suchen...",
+        "business": "Unternehmen",
+        "owner": "Inhaber",
+        "members": "Mitglieder",
+        "orders": "Bestellungen",
+        "created": "Erstellt",
+        "empty": "Noch keine Geschäftskonten."
       }
     }
   },
