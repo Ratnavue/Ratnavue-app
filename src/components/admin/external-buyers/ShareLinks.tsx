@@ -28,6 +28,8 @@ export interface ShareRow {
   lastOpenedAt: string | null;
   /** Wrong codes in a row; at the limit the link locks. */
   failedTries: number;
+  /** Left by the buyer on the page, to hear back on. */
+  buyerEmail: string | null;
   visitCount: number;
   /** The latest codes typed, right or wrong. */
   visits: { id: string; at: string; ok: boolean; where: string | null; ip: string | null; device: string | null }[];
@@ -173,6 +175,11 @@ export function ShareLinks({ requestId, shares, lockAfter }: { requestId: string
                   s.failedTries > 0 && <p className="mt-2 text-xs text-amber-800">{t("wrongTries", { count: s.failedTries, max: lockAfter })}</p>
                 )}
                 {s.state === "paused" && <p className="mt-2 text-xs text-charcoal/70">{t("pausedNote")}</p>}
+                {s.buyerEmail && (
+                  <p className="mt-2 text-xs text-charcoal/75">
+                    {t("buyerEmail")} <a href={`mailto:${s.buyerEmail}`} className="text-gold-deep underline">{s.buyerEmail}</a>
+                  </p>
+                )}
                 {s.visitCount > 0 && (
                   <details className="mt-2 text-xs">
                     <summary className="cursor-pointer text-charcoal/75 hover:text-charcoal">{t("visits", { count: s.visitCount })}</summary>

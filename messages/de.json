@@ -1046,7 +1046,21 @@
       "sourcing": "Neue Beschaffungsanfrage",
       "quoteFrom": "Neue Angebotsanfrage von {name}",
       "designFrom": "Neue Anfrage für ein eigenes Design von {name}",
-      "sourcingFrom": "Neue Beschaffungsanfrage von {name}"
+      "sourcingFrom": "Neue Beschaffungsanfrage von {name}",
+      "buyerInterested": "{buyer} interessiert sich für ein Angebot",
+      "buyerNotForMe": "{buyer} hat ein Angebot abgelehnt",
+      "buyerCommented": "{buyer} hat einen Kommentar hinterlassen",
+      "buyerRequest": "Anfrage",
+      "buyerOffer": "Angebot",
+      "buyerComment": "Kommentar"
+    },
+    "sharedReply": {
+      "subject": "Eine Antwort zu {title}",
+      "heading": "Wir haben Ihnen geantwortet",
+      "intro": "Es gibt eine neue Antwort zu {title}:",
+      "open": "Ihre Anfrage öffnen",
+      "codeNote": "Zum Öffnen brauchen Sie den Code, den wir Ihnen gegeben haben.",
+      "yourRequest": "Ihre Edelsteinanfrage"
     }
   },
   "notifications": {
@@ -1107,7 +1121,42 @@
     "pdf": "PDF",
     "pausedTitle": "Dieser Link ist pausiert",
     "pausedNotice": "Er kann gerade nicht geöffnet werden. Bitte fragen Sie die Person, die ihn geschickt hat.",
-    "lockedNotice": "Dieser Link ist nach zu vielen falschen Codes gesperrt. Bitte fragen Sie die Person, die ihn geschickt hat."
+    "lockedNotice": "Dieser Link ist nach zu vielen falschen Codes gesperrt. Bitte fragen Sie die Person, die ihn geschickt hat.",
+    "feedback": {
+      "reactionLabel": "Ihre Antwort zu diesem Angebot",
+      "interested": "Interessiert",
+      "notForMe": "Nichts für mich",
+      "thanksInterested": "Danke, wir melden uns.",
+      "thanksNotForMe": "Danke, notiert.",
+      "addComment": "Kommentar hinzufügen",
+      "you": "Sie",
+      "shop": "Ratnavue",
+      "commentOnOffer": "Kommentar zu diesem Angebot",
+      "commentOnRequest": "Kommentar zu Ihrer Anfrage",
+      "offerPlaceholder": "Stellen Sie eine Frage oder sagen Sie uns Ihre Meinung…",
+      "requestPlaceholder": "Etwas zu Ihrer Anfrage ergänzen oder ändern…",
+      "sending": "Wird gesendet…",
+      "send": "Senden",
+      "emailTitle": "Benachrichtigung bei Antwort",
+      "emailLabel": "Ihre E-Mail",
+      "emailPlaceholder": "sie@beispiel.de",
+      "emailSave": "Speichern",
+      "emailSaved": "Wir schreiben an {email}, wenn wir antworten.",
+      "emailChange": "Ändern",
+      "emailRemove": "Entfernen",
+      "emailHint": "Optional. Nur für Hinweise auf Antworten zu dieser Anfrage.",
+      "requestTitle": "Fragen oder Kommentare",
+      "requestIntro": "Schreiben Sie uns zur Anfrage insgesamt.",
+      "errors": {
+        "closed": "Dieser Link nimmt gerade keine Antworten an.",
+        "gone": "Dieses Angebot ist nicht mehr da.",
+        "tooMany": "Zu viele auf einmal. Bitte warten Sie ein paar Minuten.",
+        "empty": "Schreiben Sie zuerst etwas.",
+        "tooLong": "Das ist zu lang. Bitte kürzen Sie es.",
+        "email": "Prüfen Sie die E-Mail-Adresse.",
+        "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      }
+    }
   },
   "externalBuyers": {
     "title": "Externe Käufer",
@@ -1322,7 +1371,8 @@
       "visitsMore": "und {count} frühere",
       "unlock": "Entsperren",
       "pause": "Pausieren",
-      "resume": "Fortsetzen"
+      "resume": "Fortsetzen",
+      "buyerEmail": "E-Mail des Käufers:"
     },
     "errors": {
       "buyerName": "Geben Sie den Namen des Käufers ein.",
@@ -1355,7 +1405,8 @@
       "pieceWeight": "Prüfe das Gewicht pro Stück.",
       "heat": "Wähle erhitzt oder unerhitzt.",
       "supplierName": "Gib den Namen des Lieferanten ein.",
-      "supplierGone": "Dieser Lieferant wurde gelöscht. Wähle einen anderen."
+      "supplierGone": "Dieser Lieferant wurde gelöscht. Wähle einen anderen.",
+      "commentEmpty": "Schreiben Sie zuerst einen Kommentar."
     },
     "each": "~{amount} ct pro Stück",
     "heat": {
@@ -1378,6 +1429,24 @@
       "remove": "Lieferant entfernen",
       "failed": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "from": "Von"
+    },
+    "feedback": {
+      "interested": "Käufer ist interessiert",
+      "notForMe": "Nichts für den Käufer",
+      "sent": "Antwort gesendet",
+      "sentEmailed": "{count, plural, one {Antwort gesendet und Käufer per E-Mail benachrichtigt} other {Antwort gesendet und # Käufer per E-Mail benachrichtigt}}",
+      "deleteConfirm": "Diesen Kommentar löschen? Der Käufer sieht ihn dann nicht mehr.",
+      "delete": "Löschen",
+      "cancel": "Abbrechen",
+      "writeToBuyer": "Dem Käufer schreiben",
+      "conversation": "Mit dem Käufer",
+      "none": "Noch nichts. Was Sie hier schreiben, erscheint auf seiner geteilten Seite.",
+      "buyer": "Käufer",
+      "shop": "Sie",
+      "replyLabel": "Dem Käufer antworten",
+      "replyPlaceholder": "Dem Käufer schreiben…",
+      "send": "Senden",
+      "replyHint": "Erscheint auf der geteilten Seite. Ein Käufer, der seine E-Mail hinterlassen hat, bekommt auch eine E-Mail."
     }
   },
   "admin": {

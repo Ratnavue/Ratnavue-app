@@ -1046,7 +1046,21 @@
       "sourcing": "New sourcing request",
       "quoteFrom": "New quote request from {name}",
       "designFrom": "New custom design request from {name}",
-      "sourcingFrom": "New sourcing request from {name}"
+      "sourcingFrom": "New sourcing request from {name}",
+      "buyerInterested": "{buyer} is interested in an offer",
+      "buyerNotForMe": "{buyer} passed on an offer",
+      "buyerCommented": "{buyer} left a comment",
+      "buyerRequest": "Request",
+      "buyerOffer": "Offer",
+      "buyerComment": "Comment"
+    },
+    "sharedReply": {
+      "subject": "A reply on {title}",
+      "heading": "We replied to you",
+      "intro": "There's a new reply on {title}:",
+      "open": "Open your request",
+      "codeNote": "You'll need the code we gave you to open it.",
+      "yourRequest": "your gem request"
     }
   },
   "notifications": {
@@ -1107,7 +1121,42 @@
     "pdf": "PDF",
     "pausedTitle": "This link is paused",
     "pausedNotice": "It can't be opened right now. Please ask the person who sent it.",
-    "lockedNotice": "This link is locked after too many wrong codes. Please ask the person who sent it."
+    "lockedNotice": "This link is locked after too many wrong codes. Please ask the person who sent it.",
+    "feedback": {
+      "reactionLabel": "Your answer on this offer",
+      "interested": "Interested",
+      "notForMe": "Not for me",
+      "thanksInterested": "Thanks, we'll be in touch.",
+      "thanksNotForMe": "Thanks, noted.",
+      "addComment": "Add a comment",
+      "you": "You",
+      "shop": "Ratnavue",
+      "commentOnOffer": "Comment on this offer",
+      "commentOnRequest": "Comment on your request",
+      "offerPlaceholder": "Ask a question or tell us what you think…",
+      "requestPlaceholder": "Anything to add or change in your request…",
+      "sending": "Sending…",
+      "send": "Send",
+      "emailTitle": "Hear when we reply",
+      "emailLabel": "Your email",
+      "emailPlaceholder": "you@example.com",
+      "emailSave": "Save",
+      "emailSaved": "We'll email {email} when we reply.",
+      "emailChange": "Change",
+      "emailRemove": "Remove",
+      "emailHint": "Optional. Used only to tell you about replies on this request.",
+      "requestTitle": "Questions or comments",
+      "requestIntro": "Write to us about the request as a whole.",
+      "errors": {
+        "closed": "This link can't take answers right now.",
+        "gone": "That offer is no longer here.",
+        "tooMany": "Too many at once. Please wait a few minutes.",
+        "empty": "Write something first.",
+        "tooLong": "That's too long. Please shorten it.",
+        "email": "Check the email address.",
+        "generic": "Something went wrong. Please try again."
+      }
+    }
   },
   "externalBuyers": {
     "title": "External Buyers",
@@ -1322,7 +1371,8 @@
       "visitsMore": "and {count} earlier",
       "unlock": "Unlock",
       "pause": "Pause",
-      "resume": "Resume"
+      "resume": "Resume",
+      "buyerEmail": "Buyer's email:"
     },
     "errors": {
       "buyerName": "Enter the buyer's name.",
@@ -1355,7 +1405,8 @@
       "pieceWeight": "Check the weight per piece.",
       "heat": "Choose heated or unheated.",
       "supplierName": "Enter the supplier's name.",
-      "supplierGone": "That supplier was deleted. Choose another."
+      "supplierGone": "That supplier was deleted. Choose another.",
+      "commentEmpty": "Write a comment first."
     },
     "each": "~{amount} ct each",
     "heat": {
@@ -1378,6 +1429,24 @@
       "remove": "Remove supplier",
       "failed": "Something went wrong. Please try again.",
       "from": "From"
+    },
+    "feedback": {
+      "interested": "Buyer is interested",
+      "notForMe": "Not for the buyer",
+      "sent": "Reply sent",
+      "sentEmailed": "{count, plural, one {Reply sent and the buyer emailed} other {Reply sent and # buyers emailed}}",
+      "deleteConfirm": "Delete this comment? The buyer won't see it any more.",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "writeToBuyer": "Write to the buyer",
+      "conversation": "With the buyer",
+      "none": "Nothing yet. What you write here shows on their shared page.",
+      "buyer": "Buyer",
+      "shop": "You",
+      "replyLabel": "Reply to the buyer",
+      "replyPlaceholder": "Write to the buyer…",
+      "send": "Send",
+      "replyHint": "Shows on the shared page. A buyer who left their email is emailed too."
     }
   },
   "admin": {

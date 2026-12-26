@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { ShareCodeForm } from "@/components/shared/ShareCodeForm";
+import { BuyerEmailBox, CommentThread, OfferReaction, type SharedComment } from "@/components/shared/BuyerFeedback";
 import { Badge } from "@/components/ui/Badge";
 import { hasSharePass, shareState } from "@/lib/external-share";
 import { SUBMISSION_STATUS_STYLES, externalFileKind, externalFormatters, type ExternalFileKind } from "@/lib/external-buyers-shared";
@@ -119,6 +120,8 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
         // What the seller asks, and who they are, stay in the back office.
         omit: { askingPrice: true, supplierId: true, note: true },
       },
+      // Never who on the shop's side wrote a reply.
+      comments: { orderBy: { createdAt: "asc" }, select: { id: true, submissionId: true, fromBuyer: true, body: true, createdAt: true } },
     },
   });
   if (!request) notFound();
@@ -128,6 +131,10 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
   const submissions = request.submissions.map((s) => ({ ...s, media: guarded(s.media) }));
   const requestMedia = guarded(request.media);
   const fileWords = { certificate: t("certificate"), pdf: t("pdf") };
+  // Notes on offers this link doesn't show stay out of it.
+  const shownIds = new Set(submissions.map((s) => s.id));
+  const commentsOn = (submissionId: string | null): SharedComment[] =>
+    request.comments.filter((c) => c.submissionId === submissionId && (submissionId === null || shownIds.has(submissionId))).map((c) => ({ id: c.id, fromBuyer: c.fromBuyer, body: c.body, at: c.createdAt.toISOString() }));
 
   return (
     <Shell>
@@ -189,12 +196,21 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
                     {share.showPrices && s.price != null && ` · ${f.money(Number(s.price), s.currency)}`}
                   </p>
                   <Gallery items={s.media} words={fileWords} />
+                  {s.status !== "REJECTED" && <OfferReaction token={token} submissionId={s.id} response={s.buyerResponse} />}
+                  <CommentThread token={token} submissionId={s.id} comments={commentsOn(s.id)} />
                 </li>
               ))}
             </ul>
           )}
         </section>
       )}
+
+      <section className="mt-8 rounded-xl border border-border-subtle bg-surface p-5">
+        <h2 className="font-serif text-xl text-charcoal">{t("feedback.requestTitle")}</h2>
+        <p className="mt-1 text-sm text-charcoal/65">{t("feedback.requestIntro")}</p>
+        <CommentThread token={token} submissionId={null} comments={commentsOn(null)} />
+      </section>
+      <BuyerEmailBox token={token} email={share.buyerEmail} />
     </Shell>
   );
 }

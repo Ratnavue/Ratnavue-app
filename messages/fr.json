@@ -1046,7 +1046,21 @@
       "sourcing": "Nouvelle demande de recherche",
       "quoteFrom": "Nouvelle demande de devis de {name}",
       "designFrom": "Nouvelle demande de création sur mesure de {name}",
-      "sourcingFrom": "Nouvelle demande de recherche de {name}"
+      "sourcingFrom": "Nouvelle demande de recherche de {name}",
+      "buyerInterested": "{buyer} est intéressé par une offre",
+      "buyerNotForMe": "{buyer} a écarté une offre",
+      "buyerCommented": "{buyer} a laissé un commentaire",
+      "buyerRequest": "Demande",
+      "buyerOffer": "Offre",
+      "buyerComment": "Commentaire"
+    },
+    "sharedReply": {
+      "subject": "Une réponse sur {title}",
+      "heading": "Nous vous avons répondu",
+      "intro": "Il y a une nouvelle réponse sur {title} :",
+      "open": "Ouvrir votre demande",
+      "codeNote": "Il vous faudra le code que nous vous avons donné pour l'ouvrir.",
+      "yourRequest": "votre demande de pierres"
     }
   },
   "notifications": {
@@ -1107,7 +1121,42 @@
     "pdf": "PDF",
     "pausedTitle": "Ce lien est en pause",
     "pausedNotice": "Il ne peut pas être ouvert pour le moment. Demandez à la personne qui vous l'a envoyé.",
-    "lockedNotice": "Ce lien est verrouillé après trop de codes erronés. Demandez à la personne qui vous l'a envoyé."
+    "lockedNotice": "Ce lien est verrouillé après trop de codes erronés. Demandez à la personne qui vous l'a envoyé.",
+    "feedback": {
+      "reactionLabel": "Votre réponse à cette offre",
+      "interested": "Intéressé",
+      "notForMe": "Pas pour moi",
+      "thanksInterested": "Merci, nous vous recontactons.",
+      "thanksNotForMe": "Merci, c'est noté.",
+      "addComment": "Ajouter un commentaire",
+      "you": "Vous",
+      "shop": "Ratnavue",
+      "commentOnOffer": "Commenter cette offre",
+      "commentOnRequest": "Commenter votre demande",
+      "offerPlaceholder": "Posez une question ou dites-nous ce que vous en pensez…",
+      "requestPlaceholder": "Quelque chose à ajouter ou changer à votre demande…",
+      "sending": "Envoi…",
+      "send": "Envoyer",
+      "emailTitle": "Être prévenu de nos réponses",
+      "emailLabel": "Votre e-mail",
+      "emailPlaceholder": "vous@exemple.com",
+      "emailSave": "Enregistrer",
+      "emailSaved": "Nous écrirons à {email} quand nous répondrons.",
+      "emailChange": "Modifier",
+      "emailRemove": "Retirer",
+      "emailHint": "Facultatif. Seulement pour vous prévenir des réponses à cette demande.",
+      "requestTitle": "Questions ou commentaires",
+      "requestIntro": "Écrivez-nous au sujet de la demande dans son ensemble.",
+      "errors": {
+        "closed": "Ce lien ne prend pas de réponses pour le moment.",
+        "gone": "Cette offre n'est plus là.",
+        "tooMany": "Trop d'envois à la fois. Patientez quelques minutes.",
+        "empty": "Écrivez d'abord quelque chose.",
+        "tooLong": "C'est trop long. Raccourcissez, s'il vous plaît.",
+        "email": "Vérifiez l'adresse e-mail.",
+        "generic": "Un problème est survenu. Réessayez."
+      }
+    }
   },
   "externalBuyers": {
     "title": "Acheteurs externes",
@@ -1322,7 +1371,8 @@
       "visitsMore": "et {count} plus anciens",
       "unlock": "Déverrouiller",
       "pause": "Mettre en pause",
-      "resume": "Reprendre"
+      "resume": "Reprendre",
+      "buyerEmail": "E-mail de l'acheteur :"
     },
     "errors": {
       "buyerName": "Saisissez le nom de l'acheteur.",
@@ -1355,7 +1405,8 @@
       "pieceWeight": "Vérifiez le poids par pièce.",
       "heat": "Choisissez chauffée ou non chauffée.",
       "supplierName": "Saisissez le nom du fournisseur.",
-      "supplierGone": "Ce fournisseur a été supprimé. Choisissez-en un autre."
+      "supplierGone": "Ce fournisseur a été supprimé. Choisissez-en un autre.",
+      "commentEmpty": "Écrivez d'abord un commentaire."
     },
     "each": "~{amount} ct chacune",
     "heat": {
@@ -1378,6 +1429,24 @@
       "remove": "Retirer le fournisseur",
       "failed": "Une erreur s'est produite. Veuillez réessayer.",
       "from": "De"
+    },
+    "feedback": {
+      "interested": "L'acheteur est intéressé",
+      "notForMe": "Pas pour l'acheteur",
+      "sent": "Réponse envoyée",
+      "sentEmailed": "{count, plural, one {Réponse envoyée et acheteur prévenu par e-mail} other {Réponse envoyée et # acheteurs prévenus par e-mail}}",
+      "deleteConfirm": "Supprimer ce commentaire ? L'acheteur ne le verra plus.",
+      "delete": "Supprimer",
+      "cancel": "Annuler",
+      "writeToBuyer": "Écrire à l'acheteur",
+      "conversation": "Avec l'acheteur",
+      "none": "Rien pour l'instant. Ce que vous écrivez ici apparaît sur sa page partagée.",
+      "buyer": "Acheteur",
+      "shop": "Vous",
+      "replyLabel": "Répondre à l'acheteur",
+      "replyPlaceholder": "Écrire à l'acheteur…",
+      "send": "Envoyer",
+      "replyHint": "Apparaît sur la page partagée. Un acheteur qui a laissé son e-mail est aussi prévenu."
     }
   },
   "admin": {

@@ -3483,6 +3483,7 @@ model ExternalRequest {
   media       ExternalMedia[]
   submissions ExternalSubmission[]
   shares      ExternalRequestShare[]
+  comments    ExternalComment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3542,6 +3543,12 @@ model ExternalSubmission {
   askingPrice Decimal?                 @db.Decimal(14, 2)
   currency    String                   @default("USD")
   note        String?                  @db.Text
+
+  // The buyer's answer on the shared page: thumbs up or down. They can change it.
+  buyerResponse    ExternalBuyerResponse?
+  buyerRespondedAt DateTime?
+
+  comments ExternalComment[]
 
   // Who the stone came from (the ledger's suppliers). Admin-only.
   supplierId String?
@@ -3614,9 +3621,42 @@ model ExternalRequestShare {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  visits ExternalShareVisit[]
+  // Left by the buyer on the shared page, to hear when there's a reply;
+  // emails to them are in the language the page was in.
+  buyerEmail  String?
+  buyerLocale String?
+
+  visits   ExternalShareVisit[]
+  comments ExternalComment[]
 
   @@index([requestId])
+}
+
+enum ExternalBuyerResponse {
+  INTERESTED
+  NOT_FOR_ME
+}
+
+// A note between the buyer (on the shared page) and the shop (in the
+// admin), on one offer or, without submissionId, on the request itself.
+model ExternalComment {
+  id           String              @id @default(cuid())
+  requestId    String
+  request      ExternalRequest     @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  submissionId String?
+  submission   ExternalSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  // The link a buyer wrote through; empty for the shop's replies.
+  shareId      String?
+  share        ExternalRequestShare? @relation(fields: [shareId], references: [id], onDelete: SetNull)
+
+  fromBuyer  Boolean
+  // The staff member who replied; never shown to the buyer.
+  authorName String?
+  body       String   @db.Text
+  createdAt  DateTime @default(now())
+
+  @@index([requestId, createdAt])
+  @@index([submissionId])
 }
 
 // Each code typed on a share link, right or wrong: when, and roughly from

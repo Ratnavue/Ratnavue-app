@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { BackLink } from "@/components/admin/BackLink";
 import { ExternalMediaGallery } from "@/components/admin/external-buyers/ExternalMedia";
+import { AdminCommentThread, BuyerResponseBadge, type AdminComment } from "@/components/admin/external-buyers/Feedback";
 import {
   DeleteRequest,
   DeleteSubmission,
@@ -32,12 +33,15 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
       items: { orderBy: { sortOrder: "asc" } },
       media: { orderBy: { sortOrder: "asc" } },
       submissions: { orderBy: [{ submittedOn: "desc" }, { createdAt: "desc" }], include: { media: { orderBy: { sortOrder: "asc" } }, supplier: { select: { id: true, name: true, role: true } } } },
+      comments: { orderBy: { createdAt: "asc" } },
       shares: { orderBy: { createdAt: "desc" }, include: { visits: { orderBy: { at: "desc" }, take: 25 }, _count: { select: { visits: true } } } },
     },
   });
   if (!request) notFound();
   const suppliers = await prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true, specialties: true } });
   const today = todayInColombo();
+  const commentsOn = (submissionId: string | null): AdminComment[] =>
+    request.comments.filter((c) => c.submissionId === submissionId).map((c) => ({ id: c.id, fromBuyer: c.fromBuyer, authorName: c.authorName, body: c.body, at: c.createdAt.toISOString() }));
   const counts = SUBMISSION_STATUSES.map((s) => ({ status: s, n: request.submissions.filter((x) => x.status === s).length })).filter((c) => c.n > 0);
 
   return (
@@ -91,6 +95,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
         <div className="mt-2">
           <ExternalMediaGallery owner={{ requestId: request.id }} items={request.media.map((m) => ({ id: m.id, url: m.url, type: m.type, fileName: m.fileName, certificate: m.certificate }))} />
         </div>
+        <AdminCommentThread requestId={request.id} submissionId={null} comments={commentsOn(null)} compact />
       </section>
 
       <ShareLinks
@@ -109,6 +114,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
           showRejected: sh.showRejected,
           lastOpenedAt: sh.lastOpenedAt ? sh.lastOpenedAt.toISOString() : null,
           failedTries: sh.failedTries,
+          buyerEmail: sh.buyerEmail,
           visitCount: sh._count.visits,
           visits: sh.visits.map((v) => ({ id: v.id, at: v.at.toISOString(), ok: v.ok, where: [v.city, v.country].filter(Boolean).join(", ") || null, ip: v.ip, device: v.device })),
         }))}
@@ -133,6 +139,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                     {s.description ?? t("request.submissionN", { number: request.submissions.length - i })}
                     <Badge className={`ml-2 ${SUBMISSION_STATUS_STYLES[s.status]}`}>{t(`submissionStatus.${s.status}`)}</Badge>
                   </p>
+                  {s.buyerResponse && <div className="mt-1.5"><BuyerResponseBadge response={s.buyerResponse} at={s.buyerRespondedAt?.toISOString() ?? null} /></div>}
                   <p className="mt-1 text-xs text-charcoal/65">
                     {t("request.sent", { date: f.date(s.submittedOn) })} · {s.price == null ? t("request.noPrice") : t("request.offered", { price: f.money(Number(s.price), s.currency) })}
                     {s.askingPrice != null && ` · ${t("request.asking", { price: f.money(Number(s.askingPrice), s.currency) })}`}
@@ -173,6 +180,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
               <div className="mt-4">
                 <ExternalMediaGallery owner={{ submissionId: s.id }} items={s.media.map((m) => ({ id: m.id, url: m.url, type: m.type, fileName: m.fileName, certificate: m.certificate }))} />
               </div>
+              <AdminCommentThread requestId={request.id} submissionId={s.id} comments={commentsOn(s.id)} compact />
             </li>
           ))}
         </ul>

@@ -10,6 +10,8 @@ import { createDirectPdfUpload, createDirectUpload, deleteUploadedFile, inspectD
 import { externalBuyerSchema, externalRequestSchema, externalShareSchema, externalSubmissionSchema, quickSupplierSchema } from "@/lib/validation/external-buyers";
 import { newShareCode, newShareToken } from "@/lib/external-share";
 import { REQUEST_STATUSES, SUBMISSION_STATUSES } from "@/lib/external-buyers-shared";
+import { emailBuyersOfReply } from "@/lib/external-feedback";
+import { COMMENT_MAX } from "@/lib/external-share";
 import type { ActionResult } from "./auth";
 
 // The external buyers pages (/admin/external-buyers): foreign customers an
@@ -226,6 +228,40 @@ export async function deleteExternalMediaAction(id: string): Promise<ActionResul
   await prisma.externalMedia.delete({ where: { id } });
   await deleteFiles([media.url]);
   refresh();
+  return { ok: true };
+}
+
+// ---- Comments with the buyer ------------------------------------------------
+
+/** The shop's reply on a request or one of its offers, shown on the shared
+ * page. Buyers who left an email hear about it. Says how many were emailed. */
+export async function addStaffCommentAction(requestId: string, submissionId: string | null, body: string): Promise<{ ok: true; emailed: number } | { ok: false; error: string }> {
+  const user = await requireStaffArea("requests");
+  const text = typeof body === "string" ? body.trim() : "";
+  if (!text) return failed("errors.commentEmpty");
+  if (text.length > COMMENT_MAX) return failed("errors.tooLong");
+  const request = await prisma.externalRequest.findUnique({ where: { id: requestId }, select: { id: true } });
+  if (!request) return failed("errors.requestDeleted");
+  if (submissionId) {
+    const submission = await prisma.externalSubmission.findUnique({ where: { id: submissionId }, select: { requestId: true } });
+    if (submission?.requestId !== requestId) return failed("errors.submissionDeleted");
+  }
+  await prisma.externalComment.create({ data: { requestId, submissionId, fromBuyer: false, authorName: user.name ?? null, body: text } });
+  const emailed = await emailBuyersOfReply(requestId, text);
+  await logActivity(user, "Replied to an external buyer on a shared request", requestPath(requestId));
+  refresh();
+  revalidatePath("/shared", "layout");
+  return { ok: true, emailed };
+}
+
+export async function deleteExternalCommentAction(id: string): Promise<ActionResult> {
+  const user = await requireStaffArea("requests");
+  const comment = await prisma.externalComment.findUnique({ where: { id }, select: { requestId: true } });
+  if (!comment) return { ok: true };
+  await prisma.externalComment.delete({ where: { id } });
+  await logActivity(user, "Deleted a comment on an external buyer request", requestPath(comment.requestId));
+  refresh();
+  revalidatePath("/shared", "layout");
   return { ok: true };
 }
 

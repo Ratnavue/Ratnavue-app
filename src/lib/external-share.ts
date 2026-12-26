@@ -162,3 +162,28 @@ export async function openShareWithCode(token: string, code: string): Promise<Op
   });
   return { ok: true };
 }
+
+// ---- The buyer acting on the page (actions/external-share.ts) -------------
+
+export const COMMENT_MAX = 2000;
+
+const SHARE_FIELDS = { id: true, token: true, code: true, requestId: true, maxOpens: true, opens: true, expiresAt: true, pausedAt: true, lockedAt: true, showSubmissions: true, showRejected: true } as const;
+
+/** The link, when this browser may act on it: a pass, and not paused or expired. */
+export async function openedShare(token: string) {
+  if (typeof token !== "string" || token.length > 64) return null;
+  const share = await prisma.externalRequestShare.findUnique({ where: { token }, select: SHARE_FIELDS });
+  if (!share) return null;
+  const state = shareState(share);
+  if (state === "paused" || state === "expired") return null;
+  return (await hasSharePass(share)) ? share : null;
+}
+
+/** An offer the link shows, or null. */
+export async function shownSubmission(share: { requestId: string; showSubmissions: boolean; showRejected: boolean }, submissionId: string) {
+  if (!share.showSubmissions || typeof submissionId !== "string" || submissionId.length > 64) return null;
+  const submission = await prisma.externalSubmission.findUnique({ where: { id: submissionId }, select: { id: true, requestId: true, status: true, description: true } });
+  if (!submission || submission.requestId !== share.requestId) return null;
+  if (!share.showRejected && submission.status === "REJECTED") return null;
+  return submission;
+}

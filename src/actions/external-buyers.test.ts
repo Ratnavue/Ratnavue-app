@@ -15,6 +15,8 @@ vi.mock("next-intl/server", async () => {
       createTranslator({ locale: intl.locale, messages: (await import(`../../messages/${intl.locale}.json`)).default, namespace: namespace as never }),
   };
 });
+const { emailReply } = vi.hoisted(() => ({ emailReply: vi.fn(async () => 1) }));
+vi.mock("@/lib/external-feedback", () => ({ emailBuyersOfReply: emailReply }));
 vi.mock("@/lib/media", () => ({
   createDirectUpload: vi.fn(async () => ({ key: "k.jpg", uploadUrl: "https://upload", type: "IMAGE" })),
   inspectDirectUpload: vi.fn(),
@@ -262,6 +264,25 @@ describe("submissions", () => {
     expect(await actions.setExternalSubmissionStatusAction("s1", "DONE")).toEqual({ ok: false, error: "Choose a status." });
     expect(await actions.setExternalSubmissionStatusAction("s1", "ACCEPTED")).toEqual({ ok: true });
     expect(prismaMock.externalSubmission.update).toHaveBeenCalledWith({ where: { id: "s1" }, data: { status: "ACCEPTED" } });
+  });
+});
+
+describe("comments with the buyer", () => {
+  it("adds the shop's reply, emails buyers who asked, and says how many", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+    prismaMock.externalSubmission.findUnique.mockResolvedValue({ requestId: "r1" } as never);
+
+    expect(await actions.addStaffCommentAction("r1", "s1", "  Yes, daylight video tomorrow.  ")).toEqual({ ok: true, emailed: 1 });
+    expect(prismaMock.externalComment.create).toHaveBeenCalledWith({ data: { requestId: "r1", submissionId: "s1", fromBuyer: false, authorName: expect.any(String), body: "Yes, daylight video tomorrow." } });
+    expect(emailReply).toHaveBeenCalledWith("r1", "Yes, daylight video tomorrow.");
+  });
+
+  it("refuses an empty reply or one on another request's offer", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+    expect(await actions.addStaffCommentAction("r1", null, "  ")).toMatchObject({ ok: false });
+    prismaMock.externalSubmission.findUnique.mockResolvedValue({ requestId: "r2" } as never);
+    expect(await actions.addStaffCommentAction("r1", "s9", "Hello")).toMatchObject({ ok: false });
+    expect(prismaMock.externalComment.create).not.toHaveBeenCalled();
   });
 });
 

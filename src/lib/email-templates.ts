@@ -281,3 +281,17 @@ export function staffAlertEmail(input: { subject: string; heading: string; rows:
   const text = `${input.heading}\n\n${input.rows.map(([l, v]) => `${l}: ${v}`).join("\n")}${input.items?.length ? `\n\n${itemsLabel}:\n${input.items.map((i) => `- ${i}`).join("\n")}` : ""}\n\n${input.actionLabel}: ${input.actionUrl}`;
   return { subject: input.subject, html, text };
 }
+
+/** To a buyer who left their email on a shared request: the shop replied. No code in it, only the link. */
+export function sharedReplyEmail(input: { title: string; reply: string; url: string }, t: EmailT): EmailContent {
+  const subject = t("sharedReply.subject", { title: input.title });
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("sharedReply.heading"))}</h1>
+    <p style="margin:0 0 12px;">${escapeHtml(t("sharedReply.intro", { title: input.title }))}</p>
+    <blockquote style="margin:0;padding:12px 16px;border-left:3px solid #c9a96e;background:#faf7f0;white-space:pre-line;">${escapeHtml(input.reply)}</blockquote>
+    ${button(input.url, t("sharedReply.open"))}
+    ${muted(escapeHtml(t("sharedReply.codeNote")))}
+  `);
+  const text = `${t("sharedReply.heading")}\n\n${t("sharedReply.intro", { title: input.title })}\n\n${input.reply}\n\n${t("sharedReply.open")}: ${input.url}\n\n${t("sharedReply.codeNote")}`;
+  return { subject, html, text };
+}

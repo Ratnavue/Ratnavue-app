@@ -1046,7 +1046,21 @@
       "sourcing": "Nueva solicitud de búsqueda",
       "quoteFrom": "Nueva solicitud de presupuesto de {name}",
       "designFrom": "Nueva solicitud de diseño personalizado de {name}",
-      "sourcingFrom": "Nueva solicitud de búsqueda de {name}"
+      "sourcingFrom": "Nueva solicitud de búsqueda de {name}",
+      "buyerInterested": "A {buyer} le interesa una oferta",
+      "buyerNotForMe": "{buyer} descartó una oferta",
+      "buyerCommented": "{buyer} dejó un comentario",
+      "buyerRequest": "Solicitud",
+      "buyerOffer": "Oferta",
+      "buyerComment": "Comentario"
+    },
+    "sharedReply": {
+      "subject": "Una respuesta sobre {title}",
+      "heading": "Le hemos respondido",
+      "intro": "Hay una nueva respuesta sobre {title}:",
+      "open": "Abrir su solicitud",
+      "codeNote": "Necesitará el código que le dimos para abrirla.",
+      "yourRequest": "su solicitud de gemas"
     }
   },
   "notifications": {
@@ -1107,7 +1121,42 @@
     "pdf": "PDF",
     "pausedTitle": "Este enlace está en pausa",
     "pausedNotice": "No se puede abrir ahora. Pregunte a quien se lo envió.",
-    "lockedNotice": "Este enlace está bloqueado tras demasiados códigos incorrectos. Pregunte a quien se lo envió."
+    "lockedNotice": "Este enlace está bloqueado tras demasiados códigos incorrectos. Pregunte a quien se lo envió.",
+    "feedback": {
+      "reactionLabel": "Su respuesta a esta oferta",
+      "interested": "Me interesa",
+      "notForMe": "No es para mí",
+      "thanksInterested": "Gracias, le contactaremos.",
+      "thanksNotForMe": "Gracias, anotado.",
+      "addComment": "Añadir un comentario",
+      "you": "Usted",
+      "shop": "Ratnavue",
+      "commentOnOffer": "Comentar esta oferta",
+      "commentOnRequest": "Comentar su solicitud",
+      "offerPlaceholder": "Haga una pregunta o díganos qué le parece…",
+      "requestPlaceholder": "Algo que añadir o cambiar en su solicitud…",
+      "sending": "Enviando…",
+      "send": "Enviar",
+      "emailTitle": "Avísenme cuando respondan",
+      "emailLabel": "Su correo",
+      "emailPlaceholder": "usted@ejemplo.com",
+      "emailSave": "Guardar",
+      "emailSaved": "Le escribiremos a {email} cuando respondamos.",
+      "emailChange": "Cambiar",
+      "emailRemove": "Quitar",
+      "emailHint": "Opcional. Solo para avisarle de respuestas a esta solicitud.",
+      "requestTitle": "Preguntas o comentarios",
+      "requestIntro": "Escríbanos sobre la solicitud en general.",
+      "errors": {
+        "closed": "Este enlace no acepta respuestas ahora.",
+        "gone": "Esa oferta ya no está.",
+        "tooMany": "Demasiados a la vez. Espere unos minutos.",
+        "empty": "Escriba algo primero.",
+        "tooLong": "Es demasiado largo. Acórtelo, por favor.",
+        "email": "Revise el correo electrónico.",
+        "generic": "Algo salió mal. Inténtelo de nuevo."
+      }
+    }
   },
   "externalBuyers": {
     "title": "Compradores externos",
@@ -1322,7 +1371,8 @@
       "visitsMore": "y {count} anteriores",
       "unlock": "Desbloquear",
       "pause": "Pausar",
-      "resume": "Reanudar"
+      "resume": "Reanudar",
+      "buyerEmail": "Correo del comprador:"
     },
     "errors": {
       "buyerName": "Escriba el nombre del comprador.",
@@ -1355,7 +1405,8 @@
       "pieceWeight": "Revisa el peso por pieza.",
       "heat": "Elige calentada o sin calentar.",
       "supplierName": "Introduce el nombre del proveedor.",
-      "supplierGone": "Ese proveedor se eliminó. Elige otro."
+      "supplierGone": "Ese proveedor se eliminó. Elige otro.",
+      "commentEmpty": "Escriba un comentario primero."
     },
     "each": "~{amount} ct cada una",
     "heat": {
@@ -1378,6 +1429,24 @@
       "remove": "Quitar proveedor",
       "failed": "Algo salió mal. Inténtalo de nuevo.",
       "from": "De"
+    },
+    "feedback": {
+      "interested": "Al comprador le interesa",
+      "notForMe": "No es para el comprador",
+      "sent": "Respuesta enviada",
+      "sentEmailed": "{count, plural, one {Respuesta enviada y comprador avisado por correo} other {Respuesta enviada y # compradores avisados por correo}}",
+      "deleteConfirm": "¿Eliminar este comentario? El comprador ya no lo verá.",
+      "delete": "Eliminar",
+      "cancel": "Cancelar",
+      "writeToBuyer": "Escribir al comprador",
+      "conversation": "Con el comprador",
+      "none": "Nada aún. Lo que escriba aquí aparece en su página compartida.",
+      "buyer": "Comprador",
+      "shop": "Usted",
+      "replyLabel": "Responder al comprador",
+      "replyPlaceholder": "Escriba al comprador…",
+      "send": "Enviar",
+      "replyHint": "Aparece en la página compartida. Un comprador que dejó su correo también recibe un aviso."
     }
   },
   "admin": {
