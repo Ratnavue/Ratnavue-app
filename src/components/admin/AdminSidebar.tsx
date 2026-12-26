@@ -39,6 +39,9 @@ function CountBadge({ count, urgent, className }: { count: number; urgent: boole
   );
 }
 
+/** No counts yet: one shared object, so a missing prop is never "new" on each render. */
+const NO_COUNTS: NavCounts = {};
+
 /** Everything waiting under an area, at any depth. */
 function areaCount(area: MenuGroup, counts: NavCounts): { count: number; urgent: boolean } {
   return menuLeaves(area.items).reduce<{ count: number; urgent: boolean }>((sum, n) => (n.kind === "page" && counts[n.href] ? { count: sum.count + counts[n.href].count, urgent: sum.urgent || counts[n.href].urgent } : sum), { count: 0, urgent: false });
@@ -217,7 +220,7 @@ export function AdminSidebar({
   user,
   hidden: startHidden = false,
   openAreas,
-  counts: startCounts = {},
+  counts: startCounts = NO_COUNTS,
 }: {
   role: string;
   staffPermissions?: string[];
@@ -274,6 +277,15 @@ export function AdminSidebar({
 
   // Counts again on arriving at another page, and every minute while the tab is in view.
   const [counts, setCounts] = useState<NavCounts>(startCounts);
+  // The layout sends fresh counts whenever the page is refreshed — after an
+  // action such as marking an order delivered — so take them straight away
+  // rather than waiting for the next page or the next minute. (Adjusting
+  // state while rendering, as React suggests for "reset when a prop changes".)
+  const [seenCounts, setSeenCounts] = useState(startCounts);
+  if (startCounts !== seenCounts) {
+    setSeenCounts(startCounts);
+    setCounts(startCounts);
+  }
   const firstPath = useRef(pathname);
   useEffect(() => {
     let live = true;

@@ -1980,7 +1980,9 @@
         "actions": "Aktionen",
         "awaitingShippingShort": "Warten auf die Versanddaten des Kunden.",
         "codCancelPaid": "{order} stornieren? Die Anzahlung ist bereits eingegangen und wird NICHT automatisch erstattet — kläre das separat, bevor du stornierst.",
-        "reverted": "Auf unbezahlt zurückgesetzt"
+        "reverted": "Auf unbezahlt zurückgesetzt",
+        "nothingToDoDelivered": "Zugestellt — nichts mehr zu tun.",
+        "nothingToDoCancelled": "Storniert — nichts mehr zu tun."
       },
       "actions": {
         "markPaid": "Als bezahlt markieren",

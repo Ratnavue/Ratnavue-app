@@ -1980,7 +1980,9 @@
         "actions": "Ações",
         "awaitingShippingShort": "Aguardando os dados de entrega do cliente.",
         "codCancelPaid": "Cancelar {order}? O sinal já foi recebido e NÃO será reembolsado automaticamente — resolva isso à parte antes de cancelar.",
-        "reverted": "Voltou a não pago"
+        "reverted": "Voltou a não pago",
+        "nothingToDoDelivered": "Entregue — nada mais a fazer.",
+        "nothingToDoCancelled": "Cancelada — nada mais a fazer."
       },
       "actions": {
         "markPaid": "Marcar como pago",

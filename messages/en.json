@@ -1980,7 +1980,9 @@
         "actions": "Actions",
         "awaitingShippingShort": "Awaiting customer's shipping details.",
         "codCancelPaid": "Cancel {order}? Its deposit has already been received and will NOT be refunded automatically — arrange that separately before cancelling.",
-        "reverted": "Reverted to unpaid"
+        "reverted": "Reverted to unpaid",
+        "nothingToDoDelivered": "Delivered — nothing left to do.",
+        "nothingToDoCancelled": "Cancelled — nothing left to do."
       },
       "actions": {
         "markPaid": "Mark paid",

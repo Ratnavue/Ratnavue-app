@@ -1980,7 +1980,9 @@
         "actions": "Actions",
         "awaitingShippingShort": "En attente des coordonnées de livraison du client.",
         "codCancelPaid": "Annuler {order} ? Son acompte a déjà été reçu et ne sera PAS remboursé automatiquement — réglez cela séparément avant d'annuler.",
-        "reverted": "Remise en non payée"
+        "reverted": "Remise en non payée",
+        "nothingToDoDelivered": "Livrée — plus rien à faire.",
+        "nothingToDoCancelled": "Annulée — plus rien à faire."
       },
       "actions": {
         "markPaid": "Marquer payée",

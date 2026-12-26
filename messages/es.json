@@ -1980,7 +1980,9 @@
         "actions": "Acciones",
         "awaitingShippingShort": "Esperando los datos de envío del cliente.",
         "codCancelPaid": "¿Cancelar {order}? Su depósito ya se recibió y NO se reembolsará automáticamente; gestiona eso por separado antes de cancelar.",
-        "reverted": "Revertido a no pagado"
+        "reverted": "Revertido a no pagado",
+        "nothingToDoDelivered": "Entregado: no queda nada por hacer.",
+        "nothingToDoCancelled": "Cancelado: no queda nada por hacer."
       },
       "actions": {
         "markPaid": "Marcar como pagado",

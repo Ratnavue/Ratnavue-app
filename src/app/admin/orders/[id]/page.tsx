@@ -297,6 +297,9 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
           <div className="rounded-xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{d("actions")}</p>
             <div className="mt-3 space-y-3">
+              {(order.status === "DELIVERED" || order.status === "CANCELLED") && !order.shippingToBeArranged && !order.needsPointsApproval && order.paymentMethod !== "COD" && (
+                <p className="text-sm text-charcoal/60">{d(order.status === "DELIVERED" ? "nothingToDoDelivered" : "nothingToDoCancelled")}</p>
+              )}
               {!isStaff && order.shippingToBeArranged && <ClearShippingToBeArrangedButton orderId={order.id} />}
               {!isStaff && order.needsPointsApproval && <ClearPointsApprovalButton orderId={order.id} />}
               {order.needsShippingDetails && <p className="text-xs text-charcoal/60">{d("awaitingShippingShort")}</p>}
