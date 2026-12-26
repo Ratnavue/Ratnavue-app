@@ -1447,6 +1447,27 @@
       "replyPlaceholder": "Write to the buyer…",
       "send": "Send",
       "replyHint": "Shows on the shared page. A buyer who left their email is emailed too."
+    },
+    "match": {
+      "title": "Possible suppliers",
+      "intro": "Ranked by what each supplier deals in, the stock they've sold you and how their earlier offers to buyers went. Send them the request in one tap.",
+      "items": "Items asked for",
+      "none": "No supplier fits this yet. Give your suppliers speciality tags to get suggestions here.",
+      "tagSuppliers": "Open suppliers",
+      "tag": "Deals in {tag}",
+      "lots": "{count, plural, one {Sold you # lot of this} other {Sold you # lots of this}}, last {date}",
+      "offers": "{count, plural, one {# earlier offer} other {# earlier offers}}",
+      "accepted": "{count} accepted",
+      "liked": "buyer liked {count}",
+      "offeredHere": "Already offered on this request",
+      "strength1": "Possible",
+      "strength2": "Good match",
+      "strength3": "Strong match",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "copy": "Copy message",
+      "copied": "Message copied",
+      "copyFailed": "Couldn't copy the message"
     }
   },
   "admin": {

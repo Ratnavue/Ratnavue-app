@@ -1447,6 +1447,27 @@
       "replyPlaceholder": "Écrire à l'acheteur…",
       "send": "Envoyer",
       "replyHint": "Apparaît sur la page partagée. Un acheteur qui a laissé son e-mail est aussi prévenu."
+    },
+    "match": {
+      "title": "Fournisseurs possibles",
+      "intro": "Classés selon ce que chaque fournisseur propose, le stock qu'il vous a vendu et le résultat de ses offres précédentes aux acheteurs. Envoyez-lui la demande en un geste.",
+      "items": "Articles demandés",
+      "none": "Aucun fournisseur ne correspond encore. Ajoutez des étiquettes de spécialité à vos fournisseurs pour obtenir des suggestions ici.",
+      "tagSuppliers": "Ouvrir les fournisseurs",
+      "tag": "Propose {tag}",
+      "lots": "{count, plural, one {Vous a vendu # lot de ce type} other {Vous a vendu # lots de ce type}}, dernier {date}",
+      "offers": "{count, plural, one {# offre précédente} other {# offres précédentes}}",
+      "accepted": "{count} acceptée(s)",
+      "liked": "l'acheteur en a aimé {count}",
+      "offeredHere": "A déjà proposé pour cette demande",
+      "strength1": "Possible",
+      "strength2": "Bonne correspondance",
+      "strength3": "Forte correspondance",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "copy": "Copier le message",
+      "copied": "Message copié",
+      "copyFailed": "Impossible de copier le message"
     }
   },
   "admin": {

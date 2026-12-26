@@ -1447,6 +1447,27 @@
       "replyPlaceholder": "Dem Käufer schreiben…",
       "send": "Senden",
       "replyHint": "Erscheint auf der geteilten Seite. Ein Käufer, der seine E-Mail hinterlassen hat, bekommt auch eine E-Mail."
+    },
+    "match": {
+      "title": "Mögliche Lieferanten",
+      "intro": "Sortiert nach dem, womit jeder Lieferant handelt, dem Bestand, den er Ihnen verkauft hat, und wie seine früheren Angebote an Käufer liefen. Schicken Sie ihm die Anfrage mit einem Tipp.",
+      "items": "Angefragte Positionen",
+      "none": "Noch passt kein Lieferant. Geben Sie Ihren Lieferanten Spezialgebiet-Tags, um hier Vorschläge zu erhalten.",
+      "tagSuppliers": "Lieferanten öffnen",
+      "tag": "Handelt mit {tag}",
+      "lots": "{count, plural, one {Hat Ihnen # Los davon verkauft} other {Hat Ihnen # Lose davon verkauft}}, zuletzt {date}",
+      "offers": "{count, plural, one {# früheres Angebot} other {# frühere Angebote}}",
+      "accepted": "{count} angenommen",
+      "liked": "Käufer gefiel {count}",
+      "offeredHere": "Hat für diese Anfrage schon angeboten",
+      "strength1": "Möglich",
+      "strength2": "Gute Übereinstimmung",
+      "strength3": "Starke Übereinstimmung",
+      "whatsapp": "WhatsApp",
+      "email": "E-Mail",
+      "copy": "Nachricht kopieren",
+      "copied": "Nachricht kopiert",
+      "copyFailed": "Nachricht konnte nicht kopiert werden"
     }
   },
   "admin": {
