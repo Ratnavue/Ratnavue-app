@@ -1827,6 +1827,21 @@
         "exportFailed": "No se pudo exportar la tarjeta.",
         "printFailed": "No se pudo abrir el diálogo de impresión."
       }
+    },
+    "search": {
+      "label": "Buscar páginas del admin",
+      "placeholder": "Buscar páginas y tareas…",
+      "clear": "Borrar búsqueda",
+      "noResults": "No hay coincidencias.",
+      "tasksGroup": "Tarea",
+      "tasks": {
+        "sourcingRequest": "Registrar la solicitud de búsqueda de un comprador",
+        "manualSale": "Registrar una venta manual",
+        "addGem": "Añadir una gema",
+        "addJewelry": "Añadir una joya",
+        "newAuction": "Iniciar una subasta",
+        "ledgerSale": "Registrar una venta en el libro"
+      }
     }
   }
 }

@@ -7,9 +7,11 @@ import { useTranslations } from "next-intl";
 import { LogOut, Menu, X } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
-import { EXPORT_LINKS, navKey, staffNavLinks } from "@/lib/staff-permissions";
+import { EXPORT_LINKS, navKey, staffCanAccessPath, staffNavLinks } from "@/lib/staff-permissions";
 import { FormBusy } from "@/components/layout/BusyOverlay";
 import { AdminLanguageSelect } from "@/components/admin/AdminLanguageSelect";
+import { AdminNavSearch } from "@/components/admin/AdminNavSearch";
+import type { NavEntry } from "@/lib/admin-nav-search";
 
 interface Language {
   locale: string;
@@ -94,14 +96,27 @@ const REWARDS = [
   { href: "/admin/business-accounts", label: "Business Accounts" },
 ];
 
+// Things to do, not just pages to open — found only through the search.
+// adminOnly ones never show for staff; the rest show when the staff
+// member's areas cover the page.
+const TASKS = [
+  { href: "/admin/external-buyers", key: "sourcingRequest", english: "Register a buyer's sourcing request" },
+  { href: "/admin/orders/manual/new", key: "manualSale", english: "Record a manual sale", adminOnly: true },
+  { href: "/admin/gems/new", key: "addGem", english: "Add a gemstone" },
+  { href: "/admin/jewelry/new", key: "addJewelry", english: "Add a jewelry piece" },
+  { href: "/admin/auctions/new", key: "newAuction", english: "Start an auction", adminOnly: true },
+  { href: "/admin/ledger/new", key: "ledgerSale", english: "Record a ledger sale", adminOnly: true },
+];
+
 // A STAFF account only sees the areas an admin switched on for them (see
 // lib/staff-permissions.ts) — proxy.ts/admin/layout.tsx and every action do
 // the real enforcement; this is just what they're shown.
 
 // Shared by both the always-visible desktop sidebar and the mobile
 // full-screen drawer, so the two link lists can't drift apart.
-function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { pathname: string; onNavigate?: () => void; role: string; staffPermissions: string[]; language: Language }) {
+function NavLinks({ pathname, onNavigate, role, staffPermissions, language, shortcut }: { pathname: string; onNavigate?: () => void; role: string; staffPermissions: string[]; language: Language; shortcut?: boolean }) {
   const t = useTranslations("admin");
+  const [query, setQuery] = useState("");
   // An entry added without a translation yet shows its English label.
   const label = (item: { href: string; label: string }) => (t.has(`nav.${navKey(item.href)}`) ? t(`nav.${navKey(item.href)}` as "nav.dashboard") : item.label);
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
@@ -122,10 +137,33 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { 
     ));
   }
 
-  if (role === "STAFF") {
+  const isStaff = role === "STAFF";
+  const groups: [string | undefined, { href: string; label: string }[]][] = isStaff
+    ? [[undefined, staffNavLinks(staffPermissions)]]
+    : [
+        [undefined, NAV],
+        [t("sidebar.myBusiness"), BUSINESS],
+        [t("sidebar.export"), EXPORT_LINKS],
+        [t("sidebar.masterData"), MASTER_DATA],
+        [t("sidebar.cms"), PAGE_CONTENT],
+        [t("sidebar.rewards"), REWARDS],
+      ];
+  const entries: NavEntry[] = [
+    ...TASKS.filter((task) => !isStaff || (!task.adminOnly && staffCanAccessPath(staffPermissions, task.href))).map((task) => ({
+      href: task.href,
+      label: t(`search.tasks.${task.key}` as "search.tasks.addGem"),
+      english: task.english,
+      group: t("search.tasksGroup"),
+    })),
+    ...groups.flatMap(([group, items]) => items.map((item) => ({ href: item.href, label: label(item), english: item.label, group }))),
+  ];
+  const search = <AdminNavSearch entries={entries} query={query} onQuery={setQuery} onNavigate={onNavigate} shortcut={shortcut} />;
+
+  if (isStaff) {
     return (
       <>
-        <div className="space-y-1">{section(staffNavLinks(staffPermissions))}</div>
+        {search}
+        {!query && <div className="mt-4 space-y-1">{section(staffNavLinks(staffPermissions))}</div>}
         <div className="mt-8"><AdminLanguageSelect {...language} /></div>
         <Link href="/" onClick={onNavigate} className="mt-3 block px-3 text-xs text-cream/40 hover:text-cream/70">
           {t("sidebar.backToStore")}
@@ -142,7 +180,10 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { 
 
   return (
     <>
-      <div className="space-y-1">{section(NAV)}</div>
+      {search}
+      {!query && (
+      <>
+      <div className="mt-4 space-y-1">{section(NAV)}</div>
 
       <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.myBusiness")}</p>
       <div className="mt-2 space-y-1">{section(BUSINESS)}</div>
@@ -158,10 +199,12 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language }: { 
 
       <p className="mt-8 px-3 text-xs uppercase tracking-wide text-cream/40">{t("sidebar.rewards")}</p>
       <div className="mt-2 space-y-1">{section(REWARDS)}</div>
+      </>
+      )}
 
       <div className="mt-8"><AdminLanguageSelect {...language} /></div>
       <Link href="/" onClick={onNavigate} className="mt-3 block px-3 text-xs text-cream/40 hover:text-cream/70">
-        ← Back to storefront
+        {t("sidebar.backToStore")}
       </Link>
 
       {/* Admin had no sign-out affordance anywhere in /admin/* before this —
@@ -257,7 +300,7 @@ export function AdminSidebar({ role, staffPermissions = [], language }: { role: 
       <nav className="hidden w-60 shrink-0 border-r border-white/10 bg-night px-4 py-8 text-cream/80 print:hidden lg:block">
         <Logo>{t("title")}</Logo>
         <div className="mt-8">
-          <NavLinks pathname={pathname} role={role} staffPermissions={staffPermissions} language={language} />
+          <NavLinks pathname={pathname} role={role} staffPermissions={staffPermissions} language={language} shortcut />
         </div>
       </nav>
     </>

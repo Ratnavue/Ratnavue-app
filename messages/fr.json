@@ -1827,6 +1827,21 @@
         "exportFailed": "La carte n'a pas pu être exportée.",
         "printFailed": "La fenêtre d'impression n'a pas pu s'ouvrir."
       }
+    },
+    "search": {
+      "label": "Rechercher dans l'admin",
+      "placeholder": "Rechercher pages et tâches…",
+      "clear": "Effacer la recherche",
+      "noResults": "Aucun résultat.",
+      "tasksGroup": "Tâche",
+      "tasks": {
+        "sourcingRequest": "Enregistrer la demande de recherche d'un acheteur",
+        "manualSale": "Enregistrer une vente manuelle",
+        "addGem": "Ajouter une pierre",
+        "addJewelry": "Ajouter un bijou",
+        "newAuction": "Lancer une enchère",
+        "ledgerSale": "Enregistrer une vente au registre"
+      }
     }
   }
 }

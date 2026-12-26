@@ -1827,6 +1827,21 @@
         "exportFailed": "The card couldn't be exported.",
         "printFailed": "The print dialog couldn't be opened."
       }
+    },
+    "search": {
+      "label": "Search admin pages",
+      "placeholder": "Search pages and tasks…",
+      "clear": "Clear search",
+      "noResults": "Nothing matches.",
+      "tasksGroup": "Task",
+      "tasks": {
+        "sourcingRequest": "Register a buyer's sourcing request",
+        "manualSale": "Record a manual sale",
+        "addGem": "Add a gemstone",
+        "addJewelry": "Add a jewelry piece",
+        "newAuction": "Start an auction",
+        "ledgerSale": "Record a ledger sale"
+      }
     }
   }
 }

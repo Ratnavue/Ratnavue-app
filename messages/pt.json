@@ -1827,6 +1827,21 @@
         "exportFailed": "Não foi possível exportar o cartão.",
         "printFailed": "Não foi possível abrir a janela de impressão."
       }
+    },
+    "search": {
+      "label": "Pesquisar páginas do admin",
+      "placeholder": "Pesquisar páginas e tarefas…",
+      "clear": "Limpar pesquisa",
+      "noResults": "Nada encontrado.",
+      "tasksGroup": "Tarefa",
+      "tasks": {
+        "sourcingRequest": "Registrar o pedido de busca de um comprador",
+        "manualSale": "Registrar uma venda manual",
+        "addGem": "Adicionar uma gema",
+        "addJewelry": "Adicionar uma joia",
+        "newAuction": "Iniciar um leilão",
+        "ledgerSale": "Registrar uma venda no livro"
+      }
     }
   }
 }

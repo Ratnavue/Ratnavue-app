@@ -1827,6 +1827,21 @@
         "exportFailed": "Die Karte konnte nicht exportiert werden.",
         "printFailed": "Der Druckdialog konnte nicht geöffnet werden."
       }
+    },
+    "search": {
+      "label": "Admin-Seiten durchsuchen",
+      "placeholder": "Seiten und Aufgaben suchen…",
+      "clear": "Suche leeren",
+      "noResults": "Keine Treffer.",
+      "tasksGroup": "Aufgabe",
+      "tasks": {
+        "sourcingRequest": "Beschaffungsanfrage eines Käufers erfassen",
+        "manualSale": "Manuellen Verkauf erfassen",
+        "addGem": "Edelstein hinzufügen",
+        "addJewelry": "Schmuckstück hinzufügen",
+        "newAuction": "Auktion starten",
+        "ledgerSale": "Verkauf im Hauptbuch erfassen"
+      }
     }
   }
 }
