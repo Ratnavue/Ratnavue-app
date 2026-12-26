@@ -11,6 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { formatQuantity, type StockUnit } from "@/lib/stock-shared";
 import { OUT_PURPOSE_KEYS } from "@/lib/stones-out-shared";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { PhoneField } from "@/components/admin/PhoneField";
 
 export interface OutChoice {
   id: string;
@@ -130,7 +131,7 @@ export function SendOutDialog({ stones = [], holders, today, initial }: { stones
           </div>
           <div>
             <Label htmlFor="out-phone">{t("phone")}</Label>
-            <Input id="out-phone" name="phone" maxLength={50} defaultValue={initial?.phone ?? ""} />
+            <PhoneField id="out-phone" name="phone" defaultValue={initial?.phone} />
           </div>
           <div>
             <Label htmlFor="out-sent">{t("givenOn")}</Label>

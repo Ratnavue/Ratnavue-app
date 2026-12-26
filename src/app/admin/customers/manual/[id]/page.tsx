@@ -10,6 +10,7 @@ import { dealBalance, moneyByCurrency } from "@/lib/payments-shared";
 import { saleResult } from "@/lib/trade-shared";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 export default async function ManualCustomerPage({ params }: PageProps<"/admin/customers/manual/[id]">) {
   const { id } = await params;
@@ -30,9 +31,9 @@ export default async function ManualCustomerPage({ params }: PageProps<"/admin/c
           <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{customer.name}</h1>
           <Badge className="border-border-subtle bg-charcoal/5 text-charcoal/75">{tType("MANUAL")}</Badge>
         </div>
-        <ManualCustomerDialog key={customer.updatedAt.getTime()} initial={{ id: customer.id, name: customer.name, email: customer.email, phone: customer.phone, note: customer.note }} />
+        <ManualCustomerDialog key={customer.updatedAt.getTime()} initial={{ id: customer.id, name: customer.name, email: customer.email, phone: customer.phone, whatsapp: customer.whatsapp, note: customer.note }} />
       </div>
-      <p className="mt-2 text-sm text-charcoal/75">{[customer.email, customer.phone].filter(Boolean).join(" · ") || t("noContact")}</p>
+      <p className="mt-2 text-sm text-charcoal/75">{customer.email || customer.phone || customer.whatsapp ? <ContactLinks phone={customer.phone} whatsapp={customer.whatsapp} email={customer.email} /> : t("noContact")}</p>
       {customer.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{customer.note}</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">

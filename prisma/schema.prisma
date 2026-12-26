@@ -803,6 +803,8 @@ model ManualCustomer {
   name  String
   email String?
   phone String?
+  // Where to message them, when it isn't the phone above. +94771234567, as phone.
+  whatsapp String?
   note  String? @db.Text
 
   userId   String?
@@ -1051,6 +1053,8 @@ model Artisan {
   name    String
   role    String?
   phone   String?
+  // Where to message them, when it isn't the phone above. +94771234567, as phone.
+  whatsapp String?
   email   String?
   address String?
   note    String? @db.Text
@@ -1090,6 +1094,8 @@ model Supplier {
   name    String
   role    String?
   phone   String?
+  // Where to message them, when it isn't the phone above. +94771234567, as phone.
+  whatsapp String?
   email   String?
   address String?
   note    String? @db.Text
@@ -3451,6 +3457,8 @@ model ExternalBuyer {
   company String?
   country String?
   phone   String?
+  // Where to message them, when it isn't the phone above. +94771234567, as phone.
+  whatsapp String?
   email   String?
   note    String? @db.Text
 

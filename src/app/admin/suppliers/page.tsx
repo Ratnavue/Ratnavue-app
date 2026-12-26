@@ -9,6 +9,7 @@ import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { SupplierDialog } from "@/components/admin/ledger/SupplierForms";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { dealBalance, moneyByCurrency } from "@/lib/payments-shared";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 export default async function SuppliersPage({ searchParams }: PageProps<"/admin/suppliers">) {
   const sp = await searchParams;
@@ -26,7 +27,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
   const t = await getTranslations("admin.ledger.suppliers");
   // Searched here rather than in the query: part of a speciality tag matches too.
   const needle = q.toLowerCase();
-  const suppliers = q ? all.filter((s) => [s.name, s.role, s.phone, s.email].some((v) => v?.toLowerCase().includes(needle)) || specialtiesMatch(s.specialties, q)) : all;
+  const suppliers = q ? all.filter((s) => [s.name, s.role, s.phone, s.whatsapp, s.email].some((v) => v?.toLowerCase().includes(needle)) || samePhone(q, s.phone, s.whatsapp) || specialtiesMatch(s.specialties, q)) : all;
   const filterHref = (value: string | null) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
@@ -79,7 +80,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
                     {s.role && <span className="block text-xs text-charcoal/65">{s.role}</span>}
                     <SpecialtyChips tags={s.specialties} href={filterHref} className="mt-1" />
                   </td>
-                  <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[s.phone, s.email].filter(Boolean).join(" · ") || t("none")}</td>
+                  <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{s.phone || s.whatsapp || s.email ? <ContactLinks phone={s.phone} whatsapp={s.whatsapp} email={s.email} /> : t("none")}</td>
                   <td data-label={t("lots")} className={`${CARD_TD} text-charcoal/75`}>{s.lots.length}</td>
                   <td data-label={t("bought")} className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>{moneyByCurrency(balances.map((b) => ({ amount: b.total, currency: b.currency })))}</td>
                   <td data-label={t("youOwe")} className={`${CARD_TD} tabular-nums lg:text-right ${owed.length > 0 ? "text-red-700" : "text-charcoal/65"}`}>{owed.length > 0 ? moneyByCurrency(owed.map((b) => ({ amount: b.owed, currency: b.currency }))) : t("nothing")}</td>
@@ -94,4 +95,10 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
       </div>
     </div>
   );
+}
+
+/** A number typed the local way ("077 780 1607") finds the stored +94777801607. */
+function samePhone(typed: string, ...numbers: (string | null)[]): boolean {
+  const digits = typed.replace(/\D/g, "").replace(/^0+/, "");
+  return digits.length >= 6 && /^[\d\s+()-]+$/.test(typed.trim()) && numbers.some((n) => !!n && n.replace(/\D/g, "").endsWith(digits));
 }

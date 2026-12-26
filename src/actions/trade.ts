@@ -11,7 +11,7 @@ import { moveToBin } from "@/lib/recycle-bin";
 import { createTradeSale, firstPaymentData, goodsFields, lotInUse, manualCustomerData } from "@/lib/trade";
 import { returnedTotals } from "@/lib/trade-payments";
 import { checkDocumentUpload } from "@/lib/business-documents";
-import { blankToNull, day, invalid, money, optionalDay, optionalEmail, optionalId, optionalText, paymentMethod, supplierSchema, uploadedFile } from "@/lib/validation/trade";
+import { blankToNull, day, invalid, money, optionalDay, optionalEmail, optionalId, optionalPhone, optionalText, paymentMethod, WHATSAPP_INVALID, supplierSchema, uploadedFile } from "@/lib/validation/trade";
 import { StockError, replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
 import { formatQuantity, parseSources, type StockSource } from "@/lib/stock-shared";
 import { FOREIGN_CURRENCIES, costLinesTotal, ledgerMoney, lotCode, resolveMoney, saleCode } from "@/lib/trade-shared";
@@ -51,7 +51,8 @@ const stockItemSchema = z
 const customerSchema = z.object({
   name: z.string().trim().min(1, "Enter the customer's name.").max(200),
   email: optionalEmail,
-  phone: optionalText(50),
+  phone: optionalPhone(),
+  whatsapp: optionalPhone(WHATSAPP_INVALID),
   note: optionalText(2000),
 });
 

@@ -7,6 +7,7 @@ import { ManualCustomerDialog } from "@/components/admin/ledger/ManualCustomerFo
 import { CARD_FIRST, CARD_SECOND, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 const PAGE_SIZE = 20;
 
@@ -56,7 +57,7 @@ export default async function ManualCustomersPage({ searchParams }: PageProps<"/
               <tr key={c.id} className={CARD_TR}>
                 <td className={CARD_FIRST}><Link href={`/admin/customers/manual/${c.id}`} className="text-charcoal hover:text-gold-deep">{c.name}</Link></td>
                 <td data-label={tc("type")} className={CARD_SECOND}><Badge className="border-border-subtle bg-charcoal/5 text-charcoal/75">{tType("MANUAL")}</Badge></td>
-                <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[c.email, c.phone].filter(Boolean).join(" · ") || t("none")}</td>
+                <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{c.phone || c.whatsapp || c.email ? <ContactLinks phone={c.phone} whatsapp={c.whatsapp} email={c.email} /> : t("none")}</td>
                 <td data-label={t("account")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{c.user ? t("merged", { email: c.user.email }) : t("notRegistered")}</td>
                 <td data-label={t("sales")} className={`${CARD_TD} text-charcoal/75`}>{c._count.sales}</td>
               </tr>

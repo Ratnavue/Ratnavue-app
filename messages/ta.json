@@ -1406,7 +1406,9 @@
       "heat": "சூடாக்கப்பட்டது அல்லது சூடாக்கப்படாதது என்பதைத் தேர்வுசெய்யவும்.",
       "supplierName": "விநியோகஸ்தரின் பெயரை உள்ளிடவும்.",
       "supplierGone": "அந்த விநியோகஸ்தர் நீக்கப்பட்டார். வேறொருவரைத் தேர்வுசெய்யவும்.",
-      "commentEmpty": "முதலில் கருத்தை எழுதுங்கள்."
+      "commentEmpty": "முதலில் கருத்தை எழுதுங்கள்.",
+      "phone": "தொலைபேசி எண்ணைச் சரிபார்க்கவும்.",
+      "whatsapp": "WhatsApp எண்ணைச் சரிபார்க்கவும்."
     },
     "each": "ஒவ்வொன்றும் ~{amount} ct",
     "heat": {
@@ -1866,7 +1868,9 @@
       "checkCostBreakdown": "Check the cost breakdown: every line needs a name and an amount.",
       "useDocumentFile": "Use a PDF, JPEG, PNG or WEBP file.",
       "fileTooBig": "Files can be at most 20MB.",
-      "uploadFailedRetry": "The upload failed. Please try again."
+      "uploadFailedRetry": "The upload failed. Please try again.",
+      "checkPhone": "தொலைபேசி எண்ணைச் சரிபார்க்கவும்.",
+      "checkWhatsapp": "WhatsApp எண்ணைச் சரிபார்க்கவும்."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "கட்டணம் நிலுவையில்",
@@ -4023,6 +4027,13 @@
       "trail": "நீங்கள் இருக்கும் இடம்",
       "new": "புதியது",
       "viewStore": "கடையைப் பார்"
+    },
+    "phone": {
+      "country": "நாட்டுக் குறியீடு",
+      "placeholder": "எண்",
+      "invalid": "இது {country} க்கான சரியான எண் அல்ல.",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "விருப்பத்தேர்வு, தொலைபேசி எண் இல்லையெனில்"
     }
   },
   "chat": {

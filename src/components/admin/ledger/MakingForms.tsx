@@ -16,6 +16,7 @@ import { ARTISAN_ROLES, linkParts, splitProblem, type MakingExpenseRow, type Opt
 import { ledgerMoney } from "@/lib/trade-shared";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
+import { PhoneField, WhatsAppLabel } from "@/components/admin/PhoneField";
 
 const ROLE_KEYS = ["maker", "cad", "caster", "polisher", "setter", "engraver", "plater"] as const;
 
@@ -27,6 +28,7 @@ export interface ArtisanInitial {
   name: string;
   role: string | null;
   phone: string | null;
+  whatsapp?: string | null;
   email: string | null;
   address: string | null;
   note: string | null;
@@ -60,7 +62,11 @@ export function ArtisanDialog({ initial }: { initial?: ArtisanInitial }) {
           </div>
           <div>
             <Label htmlFor="art-phone">{t("phone")}</Label>
-            <Input id="art-phone" name="phone" maxLength={50} defaultValue={initial?.phone ?? ""} />
+            <PhoneField id="art-phone" name="phone" defaultValue={initial?.phone} />
+          </div>
+          <div>
+            <WhatsAppLabel htmlFor="art-whatsapp" />
+            <PhoneField id="art-whatsapp" name="whatsapp" defaultValue={initial?.whatsapp} />
           </div>
           <div>
             <Label htmlFor="art-email">{t("email")}</Label>

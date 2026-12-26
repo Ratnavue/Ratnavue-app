@@ -10,6 +10,7 @@ import { Modal } from "@/components/ui/Modal";
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
+import { PhoneField, WhatsAppLabel } from "@/components/admin/PhoneField";
 
 function useWords() {
   const tCommon = useTranslations("admin.common");
@@ -21,6 +22,7 @@ interface CustomerInitial {
   name: string;
   email: string | null;
   phone: string | null;
+  whatsapp?: string | null;
   note: string | null;
 }
 
@@ -53,7 +55,11 @@ export function ManualCustomerDialog({ initial }: { initial?: CustomerInitial })
           </div>
           <div>
             <Label htmlFor="mc-phone">{t("phone")}</Label>
-            <Input id="mc-phone" name="phone" maxLength={50} defaultValue={initial?.phone ?? ""} />
+            <PhoneField id="mc-phone" name="phone" defaultValue={initial?.phone} />
+          </div>
+          <div>
+            <WhatsAppLabel htmlFor="mc-whatsapp" />
+            <PhoneField id="mc-whatsapp" name="whatsapp" defaultValue={initial?.whatsapp} />
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="mc-note">{t("note")}</Label>

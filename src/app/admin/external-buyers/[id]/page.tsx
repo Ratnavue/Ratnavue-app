@@ -7,6 +7,7 @@ import { BuyerDialog, DeleteBuyer } from "@/components/admin/external-buyers/Buy
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { REQUEST_STATUS_STYLES, SUBMISSION_STATUSES, externalFormatters } from "@/lib/external-buyers-shared";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 export default async function ExternalBuyerPage({ params }: PageProps<"/admin/external-buyers/[id]">) {
   const [{ id }, t, locale] = await Promise.all([params, getTranslations("externalBuyers"), getLocale()]);
@@ -31,13 +32,13 @@ export default async function ExternalBuyerPage({ params }: PageProps<"/admin/ex
           <p className="mt-1 text-sm text-charcoal/65">{[buyer.company, buyer.country].filter(Boolean).join(" · ") || t("externalBuyer")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <BuyerDialog initial={{ id: buyer.id, name: buyer.name, company: buyer.company, country: buyer.country, phone: buyer.phone, email: buyer.email, note: buyer.note }} />
+          <BuyerDialog initial={{ id: buyer.id, name: buyer.name, company: buyer.company, country: buyer.country, phone: buyer.phone, whatsapp: buyer.whatsapp, email: buyer.email, note: buyer.note }} />
           <DeleteBuyer id={buyer.id} name={buyer.name} />
         </div>
       </div>
 
       <dl className="mt-4 grid gap-3 rounded-xl border border-border-subtle bg-surface p-5 text-sm sm:grid-cols-2">
-        <div><dt className="text-xs uppercase tracking-wide text-charcoal/65">{t("phone")}</dt><dd className="mt-0.5 text-charcoal">{buyer.phone ?? t("notGiven")}</dd></div>
+        <div><dt className="text-xs uppercase tracking-wide text-charcoal/65">{t("phone")}</dt><dd className="mt-0.5 text-charcoal">{buyer.phone || buyer.whatsapp ? <ContactLinks phone={buyer.phone} whatsapp={buyer.whatsapp} /> : t("notGiven")}</dd></div>
         <div><dt className="text-xs uppercase tracking-wide text-charcoal/65">{t("email")}</dt><dd className="mt-0.5 text-charcoal [overflow-wrap:anywhere]">{buyer.email ?? t("notGiven")}</dd></div>
         {buyer.note && <div className="sm:col-span-2"><dt className="text-xs uppercase tracking-wide text-charcoal/65">{t("note")}</dt><dd className="mt-0.5 whitespace-pre-line text-charcoal">{buyer.note}</dd></div>}
       </dl>

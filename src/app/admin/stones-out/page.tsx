@@ -6,6 +6,7 @@ import { dueKey, dueStatus } from "@/lib/payments-shared";
 import { getStockBook } from "@/lib/stock";
 import { getHolders, getStonesOut, outChoices } from "@/lib/stones-out";
 import { OUT_PURPOSES } from "@/lib/stones-out-shared";
+import { formatPhone } from "@/lib/phone";
 import { ledgerDate, toDateInput, todayInColombo } from "@/lib/trade-shared";
 
 const HISTORY = 50;
@@ -45,7 +46,7 @@ export default async function StonesOutPage() {
                     <Link href={href} className="text-charcoal hover:text-gold-deep [overflow-wrap:anywhere]">{what}</Link>
                     <p className="text-charcoal/75">
                       {t("with", { holder: out.holder })}
-                      {out.phone && <> · <a href={`tel:${out.phone.replace(/[^\d+]/g, "")}`} className="text-gold-deep underline">{out.phone}</a></>}
+                      {out.phone && <> · <a href={`tel:${out.phone.replace(/[^\d+]/g, "")}`} className="text-gold-deep underline">{formatPhone(out.phone)}</a></>}
                       {` · ${purposeLabel(out.purpose)}`}
                     </p>
                     <p className="text-xs text-charcoal/65">{t("since", { date: ledgerDate(out.sentOn, locale), days: daysOut(out.sentOn) })}{due && <span className={due.late ? "text-red-700" : ""}>{` · ${t(`due.${dueKey(due).key}`, { count: dueKey(due).count })}`}</span>}</p>

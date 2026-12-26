@@ -8,6 +8,7 @@ import { useWords } from "@/components/admin/external-buyers/useWords";
 import { Button } from "@/components/ui/Button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { PhoneField, WhatsAppLabel } from "@/components/admin/PhoneField";
 
 export interface BuyerInitial {
   id: string;
@@ -15,6 +16,7 @@ export interface BuyerInitial {
   company: string | null;
   country: string | null;
   phone: string | null;
+  whatsapp?: string | null;
   email: string | null;
   note: string | null;
 }
@@ -50,7 +52,11 @@ export function BuyerDialog({ initial }: { initial?: BuyerInitial }) {
           </div>
           <div>
             <Label htmlFor="eb-phone">{t("buyerForm.phone")}</Label>
-            <Input id="eb-phone" name="phone" maxLength={50} defaultValue={initial?.phone ?? ""} />
+            <PhoneField id="eb-phone" name="phone" defaultValue={initial?.phone} />
+          </div>
+          <div>
+            <WhatsAppLabel htmlFor="eb-whatsapp" />
+            <PhoneField id="eb-whatsapp" name="whatsapp" defaultValue={initial?.whatsapp} />
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="eb-email">{t("buyerForm.email")}</Label>

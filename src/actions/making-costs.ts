@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { moveToBin } from "@/lib/recycle-bin";
 import { keepTypedCosts, piecesSharing, syncJewelryCosts } from "@/lib/making-costs";
-import { blankToNull, day, invalid, money, optionalEmail, optionalId, optionalText, uploadedFile } from "@/lib/validation/trade";
+import { blankToNull, day, invalid, money, optionalEmail, optionalId, optionalPhone, optionalText, uploadedFile, WHATSAPP_INVALID } from "@/lib/validation/trade";
 import { ledgerMoney } from "@/lib/trade-shared";
 import { splitProblem } from "@/lib/making-costs-shared";
 import type { ActionResult } from "./auth";
@@ -28,7 +28,8 @@ const setAmounts = z
 const artisanSchema = z.object({
   name: z.string().trim().min(1, "Enter their name.").max(200),
   role: optionalText(80),
-  phone: optionalText(50),
+  phone: optionalPhone(),
+  whatsapp: optionalPhone(WHATSAPP_INVALID),
   email: optionalEmail,
   address: optionalText(500),
   note: optionalText(2000),

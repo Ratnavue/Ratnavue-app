@@ -85,6 +85,8 @@ export const ADMIN_MESSAGE_TEMPLATES = {
   wireNeedsBoth: "A bank-transfer payment needs both a payment reference and a receipt file.",
   justTaken: "One of the selected items was just taken elsewhere — refresh and try again.",
   checkEmail: "Check the email address.",
+  checkPhone: "Check the phone number.",
+  checkWhatsapp: "Check the WhatsApp number.",
   negativePaid: "The amount paid can't be negative.",
   selectCustomer: "Look up and select a customer, or choose walk-in.",
   refundNotFound: "Refund request not found.",

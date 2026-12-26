@@ -44,7 +44,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
   const supplierRows = await prisma.supplier.findMany({
     orderBy: { name: "asc" },
     select: {
-      id: true, name: true, role: true, specialties: true, phone: true, email: true,
+      id: true, name: true, role: true, specialties: true, phone: true, whatsapp: true, email: true,
       lots: { select: { name: true, acquiredAt: true, stockItems: { select: { name: true } } } },
       externalSubmissions: { select: { requestId: true, status: true, buyerResponse: true, createdAt: true, description: true, request: { select: { items: { select: { variety: true } } } } } },
     },
@@ -63,7 +63,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
       at: o.createdAt,
     })),
   }));
-  const contactOf = new Map(supplierRows.map((s) => [s.id, { whatsapp: whatsappNumber(s.phone), email: s.email }]));
+  const contactOf = new Map(supplierRows.map((s) => [s.id, { whatsapp: whatsappNumber(s.whatsapp || s.phone), email: s.email }]));
   const matchTabs: MatchTab[] = request.items.map((item) => {
     const wanted = { variety: item.variety, amount: Number(item.amount), unit: item.unit, pieceWeight: item.pieceWeight == null ? null : Number(item.pieceWeight), shape: item.shape, clarity: item.clarity, heat: item.heat };
     return {

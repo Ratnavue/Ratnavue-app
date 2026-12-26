@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { quantityProblem } from "@/lib/stock-shared";
 import { OUT_PURPOSE_KEYS } from "@/lib/stones-out-shared";
-import { day, invalid, optionalDay, optionalText } from "@/lib/validation/trade";
+import { day, invalid, optionalDay, optionalPhone, optionalText } from "@/lib/validation/trade";
 import type { ActionResult } from "./auth";
 
 // Stones that are with a cutter, a lab, a broker... ADMIN only.
@@ -20,7 +20,7 @@ function refresh() {
 const details = {
   purpose: z.enum(OUT_PURPOSE_KEYS, { error: "Choose why they're out." }),
   holder: z.string().trim().min(1, "Enter who has them.").max(200),
-  phone: optionalText(50),
+  phone: optionalPhone(),
   sentOn: day,
   dueOn: optionalDay,
   note: optionalText(2000),

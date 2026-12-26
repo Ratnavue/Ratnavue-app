@@ -14,6 +14,7 @@ import { PAYMENT_METHODS, dealBalance, dealMoney, dueKey, dueStatus, moneyByCurr
 import { getStockBook } from "@/lib/stock";
 import { getLatestRates, getSupplierOptions } from "@/lib/trade";
 import { ledgerDate, ledgerMoney, lotCode, todayInColombo } from "@/lib/trade-shared";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 export default async function SupplierPage({ params }: PageProps<"/admin/suppliers/[id]">) {
   const { id } = await params;
@@ -32,7 +33,7 @@ export default async function SupplierPage({ params }: PageProps<"/admin/supplie
         <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{supplier.name}</h1>
         <SupplierDialog key={supplier.updatedAt.getTime()} initial={supplier} knownSpecialties={known.map((k) => k.tag)} />
       </div>
-      <p className="mt-2 text-sm text-charcoal/75 [overflow-wrap:anywhere]">{[supplier.role, supplier.phone, supplier.email, supplier.address].filter(Boolean).join(" · ") || t("noContact")}</p>
+      <p className="mt-2 text-sm text-charcoal/75 [overflow-wrap:anywhere]">{[supplier.role, supplier.address].filter(Boolean).join(" · ")}{" "}<ContactLinks phone={supplier.phone} whatsapp={supplier.whatsapp} email={supplier.email} />{!supplier.role && !supplier.address && !supplier.phone && !supplier.whatsapp && !supplier.email && t("noContact")}</p>
       <SpecialtyChips tags={supplier.specialties} href={(tag) => `/admin/suppliers?${new URLSearchParams({ tag })}`} className="mt-2" />
       {supplier.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{supplier.note}</p>}
 

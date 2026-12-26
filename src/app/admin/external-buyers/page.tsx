@@ -6,6 +6,7 @@ import { BuyerDialog } from "@/components/admin/external-buyers/BuyerForms";
 import { Badge } from "@/components/ui/Badge";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { externalFormatters } from "@/lib/external-buyers-shared";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 export async function generateMetadata() {
   const t = await getTranslations("externalBuyers");
@@ -103,7 +104,7 @@ export default async function ExternalBuyersPage({ searchParams }: PageProps<"/a
                     {b.company && <span className="block text-xs text-charcoal/65">{b.company}</span>}
                   </td>
                   <td data-label={t("col.country")} className={`${CARD_TD} text-charcoal/75`}>{b.country ?? t("notGiven")}</td>
-                  <td data-label={t("col.contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[b.phone, b.email].filter(Boolean).join(" · ") || t("none")}</td>
+                  <td data-label={t("col.contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{b.phone || b.whatsapp || b.email ? <ContactLinks phone={b.phone} whatsapp={b.whatsapp} email={b.email} /> : t("none")}</td>
                   <td data-label={t("col.requests")} className={`${CARD_TD} text-charcoal/75`}>
                     {b.requests.length}
                     {open > 0 && <Badge className="ml-2 border-sapphire-soft/30 bg-sapphire-soft/15 text-sapphire">{t("statusCount", { count: open, status: t("requestStatus.OPEN") })}</Badge>}

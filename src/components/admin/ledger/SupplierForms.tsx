@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { SpecialtiesField } from "@/components/admin/SpecialtiesField";
+import { PhoneField, WhatsAppLabel } from "@/components/admin/PhoneField";
 
 export interface SupplierInitial {
   id: string;
   name: string;
   role: string | null;
   phone: string | null;
+  whatsapp?: string | null;
   email: string | null;
   address: string | null;
   note: string | null;
@@ -50,7 +52,11 @@ export function SupplierDialog({ initial, knownSpecialties = [] }: { initial?: S
           </div>
           <div>
             <Label htmlFor="sup-phone">{t("phone")}</Label>
-            <Input id="sup-phone" name="phone" maxLength={50} defaultValue={initial?.phone ?? ""} />
+            <PhoneField id="sup-phone" name="phone" defaultValue={initial?.phone} />
+          </div>
+          <div>
+            <WhatsAppLabel htmlFor="sup-whatsapp" />
+            <PhoneField id="sup-whatsapp" name="whatsapp" defaultValue={initial?.whatsapp} />
           </div>
           <div>
             <Label htmlFor="sup-email">{t("email")}</Label>

@@ -6,6 +6,7 @@ import { Plus, X } from "lucide-react";
 import { addSupplierFromSubmissionAction } from "@/actions/external-buyers";
 import { Button } from "@/components/ui/Button";
 import { FieldError, Input, Label } from "@/components/ui/Field";
+import { PhoneField } from "@/components/admin/PhoneField";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 import { specialtiesMatch } from "@/lib/supplier-specialties";
 
@@ -97,7 +98,7 @@ export function SupplierPicker({ idPrefix, suppliers, initial }: { idPrefix: str
             </div>
             <div>
               <Label htmlFor={`${idPrefix}-new-supplier-phone`}>{t("phone")}</Label>
-              <Input id={`${idPrefix}-new-supplier-phone`} type="tel" maxLength={50} value={adding.phone} onChange={(e) => setAdding({ ...adding, phone: e.target.value })} />
+              <PhoneField id={`${idPrefix}-new-supplier-phone`} onValue={(phone) => setAdding((a) => (a ? { ...a, phone } : a))} />
             </div>
           </div>
           <FieldError>{error ?? undefined}</FieldError>

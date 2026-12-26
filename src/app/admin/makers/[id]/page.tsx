@@ -9,6 +9,7 @@ import { makingTypeOptions } from "@/lib/making-costs-shared";
 import { moneyByCurrency } from "@/lib/payments-shared";
 import { getExpenseTypes } from "@/lib/trade";
 import { todayInColombo } from "@/lib/trade-shared";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 export default async function MakerPage({ params }: PageProps<"/admin/makers/[id]">) {
   const { id } = await params;
@@ -30,7 +31,7 @@ export default async function MakerPage({ params }: PageProps<"/admin/makers/[id
         <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{maker.name}</h1>
         <ArtisanDialog key={maker.updatedAt.getTime()} initial={maker} />
       </div>
-      <p className="mt-2 text-sm text-charcoal/75 [overflow-wrap:anywhere]">{[maker.role, maker.phone, maker.email, maker.address].filter(Boolean).join(" · ") || t("noContact")}</p>
+      <p className="mt-2 text-sm text-charcoal/75 [overflow-wrap:anywhere]">{[maker.role, maker.address].filter(Boolean).join(" · ")}{" "}<ContactLinks phone={maker.phone} whatsapp={maker.whatsapp} email={maker.email} />{!maker.role && !maker.address && !maker.phone && !maker.whatsapp && !maker.email && t("noContact")}</p>
       {maker.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{maker.note}</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { blankToNull, day, optionalEmail, optionalId, optionalText } from "@/lib/validation/trade";
+import { blankToNull, day, optionalEmail, optionalId, optionalPhone, optionalText, WHATSAPP_INVALID } from "@/lib/validation/trade";
 
 // The back office's external buyers (see lib/external-buyers-shared.ts).
 // Messages are keys under externalBuyers in messages/*.json; the actions
@@ -15,7 +15,8 @@ export const externalBuyerSchema = z.object({
   name: z.string().trim().min(1, "errors.buyerName").max(200, "errors.tooLong"),
   company: optionalText(200),
   country: optionalText(100),
-  phone: optionalText(50),
+  phone: optionalPhone(),
+  whatsapp: optionalPhone(WHATSAPP_INVALID),
   email: optionalEmail,
   note: optionalText(4000),
 });
@@ -61,7 +62,7 @@ export const externalSubmissionSchema = z.object({
 export const quickSupplierSchema = z.object({
   name: z.string().trim().min(1, "errors.supplierName").max(200, "errors.tooLong"),
   role: optionalText(80),
-  phone: optionalText(50),
+  phone: optionalPhone(),
 });
 
 const checkbox = z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean());

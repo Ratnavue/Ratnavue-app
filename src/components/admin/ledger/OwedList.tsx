@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { PaymentDialog, type DealForPayment } from "@/components/admin/ledger/Payments";
+import { formatPhone } from "@/lib/phone";
 import { dealMoney, dueKey, dueStatus, moneyByCurrency } from "@/lib/payments-shared";
 
 export interface OwedRow {
@@ -28,7 +29,7 @@ export function OwedList({ rows, today, empty, payLabel }: { rows: OwedRow[]; to
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border-subtle pb-1.5">
               <p className="text-charcoal">
                 {who ? <Link href={who.href} className="font-medium hover:text-gold-deep">{who.name}</Link> : <span className="font-medium">{t("noName")}</span>}
-                {who?.phone && <a href={`tel:${who.phone.replace(/[^\d+]/g, "")}`} className="ml-3 text-xs text-gold-deep underline">{who.phone}</a>}
+                {who?.phone && <a href={`tel:${who.phone.replace(/[^\d+]/g, "")}`} className="ml-3 text-xs text-gold-deep underline">{formatPhone(who.phone)}</a>}
               </p>
               <p className="font-serif text-lg text-charcoal">{moneyByCurrency(deals.map((d) => ({ amount: Math.abs(d.deal.owed), currency: d.deal.currency })))}</p>
             </div>

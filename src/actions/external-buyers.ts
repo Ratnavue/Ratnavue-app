@@ -31,6 +31,8 @@ const SHARED_FIELD_ERRORS: Record<string, string> = {
   "That text is too long.": "errors.tooLong",
   "Check the email address.": "errors.email",
   "Pick a date.": "errors.date",
+  "Check the phone number.": "errors.phone",
+  "Check the WhatsApp number.": "errors.whatsapp",
 };
 
 /** A failed result, in the language the page is shown in (messages/*.json, externalBuyers). */

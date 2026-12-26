@@ -1406,7 +1406,9 @@
       "heat": "Choose heated or unheated.",
       "supplierName": "Enter the supplier's name.",
       "supplierGone": "That supplier was deleted. Choose another.",
-      "commentEmpty": "Write a comment first."
+      "commentEmpty": "Write a comment first.",
+      "phone": "Check the phone number.",
+      "whatsapp": "Check the WhatsApp number."
     },
     "each": "~{amount} ct each",
     "heat": {
@@ -1866,7 +1868,9 @@
       "checkCostBreakdown": "Check the cost breakdown: every line needs a name and an amount.",
       "useDocumentFile": "Use a PDF, JPEG, PNG or WEBP file.",
       "fileTooBig": "Files can be at most 20MB.",
-      "uploadFailedRetry": "The upload failed. Please try again."
+      "uploadFailedRetry": "The upload failed. Please try again.",
+      "checkPhone": "Check the phone number.",
+      "checkWhatsapp": "Check the WhatsApp number."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pending payment",
@@ -4023,6 +4027,13 @@
       "trail": "Where you are",
       "new": "New",
       "viewStore": "View store"
+    },
+    "phone": {
+      "country": "Country code",
+      "placeholder": "Number",
+      "invalid": "That isn't a valid number for {country}.",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "optional, if it isn't the phone"
     }
   },
   "chat": {

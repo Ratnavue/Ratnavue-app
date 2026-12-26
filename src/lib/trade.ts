@@ -75,6 +75,7 @@ export interface NewCustomerInput {
   name: string;
   email: string | null;
   phone: string | null;
+  whatsapp?: string | null;
   note: string | null;
 }
 

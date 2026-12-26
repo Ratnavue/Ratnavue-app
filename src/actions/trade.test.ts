@@ -61,7 +61,7 @@ describe("createTradeSaleAction", () => {
 
   it("records the customer (name only), money, stones and expenses together", async () => {
     expect(await trade.createTradeSaleAction(sale)).toEqual({ ok: true, redirectTo: "/admin/ledger/s1" });
-    expect(prismaMock.manualCustomer.create).toHaveBeenCalledWith({ data: { name: "Anushka", email: null, phone: null, note: null, userId: null, linkedAt: null } });
+    expect(prismaMock.manualCustomer.create).toHaveBeenCalledWith({ data: { name: "Anushka", email: null, phone: null, whatsapp: null, note: null, userId: null, linkedAt: null } });
     const { data } = prismaMock.tradeSale.create.mock.calls[0][0];
     const soldAt = new Date("2026-12-06T00:00:00Z");
     expect(data).toMatchObject({ kind: "COMMISSION", customerId: "c1", amount: 8000, costAmount: 0, soldAt });

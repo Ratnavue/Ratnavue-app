@@ -6,6 +6,7 @@ import { ArtisanDialog } from "@/components/admin/ledger/MakingForms";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { moneyByCurrency } from "@/lib/payments-shared";
 import { ledgerDate } from "@/lib/trade-shared";
+import { ContactLinks } from "@/components/admin/ContactLinks";
 
 export default async function MakersPage({ searchParams }: PageProps<"/admin/makers">) {
   const sp = await searchParams;
@@ -52,7 +53,7 @@ export default async function MakersPage({ searchParams }: PageProps<"/admin/mak
                     <Link href={`/admin/makers/${m.id}`} className="text-charcoal hover:text-gold-deep">{m.name}</Link>
                     {m.role && <span className="block text-xs text-charcoal/65">{m.role}</span>}
                   </td>
-                  <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[m.phone, m.email].filter(Boolean).join(" · ") || t("none")}</td>
+                  <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{m.phone || m.whatsapp || m.email ? <ContactLinks phone={m.phone} whatsapp={m.whatsapp} email={m.email} /> : t("none")}</td>
                   <td data-label={t("expenses")} className={`${CARD_TD} text-charcoal/75`}>{m.expenses.length}</td>
                   <td data-label={t("lastPaid")} className={`${CARD_TD} text-charcoal/75`}>{last ? ledgerDate(last, locale) : t("never")}</td>
                   <td data-label={t("paidInAll")} className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>{m.expenses.length > 0 ? moneyByCurrency(m.expenses) : t("nothing")}</td>

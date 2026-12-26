@@ -1406,7 +1406,9 @@
       "heat": "රත් කළ හෝ රත් නොකළ තෝරන්න.",
       "supplierName": "සැපයුම්කරුගේ නම ඇතුළත් කරන්න.",
       "supplierGone": "එම සැපයුම්කරු මකා දමා ඇත. වෙනත් අයෙකු තෝරන්න.",
-      "commentEmpty": "මුලින් අදහසක් ලියන්න."
+      "commentEmpty": "මුලින් අදහසක් ලියන්න.",
+      "phone": "දුරකථන අංකය පරීක්ෂා කරන්න.",
+      "whatsapp": "WhatsApp අංකය පරීක්ෂා කරන්න."
     },
     "each": "එකක් ~ct {amount}",
     "heat": {
@@ -1866,7 +1868,9 @@
       "checkCostBreakdown": "Check the cost breakdown: every line needs a name and an amount.",
       "useDocumentFile": "Use a PDF, JPEG, PNG or WEBP file.",
       "fileTooBig": "Files can be at most 20MB.",
-      "uploadFailedRetry": "The upload failed. Please try again."
+      "uploadFailedRetry": "The upload failed. Please try again.",
+      "checkPhone": "දුරකථන අංකය පරීක්ෂා කරන්න.",
+      "checkWhatsapp": "WhatsApp අංකය පරීක්ෂා කරන්න."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "ගෙවීම බලාපොරොත්තුවෙන්",
@@ -4023,6 +4027,13 @@
       "trail": "ඔබ සිටින තැන",
       "new": "නව",
       "viewStore": "සාප්පුව බලන්න"
+    },
+    "phone": {
+      "country": "රටේ කේතය",
+      "placeholder": "අංකය",
+      "invalid": "මෙය {country} සඳහා වලංගු අංකයක් නොවේ.",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "විකල්ප, දුරකථන අංකය නොවේ නම්"
     }
   },
   "chat": {

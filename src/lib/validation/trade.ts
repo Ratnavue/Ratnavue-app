@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PAYMENT_METHOD_KEYS } from "@/lib/payments-shared";
 import { parseSpecialties } from "@/lib/supplier-specialties";
+import { normalizePhone } from "@/lib/phone";
 
 // Form fields shared by the private ledger's actions.
 
@@ -10,6 +11,24 @@ export const money = (what: string) => z.coerce.number({ error: `Check the ${wha
 export const blankToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 export const optionalText = (max: number) => z.string().trim().max(max, "That text is too long.").nullish().transform((v) => v || null);
 export const optionalId = z.string().nullish().transform((v) => v || null);
+export const PHONE_INVALID = "Check the phone number.";
+export const WHATSAPP_INVALID = "Check the WhatsApp number.";
+/** An optional phone number, kept as +94771234567; a local one is read as Sri Lankan. */
+export const optionalPhone = (message = PHONE_INVALID) =>
+  z
+    .string()
+    .trim()
+    .max(50, message)
+    .nullish()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const phone = normalizePhone(v);
+      if (!phone) {
+        ctx.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      return phone;
+    });
 export const optionalEmail = z.union([z.literal(""), z.string().trim().email("Check the email address.").max(200)]).nullish().transform((v) => v || null);
 export const day = z
   .string()
@@ -24,7 +43,8 @@ export const uploadedFile = z.object({ key: z.string(), name: z.string().trim().
 export const supplierSchema = z.object({
   name: z.string().trim().min(1, "Enter the supplier's name.").max(200),
   role: optionalText(80),
-  phone: optionalText(50),
+  phone: optionalPhone(),
+  whatsapp: optionalPhone(WHATSAPP_INVALID),
   email: optionalEmail,
   address: optionalText(500),
   note: optionalText(2000),
