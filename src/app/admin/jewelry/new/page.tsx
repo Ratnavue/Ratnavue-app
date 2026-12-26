@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
 import { JewelryForm } from "@/components/admin/JewelryForm";
@@ -8,7 +9,8 @@ import { getNewListingLedger } from "@/lib/trade";
 import { getCollectionPickerData } from "@/lib/collection-membership";
 
 export default async function NewJewelryPage({ searchParams }: PageProps<"/admin/jewelry/new">) {
-  const user = (await auth())?.user;
+  const [session, t] = await Promise.all([auth(), getTranslations("admin.catalog.jewelry")]);
+  const user = session?.user;
   if (!user || !hasStaffArea(user, "catalog")) notFound();
   const scopedMarket = marketFilterFor(user);
   const [sp, shippingWeightTiers] = await Promise.all([searchParams, getActiveShippingWeightTiers()]);
@@ -19,8 +21,8 @@ export default async function NewJewelryPage({ searchParams }: PageProps<"/admin
 
   return (
     <div>
-      <BackLink href="/admin/jewelry" label="Back to Jewelry" />
-      <h1 className="font-serif text-3xl text-charcoal">Add {defaultMarket === "lk" ? "Sri Lanka " : ""}Jewelry Piece</h1>
+      <BackLink href="/admin/jewelry" label={t("back")} />
+      <h1 className="font-serif text-3xl text-charcoal">{defaultMarket === "lk" ? t("newLk") : t("newIntl")}</h1>
       <div className="mt-6">
         <JewelryForm defaultMarket={defaultMarket} shippingWeightTiers={shippingWeightTiers} staff={user.role === "STAFF"} lockMarket={!!scopedMarket} ledger={ledger} collections={collections} />
       </div>

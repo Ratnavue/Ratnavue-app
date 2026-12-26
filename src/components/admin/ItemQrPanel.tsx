@@ -1,4 +1,5 @@
 import { Download, ExternalLink } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { itemScanUrl } from "@/lib/item-qr";
 import type { ItemKind } from "@/lib/item-number";
 
@@ -6,12 +7,13 @@ import type { ItemKind } from "@/lib/item-number";
  * QR code plus PNG / SVG / printable-label downloads. The code encodes the
  * item number's scan link, not the product URL, so it survives renames. */
 export function ItemQrPanel({ kind, id, itemNumber, live }: { kind: ItemKind; id: string; itemNumber: string; live: boolean }) {
+  const t = useTranslations("admin.catalog.qr");
   const base = `/admin/${kind === "gemstone" ? "gems" : "jewelry"}/${id}/qr`;
   const scanUrl = itemScanUrl(itemNumber);
   const downloads = [
     { format: "png", label: "PNG" },
     { format: "svg", label: "SVG" },
-    { format: "label", label: "Label (with number)" },
+    { format: "label", label: t("labelDownload") },
   ];
 
   return (
@@ -19,20 +21,19 @@ export function ItemQrPanel({ kind, id, itemNumber, live }: { kind: ItemKind; id
       {/* eslint-disable-next-line @next/next/no-img-element -- an authenticated admin route, not a static asset */}
       <img
         src={`${base}?format=svg`}
-        alt={`QR code for item ${itemNumber}`}
+        alt={t("alt", { number: itemNumber })}
         width={160}
         height={160}
         className="h-40 w-40 shrink-0 rounded-lg border border-border-subtle bg-white p-1"
       />
       <div className="min-w-0 space-y-3">
         <div>
-          <p className="text-xs uppercase tracking-wide text-charcoal/55">Item number</p>
+          <p className="text-xs uppercase tracking-wide text-charcoal/55">{t("itemNumber")}</p>
           <p className="font-mono text-2xl tracking-wider text-charcoal">{itemNumber}</p>
         </div>
         <p className="text-sm text-charcoal/65">
-          Scanning opens this item&apos;s product page. The code points at the item number, so it keeps working if
-          the item is renamed.
-          {!live && " Until the item is Live, customers who scan it get a not-found page; staff are brought here."}
+          {t("scanHint")}
+          {!live && ` ${t("notLiveHint")}`}
         </p>
         <a href={scanUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all text-sm text-charcoal/70 underline decoration-charcoal/30 underline-offset-2 hover:text-gold">
           {scanUrl}

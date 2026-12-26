@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { linkGemstoneToJewelry, unlinkGemstoneFromJewelry } from "@/actions/catalog-admin";
 import { Button } from "@/components/ui/Button";
 import { Select, Input } from "@/components/ui/Field";
@@ -15,6 +16,7 @@ interface Link {
 
 export function GemstoneLinkManager({ jewelryId, links, gemstones }: { jewelryId: string; links: Link[]; gemstones: { id: string; name: string }[] }) {
   const router = useRouter();
+  const t = useTranslations("admin.catalog.links");
   const [pending, startTransition] = useBusyTransition();
   const [gemstoneId, setGemstoneId] = useState("");
   const [freeform, setFreeform] = useState("");
@@ -30,22 +32,23 @@ export function GemstoneLinkManager({ jewelryId, links, gemstones }: { jewelryId
               className="text-xs text-red-700 hover:underline"
               onClick={() => startTransition(async () => { await unlinkGemstoneFromJewelry(link.id, jewelryId); router.refresh(); })}
             >
-              Remove
+              {t("remove")}
             </button>
           </li>
         ))}
-        {links.length === 0 && <p className="text-sm text-charcoal/50">No gemstones linked yet.</p>}
+        {links.length === 0 && <p className="text-sm text-charcoal/50">{t("empty")}</p>}
       </ul>
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <div>
           <Select value={gemstoneId} onChange={(e) => setGemstoneId(e.target.value)} className="w-64">
-            <option value="">Select a catalog gemstone...</option>
+            <option value="">{t("select")}</option>
             {gemstones.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </Select>
         </div>
-        <span className="text-xs text-charcoal/50">or</span>
-        <Input placeholder="Freeform description" value={freeform} onChange={(e) => setFreeform(e.target.value)} className="w-64" />
+        <span className="text-xs text-charcoal/50">{t("or")}</span>
+        <Input placeholder={t("freeform")}
+          aria-label={t("freeform")} value={freeform} onChange={(e) => setFreeform(e.target.value)} className="w-64" />
         <Button
           type="button"
           variant="outline"
@@ -60,7 +63,7 @@ export function GemstoneLinkManager({ jewelryId, links, gemstones }: { jewelryId
             })
           }
         >
-          Link
+          {t("link")}
         </Button>
       </div>
     </div>

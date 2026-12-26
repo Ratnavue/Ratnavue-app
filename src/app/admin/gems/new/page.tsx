@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
 import { getMasterData } from "@/lib/catalog";
@@ -9,7 +10,8 @@ import { getNewListingLedger } from "@/lib/trade";
 import { getCollectionPickerData } from "@/lib/collection-membership";
 
 export default async function NewGemstonePage({ searchParams }: PageProps<"/admin/gems/new">) {
-  const user = (await auth())?.user;
+  const [session, t] = await Promise.all([auth(), getTranslations("admin.catalog.gems")]);
+  const user = session?.user;
   if (!user || !hasStaffArea(user, "catalog")) notFound();
   const scopedMarket = marketFilterFor(user);
   const [{ minerals, cuts, clarityGrades, treatments, origins, certificationLabs, specialties }, shippingWeightTiers] = await Promise.all([
@@ -24,8 +26,8 @@ export default async function NewGemstonePage({ searchParams }: PageProps<"/admi
 
   return (
     <div>
-      <BackLink href="/admin/gems" label="Back to Gemstones" />
-      <h1 className="font-serif text-3xl text-charcoal">Add {defaultMarket === "lk" ? "Sri Lanka " : ""}Gemstone</h1>
+      <BackLink href="/admin/gems" label={t("back")} />
+      <h1 className="font-serif text-3xl text-charcoal">{defaultMarket === "lk" ? t("newLk") : t("newIntl")}</h1>
       <div className="mt-6">
         <GemstoneForm
           minerals={minerals}
@@ -43,10 +45,7 @@ export default async function NewGemstonePage({ searchParams }: PageProps<"/admi
           collections={collections}
         />
       </div>
-      <p className="mt-4 text-xs text-charcoal/50">
-        Photos and videos can be added above. Save the gemstone first, then attach a certificate file from its edit page.
-        Saving also gives it a permanent item number and a downloadable QR code.
-      </p>
+      <p className="mt-4 text-xs text-charcoal/50">{t("newHint")}</p>
     </div>
   );
 }

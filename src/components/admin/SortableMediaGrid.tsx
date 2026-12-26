@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, GripVertical, Star, Trash2, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ export function SortableMediaGrid({
   onRemove?: (id: string) => void;
   disabled?: boolean;
 }) {
+  const t = useTranslations("admin.catalog.media");
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
 
@@ -39,7 +41,7 @@ export function SortableMediaGrid({
     onReorder(ids);
   }
 
-  if (items.length === 0) return <p className="text-sm text-charcoal/65">No photos or videos yet.</p>;
+  if (items.length === 0) return <p className="text-sm text-charcoal/65">{t("empty")}</p>;
 
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -81,11 +83,11 @@ export function SortableMediaGrid({
 
             <div className="pointer-events-none absolute left-1.5 top-1.5 flex items-center gap-1">
               <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide", first ? "bg-gold text-night" : "bg-night/70 text-cream")}>
-                {first ? "First image" : index + 1}
+                {first ? t("first") : index + 1}
               </span>
               {item.type === "VIDEO" && (
                 <span className="flex items-center gap-1 rounded-full bg-night/70 px-1.5 py-0.5 text-[10px] text-cream">
-                  <Video size={10} /> Video
+                  <Video size={10} /> {t("video")}
                 </span>
               )}
             </div>
@@ -93,20 +95,20 @@ export function SortableMediaGrid({
 
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-night/65 p-1 text-cream">
               <div className="flex items-center">
-                <button type="button" aria-label="Move earlier" disabled={disabled || index === 0} onClick={() => move(index, index - 1)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
+                <button type="button" aria-label={t("earlier")} disabled={disabled || index === 0} onClick={() => move(index, index - 1)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
                   <ChevronLeft size={16} />
                 </button>
-                <button type="button" aria-label="Move later" disabled={disabled || index === items.length - 1} onClick={() => move(index, index + 1)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
+                <button type="button" aria-label={t("later")} disabled={disabled || index === items.length - 1} onClick={() => move(index, index + 1)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
                   <ChevronRight size={16} />
                 </button>
                 {!first && (
-                  <button type="button" aria-label="Make this the first image" title="Make first image" disabled={disabled} onClick={() => move(index, 0)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
+                  <button type="button" aria-label={t("makeFirst")} title={t("makeFirst")} disabled={disabled} onClick={() => move(index, 0)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
                     <Star size={15} />
                   </button>
                 )}
               </div>
               {onRemove && (
-                <button type="button" aria-label="Remove" title="Remove" disabled={disabled} onClick={() => onRemove(item.id)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
+                <button type="button" aria-label={t("remove")} title={t("remove")} disabled={disabled} onClick={() => onRemove(item.id)} className="rounded p-1.5 hover:bg-ivory/20 disabled:opacity-30">
                   <Trash2 size={15} />
                 </button>
               )}

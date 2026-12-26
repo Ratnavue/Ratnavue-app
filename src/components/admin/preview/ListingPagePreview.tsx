@@ -3,8 +3,9 @@
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { Eye, Gem, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge, STOCK_STYLES } from "@/components/ui/Badge";
-import { LISTING_STATUS_LABELS, type ListingStatus } from "@/lib/item-number";
+import { LISTING_STATUSES } from "@/lib/item-number";
 import { lotPriceBefore, lotRegularPrice } from "@/lib/gem-lot";
 import { ringSizeLabel } from "@/lib/ring-sizes";
 import { cn, formatPrice } from "@/lib/utils";
@@ -53,18 +54,19 @@ export function previewPrice(values: FormValues, market: "intl" | "lk", isLot = 
 }
 
 export function PreviewPanel({ children, note, after }: { children: ReactNode; note?: string; after?: ReactNode }) {
+  const t = useTranslations("admin.catalog.preview");
   const [open, setOpen] = useState(false);
   return (
     <aside className="min-w-0 xl:order-last xl:sticky xl:top-24 xl:self-start">
       <button type="button" onClick={() => setOpen(!open)} className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-4 py-2 text-sm text-charcoal hover:border-charcoal/40 xl:hidden">
-        <Eye size={15} aria-hidden /> {open ? "Hide the page preview" : "Preview the page"}
+        <Eye size={15} aria-hidden /> {open ? t("hide") : t("show")}
       </button>
       <div className={cn("mt-3 xl:mt-0 xl:block", !open && "hidden")}>
         <p className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-charcoal/65">
-          <Eye size={13} aria-hidden /> How the page will look
+          <Eye size={13} aria-hidden /> {t("title")}
         </p>
         <div className="max-h-[calc(100vh-9rem)] overflow-y-auto overscroll-contain rounded-xl border border-border-subtle bg-ivory p-5 shadow-sm">{children}</div>
-        <p className="mt-2 text-xs text-charcoal/60">{note ?? "Updates as you type. Promotions, reviews and the buy button show on the real page."}</p>
+        <p className="mt-2 text-xs text-charcoal/60">{note ?? t("note")}</p>
         {after}
       </div>
     </aside>
@@ -72,6 +74,7 @@ export function PreviewPanel({ children, note, after }: { children: ReactNode; n
 }
 
 export function PreviewPhoto({ media, name }: { media: readonly PreviewMedia[]; name: string }) {
+  const t = useTranslations("admin.catalog.preview");
   const [index, setIndex] = useState(0);
   const shown = media[Math.min(index, media.length - 1)];
   return (
@@ -87,15 +90,15 @@ export function PreviewPhoto({ media, name }: { media: readonly PreviewMedia[]; 
           // As the real page shows it.
           <div className="flex h-full flex-col items-center justify-center gap-2 text-charcoal/25">
             <Gem size={48} strokeWidth={1} aria-hidden />
-            <span className="text-xs text-charcoal/55">No photos yet</span>
+            <span className="text-xs text-charcoal/55">{t("noPhotos")}</span>
           </div>
         )}
       </div>
       {media.length > 1 && (
         <div className="mt-2 flex gap-1.5 overflow-x-auto">
           {media.map((m, i) => (
-            <button key={m.url} type="button" onClick={() => setIndex(i)} className={cn("relative size-11 shrink-0 overflow-hidden rounded border", i === index ? "border-gold" : "border-border-subtle")} aria-label={`Photo ${i + 1}`}>
-              {m.type === "VIDEO" ? <span className="flex h-full items-center justify-center bg-charcoal/10 text-[10px] text-charcoal/70">Video</span> : <Image src={m.url} alt="" fill sizes="44px" className="object-cover" unoptimized />}
+            <button key={m.url} type="button" onClick={() => setIndex(i)} className={cn("relative size-11 shrink-0 overflow-hidden rounded border", i === index ? "border-gold" : "border-border-subtle")} aria-label={t("photo", { number: i + 1 })}>
+              {m.type === "VIDEO" ? <span className="flex h-full items-center justify-center bg-charcoal/10 text-[10px] text-charcoal/70">{t("video")}</span> : <Image src={m.url} alt="" fill sizes="44px" className="object-cover" unoptimized />}
             </button>
           ))}
         </div>
@@ -104,32 +107,34 @@ export function PreviewPhoto({ media, name }: { media: readonly PreviewMedia[]; 
   );
 }
 
-const STOCK_LABELS: Record<string, string> = { AVAILABLE: "Available", RESERVED: "Reserved", SOLD: "Sold" };
-
 export function PreviewHeader({ eyebrow, badges, name, stock }: { eyebrow: string; badges?: ReactNode; name: string; stock: string }) {
+  const t = useTranslations("admin.catalog.preview");
+  const ts = useTranslations("catalog.stock");
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <p className="text-[11px] uppercase tracking-widest text-gold-deep">{eyebrow}</p>
         {badges}
-        <Badge className={STOCK_STYLES[stock] ?? ""}>{STOCK_LABELS[stock] ?? stock}</Badge>
+        <Badge className={STOCK_STYLES[stock] ?? ""}>{ts.has(stock) ? ts(stock as "SOLD") : stock}</Badge>
       </div>
-      <h2 className={cn("mt-1.5 font-serif text-2xl [overflow-wrap:anywhere]", name ? "text-charcoal" : "text-charcoal/40")}>{name || "Name"}</h2>
+      <h2 className={cn("mt-1.5 font-serif text-2xl [overflow-wrap:anywhere]", name ? "text-charcoal" : "text-charcoal/40")}>{name || t("namePlaceholder")}</h2>
     </>
   );
 }
 
 export function PreviewPrice({ price, before, currency }: { price: number | null; before: number | null; currency: "USD" | "LKR" }) {
+  const t = useTranslations("admin.catalog.preview");
   return (
     <p className="mt-2 flex flex-wrap items-baseline gap-2">
-      {price !== null ? <span className="font-serif text-xl text-charcoal">{formatPrice(price, currency)}</span> : <span className="text-sm text-charcoal/70">Price on request</span>}
+      {price !== null ? <span className="font-serif text-xl text-charcoal">{formatPrice(price, currency)}</span> : <span className="text-sm text-charcoal/70">{t("onRequest")}</span>}
       {before !== null && <span className="text-sm text-charcoal/55 line-through">{formatPrice(before, currency)}</span>}
     </p>
   );
 }
 
 export function PreviewBody({ description, stock, onlyOne, specs, status, children }: { description: string; stock: string; onlyOne: string; specs: [string, string | null | undefined][]; status: string; children?: ReactNode }) {
-  const statusLabel = LISTING_STATUS_LABELS[status as ListingStatus]?.label;
+  const t = useTranslations("admin.catalog");
+  const known = (LISTING_STATUSES as readonly string[]).includes(status);
   return (
     <>
       <RichText text={description} className="mt-3 text-sm leading-relaxed text-charcoal/70" />
@@ -149,7 +154,7 @@ export function PreviewBody({ description, stock, onlyOne, specs, status, childr
       {children}
       {status && status !== "LIVE" && (
         <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          {statusLabel ? `${statusLabel}: ` : ""}customers can&apos;t see this page until the listing status is Live.
+          {known ? t("preview.notLiveStatus", { status: t(`listing.${status}.label` as "listing.DRAFT.label") }) : t("preview.notLive")}
         </p>
       )}
     </>

@@ -1477,7 +1477,8 @@
       "failed": "Something went wrong. Please try again.",
       "done": "Done.",
       "choose": "Choose…",
-      "backToDashboard": "Back to Dashboard"
+      "backToDashboard": "Back to Dashboard",
+      "print": "Print / Save as PDF"
     },
     "messages": {
       "orderNotFound": "Order not found.",
@@ -1570,7 +1571,53 @@
       "selectClarity": "Select a clarity grade",
       "selectTreatment": "Select a treatment",
       "selectOrigin": "Select an origin",
-      "checkItem": "Check the item details."
+      "checkItem": "Check the item details.",
+      "catalogGemNotFound": "Gemstone not found.",
+      "pieceNotFound": "Jewelry piece not found.",
+      "variantGone": "Variant not found.",
+      "productNotFound": "Product not found.",
+      "noFile": "No file provided.",
+      "missingProduct": "Missing product reference.",
+      "mediaNotFound": "Media not found.",
+      "unknownStatus": "Unknown status.",
+      "nothingSelected": "Nothing selected.",
+      "linkNotFound": "Link not found.",
+      "provideGemOrDesc": "Provide a gemstone or a description.",
+      "gemHasHistory": "This gemstone has order, quote, or auction history and can't be deleted — unpublish it instead.",
+      "pieceHasHistory": "This piece has order, quote, or auction history and can't be deleted — unpublish it instead.",
+      "variantHasHistory": "This variant has order history and can't be deleted — set its units on sale to 0 instead.",
+      "galleryChanged": "The gallery changed while you were arranging it — reload and try again.",
+      "uploadFailedShort": "Upload failed.",
+      "uploadNotStarted": "Could not start the upload.",
+      "invalidGem": "Invalid gemstone data.",
+      "invalidJewelry": "Invalid jewelry data.",
+      "invalidVariant": "Invalid variant data.",
+      "lkNeedsPrice": "A Sri Lanka listing needs a retail price in LKR.",
+      "tierOrQuote": "Choose a weight tier or Quote Shipping, not both.",
+      "singleStoneMax": "A single stone can't be over 500 ct.",
+      "enterPerCarat": "Enter the price per carat.",
+      "specialLower": "The special lot price has to be lower than the full price ({amount}).",
+      "lotMinStones": "A lot has at least 2 stones.",
+      "wholeStones": "The number of stones must be a whole number.",
+      "unitsNegative": "Units can't be negative.",
+      "socialUrl": "Enter the post's web address, e.g. https://instagram.com/p/…",
+      "socialKind": "Pick what kind of link this is.",
+      "socialProfile": "That profile isn't one of this store's.",
+      "unsupportedMedia": "Unsupported file type. Please upload a JPEG/PNG/WEBP image or an MP4/WEBM video.",
+      "unsupportedMediaMov": "Unsupported file type. Please upload a JPEG/PNG/WEBP image or an MP4/WEBM/MOV video.",
+      "unsupportedCert": "Unsupported file type. Please upload a PDF, JPEG, PNG, or WEBP certificate.",
+      "fileEmpty": "That file is empty.",
+      "theFileEmpty": "The file is empty.",
+      "maxFileSize": "Files here can be at most {size}MB.",
+      "badVideo": "That file doesn't look like a valid video — please check it isn't corrupted and try again.",
+      "tooDetailed": "This image is too detailed to store under 4MB — please try a different photo.",
+      "stillTooLarge": "That image is still too large after compression.",
+      "videoMax": "Videos can be at most {size}MB — trim or compress it and try again.",
+      "invalidUpload": "Invalid upload reference.",
+      "uploadIncomplete": "The upload didn't complete — please try again.",
+      "videoTooLarge": "Video is too large.",
+      "imageTooLarge": "Image is too large.",
+      "badGlb": "That doesn't look like a valid .glb (glTF binary) 3D model file."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pending payment",
@@ -2044,6 +2091,436 @@
         "total": "Total: {amount}",
         "sending": "Sending...",
         "submit": "Create Order & Notify Customer"
+      }
+    },
+    "catalog": {
+      "featured": {
+        "add": {
+          "intl": "Add to the home page's Featured section",
+          "lk": "Add to the Sri Lanka home page's Featured section"
+        },
+        "remove": {
+          "intl": "Remove from the home page's Featured section",
+          "lk": "Remove from the Sri Lanka home page's Featured section"
+        }
+      },
+      "listing": {
+        "legend": "Listing status",
+        "any": "Any status",
+        "DRAFT": {
+          "label": "Draft",
+          "description": "Still being entered. Not on the storefront."
+        },
+        "FINISHED": {
+          "label": "Finished",
+          "description": "Complete and checked, but not on the storefront yet."
+        },
+        "LIVE": {
+          "label": "Live",
+          "description": "On the storefront for customers to see."
+        }
+      },
+      "views": {
+        "title": "Visitors",
+        "intro": "People who opened this listing on the store (staff not counted). Each person counts once however often they come back.",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "allTime": "All time",
+        "pageViews": "{count, plural, one {{formatted} page view} other {{formatted} page views}}"
+      },
+      "bulk": {
+        "selectRow": "Select row",
+        "selected": "{count} selected",
+        "setStatus": "Set status:",
+        "working": "Working...",
+        "printLabels": "Print QR labels"
+      },
+      "qr": {
+        "title": "Item Number & QR Code",
+        "itemNumber": "Item number",
+        "labelDownload": "Label (with number)",
+        "alt": "QR code for item {number}",
+        "scanHint": "Scanning opens this item's product page. The code points at the item number, so it keeps working if the item is renamed.",
+        "notLiveHint": "Until the item is Live, customers who scan it get a not-found page; staff are brought here."
+      },
+      "labels": {
+        "title": "QR Labels",
+        "intro": "{count, plural, one {# label} other {# labels}}. Each code opens the item's product page by its item number, so labels keep working if an item is renamed.",
+        "capped": "Only the first {max} selected items are shown.",
+        "empty": "No items selected. Tick items in the list, then choose “Print QR labels”.",
+        "alt": "QR code linking to {url}"
+      },
+      "social": {
+        "title": "Social Links",
+        "intro": "Where this item appears on social media — a post, a reel, a marketplace listing. Shown on its product page.",
+        "addTitle": "Add a link",
+        "noProfiles": "No profiles for this store yet — <link>Social Profiles</link>.",
+        "managedOn": "Profiles are managed on <link>Social Profiles</link>.",
+        "adding": "Adding...",
+        "add": "Add Link",
+        "link": "Link",
+        "profile": "Profile",
+        "noProfile": "None (show the site's address)",
+        "hiddenProfile": "{name} (hidden)",
+        "type": "Type",
+        "customLabel": "Custom label (optional)",
+        "customLabelPlaceholder": "Replaces the type on the product page, e.g. “Unboxing video”",
+        "removeConfirm": "Remove this link from the product?",
+        "remove": "Remove",
+        "close": "Close",
+        "edit": "Edit",
+        "kind": {
+          "POST": "Post",
+          "REEL": "Reel",
+          "VIDEO": "Video",
+          "LISTING": "Marketplace listing",
+          "OTHER": "Other link"
+        }
+      },
+      "list": {
+        "search": "Name or item number...",
+        "select": "Select",
+        "featured": "Featured",
+        "itemNumber": "Item #",
+        "name": "Name",
+        "store": "Store",
+        "retailPrice": "Retail price",
+        "stock": "Stock",
+        "listing": "Listing",
+        "visitors": "Visitors (30d)",
+        "visitorsHint": "Unique visitors in the last 30 days",
+        "homeContent": "Home Page content"
+      },
+      "gems": {
+        "title": "Gemstones",
+        "back": "Back to Gemstones",
+        "addIntl": "Add International Gemstone",
+        "addLk": "Add Sri Lanka Gemstone",
+        "intro": "Each gemstone belongs to one store — the international and Sri Lanka catalogs are separate and never overlap. Click the star to feature a gem on its own store's home page. Turn the section itself on/off from",
+        "mineral": "Mineral",
+        "cut": "Cut",
+        "carat": "Carat",
+        "certification": "Certification",
+        "ct": "{weight} ct",
+        "lotOf": "lot of {count}",
+        "lot": "lot",
+        "certified": "Certified",
+        "certOnFile": "Certificate on file",
+        "noLab": "No lab set",
+        "notCertified": "Not certified",
+        "empty": "No gemstones yet.",
+        "newIntl": "Add Gemstone",
+        "newLk": "Add Sri Lanka Gemstone",
+        "newHint": "Photos and videos can be added above. Save the gemstone first, then attach a certificate file from its edit page. Saving also gives it a permanent item number and a downloadable QR code.",
+        "labelsTitle": "Gemstone QR Labels"
+      },
+      "jewelry": {
+        "title": "Jewelry",
+        "back": "Back to Jewelry",
+        "addIntl": "Add International Piece",
+        "addLk": "Add Sri Lanka Piece",
+        "intro": "Each piece belongs to one store — the international and Sri Lanka catalogs are separate and never overlap. Click the star to feature a piece on its own store's home page. Turn the section itself on/off from",
+        "type": "Type",
+        "metal": "Metal",
+        "left": "{count} left",
+        "empty": "No jewelry pieces yet.",
+        "newIntl": "Add Jewelry Piece",
+        "newLk": "Add Sri Lanka Jewelry Piece",
+        "labelsTitle": "Jewelry QR Labels"
+      },
+      "piece": {
+        "RING": "Ring",
+        "PENDANT": "Pendant",
+        "EARRINGS": "Earrings",
+        "NECKLACE": "Necklace",
+        "BRACELET": "Bracelet",
+        "ANKLET": "Anklet",
+        "JEWELRY_SET": "Jewelry Set",
+        "BROOCH": "Brooch",
+        "CUFFLINKS": "Cufflinks",
+        "OTHER": "Other"
+      },
+      "metal": {
+        "GOLD": "Gold",
+        "WHITE_GOLD": "White Gold",
+        "ROSE_GOLD": "Rose Gold",
+        "PLATINUM": "Platinum",
+        "SILVER": "Silver"
+      },
+      "plating": {
+        "RHODIUM": "Rhodium plated",
+        "BLACK_RHODIUM": "Black rhodium plated",
+        "YELLOW_GOLD": "Yellow gold plated",
+        "ROSE_GOLD": "Rose gold plated"
+      },
+      "audience": {
+        "women": "Women",
+        "men": "Men",
+        "couple": "Couple",
+        "unisex": "Unisex"
+      },
+      "media": {
+        "title": "Media",
+        "add": "Add photos or videos",
+        "alt": "Alt text",
+        "altPlaceholder": "Describe the image for screen readers",
+        "uploading": "Uploading...",
+        "upload": "Upload",
+        "hint": "Drag photos to arrange them, or use the arrows; the star makes a photo the first one, which is the main image on the catalog and the product page. Select one or several photos and videos at once. Photos are resized automatically; videos can be up to 50MB (MP4, WEBM or MOV). For a video, a slow, steady rotation of the actual piece works best — customers use it to check color and inclusions match the photos.",
+        "draftHint": "Choose several at once. Drag to arrange them, or use the arrows; the first one is the main photo shown on the catalog and the product page (use the star to make any photo first). Photos are resized automatically; videos can be up to 50MB. Wait for uploads to finish before saving.",
+        "empty": "No photos or videos yet.",
+        "first": "First image",
+        "video": "Video",
+        "earlier": "Move earlier",
+        "later": "Move later",
+        "makeFirst": "Make this the first image",
+        "remove": "Remove"
+      },
+      "upload": {
+        "preparing": "Preparing {name}...",
+        "uploading": "Uploading {name} — {percent}%",
+        "unsupported": "{name}: unsupported file type. Use JPEG/PNG/WEBP images or MP4/WEBM/MOV videos.",
+        "failed": "{name}: upload failed."
+      },
+      "cert": {
+        "title": "Certificate File",
+        "intro": "Attach a scan or photo of the lab report itself, separate from the online verification link above.",
+        "removeConfirm": "Remove the attached certificate file?",
+        "view": "View attached certificate",
+        "remove": "Remove",
+        "none": "No certificate file attached yet.",
+        "uploading": "Uploading...",
+        "replace": "Replace File",
+        "upload": "Upload Certificate",
+        "formats": "PDF, JPEG, PNG, or WEBP — a scan or photo of the lab report."
+      },
+      "links": {
+        "title": "Gemstones Set In This Piece",
+        "remove": "Remove",
+        "empty": "No gemstones linked yet.",
+        "select": "Select a catalog gemstone...",
+        "or": "or",
+        "freeform": "Freeform description",
+        "link": "Link"
+      },
+      "variants": {
+        "title": "Style / Size Variants",
+        "intro": "Optional — add one per size/style this piece comes in (e.g. “Size 7”, “18-inch chain”), each with its own stock. Leave empty and this piece keeps selling as a single item with the Stock Status above.",
+        "onSale": "{count} on sale",
+        "noneOnSale": "None on sale",
+        "held": "{count} held for unpaid orders",
+        "sold": "{count} sold",
+        "deleteConfirm": "Delete “{label}”?",
+        "delete": "Delete",
+        "empty": "No variants yet — this piece sells as a single item.",
+        "label": "Label",
+        "labelPlaceholder": "e.g. “Size 7”",
+        "price": "Price override",
+        "cost": "Cost override",
+        "samePlaceholder": "Same as piece",
+        "units": "Units on sale",
+        "edit": "Edit",
+        "remove": "Remove",
+        "adding": "Adding...",
+        "add": "Add Variant"
+      },
+      "ar": {
+        "title": "Mobile AR Try-On",
+        "intro": "Upload a 3D model to let shoppers see this piece on their own neck via their phone's camera. Pilot feature — only necklaces and pendants get this section.",
+        "removeConfirm": "Remove the AR model for “{name}”? The “Try it on” button stops showing for this piece.",
+        "label": "AR 3D Model (necklaces & pendants only)",
+        "none": "No 3D model",
+        "formats": ".glb files only, up to 3.5MB.",
+        "replace": "Replace",
+        "upload": "Upload",
+        "remove": "Remove 3D model",
+        "hint": "Only used on the public product page when this piece's Piece Type is Necklace or Pendant — the live camera try-on button only shows up there once a model's set."
+      },
+      "card": {
+        "title": "Thank-you Card",
+        "print": "Print a card",
+        "templates": "Design templates",
+        "intro": "How the {template} card looks for this piece (sample customer “Amaya”). Orders with this piece print it from the order's Thank-you card button."
+      },
+      "preview": {
+        "hide": "Hide the page preview",
+        "show": "Preview the page",
+        "title": "How the page will look",
+        "note": "Updates as you type. Promotions, reviews and the buy button show on the real page.",
+        "noPhotos": "No photos yet",
+        "photo": "Photo {number}",
+        "video": "Video",
+        "namePlaceholder": "Name",
+        "onRequest": "Price on request",
+        "notLiveStatus": "{status}: customers can't see this page until the listing status is Live.",
+        "notLive": "Customers can't see this page until the listing status is Live."
+      },
+      "storeField": {
+        "label": "Store",
+        "locked": {
+          "gemstone": "A gemstone belongs to one store and can't be moved. To sell the same gemstone on the other store, add it there as its own listing.",
+          "piece": "A piece belongs to one store and can't be moved. To sell the same piece on the other store, add it there as its own listing."
+        },
+        "choose": {
+          "gemstone": "Which storefront lists this gemstone. Each gemstone appears on one store only — the international and Sri Lanka catalogs are separate. A Sri Lanka listing needs a retail price in rupees.",
+          "piece": "Which storefront lists this piece. Each piece appears on one store only — the international and Sri Lanka catalogs are separate. A Sri Lanka listing needs a retail price in rupees."
+        },
+        "intlOption": "International (USD)",
+        "lkOption": "Sri Lanka (LKR)"
+      },
+      "lkPricing": {
+        "title": "Sri Lanka store pricing (LKR)",
+        "intro": "All amounts are in Sri Lankan rupees — nothing is converted from dollars.",
+        "retail": "Retail Price (LKR) — required",
+        "retailPlaceholder": "E.g. 1450000",
+        "retailHint": {
+          "gemstone": "Always shown, and customers can buy the gemstone outright by bank transfer.",
+          "piece": "Always shown, and customers can buy the piece outright by bank transfer."
+        },
+        "reference": "Reference Price (LKR) — optional",
+        "referencePlaceholder": "E.g. 1500000",
+        "referenceHint": "Internal quoting reference; not shown to customers.",
+        "costHint": {
+          "gemstone": "Optional, internal only. Used for the birthday promotion's 10%-off-profit discount (Retail Price − Cost Price) — left blank, this gemstone never gets that discount.",
+          "piece": "Optional, internal only. Used for the birthday promotion's 10%-off-profit discount (Retail Price − Cost Price) — left blank, this piece never gets that discount."
+        }
+      },
+      "lotPricing": {
+        "legend": "Selling price ({currency})",
+        "perCaratOption": "Price per carat",
+        "lotOption": "Price for the lot",
+        "perCarat": "Price per carat ({currency})",
+        "fullQuantity": "Full quantity: {weight} ct = <b>{total}</b>",
+        "multiplied": "Multiplied by the total weight above.",
+        "special": "Special price for the whole lot (optional)",
+        "specialHint": "Customers pay this instead, with the full price crossed out.",
+        "lotPrice": "Price for the lot ({currency})",
+        "lotPriceOptional": "Price for the lot ({currency}) — optional",
+        "lotPriceHint": "Leave blank to sell it by quote only."
+      },
+      "collections": {
+        "title": "Collections",
+        "intro": "Shows this item on each ticked collection's page, and on the home page's Collections row.",
+        "order": "Change the order",
+        "manage": "Create or edit collections",
+        "empty": "No collections yet."
+      },
+      "form": {
+        "deleteConfirm": "Delete “{name}”? This cannot be undone.",
+        "delete": "Delete",
+        "name": "Name",
+        "description": "Description",
+        "stockStatus": "Stock Status",
+        "price": "Price (USD)",
+        "pricePlaceholder": "E.g. {amount}",
+        "priceHint": "Used as the quoting reference either way. Only shown to customers if “Show price publicly” is checked.",
+        "showPrice": "Show price publicly (otherwise this item stays quote-only)",
+        "retailPrice": "Retail Price (USD)",
+        "retailHint": "Once set, retail customers see this price directly and can buy the item outright — always shown, independent of “Show price publicly” above.",
+        "costHint": {
+          "gemstone": "Internal only, never shown to customers. Used to compute the birthday promotion's 10%-off-profit discount (Retail Price − Cost Price) — left blank, this item simply never gets that discount.",
+          "piece": "Internal only, never shown to customers. Used to compute the birthday promotion's 10%-off-profit discount (Retail Price − Cost Price) — left blank, this piece simply never gets that discount."
+        },
+        "pricesLocked": "Prices can only be changed by an admin.",
+        "featured": {
+          "intl": "Featured (shown in the international home page's Featured section)",
+          "lk": "Featured (shown in the Sri Lanka home page's Featured section)"
+        },
+        "shipping": {
+          "title": "Shipping (optional)",
+          "intro": "Leave both blank to charge the normal destination-based rate. A weight tier gives this item its own flat rate instead; Quote Shipping charges nothing at checkout and flags the order for you to follow up on.",
+          "tier": "Weight tier",
+          "none": "None — use the destination-based rate",
+          "quote": "Quote Shipping (no fixed shipping cost — arranged with the customer after purchase)"
+        },
+        "photos": "Photos & videos",
+        "saveChanges": "Save Changes",
+        "createGem": "Create Gemstone",
+        "createPiece": "Create Jewelry Piece",
+        "onlyOne": "This is the only one: once it sells, it's gone."
+      },
+      "gemForm": {
+        "drawnTitle": "The stone, drawn from these fields",
+        "drawnHint": "Shown on its card while it has no photo.",
+        "gemstone": "Gemstone",
+        "lotBadge": "Lot",
+        "certifiedBy": "Certified · {lab}",
+        "soldTogether": "These stones are sold together, as one lot.",
+        "ct": "{weight} ct",
+        "mm": "{size} mm",
+        "spec": {
+          "cut": "Cut",
+          "totalWeight": "Total weight",
+          "caratWeight": "Carat weight",
+          "stones": "Number of stones",
+          "dimensions": "Dimensions",
+          "colour": "Colour",
+          "clarity": "Clarity",
+          "treatment": "Treatment",
+          "origin": "Origin",
+          "variety": "Variety",
+          "symmetry": "Symmetry",
+          "certification": "Certification"
+        },
+        "kind": "What are you listing?",
+        "single": "Single stone",
+        "singleHint": "One gem with its own weight and price.",
+        "lot": "Lot of stones",
+        "lotHint": "Several stones sold together, priced per carat or for the lot.",
+        "mineral": "Mineral",
+        "variety": "Variety",
+        "varietyPlaceholder": "E.g. Padparadscha",
+        "cut": "Cut",
+        "faceted": "Faceted",
+        "cabochon": "Cabochon",
+        "totalWeight": "Total Weight (ct)",
+        "caratWeight": "Carat Weight",
+        "stoneCount": "Number of stones (optional)",
+        "length": "Length (mm)",
+        "width": "Width (mm)",
+        "depth": "Depth (mm)",
+        "colourLabel": "Colour Label",
+        "colourPlaceholder": "E.g. Royal Blue",
+        "colour": "Colour (constrained to {mineral})",
+        "darkness": "Darkness / Tone",
+        "speciality": "Speciality",
+        "specialityHint": "Tick any that apply — they appear as tags on the gem's card and page. Manage the list under Master Data → Specialities.",
+        "noSpecialities": "No specialities set up yet.",
+        "clarity": "Clarity",
+        "treatment": "Treatment",
+        "origin": "Origin",
+        "symmetry": "Symmetry / Polish Notes",
+        "polish": "Polish Notes",
+        "certLab": "Certification Lab",
+        "none": "None",
+        "certLabHint": "Manage the list (and each lab's verification URL) under Master Data → Certification Labs.",
+        "certNumber": "Certificate Report #",
+        "certNumberHint": "If the selected lab has a verification URL configured, this number is substituted into it to build a “Verify Certificate” link on the public gem page."
+      },
+      "jewelryForm": {
+        "spec": {
+          "metal": "Metal",
+          "purity": "Purity",
+          "plating": "Plating",
+          "weight": "Metal weight",
+          "ringSize": "Ring size",
+          "style": "Style"
+        },
+        "grams": "{weight} g",
+        "pieceType": "Piece Type",
+        "audience": "Designed for",
+        "audienceHint": "The top level of the jewelry catalog. Men and Women also show Unisex pieces; Couple is for matching pairs.",
+        "metalType": "Metal Type",
+        "purity": "Metal Purity",
+        "purityPlaceholder": "E.g. 18K, 950",
+        "plating": "Plating",
+        "notPlated": "Not plated",
+        "weight": "Metal Weight (g)",
+        "ringSize": "Ring Size / Adjustability",
+        "ringSizePlaceholder": "E.g. 7, or Adjustable",
+        "ringSizeHint": "A US size, such as 7 or 7.5, also shows its inside diameter in mm on the page.",
+        "styleTags": "Style Tags (comma-separated)",
+        "styleTagsPlaceholder": "Bridal, Everyday, Statement"
       }
     }
   },

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasStaffArea, hasMarketAccess } from "@/lib/rbac";
@@ -24,7 +25,7 @@ import { getCollectionPickerData } from "@/lib/collection-membership";
 
 export default async function EditJewelryPage({ params }: PageProps<"/admin/jewelry/[id]">) {
   const { id } = await params;
-  const [piece, gemstones, shippingWeightTiers] = await Promise.all([
+  const [piece, gemstones, shippingWeightTiers, t] = await Promise.all([
     prisma.jewelryPiece.findUnique({
       where: { id },
       include: {
@@ -35,6 +36,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
     }),
     prisma.gemstone.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     getActiveShippingWeightTiers(),
+    getTranslations("admin.catalog"),
   ]);
 
   const user = (await auth())?.user;
@@ -54,14 +56,14 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
 
   return (
     <div>
-      <BackLink href="/admin/jewelry" label="Back to Jewelry" />
+      <BackLink href="/admin/jewelry" label={t("jewelry.back")} />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-serif text-3xl text-charcoal">{piece.name}</h1>
         <ListingStatusBadge status={piece.listingStatus} />
       </div>
 
       <section className="mt-6 max-w-3xl rounded-xl border border-border-subtle bg-surface p-5">
-        <p className="font-serif text-xl text-charcoal">Item Number &amp; QR Code</p>
+        <p className="font-serif text-xl text-charcoal">{t("qr.title")}</p>
         <div className="mt-4">
           <ItemQrPanel kind="jewelry" id={piece.id} itemNumber={piece.itemNumber} live={piece.listingStatus === "LIVE"} />
         </div>
@@ -74,7 +76,7 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
       </div>
 
       <div className="mt-10 max-w-2xl border-t border-border-subtle pt-8">
-        <p className="font-serif text-xl text-charcoal">Media</p>
+        <p className="font-serif text-xl text-charcoal">{t("media.title")}</p>
         <div className="mt-4">
           <MediaManager media={piece.media} jewelryId={piece.id} canDelete={!staff} />
         </div>
@@ -84,11 +86,8 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
 
       {(piece.pieceType === "NECKLACE" || piece.pieceType === "PENDANT") && (
         <div className="mt-10 max-w-2xl border-t border-border-subtle pt-8">
-          <p className="font-serif text-xl text-charcoal">Mobile AR Try-On</p>
-          <p className="mt-1 text-sm text-charcoal/60">
-            Upload a 3D model to let shoppers see this piece on their own neck via their phone&apos;s camera. Pilot
-            feature — only necklaces and pendants get this section.
-          </p>
+          <p className="font-serif text-xl text-charcoal">{t("ar.title")}</p>
+          <p className="mt-1 text-sm text-charcoal/60">{t("ar.intro")}</p>
           <div className="mt-4">
             <ArModelUploader jewelryId={piece.id} modelUrl={piece.arModelUrl} pieceName={piece.name} />
           </div>
@@ -96,18 +95,15 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
       )}
 
       <div className="mt-10 max-w-2xl border-t border-border-subtle pt-8">
-        <p className="font-serif text-xl text-charcoal">Gemstones Set In This Piece</p>
+        <p className="font-serif text-xl text-charcoal">{t("links.title")}</p>
         <div className="mt-4">
           <GemstoneLinkManager jewelryId={piece.id} links={links} gemstones={gemstones} />
         </div>
       </div>
 
       <div className="mt-10 max-w-3xl border-t border-border-subtle pt-8">
-        <p className="font-serif text-xl text-charcoal">Style / Size Variants</p>
-        <p className="mt-1 text-sm text-charcoal/60">
-          Optional — add one per size/style this piece comes in (e.g. &ldquo;Size 7&rdquo;, &ldquo;18-inch chain&rdquo;), each
-          with its own stock. Leave empty and this piece keeps selling as a single item with the Stock Status above.
-        </p>
+        <p className="font-serif text-xl text-charcoal">{t("variants.title")}</p>
+        <p className="mt-1 text-sm text-charcoal/60">{t("variants.intro")}</p>
         <div className="mt-4">
           <VariantManager jewelryId={piece.id} variants={variants} lk={piece.market === "lk"} staff={staff} />
         </div>
@@ -115,15 +111,14 @@ export default async function EditJewelryPage({ params }: PageProps<"/admin/jewe
 
       <div className="mt-10 max-w-3xl border-t border-border-subtle pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="font-serif text-xl text-charcoal">Thank-you Card</p>
+          <p className="font-serif text-xl text-charcoal">{t("card.title")}</p>
           <div className="flex gap-4 text-sm">
-            <Link href={`/admin/jewelry/${piece.id}/thank-you-card`} className="text-gold-deep underline">Print a card</Link>
-            {user.role === "ADMIN" && <Link href="/admin/thank-you-cards" className="text-gold-deep underline">Design templates</Link>}
+            <Link href={`/admin/jewelry/${piece.id}/thank-you-card`} className="text-gold-deep underline">{t("card.print")}</Link>
+            {user.role === "ADMIN" && <Link href="/admin/thank-you-cards" className="text-gold-deep underline">{t("card.templates")}</Link>}
           </div>
         </div>
         <p className="mt-1 text-sm text-charcoal/60">
-          How the {cardTemplate.name} card looks for this piece (sample customer &ldquo;Amaya&rdquo;). Orders with this
-          piece print it from the order&apos;s Thank-you card button.
+          {t("card.intro", { template: cardTemplate.name })}
         </p>
         <div className="mt-4 overflow-x-auto rounded-xl bg-charcoal/5 p-5">
           <ScaledThankYouCard scale={0.8} template={cardTemplate} business={cardBusiness} recipientName="Amaya" items={[{ name: piece.name, imageUrl: cardPhoto }]} />

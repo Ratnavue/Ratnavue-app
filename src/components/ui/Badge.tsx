@@ -33,8 +33,10 @@ export function Badge({ children, className }: { children: React.ReactNode; clas
   );
 }
 
+/** A gem or piece's stock status, in the reader's language (catalog.stock). */
 export function StockBadge({ status }: { status: string }) {
-  return <Badge className={STOCK_STYLES[status] ?? ""}>{status.charAt(0) + status.slice(1).toLowerCase()}</Badge>;
+  const t = useTranslations("catalog.stock");
+  return <Badge className={STOCK_STYLES[status] ?? ""}>{t.has(status) ? t(status as "SOLD") : status.charAt(0) + status.slice(1).toLowerCase()}</Badge>;
 }
 
 /** A quote or sourcing request's status, in the reader's language (quoteStatus in messages/*.json). */

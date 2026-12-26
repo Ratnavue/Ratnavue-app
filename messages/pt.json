@@ -1477,7 +1477,8 @@
       "failed": "Algo deu errado. Tente novamente.",
       "done": "Pronto.",
       "choose": "Escolher…",
-      "backToDashboard": "Voltar ao painel"
+      "backToDashboard": "Voltar ao painel",
+      "print": "Imprimir / Salvar como PDF"
     },
     "messages": {
       "orderNotFound": "Pedido não encontrado.",
@@ -1570,7 +1571,53 @@
       "selectClarity": "Selecione um grau de pureza",
       "selectTreatment": "Selecione um tratamento",
       "selectOrigin": "Selecione uma origem",
-      "checkItem": "Confira os dados do item."
+      "checkItem": "Confira os dados do item.",
+      "catalogGemNotFound": "Gema não encontrada.",
+      "pieceNotFound": "Joia não encontrada.",
+      "variantGone": "Variação não encontrada.",
+      "productNotFound": "Produto não encontrado.",
+      "noFile": "Nenhum arquivo enviado.",
+      "missingProduct": "Falta a referência do produto.",
+      "mediaNotFound": "Mídia não encontrada.",
+      "unknownStatus": "Status desconhecido.",
+      "nothingSelected": "Nada selecionado.",
+      "linkNotFound": "Link não encontrado.",
+      "provideGemOrDesc": "Informe uma gema ou uma descrição.",
+      "gemHasHistory": "Esta gema tem pedidos, orçamentos ou leilões e não pode ser excluída — tire-a do ar em vez disso.",
+      "pieceHasHistory": "Esta peça tem pedidos, orçamentos ou leilões e não pode ser excluída — tire-a do ar em vez disso.",
+      "variantHasHistory": "Esta variação tem pedidos e não pode ser excluída — defina as unidades à venda como 0 em vez disso.",
+      "galleryChanged": "A galeria mudou enquanto você a organizava — recarregue e tente de novo.",
+      "uploadFailedShort": "O envio falhou.",
+      "uploadNotStarted": "Não foi possível iniciar o envio.",
+      "invalidGem": "Dados da gema inválidos.",
+      "invalidJewelry": "Dados da joia inválidos.",
+      "invalidVariant": "Dados da variação inválidos.",
+      "lkNeedsPrice": "Um anúncio do Sri Lanka precisa de preço de venda em LKR.",
+      "tierOrQuote": "Escolha uma faixa de peso ou Frete a combinar, não os dois.",
+      "singleStoneMax": "Uma pedra única não pode passar de 500 ct.",
+      "enterPerCarat": "Informe o preço por quilate.",
+      "specialLower": "O preço especial do lote precisa ser menor que o preço cheio ({amount}).",
+      "lotMinStones": "Um lote tem pelo menos 2 pedras.",
+      "wholeStones": "O número de pedras precisa ser um número inteiro.",
+      "unitsNegative": "As unidades não podem ser negativas.",
+      "socialUrl": "Informe o endereço web da publicação, ex.: https://instagram.com/p/…",
+      "socialKind": "Escolha que tipo de link é este.",
+      "socialProfile": "Esse perfil não é desta loja.",
+      "unsupportedMedia": "Tipo de arquivo não suportado. Envie uma imagem JPEG/PNG/WEBP ou um vídeo MP4/WEBM.",
+      "unsupportedMediaMov": "Tipo de arquivo não suportado. Envie uma imagem JPEG/PNG/WEBP ou um vídeo MP4/WEBM/MOV.",
+      "unsupportedCert": "Tipo de arquivo não suportado. Envie um certificado em PDF, JPEG, PNG ou WEBP.",
+      "fileEmpty": "Esse arquivo está vazio.",
+      "theFileEmpty": "O arquivo está vazio.",
+      "maxFileSize": "Aqui os arquivos podem ter no máximo {size} MB.",
+      "badVideo": "Esse arquivo não parece um vídeo válido — confira se não está corrompido e tente de novo.",
+      "tooDetailed": "Esta imagem tem detalhes demais para caber em 4 MB — tente outra foto.",
+      "stillTooLarge": "Essa imagem ainda está grande demais após a compressão.",
+      "videoMax": "Os vídeos podem ter no máximo {size} MB — corte ou comprima e tente de novo.",
+      "invalidUpload": "Referência de envio inválida.",
+      "uploadIncomplete": "O envio não foi concluído — tente de novo.",
+      "videoTooLarge": "O vídeo é grande demais.",
+      "imageTooLarge": "A imagem é grande demais.",
+      "badGlb": "Isso não parece um arquivo de modelo 3D .glb (glTF binário) válido."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pagamento pendente",
@@ -2044,6 +2091,436 @@
         "total": "Total: {amount}",
         "sending": "Enviando...",
         "submit": "Criar encomenda e avisar o cliente"
+      }
+    },
+    "catalog": {
+      "featured": {
+        "add": {
+          "intl": "Adicionar à seção Destaques da página inicial",
+          "lk": "Adicionar à seção Destaques da página inicial do Sri Lanka"
+        },
+        "remove": {
+          "intl": "Remover da seção Destaques da página inicial",
+          "lk": "Remover da seção Destaques da página inicial do Sri Lanka"
+        }
+      },
+      "listing": {
+        "legend": "Status do anúncio",
+        "any": "Qualquer status",
+        "DRAFT": {
+          "label": "Rascunho",
+          "description": "Ainda em preenchimento. Não está na loja."
+        },
+        "FINISHED": {
+          "label": "Concluído",
+          "description": "Completo e conferido, mas ainda não está na loja."
+        },
+        "LIVE": {
+          "label": "No ar",
+          "description": "Na loja, visível para os clientes."
+        }
+      },
+      "views": {
+        "title": "Visitantes",
+        "intro": "Pessoas que abriram este anúncio na loja (sem contar a equipe). Cada pessoa conta uma vez, por mais que volte.",
+        "last7": "Últimos 7 dias",
+        "last30": "Últimos 30 dias",
+        "allTime": "Desde sempre",
+        "pageViews": "{count, plural, one {{formatted} visualização} other {{formatted} visualizações}}"
+      },
+      "bulk": {
+        "selectRow": "Selecionar linha",
+        "selected": "{count} selecionados",
+        "setStatus": "Definir status:",
+        "working": "Processando...",
+        "printLabels": "Imprimir etiquetas QR"
+      },
+      "qr": {
+        "title": "Número do item e código QR",
+        "itemNumber": "Número do item",
+        "labelDownload": "Etiqueta (com número)",
+        "alt": "Código QR do item {number}",
+        "scanHint": "Ao escanear, abre a página do produto deste item. O código aponta para o número do item, então continua funcionando se o item for renomeado.",
+        "notLiveHint": "Enquanto o item não estiver no ar, os clientes que escanearem veem uma página não encontrada; a equipe é trazida para cá."
+      },
+      "labels": {
+        "title": "Etiquetas QR",
+        "intro": "{count, plural, one {# etiqueta} other {# etiquetas}}. Cada código abre a página do produto pelo número do item, então as etiquetas continuam funcionando se um item for renomeado.",
+        "capped": "Só os primeiros {max} itens selecionados são mostrados.",
+        "empty": "Nenhum item selecionado. Marque itens na lista e escolha “Imprimir etiquetas QR”.",
+        "alt": "Código QR com link para {url}"
+      },
+      "social": {
+        "title": "Links sociais",
+        "intro": "Onde este item aparece nas redes sociais — uma publicação, um reel, um anúncio em marketplace. Mostrado na página do produto.",
+        "addTitle": "Adicionar um link",
+        "noProfiles": "Ainda não há perfis para esta loja — <link>Perfis sociais</link>.",
+        "managedOn": "Os perfis são geridos em <link>Perfis sociais</link>.",
+        "adding": "Adicionando...",
+        "add": "Adicionar link",
+        "link": "Link",
+        "profile": "Perfil",
+        "noProfile": "Nenhum (mostrar o endereço do site)",
+        "hiddenProfile": "{name} (oculto)",
+        "type": "Tipo",
+        "customLabel": "Rótulo personalizado (opcional)",
+        "customLabelPlaceholder": "Substitui o tipo na página do produto, ex.: “Vídeo de unboxing”",
+        "removeConfirm": "Remover este link do produto?",
+        "remove": "Remover",
+        "close": "Fechar",
+        "edit": "Editar",
+        "kind": {
+          "POST": "Publicação",
+          "REEL": "Reel",
+          "VIDEO": "Vídeo",
+          "LISTING": "Anúncio em marketplace",
+          "OTHER": "Outro link"
+        }
+      },
+      "list": {
+        "search": "Nome ou número do item...",
+        "select": "Selecionar",
+        "featured": "Destaque",
+        "itemNumber": "N.º item",
+        "name": "Nome",
+        "store": "Loja",
+        "retailPrice": "Preço de venda",
+        "stock": "Estoque",
+        "listing": "Anúncio",
+        "visitors": "Visitantes (30 d)",
+        "visitorsHint": "Visitantes únicos nos últimos 30 dias",
+        "homeContent": "Conteúdo da página inicial"
+      },
+      "gems": {
+        "title": "Gemas",
+        "back": "Voltar às gemas",
+        "addIntl": "Adicionar gema internacional",
+        "addLk": "Adicionar gema do Sri Lanka",
+        "intro": "Cada gema pertence a uma só loja — os catálogos internacional e do Sri Lanka são separados e nunca se misturam. Clique na estrela para destacar uma gema na página inicial da loja dela. Ligue ou desligue a própria seção em",
+        "mineral": "Mineral",
+        "cut": "Lapidação",
+        "carat": "Quilates",
+        "certification": "Certificação",
+        "ct": "{weight} ct",
+        "lotOf": "lote de {count}",
+        "lot": "lote",
+        "certified": "Certificada",
+        "certOnFile": "Certificado arquivado",
+        "noLab": "Sem laboratório",
+        "notCertified": "Sem certificado",
+        "empty": "Ainda não há gemas.",
+        "newIntl": "Adicionar gema",
+        "newLk": "Adicionar gema do Sri Lanka",
+        "newHint": "Fotos e vídeos podem ser adicionados acima. Salve a gema primeiro e depois anexe um arquivo de certificado na página de edição dela. Ao salvar, ela também recebe um número de item permanente e um código QR para baixar.",
+        "labelsTitle": "Etiquetas QR de gemas"
+      },
+      "jewelry": {
+        "title": "Joias",
+        "back": "Voltar às joias",
+        "addIntl": "Adicionar peça internacional",
+        "addLk": "Adicionar peça do Sri Lanka",
+        "intro": "Cada peça pertence a uma só loja — os catálogos internacional e do Sri Lanka são separados e nunca se misturam. Clique na estrela para destacar uma peça na página inicial da loja dela. Ligue ou desligue a própria seção em",
+        "type": "Tipo",
+        "metal": "Metal",
+        "left": "Restam {count}",
+        "empty": "Ainda não há joias.",
+        "newIntl": "Adicionar joia",
+        "newLk": "Adicionar joia do Sri Lanka",
+        "labelsTitle": "Etiquetas QR de joias"
+      },
+      "piece": {
+        "RING": "Anel",
+        "PENDANT": "Pingente",
+        "EARRINGS": "Brincos",
+        "NECKLACE": "Colar",
+        "BRACELET": "Pulseira",
+        "ANKLET": "Tornozeleira",
+        "JEWELRY_SET": "Conjunto de joias",
+        "BROOCH": "Broche",
+        "CUFFLINKS": "Abotoaduras",
+        "OTHER": "Outro"
+      },
+      "metal": {
+        "GOLD": "Ouro",
+        "WHITE_GOLD": "Ouro branco",
+        "ROSE_GOLD": "Ouro rosé",
+        "PLATINUM": "Platina",
+        "SILVER": "Prata"
+      },
+      "plating": {
+        "RHODIUM": "Banhado a ródio",
+        "BLACK_RHODIUM": "Banhado a ródio negro",
+        "YELLOW_GOLD": "Banhado a ouro amarelo",
+        "ROSE_GOLD": "Banhado a ouro rosé"
+      },
+      "audience": {
+        "women": "Feminino",
+        "men": "Masculino",
+        "couple": "Casal",
+        "unisex": "Unissex"
+      },
+      "media": {
+        "title": "Mídia",
+        "add": "Adicionar fotos ou vídeos",
+        "alt": "Texto alternativo",
+        "altPlaceholder": "Descreva a imagem para leitores de tela",
+        "uploading": "Enviando...",
+        "upload": "Enviar",
+        "hint": "Arraste as fotos para organizá-las ou use as setas; a estrela torna uma foto a primeira, que é a imagem principal no catálogo e na página do produto. Escolha uma ou várias fotos e vídeos de uma vez. As fotos são redimensionadas automaticamente; os vídeos podem ter até 50 MB (MP4, WEBM ou MOV). Para um vídeo, uma rotação lenta e firme da peça real funciona melhor — os clientes usam para conferir se a cor e as inclusões batem com as fotos.",
+        "draftHint": "Escolha várias de uma vez. Arraste para organizar ou use as setas; a primeira é a foto principal no catálogo e na página do produto (use a estrela para pôr qualquer foto em primeiro). As fotos são redimensionadas automaticamente; os vídeos podem ter até 50 MB. Espere os envios terminarem antes de salvar.",
+        "empty": "Ainda não há fotos nem vídeos.",
+        "first": "Primeira imagem",
+        "video": "Vídeo",
+        "earlier": "Mover para trás",
+        "later": "Mover para frente",
+        "makeFirst": "Tornar a primeira imagem",
+        "remove": "Remover"
+      },
+      "upload": {
+        "preparing": "Preparando {name}...",
+        "uploading": "Enviando {name} — {percent}%",
+        "unsupported": "{name}: tipo de arquivo não suportado. Use imagens JPEG/PNG/WEBP ou vídeos MP4/WEBM/MOV.",
+        "failed": "{name}: o envio falhou."
+      },
+      "cert": {
+        "title": "Arquivo do certificado",
+        "intro": "Anexe um scan ou foto do próprio laudo do laboratório, separado do link de verificação online acima.",
+        "removeConfirm": "Remover o arquivo de certificado anexado?",
+        "view": "Ver o certificado anexado",
+        "remove": "Remover",
+        "none": "Ainda não há arquivo de certificado.",
+        "uploading": "Enviando...",
+        "replace": "Substituir arquivo",
+        "upload": "Enviar certificado",
+        "formats": "PDF, JPEG, PNG ou WEBP — um scan ou foto do laudo do laboratório."
+      },
+      "links": {
+        "title": "Gemas cravadas nesta peça",
+        "remove": "Remover",
+        "empty": "Ainda não há gemas vinculadas.",
+        "select": "Selecione uma gema do catálogo...",
+        "or": "ou",
+        "freeform": "Descrição livre",
+        "link": "Vincular"
+      },
+      "variants": {
+        "title": "Variações de estilo / tamanho",
+        "intro": "Opcional — adicione uma por tamanho/estilo da peça (ex.: “Aro 16”, “Corrente de 45 cm”), cada uma com seu estoque. Deixe vazio e a peça continua sendo vendida como item único com o status de estoque acima.",
+        "onSale": "{count} à venda",
+        "noneOnSale": "Nenhuma à venda",
+        "held": "{count} reservadas para pedidos não pagos",
+        "sold": "{count} vendidas",
+        "deleteConfirm": "Excluir “{label}”?",
+        "delete": "Excluir",
+        "empty": "Ainda não há variações — esta peça é vendida como item único.",
+        "label": "Nome",
+        "labelPlaceholder": "ex.: “Aro 16”",
+        "price": "Preço próprio",
+        "cost": "Custo próprio",
+        "samePlaceholder": "Igual à peça",
+        "units": "Unidades à venda",
+        "edit": "Editar",
+        "remove": "Remover",
+        "adding": "Adicionando...",
+        "add": "Adicionar variação"
+      },
+      "ar": {
+        "title": "Prova com RA no celular",
+        "intro": "Envie um modelo 3D para os clientes verem esta peça no próprio pescoço pela câmera do celular. Recurso piloto — só colares e pingentes têm esta seção.",
+        "removeConfirm": "Remover o modelo de RA de “{name}”? O botão “Experimente” deixa de aparecer para esta peça.",
+        "label": "Modelo 3D para RA (só colares e pingentes)",
+        "none": "Sem modelo 3D",
+        "formats": "Só arquivos .glb, até 3,5 MB.",
+        "replace": "Substituir",
+        "upload": "Enviar",
+        "remove": "Remover o modelo 3D",
+        "hint": "Usado só na página pública do produto quando o tipo de peça é Colar ou Pingente — o botão de prova pela câmera só aparece lá depois que há um modelo."
+      },
+      "card": {
+        "title": "Cartão de agradecimento",
+        "print": "Imprimir um cartão",
+        "templates": "Criar modelos",
+        "intro": "Como fica o cartão {template} para esta peça (cliente de exemplo “Amaya”). Pedidos com esta peça o imprimem pelo botão Cartão de agradecimento do pedido."
+      },
+      "preview": {
+        "hide": "Ocultar a prévia da página",
+        "show": "Ver prévia da página",
+        "title": "Como a página vai ficar",
+        "note": "Atualiza enquanto você digita. Promoções, avaliações e o botão de compra aparecem na página real.",
+        "noPhotos": "Ainda sem fotos",
+        "photo": "Foto {number}",
+        "video": "Vídeo",
+        "namePlaceholder": "Nome",
+        "onRequest": "Preço sob consulta",
+        "notLiveStatus": "{status}: os clientes não veem esta página até o status do anúncio ser No ar.",
+        "notLive": "Os clientes não veem esta página até o status do anúncio ser No ar."
+      },
+      "storeField": {
+        "label": "Loja",
+        "locked": {
+          "gemstone": "Uma gema pertence a uma só loja e não pode ser movida. Para vender a mesma gema na outra loja, adicione-a lá como um anúncio próprio.",
+          "piece": "Uma peça pertence a uma só loja e não pode ser movida. Para vender a mesma peça na outra loja, adicione-a lá como um anúncio próprio."
+        },
+        "choose": {
+          "gemstone": "Em qual loja esta gema é anunciada. Cada gema aparece em uma só loja — os catálogos internacional e do Sri Lanka são separados. Um anúncio do Sri Lanka precisa de preço de venda em rupias.",
+          "piece": "Em qual loja esta peça é anunciada. Cada peça aparece em uma só loja — os catálogos internacional e do Sri Lanka são separados. Um anúncio do Sri Lanka precisa de preço de venda em rupias."
+        },
+        "intlOption": "Internacional (USD)",
+        "lkOption": "Sri Lanka (LKR)"
+      },
+      "lkPricing": {
+        "title": "Preços da loja do Sri Lanka (LKR)",
+        "intro": "Todos os valores estão em rupias do Sri Lanka — nada é convertido de dólares.",
+        "retail": "Preço de venda (LKR) — obrigatório",
+        "retailPlaceholder": "Ex.: 1450000",
+        "retailHint": {
+          "gemstone": "Sempre mostrado, e os clientes podem comprar a gema direto por transferência bancária.",
+          "piece": "Sempre mostrado, e os clientes podem comprar a peça direto por transferência bancária."
+        },
+        "reference": "Preço de referência (LKR) — opcional",
+        "referencePlaceholder": "Ex.: 1500000",
+        "referenceHint": "Referência interna para orçamentos; não aparece para os clientes.",
+        "costHint": {
+          "gemstone": "Opcional, só interno. Usado no desconto de aniversário de 10% sobre o lucro (preço de venda − custo) — em branco, esta gema nunca recebe esse desconto.",
+          "piece": "Opcional, só interno. Usado no desconto de aniversário de 10% sobre o lucro (preço de venda − custo) — em branco, esta peça nunca recebe esse desconto."
+        }
+      },
+      "lotPricing": {
+        "legend": "Preço de venda ({currency})",
+        "perCaratOption": "Preço por quilate",
+        "lotOption": "Preço do lote",
+        "perCarat": "Preço por quilate ({currency})",
+        "fullQuantity": "Quantidade total: {weight} ct = <b>{total}</b>",
+        "multiplied": "Multiplicado pelo peso total acima.",
+        "special": "Preço especial para o lote inteiro (opcional)",
+        "specialHint": "Os clientes pagam este valor, com o preço cheio riscado.",
+        "lotPrice": "Preço do lote ({currency})",
+        "lotPriceOptional": "Preço do lote ({currency}) — opcional",
+        "lotPriceHint": "Deixe em branco para vender só por orçamento."
+      },
+      "collections": {
+        "title": "Coleções",
+        "intro": "Mostra este item na página de cada coleção marcada e na faixa Coleções da página inicial.",
+        "order": "Mudar a ordem",
+        "manage": "Criar ou editar coleções",
+        "empty": "Ainda não há coleções."
+      },
+      "form": {
+        "deleteConfirm": "Excluir “{name}”? Não dá para desfazer.",
+        "delete": "Excluir",
+        "name": "Nome",
+        "description": "Descrição",
+        "stockStatus": "Status do estoque",
+        "price": "Preço (USD)",
+        "pricePlaceholder": "Ex.: {amount}",
+        "priceHint": "Serve de referência para orçamentos em qualquer caso. Só aparece para os clientes se “Mostrar preço publicamente” estiver marcado.",
+        "showPrice": "Mostrar preço publicamente (senão, só por orçamento)",
+        "retailPrice": "Preço de venda (USD)",
+        "retailHint": "Depois de definido, os clientes veem este preço e podem comprar o item direto — sempre mostrado, independentemente de “Mostrar preço publicamente” acima.",
+        "costHint": {
+          "gemstone": "Só interno, nunca mostrado aos clientes. Usado para calcular o desconto de aniversário de 10% sobre o lucro (preço de venda − custo) — em branco, este item simplesmente nunca recebe esse desconto.",
+          "piece": "Só interno, nunca mostrado aos clientes. Usado para calcular o desconto de aniversário de 10% sobre o lucro (preço de venda − custo) — em branco, esta peça simplesmente nunca recebe esse desconto."
+        },
+        "pricesLocked": "Só um administrador pode alterar os preços.",
+        "featured": {
+          "intl": "Destaque (mostrado na seção Destaques da página inicial internacional)",
+          "lk": "Destaque (mostrado na seção Destaques da página inicial do Sri Lanka)"
+        },
+        "shipping": {
+          "title": "Frete (opcional)",
+          "intro": "Deixe ambos em branco para cobrar a tarifa normal por destino. Uma faixa de peso dá a este item uma tarifa fixa própria; Frete a combinar não cobra nada no checkout e sinaliza o pedido para você acompanhar.",
+          "tier": "Faixa de peso",
+          "none": "Nenhuma — usar a tarifa por destino",
+          "quote": "Frete a combinar (sem custo fixo — combinado com o cliente após a compra)"
+        },
+        "photos": "Fotos e vídeos",
+        "saveChanges": "Salvar alterações",
+        "createGem": "Criar gema",
+        "createPiece": "Criar joia",
+        "onlyOne": "Esta é peça única: depois de vendida, acabou."
+      },
+      "gemForm": {
+        "drawnTitle": "A pedra, desenhada a partir destes campos",
+        "drawnHint": "Mostrada no card enquanto não tiver foto.",
+        "gemstone": "Gema",
+        "lotBadge": "Lote",
+        "certifiedBy": "Certificada · {lab}",
+        "soldTogether": "Estas pedras são vendidas juntas, como um só lote.",
+        "ct": "{weight} ct",
+        "mm": "{size} mm",
+        "spec": {
+          "cut": "Lapidação",
+          "totalWeight": "Peso total",
+          "caratWeight": "Peso em quilates",
+          "stones": "Número de pedras",
+          "dimensions": "Dimensões",
+          "colour": "Cor",
+          "clarity": "Pureza",
+          "treatment": "Tratamento",
+          "origin": "Origem",
+          "variety": "Variedade",
+          "symmetry": "Simetria",
+          "certification": "Certificação"
+        },
+        "kind": "O que você está anunciando?",
+        "single": "Pedra única",
+        "singleHint": "Uma gema com peso e preço próprios.",
+        "lot": "Lote de pedras",
+        "lotHint": "Várias pedras vendidas juntas, com preço por quilate ou pelo lote.",
+        "mineral": "Mineral",
+        "variety": "Variedade",
+        "varietyPlaceholder": "Ex.: Padparadscha",
+        "cut": "Lapidação",
+        "faceted": "Facetada",
+        "cabochon": "Cabochão",
+        "totalWeight": "Peso total (ct)",
+        "caratWeight": "Peso em quilates",
+        "stoneCount": "Número de pedras (opcional)",
+        "length": "Comprimento (mm)",
+        "width": "Largura (mm)",
+        "depth": "Profundidade (mm)",
+        "colourLabel": "Nome da cor",
+        "colourPlaceholder": "Ex.: Azul royal",
+        "colour": "Cor (limitada a {mineral})",
+        "darkness": "Escuridão / Tom",
+        "speciality": "Especialidade",
+        "specialityHint": "Marque as que se aplicam — aparecem como etiquetas no card e na página da gema. Gerencie a lista em Dados mestres → Especialidades.",
+        "noSpecialities": "Ainda não há especialidades.",
+        "clarity": "Pureza",
+        "treatment": "Tratamento",
+        "origin": "Origem",
+        "symmetry": "Notas de simetria / polimento",
+        "polish": "Notas de polimento",
+        "certLab": "Laboratório de certificação",
+        "none": "Nenhum",
+        "certLabHint": "Gerencie a lista (e a URL de verificação de cada laboratório) em Dados mestres → Laboratórios de certificação.",
+        "certNumber": "N.º do laudo do certificado",
+        "certNumberHint": "Se o laboratório escolhido tiver uma URL de verificação, este número é inserido nela para criar um link “Verificar certificado” na página pública da gema."
+      },
+      "jewelryForm": {
+        "spec": {
+          "metal": "Metal",
+          "purity": "Teor",
+          "plating": "Banho",
+          "weight": "Peso do metal",
+          "ringSize": "Aro",
+          "style": "Estilo"
+        },
+        "grams": "{weight} g",
+        "pieceType": "Tipo de peça",
+        "audience": "Feita para",
+        "audienceHint": "O nível mais alto do catálogo de joias. Masculino e Feminino também mostram peças unissex; Casal é para pares combinando.",
+        "metalType": "Tipo de metal",
+        "purity": "Teor do metal",
+        "purityPlaceholder": "Ex.: 18K, 950",
+        "plating": "Banho",
+        "notPlated": "Sem banho",
+        "weight": "Peso do metal (g)",
+        "ringSize": "Aro / ajustável",
+        "ringSizePlaceholder": "Ex.: 7, ou Ajustável",
+        "ringSizeHint": "Um tamanho americano, como 7 ou 7,5, também mostra o diâmetro interno em mm na página.",
+        "styleTags": "Etiquetas de estilo (separadas por vírgula)",
+        "styleTagsPlaceholder": "Noiva, Dia a dia, Marcante"
       }
     }
   },

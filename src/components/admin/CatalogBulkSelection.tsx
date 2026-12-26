@@ -4,10 +4,12 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { QrCode } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { bulkSetCatalogStatus, type CatalogKind } from "@/actions/catalog-admin";
-import { LISTING_STATUSES, LISTING_STATUS_LABELS, type ListingStatus } from "@/lib/item-number";
+import { LISTING_STATUSES, type ListingStatus } from "@/lib/item-number";
 import { Button } from "@/components/ui/Button";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 
 interface SelectionContextValue {
   selected: Set<string>;
@@ -48,12 +50,13 @@ export function CatalogBulkSelectionProvider({ children }: { children: React.Rea
 
 export function CatalogRowCheckbox({ id }: { id: string }) {
   const { selected, toggle } = useSelection();
+  const t = useTranslations("admin.catalog.bulk");
   return (
     <input
       type="checkbox"
       checked={selected.has(id)}
       onChange={() => toggle(id)}
-      aria-label="Select row"
+      aria-label={t("selectRow")}
       className="h-4 w-4 rounded border-border-subtle accent-charcoal"
     />
   );
@@ -65,6 +68,10 @@ export function CatalogRowCheckbox({ id }: { id: string }) {
  * isFeatured/stockStatus — those already have their own per-row controls. */
 export function CatalogBulkToolbar({ kind }: { kind: CatalogKind }) {
   const { selected, clear } = useSelection();
+  const t = useTranslations("admin.catalog.bulk");
+  const tl = useTranslations("admin.catalog.listing");
+  const common = useTranslations("admin.common");
+  const message = useAdminMessage();
   const router = useRouter();
   const [pending, setPending] = useBusyState<ListingStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,13 +84,13 @@ export function CatalogBulkToolbar({ kind }: { kind: CatalogKind }) {
     try {
       const result = await bulkSetCatalogStatus(kind, [...selected], status);
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
         return;
       }
       clear();
       router.refresh();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(common("failed"));
     } finally {
       setPending(null);
     }
@@ -93,9 +100,9 @@ export function CatalogBulkToolbar({ kind }: { kind: CatalogKind }) {
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-gold/40 bg-gold/10 px-4 py-2.5">
-      <p className="text-sm text-charcoal">{selected.size} selected</p>
+      <p className="text-sm text-charcoal">{t("selected", { count: selected.size })}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-charcoal/60">Set status:</span>
+        <span className="text-xs text-charcoal/60">{t("setStatus")}</span>
         {LISTING_STATUSES.map((status) => (
           <Button
             key={status}
@@ -105,7 +112,7 @@ export function CatalogBulkToolbar({ kind }: { kind: CatalogKind }) {
             disabled={pending !== null}
             onClick={() => apply(status)}
           >
-            {pending === status ? "Working..." : LISTING_STATUS_LABELS[status].label}
+            {pending === status ? t("working") : tl(`${status}.label`)}
           </Button>
         ))}
       </div>
@@ -115,7 +122,7 @@ export function CatalogBulkToolbar({ kind }: { kind: CatalogKind }) {
         className="ml-auto inline-flex items-center gap-1.5 text-sm text-charcoal underline decoration-charcoal/30 underline-offset-2 hover:text-gold"
       >
         <QrCode className="h-4 w-4" aria-hidden />
-        Print QR labels
+        {t("printLabels")}
       </Link>
       {error && <p className="w-full text-xs text-red-700">{error}</p>}
     </div>

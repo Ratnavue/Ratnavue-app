@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { LISTING_STATUSES, LISTING_STATUS_LABELS, type ListingStatus } from "@/lib/item-number";
+import { LISTING_STATUSES, type ListingStatus } from "@/lib/item-number";
 
 export type StoreFilter = "all" | "intl" | "lk";
 
@@ -42,11 +43,12 @@ function Tabs({ tabs, current }: { tabs: { key: string; label: string; href: str
 // links with a `?market=` query param, so it survives a refresh and the
 // lists stay Server Components. Keeps the search and status filters.
 export function StoreFilterTabs({ basePath, current, q, status }: { basePath: string; current: StoreFilter; q?: string; status?: string }) {
+  const t = useTranslations("admin.store");
   const keep = { q: q || undefined, status: status && status !== "all" ? status : undefined };
   const tabs = [
-    { key: "all", label: "All stores", href: buildHref(basePath, keep) },
-    { key: "intl", label: "International", href: buildHref(basePath, { market: "intl", ...keep }) },
-    { key: "lk", label: "Sri Lanka", href: buildHref(basePath, { market: "lk", ...keep }) },
+    { key: "all", label: t("all"), href: buildHref(basePath, keep) },
+    { key: "intl", label: t("intl"), href: buildHref(basePath, { market: "intl", ...keep }) },
+    { key: "lk", label: t("lk"), href: buildHref(basePath, { market: "lk", ...keep }) },
   ];
   return (
     <div className="mt-5">
@@ -58,10 +60,11 @@ export function StoreFilterTabs({ basePath, current, q, status }: { basePath: st
 // All | Draft | Finished | Live filter, same plain-link approach. Keeps the
 // search and store filters.
 export function ListingStatusFilterTabs({ basePath, current, q, market }: { basePath: string; current: ListingStatus | "all"; q?: string; market?: StoreFilter }) {
+  const t = useTranslations("admin.catalog.listing");
   const keep = { q: q || undefined, market: market && market !== "all" ? market : undefined };
   const tabs = [
-    { key: "all", label: "Any status", href: buildHref(basePath, keep) },
-    ...LISTING_STATUSES.map((s) => ({ key: s, label: LISTING_STATUS_LABELS[s].label, href: buildHref(basePath, { ...keep, status: s }) })),
+    { key: "all", label: t("any"), href: buildHref(basePath, keep) },
+    ...LISTING_STATUSES.map((s) => ({ key: s, label: t(`${s}.label`), href: buildHref(basePath, { ...keep, status: s }) })),
   ];
   return (
     <div className="mt-2">

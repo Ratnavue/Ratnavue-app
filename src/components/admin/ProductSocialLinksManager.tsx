@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Globe } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { addProductSocialLink, updateProductSocialLink, deleteProductSocialLink, type ProductSocialLinkInput } from "@/actions/social";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
-import { SOCIAL_LINK_KINDS, SOCIAL_LINK_KIND_LABELS, socialHostname, socialProfileLabel, type SocialLinkKind } from "@/lib/social-shared";
+import { SOCIAL_LINK_KINDS, socialHostname, socialProfileLabel, type SocialLinkKind } from "@/lib/social-shared";
 import type { ActionResult } from "@/actions/auth";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
 import { safeHref } from "@/lib/safe-url";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 
 export interface AdminProductSocialLink {
   id: string;
@@ -52,6 +54,8 @@ export function ProductSocialLinksManager({
   canDelete: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslations("admin.catalog.social");
+  const message = useAdminMessage();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useBusyTransition();
   // Bumped after a successful add, to remount (clear) the add form.
@@ -64,7 +68,7 @@ export function ProductSocialLinksManager({
     startTransition(async () => {
       const result = await addProductSocialLink(owner, input);
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
         return;
       }
       setFormKey((k) => k + 1);
@@ -85,15 +89,14 @@ export function ProductSocialLinksManager({
       )}
 
       <form key={formKey} onSubmit={handleAdd} className="rounded-xl border border-border-subtle bg-surface p-4">
-        <p className="text-sm font-medium text-charcoal">Add a link</p>
+        <p className="text-sm font-medium text-charcoal">{t("addTitle")}</p>
         <LinkFields idPrefix="new-social-link" profiles={profiles} />
         <FieldError>{error ?? undefined}</FieldError>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-charcoal/50">
-            {profiles.length === 0 ? "No profiles for this store yet — " : "Profiles are managed on "}
-            <Link href={profilesPath} className="text-gold underline">Social Profiles</Link>.
+            {t.rich(profiles.length === 0 ? "noProfiles" : "managedOn", { link: (chunks) => <Link href={profilesPath} className="text-gold underline">{chunks}</Link> })}
           </p>
-          <Button type="submit" size="sm" variant="gold" disabled={pending}>{pending ? "Adding..." : "Add Link"}</Button>
+          <Button type="submit" size="sm" variant="gold" disabled={pending}>{pending ? t("adding") : t("add")}</Button>
         </div>
       </form>
     </div>
@@ -101,33 +104,34 @@ export function ProductSocialLinksManager({
 }
 
 function LinkFields({ idPrefix, profiles, initial }: { idPrefix: string; profiles: AdminProfileOption[]; initial?: AdminProductSocialLink }) {
+  const t = useTranslations("admin.catalog.social");
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <Label htmlFor={`${idPrefix}-url`}>Link</Label>
+        <Label htmlFor={`${idPrefix}-url`}>{t("link")}</Label>
         <Input id={`${idPrefix}-url`} name="url" required defaultValue={initial?.url} placeholder="https://www.instagram.com/reel/…" />
       </div>
       <div>
-        <Label htmlFor={`${idPrefix}-profile`}>Profile</Label>
+        <Label htmlFor={`${idPrefix}-profile`}>{t("profile")}</Label>
         <Select id={`${idPrefix}-profile`} name="profileId" defaultValue={initial?.profileId ?? profiles.find((p) => p.active)?.id ?? ""}>
-          <option value="">None (show the site&apos;s address)</option>
+          <option value="">{t("noProfile")}</option>
           {profiles.map((p) => (
             // One string: Select reads an option's label with String(children).
-            <option key={p.id} value={p.id}>{`${socialProfileLabel(p)}${p.active ? "" : " (hidden)"}`}</option>
+            <option key={p.id} value={p.id}>{p.active ? socialProfileLabel(p) : t("hiddenProfile", { name: socialProfileLabel(p) })}</option>
           ))}
         </Select>
       </div>
       <div>
-        <Label htmlFor={`${idPrefix}-kind`}>Type</Label>
+        <Label htmlFor={`${idPrefix}-kind`}>{t("type")}</Label>
         <Select id={`${idPrefix}-kind`} name="kind" defaultValue={initial?.kind ?? "POST"}>
           {SOCIAL_LINK_KINDS.map((kind) => (
-            <option key={kind} value={kind}>{SOCIAL_LINK_KIND_LABELS[kind]}</option>
+            <option key={kind} value={kind}>{t(`kind.${kind}`)}</option>
           ))}
         </Select>
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor={`${idPrefix}-label`}>Custom label (optional)</Label>
-        <Input id={`${idPrefix}-label`} name="label" maxLength={80} defaultValue={initial?.label ?? ""} placeholder="Replaces the type on the product page, e.g. “Unboxing video”" />
+        <Label htmlFor={`${idPrefix}-label`}>{t("customLabel")}</Label>
+        <Input id={`${idPrefix}-label`} name="label" maxLength={80} defaultValue={initial?.label ?? ""} placeholder={t("customLabelPlaceholder")} />
       </div>
     </div>
   );
@@ -135,6 +139,9 @@ function LinkFields({ idPrefix, profiles, initial }: { idPrefix: string; profile
 
 function LinkRow({ link, profiles, canDelete }: { link: AdminProductSocialLink; profiles: AdminProfileOption[]; canDelete: boolean }) {
   const router = useRouter();
+  const t = useTranslations("admin.catalog.social");
+  const common = useTranslations("admin.common");
+  const message = useAdminMessage();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,7 +153,7 @@ function LinkRow({ link, profiles, canDelete }: { link: AdminProductSocialLink; 
     startTransition(async () => {
       const result = await action();
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
         return;
       }
       after?.();
@@ -161,7 +168,7 @@ function LinkRow({ link, profiles, canDelete }: { link: AdminProductSocialLink; 
   }
 
   async function handleDelete() {
-    if (await confirm("Remove this link from the product?", { confirmLabel: "Remove", danger: true })) {
+    if (await confirm(t("removeConfirm"), { confirmLabel: t("remove"), danger: true })) {
       run(() => deleteProductSocialLink(link.id));
     }
   }
@@ -175,23 +182,23 @@ function LinkRow({ link, profiles, canDelete }: { link: AdminProductSocialLink; 
         <div className="min-w-0 flex-1">
           <p className="text-sm text-charcoal">
             {profile ? socialProfileLabel(profile) : socialHostname(link.url)}
-            <span className="text-charcoal/55"> · {link.label?.trim() || SOCIAL_LINK_KIND_LABELS[link.kind]}</span>
+            <span className="text-charcoal/55"> · {link.label?.trim() || t(`kind.${link.kind}`)}</span>
           </p>
           <a href={safeHref(link.url)} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-xs text-charcoal/55 hover:text-gold">
             <span className="truncate">{link.url}</span> <ExternalLink size={11} className="shrink-0" />
           </a>
         </div>
         <div className="flex gap-3 text-xs">
-          <button type="button" className="text-gold underline" onClick={() => setEditing((v) => !v)}>{editing ? "Close" : "Edit"}</button>
-          {canDelete && <button type="button" className="text-red-700 underline" disabled={pending} onClick={handleDelete}>Remove</button>}
+          <button type="button" className="text-gold underline" onClick={() => setEditing((v) => !v)}>{editing ? t("close") : t("edit")}</button>
+          {canDelete && <button type="button" className="text-red-700 underline" disabled={pending} onClick={handleDelete}>{t("remove")}</button>}
         </div>
       </div>
       {editing && (
         <form onSubmit={handleSave} className="mt-3 border-t border-border-subtle pt-3">
           <LinkFields idPrefix={`social-link-${link.id}`} profiles={profiles} initial={link} />
           <div className="mt-3 flex gap-2">
-            <Button type="submit" size="sm" variant="gold" disabled={pending}>Save</Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+            <Button type="submit" size="sm" variant="gold" disabled={pending}>{common("save")}</Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>{common("cancel")}</Button>
           </div>
         </form>
       )}

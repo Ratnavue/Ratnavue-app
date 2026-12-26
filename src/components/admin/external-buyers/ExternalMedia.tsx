@@ -8,6 +8,7 @@ import { addExternalMediaAction, deleteExternalMediaAction, requestExternalMedia
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { MEDIA_ACCEPT, uploadProductFile } from "@/lib/client-media-upload";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { useUploadText } from "@/lib/hooks/useUploadText";
 
 export interface MediaItem {
   id: string;
@@ -19,6 +20,7 @@ export interface MediaItem {
  * remove one, or add more (several at once; photos are resized first). */
 export function ExternalMediaGallery({ items, owner }: { items: MediaItem[]; owner: { requestId: string } | { submissionId: string } }) {
   const t = useTranslations("externalBuyers.media");
+  const uploadText = useUploadText();
   const router = useRouter();
   const confirm = useConfirm();
   const inputId = useId();
@@ -35,7 +37,7 @@ export function ExternalMediaGallery({ items, owner }: { items: MediaItem[]; own
     const failures: string[] = [];
     for (const [i, file] of files.entries()) {
       try {
-        const { key } = await uploadProductFile(file, setStatus, files.length > 1 ? `(${i + 1}/${files.length})` : "", requestExternalMediaUpload);
+        const { key } = await uploadProductFile(file, setStatus, files.length > 1 ? `(${i + 1}/${files.length})` : "", requestExternalMediaUpload, uploadText);
         const result = await addExternalMediaAction({ key, ...owner });
         if (!result.ok) failures.push(`${file.name}: ${result.error}`);
       } catch (e) {

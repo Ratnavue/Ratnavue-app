@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { CollectionPicker, type CollectionPickerData } from "@/components/admin/CollectionPicker";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { GemVisualizer } from "@/components/gem-visualizer/GemVisualizer";
 import { hueAtPercent, percentAtHue, resolveGemColor } from "@/components/gem-visualizer/color";
 import { createGemstone, updateGemstone, deleteGemstone } from "@/actions/catalog-admin";
@@ -19,6 +20,7 @@ import { LotPricingFields } from "@/components/admin/LotPricingFields";
 import { drawnCarats } from "@/lib/gem-lot";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 import { useFormValues } from "@/components/admin/preview/useFormValues";
 import { PreviewBody, PreviewHeader, PreviewPanel, PreviewPhoto, PreviewPrice, previewMedia, previewPrice, type PreviewMedia } from "@/components/admin/preview/ListingPagePreview";
 import { RichTextarea } from "@/components/ui/RichTextarea";
@@ -107,6 +109,11 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
   const [pending, setPending] = useBusyState(false);
   const confirm = useConfirm();
   const toast = useToast();
+  const t = useTranslations("admin.catalog.form");
+  const common = useTranslations("admin.common");
+  const message = useAdminMessage();
+  const tStock = useTranslations("catalog.stock");
+  const tg = useTranslations("admin.catalog.gemForm");
   const [shippingWeightTierId, setShippingWeightTierId] = useState(initial?.shippingWeightTierId ?? "");
   const [quoteShipping, setQuoteShipping] = useState(initial?.quoteShipping ?? false);
   const [sources, setSources] = useState(ledger?.sources ?? []);
@@ -170,17 +177,17 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
     try {
       const result = initial ? await updateGemstone(initial.id, formData) : await createGemstone(formData);
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
       } else if (result.redirectTo) {
         // A new gem: go to its edit page (createGemstone returns where,
         // rather than redirecting — see ActionResult).
         router.push(result.redirectTo);
       } else {
-        toast("Saved");
+        toast(common("saved"));
         router.refresh();
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(common("failed"));
     } finally {
       setPending(false);
     }
@@ -188,18 +195,18 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
 
   async function handleDelete() {
     if (!initial) return;
-    if (!(await confirm(`Delete "${initial.name}"? This cannot be undone.`, { confirmLabel: "Delete", danger: true }))) return;
+    if (!(await confirm(t("deleteConfirm", { name: initial.name }), { confirmLabel: t("delete"), danger: true }))) return;
     setError(null);
     setPending(true);
     try {
       const result = await deleteGemstone(initial.id);
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
         return;
       }
       router.push("/admin/gems");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(common("failed"));
     } finally {
       setPending(false);
     }
@@ -217,7 +224,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
       <PreviewPanel
         after={
           <div className="mt-6">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-charcoal/65">The stone, drawn from these fields</p>
+            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-charcoal/65">{tg("drawnTitle")}</p>
             <div className="mx-auto max-w-[240px] rounded-xl border border-border-subtle bg-gradient-to-b from-ivory-soft to-ivory p-5">
           {cut && (
             <GemVisualizer
@@ -231,19 +238,19 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
             />
           )}
             </div>
-            <p className="mt-2 text-center text-xs text-charcoal/55">Shown on its card while it has no photo.</p>
+            <p className="mt-2 text-center text-xs text-charcoal/55">{tg("drawnHint")}</p>
           </div>
         }
       >
         <PreviewPhoto media={previewMedia(values, media)} name={values.get("name")} />
         <PreviewHeader
-          eyebrow={mineral?.name ?? "Gemstone"}
+          eyebrow={mineral?.name ?? tg("gemstone")}
           name={values.get("name")}
           stock={values.get("stockStatus") || "AVAILABLE"}
           badges={
             <>
-              {isLot && <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-medium tracking-wide text-night">Lot</span>}
-              {certLab && <span className="rounded-full border border-border-subtle bg-raised px-2 py-0.5 text-[10px] font-medium text-charcoal">Certified · {certLab}</span>}
+              {isLot && <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-medium tracking-wide text-night">{tg("lotBadge")}</span>}
+              {certLab && <span className="rounded-full border border-border-subtle bg-raised px-2 py-0.5 text-[10px] font-medium text-charcoal">{tg("certifiedBy", { lab: certLab })}</span>}
               {specialties.filter((s) => ticked.includes(s.id)).map((s) => <span key={s.id} className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-medium text-gold-deep">{s.name}</span>)}
             </>
           }
@@ -252,20 +259,20 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         <PreviewBody
           description={values.get("description")}
           stock={values.get("stockStatus") || "AVAILABLE"}
-          onlyOne={isLot ? "These stones are sold together, as one lot." : "This is the only one: once it sells, it's gone."}
+          onlyOne={isLot ? tg("soldTogether") : t("onlyOne")}
           status={values.get("listingStatus")}
           specs={[
-            ["Cut", cut?.name],
-            [isLot ? "Total weight" : "Carat weight", caratWeight ? `${caratWeight} ct` : null],
-            ["Number of stones", isLot ? stoneCount : null],
-            ["Dimensions", dimensions ? `${dimensions} mm` : null],
-            ["Colour", values.get("colorLabel").trim() || "—"],
-            ["Clarity", clarity?.name],
-            ["Treatment", nameOf(treatments, values.get("treatmentId"))],
-            ["Origin", nameOf(origins, values.get("originId"))],
-            ["Variety", values.get("variety").trim()],
-            ["Symmetry", values.get("symmetryNotes").trim()],
-            ["Certification", [certLab, certNumber].filter(Boolean).join(" · ")],
+            [tg("spec.cut"), cut?.name],
+            [isLot ? tg("spec.totalWeight") : tg("spec.caratWeight"), caratWeight ? tg("ct", { weight: caratWeight }) : null],
+            [tg("spec.stones"), isLot ? stoneCount : null],
+            [tg("spec.dimensions"), dimensions ? tg("mm", { size: dimensions }) : null],
+            [tg("spec.colour"), values.get("colorLabel").trim() || "—"],
+            [tg("spec.clarity"), clarity?.name],
+            [tg("spec.treatment"), nameOf(treatments, values.get("treatmentId"))],
+            [tg("spec.origin"), nameOf(origins, values.get("originId"))],
+            [tg("spec.variety"), values.get("variety").trim()],
+            [tg("spec.symmetry"), values.get("symmetryNotes").trim()],
+            [tg("spec.certification"), [certLab, certNumber].filter(Boolean).join(" · ")],
           ]}
         />
       </PreviewPanel>
@@ -274,9 +281,9 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         <StoreField market={market} onChange={setMarket} locked={!!initial || lockMarket} noun="gemstone" />
 
         <fieldset disabled={lockPricing}>
-          <legend className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-charcoal/70">What are you listing?</legend>
+          <legend className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-charcoal/70">{tg("kind")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {([[false, "Single stone", "One gem with its own weight and price."], [true, "Lot of stones", "Several stones sold together, priced per carat or for the lot."]] as const).map(([value, label, description]) => (
+            {([[false, tg("single"), tg("singleHint")], [true, tg("lot"), tg("lotHint")]] as const).map(([value, label, description]) => (
               <label key={label} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border-subtle p-3 text-sm hover:border-gold/50 has-[:checked]:border-gold has-[:checked]:bg-gold/10">
                 <input type="radio" name="isLot" value={String(value)} checked={isLot === value} onChange={() => setIsLot(value)} className="mt-0.5 accent-gold" />
                 <span>
@@ -292,39 +299,39 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
 
         <section className="grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{t("name")}</Label>
             <Input id="name" name="name" required defaultValue={initial?.name} />
           </div>
           <div className="sm:col-span-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t("description")}</Label>
             <RichTextarea id="description" name="description" defaultValue={initial?.description ?? ""} />
           </div>
         </section>
 
         <section className="grid gap-5 sm:grid-cols-2">
           <div>
-            <Label htmlFor="mineralId">Mineral</Label>
+            <Label htmlFor="mineralId">{tg("mineral")}</Label>
             <Select id="mineralId" name="mineralId" value={mineralId} onChange={(e) => handleMineralChange(e.target.value)}>
               {minerals.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </Select>
           </div>
           <div>
-            <Label htmlFor="variety">Variety</Label>
-            <Input id="variety" name="variety" defaultValue={initial?.variety ?? ""} placeholder="E.g. Padparadscha" />
+            <Label htmlFor="variety">{tg("variety")}</Label>
+            <Input id="variety" name="variety" defaultValue={initial?.variety ?? ""} placeholder={tg("varietyPlaceholder")} />
           </div>
           <div>
-            <Label htmlFor="cutId">Cut</Label>
+            <Label htmlFor="cutId">{tg("cut")}</Label>
             <Select id="cutId" name="cutId" value={cutId} onChange={(e) => setCutId(e.target.value)}>
-              <optgroup label="Faceted">
+              <optgroup label={tg("faceted")}>
                 {cuts.filter((c) => c.category === "FACETED").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </optgroup>
-              <optgroup label="Cabochon">
+              <optgroup label={tg("cabochon")}>
                 {cuts.filter((c) => c.category === "CABOCHON").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </optgroup>
             </Select>
           </div>
           <div>
-            <Label htmlFor="caratWeight">{isLot ? "Total Weight (ct)" : "Carat Weight"}</Label>
+            <Label htmlFor="caratWeight">{isLot ? tg("totalWeight") : tg("caratWeight")}</Label>
             <Input
               id="caratWeight"
               name="caratWeight"
@@ -339,37 +346,37 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
           </div>
           {isLot && (
             <div>
-              <Label htmlFor="stoneCount">Number of stones (optional)</Label>
+              <Label htmlFor="stoneCount">{tg("stoneCount")}</Label>
               <Input id="stoneCount" name="stoneCount" type="number" step="1" min="2" value={stoneCount} onChange={(e) => setStoneCount(e.target.value)} />
             </div>
           )}
           <div>
-            <Label htmlFor="lengthMm">Length (mm)</Label>
+            <Label htmlFor="lengthMm">{tg("length")}</Label>
             <Input id="lengthMm" name="lengthMm" type="number" step="0.01" defaultValue={initial?.lengthMm ?? ""} />
           </div>
           <div>
-            <Label htmlFor="widthMm">Width (mm)</Label>
+            <Label htmlFor="widthMm">{tg("width")}</Label>
             <Input id="widthMm" name="widthMm" type="number" step="0.01" defaultValue={initial?.widthMm ?? ""} />
           </div>
           <div>
-            <Label htmlFor="depthMm">Depth (mm)</Label>
+            <Label htmlFor="depthMm">{tg("depth")}</Label>
             <Input id="depthMm" name="depthMm" type="number" step="0.01" defaultValue={initial?.depthMm ?? ""} />
           </div>
           <div>
-            <Label htmlFor="colorLabel">Colour Label</Label>
-            <Input id="colorLabel" name="colorLabel" defaultValue={initial?.colorLabel ?? ""} placeholder="E.g. Royal Blue" />
+            <Label htmlFor="colorLabel">{tg("colourLabel")}</Label>
+            <Input id="colorLabel" name="colorLabel" defaultValue={initial?.colorLabel ?? ""} placeholder={tg("colourPlaceholder")} />
           </div>
         </section>
 
         <section>
-          <Label>Colour (constrained to {mineral?.name})</Label>
+          <Label>{tg("colour", { mineral: mineral?.name ?? "" })}</Label>
           <input type="range" min={0} max={100} value={huePercent} onChange={(e) => setHuePercent(Number(e.target.value))} className="w-full" />
           <div className="h-2 rounded-full" style={{ background: gradientStops }} />
           <input type="hidden" name="colorHue" value={hue} />
           <input type="hidden" name="colorSaturation" value={72} />
 
           <div className="mt-4 flex items-center justify-between">
-            <Label className="mb-0">Darkness / Tone</Label>
+            <Label className="mb-0">{tg("darkness")}</Label>
             <span className="text-sm text-charcoal/60">{darkness}</span>
           </div>
           <input type="range" min={0} max={100} name="colorLightness" value={darkness} onChange={(e) => setDarkness(Number(e.target.value))} className="w-full" />
@@ -377,12 +384,9 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
 
         {/* Shown as gold tags on the gem's card and product page. */}
         <fieldset>
-          <legend className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-charcoal/70">Speciality</legend>
-          <p className="mb-3 text-xs text-charcoal/60">
-            Tick any that apply — they appear as tags on the gem&apos;s card and page. Manage the list under Master Data →
-            Specialities.
-          </p>
-          {specialties.length === 0 && <p className="text-xs text-charcoal/50">No specialities set up yet.</p>}
+          <legend className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-charcoal/70">{tg("speciality")}</legend>
+          <p className="mb-3 text-xs text-charcoal/60">{tg("specialityHint")}</p>
+          {specialties.length === 0 && <p className="text-xs text-charcoal/50">{tg("noSpecialities")}</p>}
           <div className="grid gap-2 sm:grid-cols-2">
             {specialties.map((spec) => (
               <label key={spec.id} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border-subtle p-3 text-sm hover:border-gold/50 has-[:checked]:border-gold has-[:checked]:bg-gold/10">
@@ -404,59 +408,52 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
 
         <section className="grid gap-5 sm:grid-cols-2">
           <div>
-            <Label htmlFor="clarityGradeId">Clarity</Label>
+            <Label htmlFor="clarityGradeId">{tg("clarity")}</Label>
             <Select id="clarityGradeId" name="clarityGradeId" value={clarityId} onChange={(e) => setClarityId(e.target.value)}>
               {clarityGrades.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
           </div>
           <div>
-            <Label htmlFor="treatmentId">Treatment</Label>
+            <Label htmlFor="treatmentId">{tg("treatment")}</Label>
             <Select id="treatmentId" name="treatmentId" defaultValue={initial?.treatmentId ?? treatments[0]?.id}>
               {treatments.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </Select>
           </div>
           <div>
-            <Label htmlFor="originId">Origin</Label>
+            <Label htmlFor="originId">{tg("origin")}</Label>
             <Select id="originId" name="originId" defaultValue={initial?.originId ?? origins[0]?.id}>
               {origins.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </Select>
           </div>
           <div>
-            <Label htmlFor="stockStatus">Stock Status</Label>
+            <Label htmlFor="stockStatus">{t("stockStatus")}</Label>
             <Select id="stockStatus" name="stockStatus" defaultValue={initial?.stockStatus ?? "AVAILABLE"}>
-              <option value="AVAILABLE">Available</option>
-              <option value="RESERVED">Reserved</option>
-              <option value="SOLD">Sold</option>
+              {(["AVAILABLE", "RESERVED", "SOLD"] as const).map((s) => <option key={s} value={s}>{tStock(s)}</option>)}
             </Select>
           </div>
         </section>
 
         <section className="grid gap-5 sm:grid-cols-2">
           <div>
-            <Label htmlFor="symmetryNotes">Symmetry / Polish Notes</Label>
+            <Label htmlFor="symmetryNotes">{tg("symmetry")}</Label>
             <Input id="symmetryNotes" name="symmetryNotes" defaultValue={initial?.symmetryNotes ?? ""} />
           </div>
           <div>
-            <Label htmlFor="polishNotes">Polish Notes</Label>
+            <Label htmlFor="polishNotes">{tg("polish")}</Label>
             <Input id="polishNotes" name="polishNotes" defaultValue={initial?.polishNotes ?? ""} />
           </div>
           <div>
-            <Label htmlFor="certLabId">Certification Lab</Label>
+            <Label htmlFor="certLabId">{tg("certLab")}</Label>
             <Select id="certLabId" name="certLabId" defaultValue={initial?.certLabId ?? ""}>
-              <option value="">None</option>
+              <option value="">{tg("none")}</option>
               {certificationLabs.map((lab) => <option key={lab.id} value={lab.id}>{lab.name}</option>)}
             </Select>
-            <p className="mt-1 text-xs text-charcoal/45">
-              Manage the list (and each lab&apos;s verification URL) under Master Data → Certification Labs.
-            </p>
+            <p className="mt-1 text-xs text-charcoal/45">{tg("certLabHint")}</p>
           </div>
           <div>
-            <Label htmlFor="certReportNumber">Certificate Report #</Label>
+            <Label htmlFor="certReportNumber">{tg("certNumber")}</Label>
             <Input id="certReportNumber" name="certReportNumber" defaultValue={initial?.certReportNumber ?? ""} />
-            <p className="mt-1 text-xs text-charcoal/45">
-              If the selected lab has a verification URL configured, this number is substituted into it to build a
-              &ldquo;Verify Certificate&rdquo; link on the public gem page.
-            </p>
+            <p className="mt-1 text-xs text-charcoal/45">{tg("certNumberHint")}</p>
           </div>
         </section>
 
@@ -464,33 +461,30 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         <>
         <section className="grid gap-5 sm:grid-cols-2">
           <div>
-            <Label htmlFor="price">Price (USD)</Label>
-            <Input id="price" name="price" type="number" step="0.01" min="0" defaultValue={initial?.price ?? ""} placeholder="E.g. 4200" />
+            <Label htmlFor="price">{t("price")}</Label>
+            <Input id="price" name="price" type="number" step="0.01" min="0" defaultValue={initial?.price ?? ""} placeholder={t("pricePlaceholder", { amount: 4200 })} />
             <p className="mt-1 text-xs text-charcoal/45">
-              Used as the quoting reference either way. Only shown to customers if &ldquo;Show price publicly&rdquo;
-              is checked.
+              {t("priceHint")}
             </p>
           </div>
           <label className="flex items-center gap-2 self-end pb-2.5 text-sm text-charcoal/75">
             <input type="hidden" name="showPrice" value="false" />
             <input type="checkbox" name="showPrice" value="true" defaultChecked={initial?.showPrice ?? false} className="accent-gold" />
-            Show price publicly (otherwise this item stays quote-only)
+            {t("showPrice")}
           </label>
         </section>
 
         <section className="grid gap-5 sm:grid-cols-2 border-t border-border-subtle pt-5">
           {isLot ? <LotPricingFields market="intl" caratWeight={caratWeight} initial={initial?.isLot ? initial : undefined} /> : <div>
-            <Label htmlFor="retailPrice">Retail Price (USD)</Label>
-            <Input id="retailPrice" name="retailPrice" type="number" step="0.01" min="0" defaultValue={initial?.retailPrice ?? ""} placeholder="E.g. 4800" />
+            <Label htmlFor="retailPrice">{t("retailPrice")}</Label>
+            <Input id="retailPrice" name="retailPrice" type="number" step="0.01" min="0" defaultValue={initial?.retailPrice ?? ""} placeholder={t("pricePlaceholder", { amount: 4800 })} />
             <p className="mt-1 text-xs text-charcoal/45">
-              Once set, retail customers see this price directly and can buy the item outright — always shown,
-              independent of &ldquo;Show price publicly&rdquo; above.
+              {t("retailHint")}
             </p>
           </div>}
           {!staff && (
           <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger} stones={stones}>
-            Internal only, never shown to customers. Used to compute the birthday promotion&apos;s 10%-off-profit
-            discount (Retail Price − Cost Price) — left blank, this item simply never gets that discount.
+            {t("costHint.gemstone")}
           </CostPriceField>
           )}
         </section>
@@ -501,7 +495,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         {lk && !lockPricing && <LkPricingFields initial={initial} noun="gemstone" hideCost={staff} ledger={ledger} stones={stones} retailField={isLot ? <LotPricingFields market="lk" caratWeight={caratWeight} initial={initial?.isLot ? initial : undefined} /> : undefined} />}
         {lockPricing && (
           <p className="rounded-lg border border-border-subtle bg-ivory-soft p-3 text-xs text-charcoal/60">
-            Prices can only be changed by an admin.
+            {t("pricesLocked")}
           </p>
         )}
 
@@ -511,20 +505,19 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
         <label className="flex items-center gap-2 text-sm text-charcoal/75">
           <input type="hidden" name="isFeatured" value="false" />
           <input type="checkbox" name="isFeatured" value="true" defaultChecked={initial?.isFeatured ?? false} className="accent-gold" />
-          Featured (shown in the {lk ? "Sri Lanka" : "international"} home page&apos;s Featured Gemstones section)
+          {t(lk ? "featured.lk" : "featured.intl")}
         </label>
         )}
 
         {collections && <CollectionPicker {...collections} canManage={!staff} />}
 
         <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Shipping (optional)</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("shipping.title")}</p>
           <p className="mt-1 text-xs text-charcoal/50">
-            Leave both blank to charge the normal destination-based rate. A weight tier gives this item its own flat
-            rate instead; Quote Shipping charges nothing at checkout and flags the order for you to follow up on.
+            {t("shipping.intro")}
           </p>
           <div className="mt-3">
-            <Label htmlFor="shippingWeightTierId">Weight tier</Label>
+            <Label htmlFor="shippingWeightTierId">{t("shipping.tier")}</Label>
             <Select
               id="shippingWeightTierId"
               name="shippingWeightTierId"
@@ -534,7 +527,7 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
                 if (e.target.value) setQuoteShipping(false);
               }}
             >
-              <option value="">None — use the destination-based rate</option>
+              <option value="">{t("shipping.none")}</option>
               {shippingWeightTiers.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
             </Select>
           </div>
@@ -551,13 +544,13 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
               }}
               className="accent-gold"
             />
-            Quote Shipping (no fixed shipping cost — arranged with the customer after purchase)
+            {t("shipping.quote")}
           </label>
         </section>
 
         {!initial && (
           <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Photos &amp; videos</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("photos")}</p>
             <div className="mt-3">
               <DraftMediaPicker />
             </div>
@@ -568,11 +561,11 @@ export function GemstoneForm({ minerals, cuts, clarityGrades, treatments, origin
 
         <div className="flex items-center gap-3">
           <Button type="submit" variant="gold" disabled={pending}>
-            {pending ? "Saving..." : initial ? "Save Changes" : "Create Gemstone"}
+            {pending ? common("saving") : initial ? t("saveChanges") : t("createGem")}
           </Button>
           {initial && !staff && (
             <Button type="button" variant="outline" disabled={pending} onClick={handleDelete}>
-              Delete
+              {t("delete")}
             </Button>
           )}
         </div>

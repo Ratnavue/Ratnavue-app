@@ -1477,7 +1477,8 @@
       "failed": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "done": "Erledigt.",
       "choose": "Auswählen…",
-      "backToDashboard": "Zurück zum Dashboard"
+      "backToDashboard": "Zurück zum Dashboard",
+      "print": "Drucken / Als PDF speichern"
     },
     "messages": {
       "orderNotFound": "Bestellung nicht gefunden.",
@@ -1570,7 +1571,53 @@
       "selectClarity": "Wählen Sie einen Reinheitsgrad",
       "selectTreatment": "Wählen Sie eine Behandlung",
       "selectOrigin": "Wählen Sie eine Herkunft",
-      "checkItem": "Prüfen Sie die Artikeldaten."
+      "checkItem": "Prüfen Sie die Artikeldaten.",
+      "catalogGemNotFound": "Edelstein nicht gefunden.",
+      "pieceNotFound": "Schmuckstück nicht gefunden.",
+      "variantGone": "Variante nicht gefunden.",
+      "productNotFound": "Produkt nicht gefunden.",
+      "noFile": "Keine Datei angegeben.",
+      "missingProduct": "Produktbezug fehlt.",
+      "mediaNotFound": "Medium nicht gefunden.",
+      "unknownStatus": "Unbekannter Status.",
+      "nothingSelected": "Nichts ausgewählt.",
+      "linkNotFound": "Link nicht gefunden.",
+      "provideGemOrDesc": "Geben Sie einen Edelstein oder eine Beschreibung an.",
+      "gemHasHistory": "Dieser Edelstein hat Bestellungen, Angebote oder Auktionen und kann nicht gelöscht werden — nehmen Sie ihn stattdessen offline.",
+      "pieceHasHistory": "Dieses Stück hat Bestellungen, Angebote oder Auktionen und kann nicht gelöscht werden — nehmen Sie es stattdessen offline.",
+      "variantHasHistory": "Diese Variante hat Bestellungen und kann nicht gelöscht werden — setzen Sie die Stückzahl im Verkauf stattdessen auf 0.",
+      "galleryChanged": "Die Galerie hat sich beim Anordnen geändert — laden Sie neu und versuchen Sie es erneut.",
+      "uploadFailedShort": "Upload fehlgeschlagen.",
+      "uploadNotStarted": "Der Upload konnte nicht gestartet werden.",
+      "invalidGem": "Ungültige Edelsteindaten.",
+      "invalidJewelry": "Ungültige Schmuckdaten.",
+      "invalidVariant": "Ungültige Variantendaten.",
+      "lkNeedsPrice": "Ein Sri-Lanka-Listing braucht einen Verkaufspreis in LKR.",
+      "tierOrQuote": "Wählen Sie eine Gewichtsstufe oder Versand auf Anfrage, nicht beides.",
+      "singleStoneMax": "Ein einzelner Stein darf nicht über 500 ct haben.",
+      "enterPerCarat": "Geben Sie den Preis pro Karat ein.",
+      "specialLower": "Der Sonderpreis für den Posten muss unter dem vollen Preis ({amount}) liegen.",
+      "lotMinStones": "Ein Posten hat mindestens 2 Steine.",
+      "wholeStones": "Die Anzahl der Steine muss eine ganze Zahl sein.",
+      "unitsNegative": "Die Stückzahl darf nicht negativ sein.",
+      "socialUrl": "Geben Sie die Webadresse des Beitrags ein, z. B. https://instagram.com/p/…",
+      "socialKind": "Wählen Sie, welche Art von Link das ist.",
+      "socialProfile": "Dieses Profil gehört nicht zu diesem Shop.",
+      "unsupportedMedia": "Dateityp nicht unterstützt. Bitte laden Sie ein JPEG/PNG/WEBP-Bild oder ein MP4/WEBM-Video hoch.",
+      "unsupportedMediaMov": "Dateityp nicht unterstützt. Bitte laden Sie ein JPEG/PNG/WEBP-Bild oder ein MP4/WEBM/MOV-Video hoch.",
+      "unsupportedCert": "Dateityp nicht unterstützt. Bitte laden Sie ein Zertifikat als PDF, JPEG, PNG oder WEBP hoch.",
+      "fileEmpty": "Diese Datei ist leer.",
+      "theFileEmpty": "Die Datei ist leer.",
+      "maxFileSize": "Dateien dürfen hier höchstens {size} MB groß sein.",
+      "badVideo": "Diese Datei scheint kein gültiges Video zu sein — prüfen Sie, ob sie beschädigt ist, und versuchen Sie es erneut.",
+      "tooDetailed": "Dieses Bild ist zu detailreich, um es unter 4 MB zu speichern — bitte versuchen Sie ein anderes Foto.",
+      "stillTooLarge": "Dieses Bild ist auch nach der Komprimierung noch zu groß.",
+      "videoMax": "Videos dürfen höchstens {size} MB groß sein — kürzen oder komprimieren Sie es und versuchen Sie es erneut.",
+      "invalidUpload": "Ungültiger Upload-Verweis.",
+      "uploadIncomplete": "Der Upload wurde nicht abgeschlossen — bitte erneut versuchen.",
+      "videoTooLarge": "Das Video ist zu groß.",
+      "imageTooLarge": "Das Bild ist zu groß.",
+      "badGlb": "Das sieht nicht nach einer gültigen .glb-3D-Modelldatei (glTF binär) aus."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Zahlung ausstehend",
@@ -2044,6 +2091,436 @@
         "total": "Summe: {amount}",
         "sending": "Wird gesendet...",
         "submit": "Bestellung erstellen & Kunden benachrichtigen"
+      }
+    },
+    "catalog": {
+      "featured": {
+        "add": {
+          "intl": "Zum Bereich „Empfohlen“ der Startseite hinzufügen",
+          "lk": "Zum Bereich „Empfohlen“ der Sri-Lanka-Startseite hinzufügen"
+        },
+        "remove": {
+          "intl": "Aus dem Bereich „Empfohlen“ der Startseite entfernen",
+          "lk": "Aus dem Bereich „Empfohlen“ der Sri-Lanka-Startseite entfernen"
+        }
+      },
+      "listing": {
+        "legend": "Listing-Status",
+        "any": "Jeder Status",
+        "DRAFT": {
+          "label": "Entwurf",
+          "description": "Wird noch erfasst. Nicht im Shop."
+        },
+        "FINISHED": {
+          "label": "Fertig",
+          "description": "Vollständig und geprüft, aber noch nicht im Shop."
+        },
+        "LIVE": {
+          "label": "Live",
+          "description": "Im Shop für Kunden sichtbar."
+        }
+      },
+      "views": {
+        "title": "Besucher",
+        "intro": "Personen, die dieses Listing im Shop geöffnet haben (ohne Mitarbeiter). Jede Person zählt einmal, egal wie oft sie wiederkommt.",
+        "last7": "Letzte 7 Tage",
+        "last30": "Letzte 30 Tage",
+        "allTime": "Gesamt",
+        "pageViews": "{count, plural, one {{formatted} Seitenaufruf} other {{formatted} Seitenaufrufe}}"
+      },
+      "bulk": {
+        "selectRow": "Zeile auswählen",
+        "selected": "{count} ausgewählt",
+        "setStatus": "Status setzen:",
+        "working": "Wird ausgeführt...",
+        "printLabels": "QR-Etiketten drucken"
+      },
+      "qr": {
+        "title": "Artikelnummer & QR-Code",
+        "itemNumber": "Artikelnummer",
+        "labelDownload": "Etikett (mit Nummer)",
+        "alt": "QR-Code für Artikel {number}",
+        "scanHint": "Beim Scannen öffnet sich die Produktseite dieses Artikels. Der Code verweist auf die Artikelnummer und funktioniert daher auch nach einer Umbenennung.",
+        "notLiveHint": "Solange der Artikel nicht live ist, sehen Kunden beim Scannen eine Nicht-gefunden-Seite; Mitarbeiter landen hier."
+      },
+      "labels": {
+        "title": "QR-Etiketten",
+        "intro": "{count, plural, one {# Etikett} other {# Etiketten}}. Jeder Code öffnet die Produktseite über die Artikelnummer, daher funktionieren die Etiketten auch nach einer Umbenennung.",
+        "capped": "Nur die ersten {max} ausgewählten Artikel werden angezeigt.",
+        "empty": "Keine Artikel ausgewählt. Haken Sie Artikel in der Liste an und wählen Sie dann „QR-Etiketten drucken“.",
+        "alt": "QR-Code mit Link zu {url}"
+      },
+      "social": {
+        "title": "Social-Media-Links",
+        "intro": "Wo dieser Artikel in den sozialen Medien erscheint — ein Beitrag, ein Reel, ein Marktplatz-Angebot. Wird auf der Produktseite angezeigt.",
+        "addTitle": "Link hinzufügen",
+        "noProfiles": "Noch keine Profile für diesen Shop — <link>Social-Media-Profile</link>.",
+        "managedOn": "Profile werden unter <link>Social-Media-Profile</link> verwaltet.",
+        "adding": "Wird hinzugefügt...",
+        "add": "Link hinzufügen",
+        "link": "Link",
+        "profile": "Profil",
+        "noProfile": "Keines (Adresse der Website anzeigen)",
+        "hiddenProfile": "{name} (ausgeblendet)",
+        "type": "Art",
+        "customLabel": "Eigene Bezeichnung (optional)",
+        "customLabelPlaceholder": "Ersetzt die Art auf der Produktseite, z. B. „Unboxing-Video“",
+        "removeConfirm": "Diesen Link vom Produkt entfernen?",
+        "remove": "Entfernen",
+        "close": "Schließen",
+        "edit": "Bearbeiten",
+        "kind": {
+          "POST": "Beitrag",
+          "REEL": "Reel",
+          "VIDEO": "Video",
+          "LISTING": "Marktplatz-Angebot",
+          "OTHER": "Anderer Link"
+        }
+      },
+      "list": {
+        "search": "Name oder Artikelnummer...",
+        "select": "Auswählen",
+        "featured": "Empfohlen",
+        "itemNumber": "Art.-Nr.",
+        "name": "Name",
+        "store": "Shop",
+        "retailPrice": "Verkaufspreis",
+        "stock": "Bestand",
+        "listing": "Listing",
+        "visitors": "Besucher (30 T.)",
+        "visitorsHint": "Einzelne Besucher in den letzten 30 Tagen",
+        "homeContent": "Startseiten-Inhalt"
+      },
+      "gems": {
+        "title": "Edelsteine",
+        "back": "Zurück zu den Edelsteinen",
+        "addIntl": "Internationalen Edelstein hinzufügen",
+        "addLk": "Sri-Lanka-Edelstein hinzufügen",
+        "intro": "Jeder Edelstein gehört zu genau einem Shop — der internationale und der Sri-Lanka-Katalog sind getrennt und überschneiden sich nie. Klicken Sie auf den Stern, um einen Stein auf der Startseite seines Shops hervorzuheben. Den Bereich selbst schalten Sie ein/aus unter",
+        "mineral": "Mineral",
+        "cut": "Schliff",
+        "carat": "Karat",
+        "certification": "Zertifizierung",
+        "ct": "{weight} ct",
+        "lotOf": "Posten mit {count}",
+        "lot": "Posten",
+        "certified": "Zertifiziert",
+        "certOnFile": "Zertifikat hinterlegt",
+        "noLab": "Kein Labor gewählt",
+        "notCertified": "Nicht zertifiziert",
+        "empty": "Noch keine Edelsteine.",
+        "newIntl": "Edelstein hinzufügen",
+        "newLk": "Sri-Lanka-Edelstein hinzufügen",
+        "newHint": "Fotos und Videos können oben hinzugefügt werden. Speichern Sie den Edelstein zuerst und hängen Sie dann auf seiner Bearbeitungsseite eine Zertifikatsdatei an. Beim Speichern erhält er außerdem eine feste Artikelnummer und einen herunterladbaren QR-Code.",
+        "labelsTitle": "QR-Etiketten für Edelsteine"
+      },
+      "jewelry": {
+        "title": "Schmuck",
+        "back": "Zurück zum Schmuck",
+        "addIntl": "Internationales Stück hinzufügen",
+        "addLk": "Sri-Lanka-Stück hinzufügen",
+        "intro": "Jedes Stück gehört zu genau einem Shop — der internationale und der Sri-Lanka-Katalog sind getrennt und überschneiden sich nie. Klicken Sie auf den Stern, um ein Stück auf der Startseite seines Shops hervorzuheben. Den Bereich selbst schalten Sie ein/aus unter",
+        "type": "Art",
+        "metal": "Metall",
+        "left": "{count} übrig",
+        "empty": "Noch keine Schmuckstücke.",
+        "newIntl": "Schmuckstück hinzufügen",
+        "newLk": "Sri-Lanka-Schmuckstück hinzufügen",
+        "labelsTitle": "QR-Etiketten für Schmuck"
+      },
+      "piece": {
+        "RING": "Ring",
+        "PENDANT": "Anhänger",
+        "EARRINGS": "Ohrringe",
+        "NECKLACE": "Halskette",
+        "BRACELET": "Armband",
+        "ANKLET": "Fußkettchen",
+        "JEWELRY_SET": "Schmuckset",
+        "BROOCH": "Brosche",
+        "CUFFLINKS": "Manschettenknöpfe",
+        "OTHER": "Sonstiges"
+      },
+      "metal": {
+        "GOLD": "Gold",
+        "WHITE_GOLD": "Weißgold",
+        "ROSE_GOLD": "Roségold",
+        "PLATINUM": "Platin",
+        "SILVER": "Silber"
+      },
+      "plating": {
+        "RHODIUM": "Rhodiniert",
+        "BLACK_RHODIUM": "Schwarz rhodiniert",
+        "YELLOW_GOLD": "Gelbgold-plattiert",
+        "ROSE_GOLD": "Roségold-plattiert"
+      },
+      "audience": {
+        "women": "Damen",
+        "men": "Herren",
+        "couple": "Paare",
+        "unisex": "Unisex"
+      },
+      "media": {
+        "title": "Medien",
+        "add": "Fotos oder Videos hinzufügen",
+        "alt": "Alternativtext",
+        "altPlaceholder": "Bild für Screenreader beschreiben",
+        "uploading": "Wird hochgeladen...",
+        "upload": "Hochladen",
+        "hint": "Ziehen Sie Fotos, um sie anzuordnen, oder nutzen Sie die Pfeile; der Stern macht ein Foto zum ersten, dem Hauptbild im Katalog und auf der Produktseite. Wählen Sie ein oder mehrere Fotos und Videos auf einmal. Fotos werden automatisch verkleinert; Videos dürfen bis zu 50 MB groß sein (MP4, WEBM oder MOV). Für ein Video eignet sich eine langsame, gleichmäßige Drehung des echten Stücks am besten — Kunden prüfen damit, ob Farbe und Einschlüsse zu den Fotos passen.",
+        "draftHint": "Wählen Sie mehrere auf einmal. Ziehen Sie sie zum Anordnen oder nutzen Sie die Pfeile; das erste ist das Hauptfoto im Katalog und auf der Produktseite (mit dem Stern machen Sie ein beliebiges Foto zum ersten). Fotos werden automatisch verkleinert; Videos dürfen bis zu 50 MB groß sein. Warten Sie vor dem Speichern, bis alle Uploads fertig sind.",
+        "empty": "Noch keine Fotos oder Videos.",
+        "first": "Erstes Bild",
+        "video": "Video",
+        "earlier": "Nach vorne",
+        "later": "Nach hinten",
+        "makeFirst": "Zum ersten Bild machen",
+        "remove": "Entfernen"
+      },
+      "upload": {
+        "preparing": "{name} wird vorbereitet...",
+        "uploading": "{name} wird hochgeladen — {percent} %",
+        "unsupported": "{name}: Dateityp nicht unterstützt. Verwenden Sie JPEG/PNG/WEBP-Bilder oder MP4/WEBM/MOV-Videos.",
+        "failed": "{name}: Upload fehlgeschlagen."
+      },
+      "cert": {
+        "title": "Zertifikatsdatei",
+        "intro": "Hängen Sie einen Scan oder ein Foto des Laborberichts selbst an, getrennt vom Online-Prüflink oben.",
+        "removeConfirm": "Angehängte Zertifikatsdatei entfernen?",
+        "view": "Angehängtes Zertifikat ansehen",
+        "remove": "Entfernen",
+        "none": "Noch keine Zertifikatsdatei angehängt.",
+        "uploading": "Wird hochgeladen...",
+        "replace": "Datei ersetzen",
+        "upload": "Zertifikat hochladen",
+        "formats": "PDF, JPEG, PNG oder WEBP — ein Scan oder Foto des Laborberichts."
+      },
+      "links": {
+        "title": "In diesem Stück gefasste Edelsteine",
+        "remove": "Entfernen",
+        "empty": "Noch keine Edelsteine verknüpft.",
+        "select": "Edelstein aus dem Katalog wählen...",
+        "or": "oder",
+        "freeform": "Freie Beschreibung",
+        "link": "Verknüpfen"
+      },
+      "variants": {
+        "title": "Stil- / Größenvarianten",
+        "intro": "Optional — fügen Sie für jede Größe/jeden Stil des Stücks eine Variante hinzu (z. B. „Größe 7“, „45-cm-Kette“), jede mit eigenem Bestand. Bleibt dies leer, wird das Stück weiterhin als Einzelartikel mit dem Bestandsstatus oben verkauft.",
+        "onSale": "{count} im Verkauf",
+        "noneOnSale": "Keine im Verkauf",
+        "held": "{count} für unbezahlte Bestellungen reserviert",
+        "sold": "{count} verkauft",
+        "deleteConfirm": "„{label}“ löschen?",
+        "delete": "Löschen",
+        "empty": "Noch keine Varianten — dieses Stück wird als Einzelartikel verkauft.",
+        "label": "Bezeichnung",
+        "labelPlaceholder": "z. B. „Größe 7“",
+        "price": "Abweichender Preis",
+        "cost": "Abweichende Kosten",
+        "samePlaceholder": "Wie das Stück",
+        "units": "Stück im Verkauf",
+        "edit": "Bearbeiten",
+        "remove": "Entfernen",
+        "adding": "Wird hinzugefügt...",
+        "add": "Variante hinzufügen"
+      },
+      "ar": {
+        "title": "Mobile AR-Anprobe",
+        "intro": "Laden Sie ein 3D-Modell hoch, damit Kunden dieses Stück über die Handykamera an ihrem eigenen Hals sehen. Pilotfunktion — nur Halsketten und Anhänger haben diesen Bereich.",
+        "removeConfirm": "AR-Modell für „{name}“ entfernen? Die Schaltfläche „Anprobieren“ wird für dieses Stück nicht mehr angezeigt.",
+        "label": "AR-3D-Modell (nur Halsketten & Anhänger)",
+        "none": "Kein 3D-Modell",
+        "formats": "Nur .glb-Dateien, bis 3,5 MB.",
+        "replace": "Ersetzen",
+        "upload": "Hochladen",
+        "remove": "3D-Modell entfernen",
+        "hint": "Wird nur auf der öffentlichen Produktseite verwendet, wenn die Schmuckart Halskette oder Anhänger ist — die Kamera-Anprobe erscheint dort erst, wenn ein Modell hinterlegt ist."
+      },
+      "card": {
+        "title": "Dankeskarte",
+        "print": "Karte drucken",
+        "templates": "Vorlagen gestalten",
+        "intro": "So sieht die Karte „{template}“ für dieses Stück aus (Beispielkundin „Amaya“). Bestellungen mit diesem Stück drucken sie über die Schaltfläche „Dankeskarte“ der Bestellung."
+      },
+      "preview": {
+        "hide": "Seitenvorschau ausblenden",
+        "show": "Seite in der Vorschau ansehen",
+        "title": "So wird die Seite aussehen",
+        "note": "Aktualisiert sich beim Tippen. Aktionen, Bewertungen und der Kaufen-Button erscheinen auf der echten Seite.",
+        "noPhotos": "Noch keine Fotos",
+        "photo": "Foto {number}",
+        "video": "Video",
+        "namePlaceholder": "Name",
+        "onRequest": "Preis auf Anfrage",
+        "notLiveStatus": "{status}: Kunden sehen diese Seite erst, wenn der Listing-Status Live ist.",
+        "notLive": "Kunden sehen diese Seite erst, wenn der Listing-Status Live ist."
+      },
+      "storeField": {
+        "label": "Shop",
+        "locked": {
+          "gemstone": "Ein Edelstein gehört zu einem Shop und kann nicht verschoben werden. Um denselben Edelstein im anderen Shop zu verkaufen, legen Sie ihn dort als eigenes Listing an.",
+          "piece": "Ein Stück gehört zu einem Shop und kann nicht verschoben werden. Um dasselbe Stück im anderen Shop zu verkaufen, legen Sie es dort als eigenes Listing an."
+        },
+        "choose": {
+          "gemstone": "In welchem Shop dieser Edelstein angeboten wird. Jeder Edelstein erscheint nur in einem Shop — der internationale und der Sri-Lanka-Katalog sind getrennt. Ein Sri-Lanka-Listing braucht einen Verkaufspreis in Rupien.",
+          "piece": "In welchem Shop dieses Stück angeboten wird. Jedes Stück erscheint nur in einem Shop — der internationale und der Sri-Lanka-Katalog sind getrennt. Ein Sri-Lanka-Listing braucht einen Verkaufspreis in Rupien."
+        },
+        "intlOption": "International (USD)",
+        "lkOption": "Sri Lanka (LKR)"
+      },
+      "lkPricing": {
+        "title": "Preise im Sri-Lanka-Shop (LKR)",
+        "intro": "Alle Beträge sind in Sri-Lanka-Rupien — nichts wird aus Dollar umgerechnet.",
+        "retail": "Verkaufspreis (LKR) — erforderlich",
+        "retailPlaceholder": "z. B. 1450000",
+        "retailHint": {
+          "gemstone": "Wird immer angezeigt, und Kunden können den Edelstein direkt per Banküberweisung kaufen.",
+          "piece": "Wird immer angezeigt, und Kunden können das Stück direkt per Banküberweisung kaufen."
+        },
+        "reference": "Referenzpreis (LKR) — optional",
+        "referencePlaceholder": "z. B. 1500000",
+        "referenceHint": "Interne Angebotsreferenz; Kunden sehen sie nicht.",
+        "costHint": {
+          "gemstone": "Optional, nur intern. Wird für den Geburtstagsrabatt von 10 % auf den Gewinn verwendet (Verkaufspreis − Einkaufspreis) — bleibt es leer, erhält dieser Edelstein den Rabatt nie.",
+          "piece": "Optional, nur intern. Wird für den Geburtstagsrabatt von 10 % auf den Gewinn verwendet (Verkaufspreis − Einkaufspreis) — bleibt es leer, erhält dieses Stück den Rabatt nie."
+        }
+      },
+      "lotPricing": {
+        "legend": "Verkaufspreis ({currency})",
+        "perCaratOption": "Preis pro Karat",
+        "lotOption": "Preis für den Posten",
+        "perCarat": "Preis pro Karat ({currency})",
+        "fullQuantity": "Gesamtmenge: {weight} ct = <b>{total}</b>",
+        "multiplied": "Wird mit dem Gesamtgewicht oben multipliziert.",
+        "special": "Sonderpreis für den ganzen Posten (optional)",
+        "specialHint": "Kunden zahlen stattdessen diesen Preis; der volle Preis wird durchgestrichen.",
+        "lotPrice": "Preis für den Posten ({currency})",
+        "lotPriceOptional": "Preis für den Posten ({currency}) — optional",
+        "lotPriceHint": "Leer lassen, um nur auf Anfrage zu verkaufen."
+      },
+      "collections": {
+        "title": "Kollektionen",
+        "intro": "Zeigt diesen Artikel auf der Seite jeder angehakten Kollektion und in der Kollektionen-Reihe der Startseite.",
+        "order": "Reihenfolge ändern",
+        "manage": "Kollektionen anlegen oder bearbeiten",
+        "empty": "Noch keine Kollektionen."
+      },
+      "form": {
+        "deleteConfirm": "„{name}“ löschen? Das lässt sich nicht rückgängig machen.",
+        "delete": "Löschen",
+        "name": "Name",
+        "description": "Beschreibung",
+        "stockStatus": "Bestandsstatus",
+        "price": "Preis (USD)",
+        "pricePlaceholder": "z. B. {amount}",
+        "priceHint": "Dient in jedem Fall als Angebotsreferenz. Kunden sehen ihn nur, wenn „Preis öffentlich anzeigen“ angehakt ist.",
+        "showPrice": "Preis öffentlich anzeigen (sonst nur auf Anfrage)",
+        "retailPrice": "Verkaufspreis (USD)",
+        "retailHint": "Sobald gesetzt, sehen Kunden diesen Preis direkt und können den Artikel sofort kaufen — wird immer angezeigt, unabhängig von „Preis öffentlich anzeigen“ oben.",
+        "costHint": {
+          "gemstone": "Nur intern, Kunden sehen ihn nie. Wird für den Geburtstagsrabatt von 10 % auf den Gewinn verwendet (Verkaufspreis − Einkaufspreis) — bleibt es leer, erhält dieser Artikel den Rabatt einfach nie.",
+          "piece": "Nur intern, Kunden sehen ihn nie. Wird für den Geburtstagsrabatt von 10 % auf den Gewinn verwendet (Verkaufspreis − Einkaufspreis) — bleibt es leer, erhält dieses Stück den Rabatt einfach nie."
+        },
+        "pricesLocked": "Preise können nur von einem Administrator geändert werden.",
+        "featured": {
+          "intl": "Empfohlen (im Bereich „Empfohlen“ der internationalen Startseite)",
+          "lk": "Empfohlen (im Bereich „Empfohlen“ der Sri-Lanka-Startseite)"
+        },
+        "shipping": {
+          "title": "Versand (optional)",
+          "intro": "Lassen Sie beides leer, um den normalen zielabhängigen Tarif zu berechnen. Eine Gewichtsstufe gibt diesem Artikel stattdessen einen eigenen Pauschaltarif; „Versand auf Anfrage“ berechnet beim Checkout nichts und markiert die Bestellung zur Nachverfolgung.",
+          "tier": "Gewichtsstufe",
+          "none": "Keine — zielabhängigen Tarif verwenden",
+          "quote": "Versand auf Anfrage (keine festen Versandkosten — wird nach dem Kauf mit dem Kunden vereinbart)"
+        },
+        "photos": "Fotos & Videos",
+        "saveChanges": "Änderungen speichern",
+        "createGem": "Edelstein anlegen",
+        "createPiece": "Schmuckstück anlegen",
+        "onlyOne": "Dies ist ein Einzelstück: Ist es verkauft, ist es weg."
+      },
+      "gemForm": {
+        "drawnTitle": "Der Stein, gezeichnet aus diesen Feldern",
+        "drawnHint": "Wird auf seiner Karte angezeigt, solange er kein Foto hat.",
+        "gemstone": "Edelstein",
+        "lotBadge": "Posten",
+        "certifiedBy": "Zertifiziert · {lab}",
+        "soldTogether": "Diese Steine werden zusammen als ein Posten verkauft.",
+        "ct": "{weight} ct",
+        "mm": "{size} mm",
+        "spec": {
+          "cut": "Schliff",
+          "totalWeight": "Gesamtgewicht",
+          "caratWeight": "Karatgewicht",
+          "stones": "Anzahl der Steine",
+          "dimensions": "Maße",
+          "colour": "Farbe",
+          "clarity": "Reinheit",
+          "treatment": "Behandlung",
+          "origin": "Herkunft",
+          "variety": "Varietät",
+          "symmetry": "Symmetrie",
+          "certification": "Zertifizierung"
+        },
+        "kind": "Was bieten Sie an?",
+        "single": "Einzelner Stein",
+        "singleHint": "Ein Stein mit eigenem Gewicht und Preis.",
+        "lot": "Posten von Steinen",
+        "lotHint": "Mehrere Steine, zusammen verkauft, pro Karat oder für den Posten bepreist.",
+        "mineral": "Mineral",
+        "variety": "Varietät",
+        "varietyPlaceholder": "z. B. Padparadscha",
+        "cut": "Schliff",
+        "faceted": "Facettiert",
+        "cabochon": "Cabochon",
+        "totalWeight": "Gesamtgewicht (ct)",
+        "caratWeight": "Karatgewicht",
+        "stoneCount": "Anzahl der Steine (optional)",
+        "length": "Länge (mm)",
+        "width": "Breite (mm)",
+        "depth": "Tiefe (mm)",
+        "colourLabel": "Farbbezeichnung",
+        "colourPlaceholder": "z. B. Königsblau",
+        "colour": "Farbe (begrenzt auf {mineral})",
+        "darkness": "Dunkelheit / Ton",
+        "speciality": "Besonderheit",
+        "specialityHint": "Haken Sie alles Zutreffende an — es erscheint als Schlagwort auf der Karte und Seite des Steins. Die Liste verwalten Sie unter Stammdaten → Besonderheiten.",
+        "noSpecialities": "Noch keine Besonderheiten angelegt.",
+        "clarity": "Reinheit",
+        "treatment": "Behandlung",
+        "origin": "Herkunft",
+        "symmetry": "Symmetrie- / Politurnotizen",
+        "polish": "Politurnotizen",
+        "certLab": "Zertifizierungslabor",
+        "none": "Keines",
+        "certLabHint": "Die Liste (und die Prüf-URL jedes Labors) verwalten Sie unter Stammdaten → Zertifizierungslabore.",
+        "certNumber": "Zertifikatsnummer",
+        "certNumberHint": "Hat das gewählte Labor eine Prüf-URL, wird diese Nummer darin eingesetzt, um auf der öffentlichen Steinseite einen Link „Zertifikat prüfen“ zu erzeugen."
+      },
+      "jewelryForm": {
+        "spec": {
+          "metal": "Metall",
+          "purity": "Feingehalt",
+          "plating": "Beschichtung",
+          "weight": "Metallgewicht",
+          "ringSize": "Ringgröße",
+          "style": "Stil"
+        },
+        "grams": "{weight} g",
+        "pieceType": "Schmuckart",
+        "audience": "Gedacht für",
+        "audienceHint": "Die oberste Ebene des Schmuckkatalogs. Herren und Damen zeigen auch Unisex-Stücke; Paare ist für passende Paare.",
+        "metalType": "Metallart",
+        "purity": "Feingehalt",
+        "purityPlaceholder": "z. B. 18K, 950",
+        "plating": "Beschichtung",
+        "notPlated": "Nicht beschichtet",
+        "weight": "Metallgewicht (g)",
+        "ringSize": "Ringgröße / Verstellbarkeit",
+        "ringSizePlaceholder": "z. B. 7 oder verstellbar",
+        "ringSizeHint": "Eine US-Größe wie 7 oder 7,5 zeigt auf der Seite auch den Innendurchmesser in mm.",
+        "styleTags": "Stil-Schlagwörter (durch Komma getrennt)",
+        "styleTagsPlaceholder": "Braut, Alltag, Statement"
       }
     }
   },

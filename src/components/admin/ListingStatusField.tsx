@@ -1,14 +1,16 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
-import { LISTING_STATUSES, LISTING_STATUS_LABELS, type ListingStatus } from "@/lib/item-number";
+import { LISTING_STATUSES, type ListingStatus } from "@/lib/item-number";
 
 /** The Draft / Finished / Live picker on the gemstone and jewelry forms.
  * Submits "listingStatus"; only Live puts the item on the storefront. */
 export function ListingStatusField({ defaultValue = "DRAFT" }: { defaultValue?: ListingStatus | string }) {
+  const t = useTranslations("admin.catalog.listing");
   const initial = (LISTING_STATUSES as readonly string[]).includes(defaultValue) ? defaultValue : "DRAFT";
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-charcoal">Listing status</legend>
+      <legend className="text-sm font-medium text-charcoal">{t("legend")}</legend>
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
         {LISTING_STATUSES.map((status) => (
           <label
@@ -20,8 +22,8 @@ export function ListingStatusField({ defaultValue = "DRAFT" }: { defaultValue?: 
           >
             <input type="radio" name="listingStatus" value={status} defaultChecked={initial === status} className="mt-0.5 accent-gold" />
             <span>
-              <span className="block font-medium text-charcoal">{LISTING_STATUS_LABELS[status].label}</span>
-              <span className="mt-0.5 block text-xs text-charcoal/55">{LISTING_STATUS_LABELS[status].description}</span>
+              <span className="block font-medium text-charcoal">{t(`${status}.label`)}</span>
+              <span className="mt-0.5 block text-xs text-charcoal/55">{t(`${status}.description`)}</span>
             </span>
           </label>
         ))}
@@ -37,5 +39,6 @@ const BADGE_STYLES: Record<ListingStatus, string> = {
 };
 
 export function ListingStatusBadge({ status }: { status: ListingStatus }) {
-  return <Badge className={BADGE_STYLES[status]}>{LISTING_STATUS_LABELS[status].label}</Badge>;
+  const t = useTranslations("admin.catalog.listing");
+  return <Badge className={BADGE_STYLES[status]}>{t(`${status}.label`)}</Badge>;
 }

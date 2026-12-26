@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasStaffArea, hasMarketAccess } from "@/lib/rbac";
@@ -18,10 +19,11 @@ import { ListingViewsPanel } from "@/components/admin/ListingViewsPanel";
 
 export default async function EditGemstonePage({ params }: PageProps<"/admin/gems/[id]">) {
   const { id } = await params;
-  const [gem, masterData, shippingWeightTiers] = await Promise.all([
+  const [gem, masterData, shippingWeightTiers, t] = await Promise.all([
     prisma.gemstone.findUnique({ where: { id }, include: { media: { orderBy: { sortOrder: "asc" } }, specialtyTags: { select: { id: true } } } }),
     getMasterData(),
     getActiveShippingWeightTiers(),
+    getTranslations("admin.catalog"),
   ]);
 
   const user = (await auth())?.user;
@@ -34,14 +36,14 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
 
   return (
     <div>
-      <BackLink href="/admin/gems" label="Back to Gemstones" />
+      <BackLink href="/admin/gems" label={t("gems.back")} />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-serif text-3xl text-charcoal">{gem.name}</h1>
         <ListingStatusBadge status={gem.listingStatus} />
       </div>
 
       <section className="mt-6 max-w-3xl rounded-xl border border-border-subtle bg-surface p-5">
-        <p className="font-serif text-xl text-charcoal">Item Number &amp; QR Code</p>
+        <p className="font-serif text-xl text-charcoal">{t("qr.title")}</p>
         <div className="mt-4">
           <ItemQrPanel kind="gemstone" id={gem.id} itemNumber={gem.itemNumber} live={gem.listingStatus === "LIVE"} />
         </div>
@@ -68,7 +70,7 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
       </div>
 
       <div className="mt-10 border-t border-border-subtle pt-8">
-        <p className="font-serif text-xl text-charcoal">Media</p>
+        <p className="font-serif text-xl text-charcoal">{t("media.title")}</p>
         <div className="mt-4">
           <MediaManager media={gem.media} gemstoneId={gem.id} canDelete={!staff} />
         </div>
@@ -77,10 +79,8 @@ export default async function EditGemstonePage({ params }: PageProps<"/admin/gem
       <ProductSocialLinksSection owner={{ gemstoneId: gem.id }} market={gem.market} canDelete={!staff} />
 
       <div className="mt-10 border-t border-border-subtle pt-8">
-        <p className="font-serif text-xl text-charcoal">Certificate File</p>
-        <p className="mt-1 text-sm text-charcoal/60">
-          Attach a scan or photo of the lab report itself, separate from the online verification link above.
-        </p>
+        <p className="font-serif text-xl text-charcoal">{t("cert.title")}</p>
+        <p className="mt-1 text-sm text-charcoal/60">{t("cert.intro")}</p>
         <div className="mt-4">
           <CertificateManager gemstoneId={gem.id} certFileUrl={gem.certFileUrl} canRemove={!staff} />
         </div>

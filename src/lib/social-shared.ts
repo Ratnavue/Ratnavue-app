@@ -4,15 +4,6 @@
 export const SOCIAL_LINK_KINDS = ["POST", "REEL", "VIDEO", "LISTING", "OTHER"] as const;
 export type SocialLinkKind = (typeof SOCIAL_LINK_KINDS)[number];
 
-/** Admin-side names for each kind (the storefront uses translated ones). */
-export const SOCIAL_LINK_KIND_LABELS: Record<SocialLinkKind, string> = {
-  POST: "Post",
-  REEL: "Reel",
-  VIDEO: "Video",
-  LISTING: "Marketplace listing",
-  OTHER: "Other link",
-};
-
 /** What the storefront needs to show one profile. */
 export interface PublicSocialProfile {
   id: string;

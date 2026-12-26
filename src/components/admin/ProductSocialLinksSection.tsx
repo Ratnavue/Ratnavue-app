@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { ProductSocialLinksManager } from "@/components/admin/ProductSocialLinksManager";
 
@@ -12,7 +13,7 @@ export async function ProductSocialLinksSection({
   market: string;
   canDelete: boolean;
 }) {
-  const [links, profiles] = await Promise.all([
+  const [links, profiles, t] = await Promise.all([
     prisma.socialPostLink.findMany({
       where: owner,
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -23,14 +24,13 @@ export async function ProductSocialLinksSection({
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       select: { id: true, name: true, url: true, logoUrl: true, active: true },
     }),
+    getTranslations("admin.catalog.social"),
   ]);
 
   return (
     <div className="mt-10 border-t border-border-subtle pt-8">
-      <p className="font-serif text-xl text-charcoal">Social Links</p>
-      <p className="mt-1 text-sm text-charcoal/60">
-        Where this item appears on social media — a post, a reel, a marketplace listing. Shown on its product page.
-      </p>
+      <p className="font-serif text-xl text-charcoal">{t("title")}</p>
+      <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
       <div className="mt-4">
         <ProductSocialLinksManager owner={owner} market={market} links={links} profiles={profiles} canDelete={canDelete} />
       </div>

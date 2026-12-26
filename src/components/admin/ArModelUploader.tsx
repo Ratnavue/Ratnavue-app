@@ -3,12 +3,14 @@
 import { createElement, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
+import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { uploadArModel, removeArModel } from "@/actions/ar-models";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 
 /** The GLB 3D model behind a necklace/pendant's mobile AR "try it on"
  * button — only shown when editing an existing piece (there's no id to
@@ -32,6 +34,8 @@ const MODEL_VIEWER_INTEGRITY = "sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKI
 
 export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId: string; modelUrl: string | null; pieceName: string }) {
   const router = useRouter();
+  const t = useTranslations("admin.catalog.ar");
+  const message = useAdminMessage();
   const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -45,14 +49,14 @@ export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId:
     formData.set("file", file);
     startTransition(async () => {
       const result = await uploadArModel(jewelryId, formData);
-      if (!result.ok) setError(result.error);
+      if (!result.ok) setError(message(result.error));
       if (fileInput.current) fileInput.current.value = "";
       router.refresh();
     });
   }
 
   async function handleRemove() {
-    if (!(await confirm(`Remove the AR model for "${pieceName}"? The "Try it on" button stops showing for this piece.`))) return;
+    if (!(await confirm(t("removeConfirm", { name: pieceName })))) return;
     startTransition(async () => { await removeArModel(jewelryId); router.refresh(); });
   }
 
@@ -65,12 +69,12 @@ export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId:
         crossOrigin="anonymous"
         strategy="lazyOnload"
       />
-      <Label>AR 3D Model (necklaces &amp; pendants only)</Label>
+      <Label>{t("label")}</Label>
       <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-md border border-border-subtle bg-ivory-soft">
         {modelUrl ? (
           createElement("model-viewer", { src: modelUrl, "camera-controls": true, "auto-rotate": true, style: { width: "100%", height: "100%" } })
         ) : (
-          <span className="px-2 text-center text-[10px] uppercase tracking-wide text-charcoal/30">No 3D model</span>
+          <span className="px-2 text-center text-[10px] uppercase tracking-wide text-charcoal/30">{t("none")}</span>
         )}
       </div>
       <div className="mt-2 flex flex-col gap-1.5">
@@ -80,13 +84,13 @@ export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId:
           accept=".glb,model/gltf-binary"
           className="w-40 text-[11px] text-charcoal/70 file:mr-2 file:cursor-pointer file:rounded-full file:border-0 file:bg-gold file:px-2.5 file:py-1 file:text-[10px] file:font-medium file:tracking-wide file:text-night file:transition-colors hover:file:bg-gold-soft"
         />
-        <p className="text-[10px] text-charcoal/45">.glb files only, up to 3.5MB.</p>
+        <p className="text-[10px] text-charcoal/45">{t("formats")}</p>
         <div className="flex gap-2">
           <Button type="button" variant="outline" size="sm" onClick={handleUpload} disabled={pending} className="!px-2.5 !py-1 text-[11px]">
-            {pending ? "..." : modelUrl ? "Replace" : "Upload"}
+            {pending ? "..." : modelUrl ? t("replace") : t("upload")}
           </Button>
           {modelUrl && (
-            <button type="button" onClick={handleRemove} disabled={pending} title="Remove 3D model" className="rounded p-1 text-charcoal/50 hover:bg-charcoal/10 hover:text-red-700">
+            <button type="button" onClick={handleRemove} disabled={pending} title={t("remove")} aria-label={t("remove")} className="rounded p-1 text-charcoal/50 hover:bg-charcoal/10 hover:text-red-700">
               <Trash2 size={14} />
             </button>
           )}
@@ -94,8 +98,7 @@ export function ArModelUploader({ jewelryId, modelUrl, pieceName }: { jewelryId:
       </div>
       <FieldError>{error ?? undefined}</FieldError>
       <p className="mt-2 max-w-sm text-xs text-charcoal/45">
-        Only used on the public product page when this piece&apos;s Piece Type is Necklace or Pendant — the live
-        camera try-on button only shows up there once a model&apos;s set.
+        {t("hint")}
       </p>
     </div>
   );

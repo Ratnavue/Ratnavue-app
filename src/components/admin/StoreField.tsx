@@ -1,10 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Select, Label } from "@/components/ui/Field";
 
 export type ListingMarket = "intl" | "lk";
-
-export const LISTING_MARKET_LABELS: Record<ListingMarket, string> = { intl: "International", lk: "Sri Lanka" };
 
 // Which storefront a listing belongs to. A listing lives on exactly one — the
 // international and Sri Lanka catalogs never overlap — so it's chosen when the
@@ -20,30 +19,26 @@ export function StoreField({
   market: ListingMarket;
   onChange: (next: ListingMarket) => void;
   locked: boolean;
-  noun: string;
+  noun: "gemstone" | "piece";
 }) {
+  const t = useTranslations("admin.catalog.storeField");
+  const ts = useTranslations("admin.store");
   return (
     <section className="rounded-xl border border-border-subtle bg-ivory-soft p-4">
-      <Label htmlFor="market">Store</Label>
+      <Label htmlFor="market">{t("label")}</Label>
       {locked ? (
         <>
           <input type="hidden" name="market" value={market} />
-          <p className="mt-1 text-sm font-medium text-charcoal">{LISTING_MARKET_LABELS[market]}</p>
-          <p className="mt-1 text-xs text-charcoal/50">
-            A {noun} belongs to one store and can&apos;t be moved. To sell the same {noun} on the other store, add it
-            there as its own listing.
-          </p>
+          <p className="mt-1 text-sm font-medium text-charcoal">{ts(market)}</p>
+          <p className="mt-1 text-xs text-charcoal/50">{t(`locked.${noun}`)}</p>
         </>
       ) : (
         <>
           <Select id="market" name="market" value={market} onChange={(e) => onChange(e.target.value as ListingMarket)} className="max-w-xs">
-            <option value="intl">International (USD)</option>
-            <option value="lk">Sri Lanka (LKR)</option>
+            <option value="intl">{t("intlOption")}</option>
+            <option value="lk">{t("lkOption")}</option>
           </Select>
-          <p className="mt-1 text-xs text-charcoal/50">
-            Which storefront lists this {noun}. Each {noun} appears on one store only — the international and Sri
-            Lanka catalogs are separate. A Sri Lanka listing needs a retail price in rupees.
-          </p>
+          <p className="mt-1 text-xs text-charcoal/50">{t(`choose.${noun}`)}</p>
         </>
       )}
     </section>

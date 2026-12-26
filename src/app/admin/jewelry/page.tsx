@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
@@ -23,7 +24,7 @@ const PAGE_SIZE = 20;
 export default async function AdminJewelryPage({ searchParams }: PageProps<"/admin/jewelry">) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
-  const session = await auth();
+  const [session, t, ts, common, locale] = await Promise.all([auth(), getTranslations("admin.catalog"), getTranslations("admin.store"), getTranslations("admin.common"), getLocale()]);
   const user = session?.user;
   if (!user || !hasStaffArea(user, "catalog")) notFound();
   const staff = user.role === "STAFF";
@@ -62,32 +63,31 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
 
   return (
     <div>
-      {!staff && <BackLink href="/admin" label="Back to Dashboard" />}
+      {!staff && <BackLink href="/admin" label={common("backToDashboard")} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl text-charcoal">Jewelry</h1>
+        <h1 className="font-serif text-3xl text-charcoal">{t("jewelry.title")}</h1>
         <div className="flex gap-2">
           {(!scopedMarket || scopedMarket === "intl") && (
             <Link href="/admin/jewelry/new">
-              <Button variant="gold">Add International Piece</Button>
+              <Button variant="gold">{t("jewelry.addIntl")}</Button>
             </Link>
           )}
           {(!scopedMarket || scopedMarket === "lk") && (
             <Link href="/admin/jewelry/new?market=lk">
-              <Button variant="outline">Add Sri Lanka Piece</Button>
+              <Button variant="outline">{t("jewelry.addLk")}</Button>
             </Link>
           )}
         </div>
       </div>
       <p className="mt-1 text-sm text-charcoal/60">
-        Each piece belongs to one store — the international and Sri Lanka catalogs are separate and never overlap.
-        Click the star to feature a piece on its own store&apos;s home page. Turn the section itself on/off from{" "}
+        {t("jewelry.intro")}{" "}
         <Link href="/admin/content/home" className="underline decoration-charcoal/30 underline-offset-2 hover:text-gold">
-          Home Page content
+          {t("list.homeContent")}
         </Link>.
       </p>
 
       <div className="mt-4">
-        <AdminSearchBox placeholder="Name or item number..." />
+        <AdminSearchBox placeholder={t("list.search")} />
       </div>
 
       <StoreFilterTabs basePath="/admin/jewelry" current={store} q={q} status={status} />
@@ -100,66 +100,66 @@ export default async function AdminJewelryPage({ searchParams }: PageProps<"/adm
             <thead className={CARD_THEAD}>
               <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
                 <th className="w-10 px-4 py-3">
-                  <span className="sr-only">Select</span>
+                  <span className="sr-only">{t("list.select")}</span>
                 </th>
                 <th className="w-10 px-4 py-3">
-                  <span className="sr-only">Featured</span>
+                  <span className="sr-only">{t("list.featured")}</span>
                 </th>
-                <th className="px-4 py-3">Item #</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Store</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Metal</th>
-                <th className="px-4 py-3">Retail price</th>
-                <th className="px-4 py-3">Stock</th>
-                <th className="px-4 py-3">Listing</th>
-                <th className="px-4 py-3" title="Unique visitors in the last 30 days">Visitors (30d)</th>
+                <th className="px-4 py-3">{t("list.itemNumber")}</th>
+                <th className="px-4 py-3">{t("list.name")}</th>
+                <th className="px-4 py-3">{t("list.store")}</th>
+                <th className="px-4 py-3">{t("jewelry.type")}</th>
+                <th className="px-4 py-3">{t("jewelry.metal")}</th>
+                <th className="px-4 py-3">{t("list.retailPrice")}</th>
+                <th className="px-4 py-3">{t("list.stock")}</th>
+                <th className="px-4 py-3">{t("list.listing")}</th>
+                <th className="px-4 py-3" title={t("list.visitorsHint")}>{t("list.visitors")}</th>
               </tr>
             </thead>
             <tbody className={CARD_TBODY}>
               {pieces.map((piece) => (
                 <tr key={piece.id} className={CARD_TR}>
-                  <td data-label="Select" className={CARD_TD}>
+                  <td data-label={t("list.select")} className={CARD_TD}>
                     <CatalogRowCheckbox id={piece.id} />
                   </td>
-                  <td data-label="Featured" className={CARD_TD}>
+                  <td data-label={t("list.featured")} className={CARD_TD}>
                     <ToggleFeaturedButton
                       featured={piece.isFeatured}
-                      store={piece.market === "lk" ? "Sri Lanka home page" : "homepage"}
+                      store={piece.market === "lk" ? "lk" : "intl"}
                       onToggle={toggleJewelryFeatured.bind(null, piece.id)}
                     />
                   </td>
-                  <td data-label="Item #" className={`${CARD_TD} whitespace-nowrap font-mono text-xs text-charcoal/70`}>{piece.itemNumber}</td>
+                  <td data-label={t("list.itemNumber")} className={`${CARD_TD} whitespace-nowrap font-mono text-xs text-charcoal/70`}>{piece.itemNumber}</td>
                   <td className={CARD_FIRST}>
                     <Link href={`/admin/jewelry/${piece.id}`} className="text-charcoal hover:text-gold">{piece.name}</Link>
                   </td>
-                  <td data-label="Store" className={CARD_TD}>
+                  <td data-label={t("list.store")} className={CARD_TD}>
                     <Badge className={piece.market === "lk" ? "border-gold/40 bg-gold/15 text-charcoal" : "border-border-subtle bg-charcoal/5 text-charcoal/70"}>
-                      {piece.market === "lk" ? "Sri Lanka" : "International"}
+                      {piece.market === "lk" ? ts("lk") : ts("intl")}
                     </Badge>
                   </td>
-                  <td data-label="Type" className={`${CARD_TD} text-charcoal/70`}>{piece.pieceType}</td>
-                  <td data-label="Metal" className={`${CARD_TD} text-charcoal/70`}>{piece.metalType}</td>
-                  <td data-label="Retail price" className={`${CARD_TD} text-charcoal/70`}>
+                  <td data-label={t("jewelry.type")} className={`${CARD_TD} text-charcoal/70`}>{t.has(`piece.${piece.pieceType}`) ? t(`piece.${piece.pieceType}` as "piece.RING") : piece.pieceType}</td>
+                  <td data-label={t("jewelry.metal")} className={`${CARD_TD} text-charcoal/70`}>{t.has(`metal.${piece.metalType}`) ? t(`metal.${piece.metalType}` as "metal.GOLD") : piece.metalType}</td>
+                  <td data-label={t("list.retailPrice")} className={`${CARD_TD} text-charcoal/70`}>
                     {piece.market === "lk"
                       ? piece.lkrRetailPrice != null ? formatPrice(piece.lkrRetailPrice, "LKR") : "—"
                       : piece.retailPrice != null ? formatPrice(piece.retailPrice) : "—"}
                   </td>
-                  <td data-label="Stock" className={CARD_SECOND}>
+                  <td data-label={t("list.stock")} className={CARD_SECOND}>
                     <StockBadge status={piece.stockStatus} />
                     {piece.variants.length > 0 && (
                       <div className="mt-1 text-xs text-charcoal/65">
-                        <p className="font-medium text-charcoal/80">{piece.variants.reduce((n, v) => n + v.quantity, 0)} left</p>
+                        <p className="font-medium text-charcoal/80">{t("jewelry.left", { count: piece.variants.reduce((n, v) => n + v.quantity, 0) })}</p>
                         <p>{piece.variants.map((v) => `${v.label}: ${v.quantity}`).join(" · ")}</p>
                       </div>
                     )}
                   </td>
-                  <td data-label="Listing" className={CARD_TD}><ListingStatusBadge status={piece.listingStatus} /></td>
-                  <td data-label="Visitors (30d)" className={`${CARD_TD} text-charcoal/70`}>{(visitorCounts.get(piece.id) ?? 0).toLocaleString()}</td>
+                  <td data-label={t("list.listing")} className={CARD_TD}><ListingStatusBadge status={piece.listingStatus} /></td>
+                  <td data-label={t("list.visitors")} className={`${CARD_TD} text-charcoal/70`}>{(visitorCounts.get(piece.id) ?? 0).toLocaleString(locale)}</td>
                 </tr>
               ))}
               {pieces.length === 0 && (
-                <tr className="max-lg:block"><td colSpan={11} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No jewelry pieces yet.</td></tr>
+                <tr className="max-lg:block"><td colSpan={11} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{t("jewelry.empty")}</td></tr>
               )}
             </tbody>
           </table>

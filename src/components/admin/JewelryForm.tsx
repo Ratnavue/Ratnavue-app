@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { CollectionPicker, type CollectionPickerData } from "@/components/admin/CollectionPicker";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { createJewelry, updateJewelry, deleteJewelry } from "@/actions/catalog-admin";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -14,8 +15,9 @@ import { LkPricingFields } from "@/components/admin/LkPricingFields";
 import { CostPriceField, StonesField, stoneCosts, type ListingLedger } from "@/components/admin/ledger/ListingLedgerFields";
 import { DraftMediaPicker } from "@/components/admin/DraftMediaPicker";
 import { PIECE_TYPES, METAL_TYPES, PLATING_TYPES } from "@/lib/gem-constants";
-import { JEWELRY_AUDIENCES, AUDIENCE_LABELS, pieceTypeLabel } from "@/lib/jewelry-categories";
+import { JEWELRY_AUDIENCES } from "@/lib/jewelry-categories";
 import { useBusyState } from "@/lib/hooks/useBusy";
+import { useAdminMessage } from "@/lib/hooks/useAdminMessage";
 import { useFormValues } from "@/components/admin/preview/useFormValues";
 import { PreviewBody, PreviewHeader, PreviewPanel, PreviewPhoto, PreviewPrice, previewMedia, previewPrice, previewRingSize, type PreviewMedia } from "@/components/admin/preview/ListingPagePreview";
 import { RichTextarea } from "@/components/ui/RichTextarea";
@@ -71,6 +73,13 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
   const [pending, setPending] = useBusyState(false);
   const confirm = useConfirm();
   const toast = useToast();
+  const t = useTranslations("admin.catalog.form");
+  const tc = useTranslations("admin.catalog");
+  const common = useTranslations("admin.common");
+  const message = useAdminMessage();
+  const tStock = useTranslations("catalog.stock");
+  const tj = useTranslations("admin.catalog.jewelryForm");
+  const pieceLabel = (p: string) => (tc.has(`piece.${p}`) ? tc(`piece.${p}` as "piece.RING") : p);
   const [shippingWeightTierId, setShippingWeightTierId] = useState(initial?.shippingWeightTierId ?? "");
   const [quoteShipping, setQuoteShipping] = useState(initial?.quoteShipping ?? false);
   const [sources, setSources] = useState(ledger?.sources ?? []);
@@ -84,7 +93,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
     try {
       const result = initial ? await updateJewelry(initial.id, formData) : await createJewelry(formData);
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
       } else if (result.redirectTo) {
         // A new piece: go to its edit page (createJewelry returns where,
         // rather than redirecting — see ActionResult). No toast — it would
@@ -92,11 +101,11 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
         router.push(result.redirectTo);
       } else {
         // An update stays on the same page, where the confirmation is visible.
-        toast("Saved");
+        toast(common("saved"));
         router.refresh();
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(common("failed"));
     } finally {
       setPending(false);
     }
@@ -104,18 +113,18 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
 
   async function handleDelete() {
     if (!initial) return;
-    if (!(await confirm(`Delete "${initial.name}"? This cannot be undone.`, { confirmLabel: "Delete", danger: true }))) return;
+    if (!(await confirm(t("deleteConfirm", { name: initial.name }), { confirmLabel: t("delete"), danger: true }))) return;
     setError(null);
     setPending(true);
     try {
       const result = await deleteJewelry(initial.id);
       if (!result.ok) {
-        setError(result.error);
+        setError(message(result.error));
         return;
       }
       router.push("/admin/jewelry");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(common("failed"));
     } finally {
       setPending(false);
     }
@@ -129,20 +138,20 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,42rem)_380px]">
     <PreviewPanel>
       <PreviewPhoto media={previewMedia(values, media)} name={values.get("name")} />
-      <PreviewHeader eyebrow={pieceTypeLabel(values.get("pieceType") || "RING")} name={values.get("name")} stock={values.get("stockStatus") || "AVAILABLE"} />
+      <PreviewHeader eyebrow={pieceLabel(values.get("pieceType") || "RING")} name={values.get("name")} stock={values.get("stockStatus") || "AVAILABLE"} />
       <PreviewPrice price={price} before={null} currency={lk ? "LKR" : "USD"} />
       <PreviewBody
         description={values.get("description")}
         stock={values.get("stockStatus") || "AVAILABLE"}
-        onlyOne="This is the only one: once it sells, it's gone."
+        onlyOne={t("onlyOne")}
         status={values.get("listingStatus")}
         specs={[
-          ["Metal", METAL_TYPES.find((m) => m.value === values.get("metalType"))?.label],
-          ["Purity", values.get("metalPurity").trim()],
-          ["Plating", PLATING_TYPES.find((p) => p.value === values.get("plating"))?.label],
-          ["Metal weight", weight > 0 ? `${weight} g` : null],
-          ["Ring size", previewRingSize(values.get("ringSize"))],
-          ["Style", tags.join(", ")],
+          [tj("spec.metal"), METAL_TYPES.some((m) => m.value === values.get("metalType")) ? tc(`metal.${values.get("metalType")}` as "metal.GOLD") : null],
+          [tj("spec.purity"), values.get("metalPurity").trim()],
+          [tj("spec.plating"), PLATING_TYPES.some((p) => p.value === values.get("plating")) ? tc(`plating.${values.get("plating")}` as "plating.RHODIUM") : null],
+          [tj("spec.weight"), weight > 0 ? tj("grams", { weight }) : null],
+          [tj("spec.ringSize"), previewRingSize(values.get("ringSize"))],
+          [tj("spec.style"), tags.join(", ")],
         ]}
       />
     </PreviewPanel>
@@ -151,83 +160,78 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
 
       <section className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <Label htmlFor="name">Name</Label>
+          <Label htmlFor="name">{t("name")}</Label>
           <Input id="name" name="name" required defaultValue={initial?.name} />
         </div>
         <div className="sm:col-span-2">
-          <Label htmlFor="description">Description</Label>
+          <Label htmlFor="description">{t("description")}</Label>
           <RichTextarea id="description" name="description" defaultValue={initial?.description ?? ""} />
         </div>
       </section>
 
       <section className="grid gap-5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="pieceType">Piece Type</Label>
+          <Label htmlFor="pieceType">{tj("pieceType")}</Label>
           <Select id="pieceType" name="pieceType" defaultValue={initial?.pieceType ?? "RING"}>
-            {PIECE_TYPES.map((p) => <option key={p} value={p}>{pieceTypeLabel(p)}</option>)}
+            {PIECE_TYPES.map((p) => <option key={p} value={p}>{pieceLabel(p)}</option>)}
           </Select>
         </div>
         <div>
-          <Label htmlFor="audience">Designed for</Label>
+          <Label htmlFor="audience">{tj("audience")}</Label>
           <Select id="audience" name="audience" defaultValue={initial?.audience ?? "UNISEX"}>
-            {JEWELRY_AUDIENCES.map((a) => <option key={a} value={a.toUpperCase()}>{AUDIENCE_LABELS[a]}</option>)}
+            {JEWELRY_AUDIENCES.map((a) => <option key={a} value={a.toUpperCase()}>{tc(`audience.${a}`)}</option>)}
           </Select>
-          <p className="mt-1 text-xs text-charcoal/45">
-            The top level of the jewelry catalog. Men and Women also show Unisex pieces; Couple is for matching pairs.
-          </p>
+          <p className="mt-1 text-xs text-charcoal/45">{tj("audienceHint")}</p>
         </div>
         <div>
-          <Label htmlFor="metalType">Metal Type</Label>
+          <Label htmlFor="metalType">{tj("metalType")}</Label>
           <Select id="metalType" name="metalType" defaultValue={initial?.metalType ?? "GOLD"}>
-            {METAL_TYPES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+            {METAL_TYPES.map((m) => <option key={m.value} value={m.value}>{tc(`metal.${m.value}`)}</option>)}
           </Select>
         </div>
         <div>
-          <Label htmlFor="metalPurity">Metal Purity</Label>
-          <Input id="metalPurity" name="metalPurity" defaultValue={initial?.metalPurity ?? ""} placeholder="E.g. 18K, 950" />
+          <Label htmlFor="metalPurity">{tj("purity")}</Label>
+          <Input id="metalPurity" name="metalPurity" defaultValue={initial?.metalPurity ?? ""} placeholder={tj("purityPlaceholder")} />
         </div>
         <div>
-          <Label htmlFor="plating">Plating</Label>
+          <Label htmlFor="plating">{tj("plating")}</Label>
           <Select id="plating" name="plating" defaultValue={initial?.plating ?? ""}>
-            <option value="">Not plated</option>
-            {PLATING_TYPES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            <option value="">{tj("notPlated")}</option>
+            {PLATING_TYPES.map((p) => <option key={p.value} value={p.value}>{tc(`plating.${p.value}`)}</option>)}
           </Select>
         </div>
         <div>
-          <Label htmlFor="metalWeightG">Metal Weight (g)</Label>
+          <Label htmlFor="metalWeightG">{tj("weight")}</Label>
           <Input id="metalWeightG" name="metalWeightG" type="number" step="0.01" defaultValue={initial?.metalWeightG ?? ""} />
         </div>
         <div>
-          <Label htmlFor="ringSize">Ring Size / Adjustability</Label>
-          <Input id="ringSize" name="ringSize" defaultValue={initial?.ringSize ?? ""} placeholder="E.g. 7, or Adjustable" />
-          <p className="mt-1 text-xs text-charcoal/45">A US size, such as 7 or 7.5, also shows its inside diameter in mm on the page.</p>
+          <Label htmlFor="ringSize">{tj("ringSize")}</Label>
+          <Input id="ringSize" name="ringSize" defaultValue={initial?.ringSize ?? ""} placeholder={tj("ringSizePlaceholder")} />
+          <p className="mt-1 text-xs text-charcoal/45">{tj("ringSizeHint")}</p>
         </div>
         <div>
-          <Label htmlFor="styleTags">Style Tags (comma-separated)</Label>
-          <Input id="styleTags" name="styleTags" defaultValue={initial?.styleTags?.join(", ") ?? ""} placeholder="Bridal, Everyday, Statement" />
+          <Label htmlFor="styleTags">{tj("styleTags")}</Label>
+          <Input id="styleTags" name="styleTags" defaultValue={initial?.styleTags?.join(", ") ?? ""} placeholder={tj("styleTagsPlaceholder")} />
         </div>
         <div>
-          <Label htmlFor="stockStatus">Stock Status</Label>
+          <Label htmlFor="stockStatus">{t("stockStatus")}</Label>
           <Select id="stockStatus" name="stockStatus" defaultValue={initial?.stockStatus ?? "AVAILABLE"}>
-            <option value="AVAILABLE">Available</option>
-            <option value="RESERVED">Reserved</option>
-            <option value="SOLD">Sold</option>
+            {(["AVAILABLE", "RESERVED", "SOLD"] as const).map((s) => <option key={s} value={s}>{tStock(s)}</option>)}
           </Select>
         </div>
         {!lk && !lockPricing && (
         <>
         <div>
-          <Label htmlFor="price">Price (USD)</Label>
-          <Input id="price" name="price" type="number" step="0.01" min="0" defaultValue={initial?.price ?? ""} placeholder="E.g. 6800" />
+          <Label htmlFor="price">{t("price")}</Label>
+          <Input id="price" name="price" type="number" step="0.01" min="0" defaultValue={initial?.price ?? ""} placeholder={t("pricePlaceholder", { amount: 6800 })} />
           <p className="mt-1 text-xs text-charcoal/45">
-            Used as the quoting reference either way. Only shown to customers if &ldquo;Show price publicly&rdquo; is
-            checked.
+            {t("priceHint")}
           </p>
         </div>
         <label className="flex items-center gap-2 self-end pb-2.5 text-sm text-charcoal/75">
           <input type="hidden" name="showPrice" value="false" />
           <input type="checkbox" name="showPrice" value="true" defaultChecked={initial?.showPrice ?? false} className="accent-gold" />
-          Show price publicly (otherwise this piece stays quote-only)
+          {t("showPrice")}
         </label>
         </>
         )}
@@ -238,17 +242,15 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
       {!lk && !lockPricing && (
       <section className="grid gap-5 sm:grid-cols-2 border-t border-border-subtle pt-5">
         <div>
-          <Label htmlFor="retailPrice">Retail Price (USD)</Label>
-          <Input id="retailPrice" name="retailPrice" type="number" step="0.01" min="0" defaultValue={initial?.retailPrice ?? ""} placeholder="E.g. 7400" />
+          <Label htmlFor="retailPrice">{t("retailPrice")}</Label>
+          <Input id="retailPrice" name="retailPrice" type="number" step="0.01" min="0" defaultValue={initial?.retailPrice ?? ""} placeholder={t("pricePlaceholder", { amount: 7400 })} />
           <p className="mt-1 text-xs text-charcoal/45">
-            Once set, retail customers see this price directly and can buy the piece outright — always shown,
-            independent of &ldquo;Show price publicly&rdquo; above.
+            {t("retailHint")}
           </p>
         </div>
         {!staff && (
         <CostPriceField currency="USD" initialTotal={initial?.costPrice ?? null} ledger={ledger} stones={stones}>
-          Internal only, never shown to customers. Used to compute the birthday promotion&apos;s 10%-off-profit
-          discount (Retail Price − Cost Price) — left blank, this piece simply never gets that discount.
+          {t("costHint.piece")}
         </CostPriceField>
         )}
       </section>
@@ -257,7 +259,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
       {lk && !lockPricing && <LkPricingFields initial={initial} noun="piece" hideCost={staff} ledger={ledger} stones={stones} />}
       {lockPricing && (
         <p className="rounded-lg border border-border-subtle bg-ivory-soft p-3 text-xs text-charcoal/60">
-          Prices can only be changed by an admin.
+          {t("pricesLocked")}
         </p>
       )}
 
@@ -267,20 +269,19 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
       <label className="flex items-center gap-2 text-sm text-charcoal/75">
         <input type="hidden" name="isFeatured" value="false" />
         <input type="checkbox" name="isFeatured" value="true" defaultChecked={initial?.isFeatured ?? false} className="accent-gold" />
-        Featured (shown in the {lk ? "Sri Lanka" : "international"} home page&apos;s Featured Jewelry section)
+        {t(lk ? "featured.lk" : "featured.intl")}
       </label>
       )}
 
       {collections && <CollectionPicker {...collections} canManage={!staff} />}
 
       <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Shipping (optional)</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("shipping.title")}</p>
         <p className="mt-1 text-xs text-charcoal/50">
-          Leave both blank to charge the normal destination-based rate. A weight tier gives this item its own flat
-          rate instead; Quote Shipping charges nothing at checkout and flags the order for you to follow up on.
+          {t("shipping.intro")}
         </p>
         <div className="mt-3">
-          <Label htmlFor="shippingWeightTierId">Weight tier</Label>
+          <Label htmlFor="shippingWeightTierId">{t("shipping.tier")}</Label>
           <Select
             id="shippingWeightTierId"
             name="shippingWeightTierId"
@@ -290,7 +291,7 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
               if (e.target.value) setQuoteShipping(false);
             }}
           >
-            <option value="">None — use the destination-based rate</option>
+            <option value="">{t("shipping.none")}</option>
             {shippingWeightTiers.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </Select>
         </div>
@@ -307,13 +308,13 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
             }}
             className="accent-gold"
           />
-          Quote Shipping (no fixed shipping cost — arranged with the customer after purchase)
+          {t("shipping.quote")}
         </label>
       </section>
 
       {!initial && (
         <section className="rounded-xl border border-border-subtle bg-ivory-soft/50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Photos &amp; videos</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("photos")}</p>
           <div className="mt-3">
             <DraftMediaPicker />
           </div>
@@ -324,11 +325,11 @@ export function JewelryForm({ shippingWeightTiers, initial, defaultMarket, staff
 
       <div className="flex items-center gap-3">
         <Button type="submit" variant="gold" disabled={pending}>
-          {pending ? "Saving..." : initial ? "Save Changes" : "Create Jewelry Piece"}
+          {pending ? common("saving") : initial ? t("saveChanges") : t("createPiece")}
         </Button>
         {initial && !staff && (
           <Button type="button" variant="outline" disabled={pending} onClick={handleDelete}>
-            Delete
+            {t("delete")}
           </Button>
         )}
       </div>
