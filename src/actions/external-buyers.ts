@@ -239,7 +239,8 @@ export async function saveExternalShareAction(id: string | null, requestId: stri
   if (!parsed.success) return failed(parsed.error);
   const { code, resetOpens, ...settings } = parsed.data;
   if (id) {
-    const data = { ...settings, ...(code ? { code } : {}), ...(resetOpens ? { opens: 0 } : {}) };
+    // A new code also lifts a lock: whoever was guessing is guessing the old one.
+    const data = { ...settings, ...(code ? { code, failedTries: 0, lockedAt: null } : {}), ...(resetOpens ? { opens: 0 } : {}) };
     const { count } = await prisma.externalRequestShare.updateMany({ where: { id, requestId }, data });
     if (count === 0) return failed("errors.linkDeleted");
   } else {
@@ -248,6 +249,28 @@ export async function saveExternalShareAction(id: string | null, requestId: stri
     await prisma.externalRequestShare.create({ data: { ...settings, requestId, token: newShareToken(), code: code ?? newShareCode() } });
   }
   await logActivity(user, `${id ? "Changed" : "Made"} a share link for an external buyer request`, requestPath(requestId));
+  refresh();
+  return { ok: true };
+}
+
+/** Pauses a link (no one gets in, not even with a pass) or opens it again. */
+export async function setExternalSharePausedAction(id: string, paused: boolean): Promise<ActionResult> {
+  const user = await requireStaffArea("requests");
+  const share = await prisma.externalRequestShare.findUnique({ where: { id }, select: { requestId: true } });
+  if (!share) return failed("errors.linkDeleted");
+  await prisma.externalRequestShare.update({ where: { id }, data: { pausedAt: paused ? new Date() : null } });
+  await logActivity(user, `${paused ? "Paused" : "Resumed"} a share link for an external buyer request`, requestPath(share.requestId));
+  refresh();
+  return { ok: true };
+}
+
+/** Lifts the lock after too many wrong codes, keeping the same code. */
+export async function unlockExternalShareAction(id: string): Promise<ActionResult> {
+  const user = await requireStaffArea("requests");
+  const share = await prisma.externalRequestShare.findUnique({ where: { id }, select: { requestId: true } });
+  if (!share) return failed("errors.linkDeleted");
+  await prisma.externalRequestShare.update({ where: { id }, data: { lockedAt: null, failedTries: 0 } });
+  await logActivity(user, "Unlocked a share link for an external buyer request", requestPath(share.requestId));
   refresh();
   return { ok: true };
 }

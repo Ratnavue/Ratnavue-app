@@ -1093,7 +1093,9 @@
       "usedUp": "Este link já foi aberto todas as vezes permitidas.",
       "gone": "Este link já não está disponível.",
       "tooManyTries": "Demasiadas tentativas. Aguarde 15 minutos e tente novamente.",
-      "generic": "Algo correu mal. Tente novamente."
+      "generic": "Algo correu mal. Tente novamente.",
+      "paused": "Este link está pausado no momento.",
+      "locked": "Muitos códigos errados, então este link foi bloqueado. Pergunte a quem o enviou."
     },
     "each": "~{amount} ct cada",
     "heat": {
@@ -1102,7 +1104,10 @@
     },
     "heatLabel": "Aquecimento",
     "certificate": "Certificado",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "pausedTitle": "Este link está pausado",
+    "pausedNotice": "Não pode ser aberto agora. Pergunte a quem o enviou.",
+    "lockedNotice": "Este link foi bloqueado após muitos códigos errados. Pergunte a quem o enviou."
   },
   "externalBuyers": {
     "title": "Compradores externos",
@@ -1305,7 +1310,19 @@
       "showsPrices": "preços",
       "showsRequestOnly": "só o pedido",
       "turnOff": "Desativar",
-      "turnOffConfirm": "Desativar este link? Ninguém o poderá abrir, nem com o código."
+      "turnOffConfirm": "Desativar este link? Ninguém o poderá abrir, nem com o código.",
+      "statePaused": "Pausado",
+      "stateLocked": "Bloqueado",
+      "lockedNote": "Bloqueado após {count} códigos errados seguidos, então não aceita códigos por enquanto. Quem já o abriu ainda consegue. Desbloqueie-o ou defina um novo código se achar que alguém estava tentando adivinhar.",
+      "wrongTries": "{count, plural, one {# código errado} other {# códigos errados}} seguidos (bloqueia em {max})",
+      "pausedNote": "Pausado: ninguém pode abri-lo, nem quem já o abriu, até você retomá-lo.",
+      "visits": "{count, plural, one {# código digitado} other {# códigos digitados}}",
+      "visitOk": "Aberto",
+      "visitWrong": "Código errado",
+      "visitsMore": "e mais {count} anteriores",
+      "unlock": "Desbloquear",
+      "pause": "Pausar",
+      "resume": "Retomar"
     },
     "errors": {
       "buyerName": "Escreva o nome do comprador.",

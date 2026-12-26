@@ -1093,7 +1093,9 @@
       "usedUp": "Ce lien a été ouvert autant de fois que permis.",
       "gone": "Ce lien n'est plus disponible.",
       "tooManyTries": "Trop d'essais. Patientez 15 minutes et réessayez.",
-      "generic": "Un problème est survenu. Veuillez réessayer."
+      "generic": "Un problème est survenu. Veuillez réessayer.",
+      "paused": "Ce lien est en pause pour le moment.",
+      "locked": "Trop de codes erronés : ce lien est verrouillé. Demandez à la personne qui vous l'a envoyé."
     },
     "each": "~{amount} ct chacune",
     "heat": {
@@ -1102,7 +1104,10 @@
     },
     "heatLabel": "Chauffe",
     "certificate": "Certificat",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "pausedTitle": "Ce lien est en pause",
+    "pausedNotice": "Il ne peut pas être ouvert pour le moment. Demandez à la personne qui vous l'a envoyé.",
+    "lockedNotice": "Ce lien est verrouillé après trop de codes erronés. Demandez à la personne qui vous l'a envoyé."
   },
   "externalBuyers": {
     "title": "Acheteurs externes",
@@ -1305,7 +1310,19 @@
       "showsPrices": "les prix",
       "showsRequestOnly": "la demande seulement",
       "turnOff": "Désactiver",
-      "turnOffConfirm": "Désactiver ce lien ? Plus personne ne pourra l'ouvrir, même avec le code."
+      "turnOffConfirm": "Désactiver ce lien ? Plus personne ne pourra l'ouvrir, même avec le code.",
+      "statePaused": "En pause",
+      "stateLocked": "Verrouillé",
+      "lockedNote": "Verrouillé après {count} codes erronés d'affilée : il n'accepte aucun code pour l'instant. Ceux qui l'ont déjà ouvert le peuvent encore. Déverrouillez-le, ou mettez un nouveau code si quelqu'un tentait de deviner.",
+      "wrongTries": "{count, plural, one {# code erroné} other {# codes erronés}} d'affilée (verrouillage à {max})",
+      "pausedNote": "En pause : personne ne peut l'ouvrir, pas même ceux qui l'ont déjà ouvert, jusqu'à la reprise.",
+      "visits": "{count, plural, one {# code saisi} other {# codes saisis}}",
+      "visitOk": "Ouvert",
+      "visitWrong": "Code erroné",
+      "visitsMore": "et {count} plus anciens",
+      "unlock": "Déverrouiller",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre"
     },
     "errors": {
       "buyerName": "Saisissez le nom de l'acheteur.",

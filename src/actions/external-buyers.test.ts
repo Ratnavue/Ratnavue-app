@@ -106,7 +106,23 @@ describe("share links", () => {
     expect(prismaMock.externalRequestShare.updateMany.mock.calls[0][0].data).not.toHaveProperty("opens");
 
     await actions.saveExternalShareAction("sh1", "r1", { code: "NEWCODE", access: "PERMANENT", resetOpens: "on" });
-    expect(prismaMock.externalRequestShare.updateMany.mock.calls[1][0]).toMatchObject({ where: { id: "sh1", requestId: "r1" }, data: { code: "NEWCODE", opens: 0 } });
+    // A new code lifts a lock: the guessing was at the old one.
+    expect(prismaMock.externalRequestShare.updateMany.mock.calls[1][0]).toMatchObject({ where: { id: "sh1", requestId: "r1" }, data: { code: "NEWCODE", opens: 0, failedTries: 0, lockedAt: null } });
+  });
+
+  it("pauses, resumes and unlocks a link", async () => {
+    prismaMock.externalRequestShare.findUnique.mockResolvedValue({ requestId: "r1" } as never);
+
+    expect(await actions.setExternalSharePausedAction("sh1", true)).toEqual({ ok: true });
+    expect(prismaMock.externalRequestShare.update.mock.calls[0][0].data.pausedAt).toBeInstanceOf(Date);
+    await actions.setExternalSharePausedAction("sh1", false);
+    expect(prismaMock.externalRequestShare.update.mock.calls[1][0].data).toEqual({ pausedAt: null });
+
+    expect(await actions.unlockExternalShareAction("sh1")).toEqual({ ok: true });
+    expect(prismaMock.externalRequestShare.update.mock.calls[2][0]).toEqual({ where: { id: "sh1" }, data: { lockedAt: null, failedTries: 0 } });
+
+    prismaMock.externalRequestShare.findUnique.mockResolvedValue(null);
+    expect(await actions.unlockExternalShareAction("gone")).toMatchObject({ ok: false });
   });
 });
 

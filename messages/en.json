@@ -1093,7 +1093,9 @@
       "usedUp": "This link has been opened as many times as allowed.",
       "gone": "This link is no longer available.",
       "tooManyTries": "Too many tries. Please wait 15 minutes and try again.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "paused": "This link is paused for now.",
+      "locked": "Too many wrong codes, so this link is locked. Please ask the person who sent it."
     },
     "each": "~{amount} ct each",
     "heat": {
@@ -1102,7 +1104,10 @@
     },
     "heatLabel": "Heat",
     "certificate": "Certificate",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "pausedTitle": "This link is paused",
+    "pausedNotice": "It can't be opened right now. Please ask the person who sent it.",
+    "lockedNotice": "This link is locked after too many wrong codes. Please ask the person who sent it."
   },
   "externalBuyers": {
     "title": "External Buyers",
@@ -1305,7 +1310,19 @@
       "showsPrices": "prices",
       "showsRequestOnly": "the request only",
       "turnOff": "Turn off",
-      "turnOffConfirm": "Turn off this link? Anyone with it, or with the code, can no longer open it."
+      "turnOffConfirm": "Turn off this link? Anyone with it, or with the code, can no longer open it.",
+      "statePaused": "Paused",
+      "stateLocked": "Locked",
+      "lockedNote": "Locked after {count} wrong codes in a row, so it takes no code for now. Anyone who already opened it still can. Unlock it, or set a new code if you think someone was guessing.",
+      "wrongTries": "{count, plural, one {# wrong code} other {# wrong codes}} in a row (it locks at {max})",
+      "pausedNote": "Paused: nobody can open it, not even people who opened it before, until you resume it.",
+      "visits": "{count, plural, one {# code typed} other {# codes typed}}",
+      "visitOk": "Opened",
+      "visitWrong": "Wrong code",
+      "visitsMore": "and {count} earlier",
+      "unlock": "Unlock",
+      "pause": "Pause",
+      "resume": "Resume"
     },
     "errors": {
       "buyerName": "Enter the buyer's name.",

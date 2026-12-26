@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { ShareCodeForm } from "@/components/shared/ShareCodeForm";
 import { Badge } from "@/components/ui/Badge";
 import { hasSharePass, shareState } from "@/lib/external-share";
-import { SUBMISSION_STATUS_STYLES, externalFileKind, externalFormatters } from "@/lib/external-buyers-shared";
+import { SUBMISSION_STATUS_STYLES, externalFileKind, externalFormatters, type ExternalFileKind } from "@/lib/external-buyers-shared";
 
 // A request shared with the external buyer it belongs to (see
 // lib/external-share.ts). Only what the share allows: never the notes kept
@@ -20,12 +20,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8">{children}</div>;
 }
 
-type GalleryItem = { id: string; url: string; type: string; fileName: string | null; certificate: boolean };
+type GalleryItem = { id: string; url: string; kind: ExternalFileKind; fileName: string | null; certificate: boolean };
 
 /** Photos and videos as tiles; PDFs and certificates as links to open. */
 function Gallery({ items, words }: { items: GalleryItem[]; words: { certificate: string; pdf: string } }) {
   if (items.length === 0) return null;
-  const files = items.filter((m) => m.certificate || externalFileKind(m) === "PDF");
+  const files = items.filter((m) => m.certificate || m.kind === "PDF");
   const tiles = items.filter((m) => !files.includes(m));
   return (
     <>
@@ -45,7 +45,7 @@ function Gallery({ items, words }: { items: GalleryItem[]; words: { certificate:
     <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {tiles.map((m) => (
         <li key={m.id} className="overflow-hidden rounded-lg border border-border-subtle bg-charcoal/5">
-          {m.type === "VIDEO" ? (
+          {m.kind === "VIDEO" ? (
             <video src={m.url} controls playsInline preload="metadata" className="aspect-square w-full bg-night object-contain" />
           ) : (
             <a href={m.url} target="_blank" rel="noopener noreferrer">
@@ -77,6 +77,14 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
       </Shell>
     );
   }
+  if (state === "paused") {
+    return (
+      <Shell>
+        <h1 className="font-serif text-3xl text-charcoal">{t("pausedTitle")}</h1>
+        <p className="mt-2 text-charcoal/70">{t("pausedNotice")}</p>
+      </Shell>
+    );
+  }
   if (!(await hasSharePass(share))) {
     return (
       <Shell>
@@ -84,6 +92,8 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
           <h1 className="font-serif text-2xl text-charcoal">{t("eyebrow")}</h1>
           {state === "used-up" ? (
             <p className="mt-2 text-sm text-charcoal/70">{t("usedUpNotice")}</p>
+          ) : state === "locked" ? (
+            <p className="mt-2 text-sm text-charcoal/70">{t("lockedNotice")}</p>
           ) : (
             <>
               <p className="mt-2 text-sm text-charcoal/70">{t("enterCodeIntro")}</p>
@@ -112,7 +122,11 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
     },
   });
   if (!request) notFound();
-  const submissions = request.submissions;
+  // Files open through this link only (app/shared/[token]/file), never at
+  // their stored address, so they can't be passed on without the code.
+  const guarded = <T extends { id: string; url: string; type: string }>(items: T[]) => items.map((m) => ({ ...m, kind: externalFileKind(m), url: `/shared/${token}/file/${m.id}` }));
+  const submissions = request.submissions.map((s) => ({ ...s, media: guarded(s.media) }));
+  const requestMedia = guarded(request.media);
   const fileWords = { certificate: t("certificate"), pdf: t("pdf") };
 
   return (
@@ -149,10 +163,10 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
         {share.showPrices && (
           <p className="mt-4 text-sm text-charcoal"><span className="text-charcoal/65">{t("budget")}: </span>{request.budget == null ? t("openBudget") : f.money(Number(request.budget), request.budgetCurrency)}</p>
         )}
-        {request.media.length > 0 && (
+        {requestMedia.length > 0 && (
           <>
             <h2 className="mt-5 text-sm font-medium text-charcoal">{t("yourMedia")}</h2>
-            <Gallery items={request.media} words={fileWords} />
+            <Gallery items={requestMedia} words={fileWords} />
           </>
         )}
       </section>

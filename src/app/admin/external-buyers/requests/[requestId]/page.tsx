@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { SUBMISSION_STATUSES, SUBMISSION_STATUS_STYLES, externalFormatters } from "@/lib/external-buyers-shared";
 import { toDateInput, todayInColombo } from "@/lib/trade-shared";
-import { shareState } from "@/lib/external-share";
+import { SHARE_LOCK_AFTER, shareState } from "@/lib/external-share";
 import { SITE_URL } from "@/lib/seo";
 
 export default async function ExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]">) {
@@ -32,7 +32,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
       items: { orderBy: { sortOrder: "asc" } },
       media: { orderBy: { sortOrder: "asc" } },
       submissions: { orderBy: [{ submittedOn: "desc" }, { createdAt: "desc" }], include: { media: { orderBy: { sortOrder: "asc" } }, supplier: { select: { id: true, name: true, role: true } } } },
-      shares: { orderBy: { createdAt: "desc" } },
+      shares: { orderBy: { createdAt: "desc" }, include: { visits: { orderBy: { at: "desc" }, take: 25 }, _count: { select: { visits: true } } } },
     },
   });
   if (!request) notFound();
@@ -95,6 +95,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
 
       <ShareLinks
         requestId={request.id}
+        lockAfter={SHARE_LOCK_AFTER}
         shares={request.shares.map((sh) => ({
           id: sh.id,
           url: `${SITE_URL}/shared/${sh.token}`,
@@ -107,6 +108,9 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
           showPrices: sh.showPrices,
           showRejected: sh.showRejected,
           lastOpenedAt: sh.lastOpenedAt ? sh.lastOpenedAt.toISOString() : null,
+          failedTries: sh.failedTries,
+          visitCount: sh._count.visits,
+          visits: sh.visits.map((v) => ({ id: v.id, at: v.at.toISOString(), ok: v.ok, where: [v.city, v.country].filter(Boolean).join(", ") || null, ip: v.ip, device: v.device })),
         }))}
       />
 

@@ -1093,7 +1093,9 @@
       "usedUp": "Dieser Link wurde so oft geöffnet wie erlaubt.",
       "gone": "Dieser Link ist nicht mehr verfügbar.",
       "tooManyTries": "Zu viele Versuche. Bitte warten Sie 15 Minuten und versuchen Sie es erneut.",
-      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "paused": "Dieser Link ist vorerst pausiert.",
+      "locked": "Zu viele falsche Codes, daher ist dieser Link gesperrt. Bitte fragen Sie die Person, die ihn geschickt hat."
     },
     "each": "~{amount} ct pro Stück",
     "heat": {
@@ -1102,7 +1104,10 @@
     },
     "heatLabel": "Erhitzung",
     "certificate": "Zertifikat",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "pausedTitle": "Dieser Link ist pausiert",
+    "pausedNotice": "Er kann gerade nicht geöffnet werden. Bitte fragen Sie die Person, die ihn geschickt hat.",
+    "lockedNotice": "Dieser Link ist nach zu vielen falschen Codes gesperrt. Bitte fragen Sie die Person, die ihn geschickt hat."
   },
   "externalBuyers": {
     "title": "Externe Käufer",
@@ -1305,7 +1310,19 @@
       "showsPrices": "Preise",
       "showsRequestOnly": "nur die Anfrage",
       "turnOff": "Abschalten",
-      "turnOffConfirm": "Diesen Link abschalten? Niemand kann ihn dann noch öffnen, auch nicht mit dem Code."
+      "turnOffConfirm": "Diesen Link abschalten? Niemand kann ihn dann noch öffnen, auch nicht mit dem Code.",
+      "statePaused": "Pausiert",
+      "stateLocked": "Gesperrt",
+      "lockedNote": "Nach {count} falschen Codes in Folge gesperrt; derzeit wird kein Code angenommen. Wer den Link schon geöffnet hat, kann es weiterhin. Entsperren Sie ihn oder legen Sie einen neuen Code fest, falls jemand geraten hat.",
+      "wrongTries": "{count, plural, one {# falscher Code} other {# falsche Codes}} in Folge (Sperre bei {max})",
+      "pausedNote": "Pausiert: Niemand kann ihn öffnen, auch nicht, wer ihn schon geöffnet hat, bis Sie ihn fortsetzen.",
+      "visits": "{count, plural, one {# Code eingegeben} other {# Codes eingegeben}}",
+      "visitOk": "Geöffnet",
+      "visitWrong": "Falscher Code",
+      "visitsMore": "und {count} frühere",
+      "unlock": "Entsperren",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen"
     },
     "errors": {
       "buyerName": "Geben Sie den Namen des Käufers ein.",

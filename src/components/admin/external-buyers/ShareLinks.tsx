@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Copy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { deleteExternalShareAction, saveExternalShareAction } from "@/actions/external-buyers";
+import { deleteExternalShareAction, saveExternalShareAction, setExternalSharePausedAction, unlockExternalShareAction } from "@/actions/external-buyers";
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { useWords } from "@/components/admin/external-buyers/useWords";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -20,16 +20,23 @@ export interface ShareRow {
   opens: number;
   /** The last day it opens, YYYY-MM-DD in Sri Lanka. */
   expiresOn: string | null;
-  state: "open" | "expired" | "used-up";
+  state: "open" | "paused" | "locked" | "expired" | "used-up";
   showSubmissions: boolean;
   showPrices: boolean;
   showRejected: boolean;
   /** When it was last opened, as an ISO time. */
   lastOpenedAt: string | null;
+  /** Wrong codes in a row; at the limit the link locks. */
+  failedTries: number;
+  visitCount: number;
+  /** The latest codes typed, right or wrong. */
+  visits: { id: string; at: string; ok: boolean; where: string | null; ip: string | null; device: string | null }[];
 }
 
-const STATE_STYLES: Record<ShareRow["state"], { key: "stateOpen" | "stateExpired" | "stateUsedUp"; className: string }> = {
+const STATE_STYLES: Record<ShareRow["state"], { key: "stateOpen" | "statePaused" | "stateLocked" | "stateExpired" | "stateUsedUp"; className: string }> = {
   open: { key: "stateOpen", className: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+  paused: { key: "statePaused", className: "bg-charcoal/5 text-charcoal/75 border-charcoal/20" },
+  locked: { key: "stateLocked", className: "bg-red-50 text-red-700 border-red-200" },
   expired: { key: "stateExpired", className: "bg-charcoal/5 text-charcoal/65 border-charcoal/15" },
   "used-up": { key: "stateUsedUp", className: "bg-amber-50 text-amber-800 border-amber-200" },
 };
@@ -97,8 +104,19 @@ function ShareDialog({ requestId, initial }: { requestId: string; initial?: Shar
   );
 }
 
+/** Pause or resume a link, or lift its lock: one click, no confirming. */
+function ShareToggle({ label, action }: { label: string; action: () => ReturnType<typeof unlockExternalShareAction> }) {
+  const { run, error, pending } = useLedgerAction(useWords());
+  return (
+    <span>
+      <button type="button" disabled={pending} onClick={() => run(action)} className="text-xs text-gold-deep underline disabled:opacity-50">{label}</button>
+      {error && <span role="alert" className="ml-2 text-xs text-red-700">{error}</span>}
+    </span>
+  );
+}
+
 /** A request's public links: copy the link and code to send the buyer, see how often it was opened, change or turn it off. */
-export function ShareLinks({ requestId, shares }: { requestId: string; shares: ShareRow[] }) {
+export function ShareLinks({ requestId, shares, lockAfter }: { requestId: string; shares: ShareRow[]; lockAfter: number }) {
   const t = useTranslations("externalBuyers.share");
   const locale = useLocale();
   const toast = useToast();
@@ -149,8 +167,31 @@ export function ShareLinks({ requestId, shares }: { requestId: string; shares: S
                     t("shows", { what: shows.length > 0 ? list.format(shows) : t("showsRequestOnly") }),
                   ].filter(Boolean).join(" · ")}
                 </p>
+                {s.state === "locked" ? (
+                  <p role="status" className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{t("lockedNote", { count: s.failedTries })}</p>
+                ) : (
+                  s.failedTries > 0 && <p className="mt-2 text-xs text-amber-800">{t("wrongTries", { count: s.failedTries, max: lockAfter })}</p>
+                )}
+                {s.state === "paused" && <p className="mt-2 text-xs text-charcoal/70">{t("pausedNote")}</p>}
+                {s.visitCount > 0 && (
+                  <details className="mt-2 text-xs">
+                    <summary className="cursor-pointer text-charcoal/75 hover:text-charcoal">{t("visits", { count: s.visitCount })}</summary>
+                    <ul className="mt-2 space-y-1 border-l border-border-subtle pl-3">
+                      {s.visits.map((v) => (
+                        <li key={v.id} className="text-charcoal/75">
+                          <span className={v.ok ? "text-emerald-700" : "text-red-700"}>{v.ok ? t("visitOk") : t("visitWrong")}</span>
+                          {" · "}
+                          {[moment(v.at), v.where, v.device, v.ip].filter(Boolean).join(" · ")}
+                        </li>
+                      ))}
+                      {s.visitCount > s.visits.length && <li className="text-charcoal/55">{t("visitsMore", { count: s.visitCount - s.visits.length })}</li>}
+                    </ul>
+                  </details>
+                )}
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <ShareDialog requestId={requestId} initial={s} />
+                  {s.state === "locked" && <ShareToggle label={t("unlock")} action={() => unlockExternalShareAction(s.id)} />}
+                  <ShareToggle label={s.state === "paused" ? t("resume") : t("pause")} action={() => setExternalSharePausedAction(s.id, s.state !== "paused")} />
                   <DeleteButton action={() => deleteExternalShareAction(s.id)} message={t("turnOffConfirm")} label={t("turnOff")} words={words} />
                 </div>
               </li>

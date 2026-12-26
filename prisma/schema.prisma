@@ -3602,9 +3602,36 @@ model ExternalRequestShare {
   showPrices      Boolean @default(true)
   showRejected    Boolean @default(false)
 
+  // Turned off for now: nobody can open it, not even with a pass, until resumed.
+  pausedAt    DateTime?
+  // Wrong codes in a row, from anyone. At SHARE_LOCK_AFTER the link locks
+  // (lockedAt) until an admin unlocks it or sets a new code; people who
+  // already opened it keep their pass.
+  failedTries Int       @default(0)
+  lockedAt    DateTime?
+
   lastOpenedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
+  visits ExternalShareVisit[]
+
   @@index([requestId])
+}
+
+// Each code typed on a share link, right or wrong: when, and roughly from
+// where and on what. The IP is kept with its last part blanked.
+model ExternalShareVisit {
+  id      String               @id @default(cuid())
+  shareId String
+  share   ExternalRequestShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
+
+  ok       Boolean
+  ip       String?
+  country  String?
+  city     String?
+  device   String?
+  at       DateTime @default(now())
+
+  @@index([shareId, at])
 }

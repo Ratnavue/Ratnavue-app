@@ -1093,7 +1093,9 @@
       "usedUp": "Este enlace se ha abierto todas las veces permitidas.",
       "gone": "Este enlace ya no está disponible.",
       "tooManyTries": "Demasiados intentos. Espere 15 minutos e inténtelo de nuevo.",
-      "generic": "Algo salió mal. Inténtelo de nuevo."
+      "generic": "Algo salió mal. Inténtelo de nuevo.",
+      "paused": "Este enlace está en pausa por ahora.",
+      "locked": "Demasiados códigos incorrectos: este enlace está bloqueado. Pregunte a quien se lo envió."
     },
     "each": "~{amount} ct cada una",
     "heat": {
@@ -1102,7 +1104,10 @@
     },
     "heatLabel": "Calentamiento",
     "certificate": "Certificado",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "pausedTitle": "Este enlace está en pausa",
+    "pausedNotice": "No se puede abrir ahora. Pregunte a quien se lo envió.",
+    "lockedNotice": "Este enlace está bloqueado tras demasiados códigos incorrectos. Pregunte a quien se lo envió."
   },
   "externalBuyers": {
     "title": "Compradores externos",
@@ -1305,7 +1310,19 @@
       "showsPrices": "precios",
       "showsRequestOnly": "solo la solicitud",
       "turnOff": "Desactivar",
-      "turnOffConfirm": "¿Desactivar este enlace? Nadie podrá abrirlo, ni siquiera con el código."
+      "turnOffConfirm": "¿Desactivar este enlace? Nadie podrá abrirlo, ni siquiera con el código.",
+      "statePaused": "En pausa",
+      "stateLocked": "Bloqueado",
+      "lockedNote": "Bloqueado tras {count} códigos incorrectos seguidos, así que por ahora no acepta códigos. Quien ya lo abrió puede seguir haciéndolo. Desbloquéelo o ponga un código nuevo si cree que alguien intentaba adivinarlo.",
+      "wrongTries": "{count, plural, one {# código incorrecto} other {# códigos incorrectos}} seguidos (se bloquea a los {max})",
+      "pausedNote": "En pausa: nadie puede abrirlo, ni siquiera quien ya lo abrió, hasta que lo reanude.",
+      "visits": "{count, plural, one {# código escrito} other {# códigos escritos}}",
+      "visitOk": "Abierto",
+      "visitWrong": "Código incorrecto",
+      "visitsMore": "y {count} anteriores",
+      "unlock": "Desbloquear",
+      "pause": "Pausar",
+      "resume": "Reanudar"
     },
     "errors": {
       "buyerName": "Escriba el nombre del comprador.",
