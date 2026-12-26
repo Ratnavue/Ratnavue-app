@@ -24,6 +24,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
     getKnownSpecialties(),
     getTranslations("admin.supplierTags"),
   ]);
+  const [t, tCommon] = await Promise.all([getTranslations("admin.ledger.suppliers"), getTranslations("admin.common")]);
   // Searched here rather than in the query: part of a speciality tag matches too.
   const needle = q.toLowerCase();
   const suppliers = q ? all.filter((s) => [s.name, s.role, s.phone, s.email].some((v) => v?.toLowerCase().includes(needle)) || specialtiesMatch(s.specialties, q)) : all;
@@ -37,15 +38,15 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
+      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-charcoal">Suppliers</h1>
-          <p className="mt-1 text-sm text-charcoal/65">The miners, dealers and brokers you buy from, and what you owe them.</p>
+          <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+          <p className="mt-1 text-sm text-charcoal/65">{t("intro")}</p>
         </div>
         <SupplierDialog knownSpecialties={known.map((k) => k.tag)} />
       </div>
-      <div className="mt-4"><AdminSearchBox placeholder="Search by name, type, phone or speciality..." /></div>
+      <div className="mt-4"><AdminSearchBox placeholder={t("search")} /></div>
       {known.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
           <span className="mr-1 text-charcoal/60">{tTags("filter")}</span>
@@ -62,11 +63,11 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Supplier</th>
-              <th className="px-4 py-3">Contact</th>
-              <th className="px-4 py-3">Lots</th>
-              <th className="px-4 py-3 text-right">Bought</th>
-              <th className="px-4 py-3 text-right">You owe</th>
+              <th className="px-4 py-3">{t("supplier")}</th>
+              <th className="px-4 py-3">{t("contact")}</th>
+              <th className="px-4 py-3">{t("lots")}</th>
+              <th className="px-4 py-3 text-right">{t("bought")}</th>
+              <th className="px-4 py-3 text-right">{t("youOwe")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
@@ -80,15 +81,15 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
                     {s.role && <span className="block text-xs text-charcoal/65">{s.role}</span>}
                     <SpecialtyChips tags={s.specialties} href={filterHref} className="mt-1" />
                   </td>
-                  <td data-label="Contact" className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[s.phone, s.email].filter(Boolean).join(" · ") || "None"}</td>
-                  <td data-label="Lots" className={`${CARD_TD} text-charcoal/75`}>{s.lots.length}</td>
-                  <td data-label="Bought" className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>{moneyByCurrency(balances.map((b) => ({ amount: b.total, currency: b.currency })))}</td>
-                  <td data-label="You owe" className={`${CARD_TD} tabular-nums lg:text-right ${owed.length > 0 ? "text-red-700" : "text-charcoal/65"}`}>{owed.length > 0 ? moneyByCurrency(owed.map((b) => ({ amount: b.owed, currency: b.currency }))) : "Nothing"}</td>
+                  <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[s.phone, s.email].filter(Boolean).join(" · ") || t("none")}</td>
+                  <td data-label={t("lots")} className={`${CARD_TD} text-charcoal/75`}>{s.lots.length}</td>
+                  <td data-label={t("bought")} className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>{moneyByCurrency(balances.map((b) => ({ amount: b.total, currency: b.currency })))}</td>
+                  <td data-label={t("youOwe")} className={`${CARD_TD} tabular-nums lg:text-right ${owed.length > 0 ? "text-red-700" : "text-charcoal/65"}`}>{owed.length > 0 ? moneyByCurrency(owed.map((b) => ({ amount: b.owed, currency: b.currency }))) : t("nothing")}</td>
                 </tr>
               );
             })}
             {suppliers.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q || tag ? "No suppliers match that search." : "No suppliers yet. You can also add one while adding a lot."}</td></tr>
+              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q || tag ? t("noMatch") : t("empty")}</td></tr>
             )}
           </tbody>
         </table>

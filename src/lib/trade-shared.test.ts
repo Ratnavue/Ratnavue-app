@@ -115,7 +115,7 @@ describe("parsePeriod", () => {
 
   it("has a preset that matches the default", () => {
     const d = parsePeriod({}, "2026-12-07");
-    expect(periodPresets("2026-12-07")).toContainEqual({ label: "Last 6 months", from: d.from, to: d.to });
+    expect(periodPresets("2026-12-07")).toContainEqual({ key: "last6", label: "Last 6 months", from: d.from, to: d.to });
   });
 });
 

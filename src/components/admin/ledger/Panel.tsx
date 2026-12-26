@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export function Panel({ title, hint, action, className, children }: { title: string; hint?: string; action?: React.ReactNode; className?: string; children: React.ReactNode }) {
@@ -27,8 +28,9 @@ export function Stat({ label, value, hint, loss = false }: { label: string; valu
 
 /** How much of a lot's cost its sales have brought back. */
 export function CostRecovered({ cost, earned }: { cost: number; earned: number }) {
+  const t = useTranslations("admin.ledger.common");
   // Nothing was paid for it, so there's nothing to recover.
-  if (cost <= 0) return <span className="text-xs text-charcoal/65">No cost</span>;
+  if (cost <= 0) return <span className="text-xs text-charcoal/65">{t("noCost")}</span>;
   const percent = Math.round((earned / cost) * 100);
   return (
     <span className="inline-flex items-center gap-2 text-xs text-charcoal/75">

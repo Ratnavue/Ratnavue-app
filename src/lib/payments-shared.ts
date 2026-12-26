@@ -15,6 +15,8 @@ export const methodLabel = (key: string) => PAYMENT_METHODS[key as PaymentMethod
 export const SHIPMENT_STAGES = { collecting: "Being collected", shipped: "On its way", customs: "At customs", arrived: "Arrived" } as const;
 export type ShipmentStage = keyof typeof SHIPMENT_STAGES;
 export const SHIPMENT_STAGE_KEYS = Object.keys(SHIPMENT_STAGES) as ShipmentStage[];
+/** The stage's own key when it's a known one, for translation. */
+export const stageKey = (key: string | null) => (key && key in SHIPMENT_STAGES ? (key as ShipmentStage) : null);
 export const stageLabel = (key: string | null) => (key ? (SHIPMENT_STAGES[key as ShipmentStage] ?? null) : null);
 /** Offered as expense types on a lot that was shipped. */
 export const IMPORT_COSTS = ["Shipping", "Customs duty", "Import tax", "Clearing agent", "Insurance"];
@@ -75,13 +77,16 @@ export function moneyByCurrency(rows: readonly { amount: number; currency: strin
 }
 
 /** Where an unpaid deal stands against its due date. `today`: YYYY-MM-DD. */
-export function dueStatus(dueOn: Date | null, today: string): { late: boolean; label: string } | null {
+export function dueStatus(dueOn: Date | null, today: string): { late: boolean; days: number; label: string } | null {
   if (!dueOn) return null;
   const days = Math.round((dueOn.getTime() - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
   const count = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
-  if (days < 0) return { late: true, label: `${count(-days)} late` };
-  return { late: false, label: days === 0 ? "Due today" : `Due in ${count(days)}` };
+  if (days < 0) return { late: true, days, label: `${count(-days)} late` };
+  return { late: false, days, label: days === 0 ? "Due today" : `Due in ${count(days)}` };
 }
+
+/** The translation key and count for dueStatus, under admin.ledger.common.due. */
+export const dueKey = (due: { days: number }) => (due.days < 0 ? { key: "late", count: -due.days } : due.days === 0 ? { key: "today", count: 0 } : { key: "in", count: due.days });
 
 export const creditNoteCode = (number: number) => `CN-${String(number).padStart(4, "0")}`;
 

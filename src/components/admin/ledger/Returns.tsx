@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { addReturnAction, undoReturnAction } from "@/actions/trade-payments";
 import { MethodSelect } from "@/components/admin/ledger/Payments";
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
@@ -29,13 +30,15 @@ export function ReturnDialog({ sale, today }: { sale: ReturnableSale; today: str
   const [method, setMethod] = useState("cash");
   const [quantities, setQuantities] = useState<Record<string, string>>(Object.fromEntries(sale.stones.map((s) => [s.itemId, String(s.quantity)])));
   const { run, error, pending } = useLedgerAction();
+  const t = useTranslations("admin.ledger.returns");
+  const tCommon = useTranslations("admin.common");
   // It first comes off what they still owe; only the rest is money back.
   const back = Math.max(0, Math.round(((Number(amount) || 0) - sale.owed) * 100) / 100);
 
   return (
     <>
-      <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>Record a return</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Record a return">
+      <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>{t("record")}</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title={t("record")}>
         <form
           className="grid gap-4 sm:grid-cols-2"
           onSubmit={(e) => {
@@ -47,53 +50,53 @@ export function ReturnDialog({ sale, today }: { sale: ReturnableSale; today: str
         >
           {sale.stones.length > 0 && (
             <div className="space-y-3 sm:col-span-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-charcoal/70">Stones going back into stock</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-charcoal/70">{t("stonesBack")}</p>
               {sale.stones.map((s) => (
                 <div key={s.itemId} className="grid grid-cols-[1fr_7rem] items-center gap-3">
-                  <Label htmlFor={`back-${s.itemId}`} className="mb-0 normal-case">{`${s.name} (${formatQuantity(s.quantity, s.unit)} sold)`}</Label>
+                  <Label htmlFor={`back-${s.itemId}`} className="mb-0 normal-case">{t("sold", { name: s.name, quantity: formatQuantity(s.quantity, s.unit) })}</Label>
                   <Input id={`back-${s.itemId}`} type="number" min="0" max={s.quantity} step={s.unit === "CT" ? "any" : "1"} value={quantities[s.itemId] ?? ""} onChange={(e) => setQuantities({ ...quantities, [s.itemId]: e.target.value })} />
                 </div>
               ))}
-              <FieldHint>Put 0 for any that didn&apos;t come back or can&apos;t be sold again.</FieldHint>
+              <FieldHint>{t("stonesHint")}</FieldHint>
             </div>
           )}
           <div>
-            <Label htmlFor="return-amount">{`Off the price (${sale.currency})`}</Label>
+            <Label htmlFor="return-amount">{t("offPrice", { currency: sale.currency })}</Label>
             <Input id="return-amount" type="number" min="0" max={sale.worth} step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} />
-            <FieldHint>{`Up to ${dealMoney(sale.worth, sale.currency)}.`}</FieldHint>
+            <FieldHint>{t("upTo", { amount: dealMoney(sale.worth, sale.currency) })}</FieldHint>
           </div>
           <div>
-            <Label htmlFor="return-date">Date</Label>
+            <Label htmlFor="return-date">{t("date")}</Label>
             <Input id="return-date" name="returnedOn" type="date" required defaultValue={today} />
           </div>
           {sale.cost > 0 && (
             <div className="sm:col-span-2">
-              <Label htmlFor="return-cost">What the returned goods cost you (LKR)</Label>
+              <Label htmlFor="return-cost">{t("cost")}</Label>
               <Input id="return-cost" name="cost" type="number" min="0" max={sale.cost} step="0.01" defaultValue={sale.cost} />
-              <FieldHint>Taken off this sale&apos;s costs, since you have them again. Put 0 if they&apos;re no longer worth anything.</FieldHint>
+              <FieldHint>{t("costHint")}</FieldHint>
             </div>
           )}
           {back > 0 && (
             <>
               <div>
-                <Label htmlFor="return-refund">{`Money given back now (${sale.currency})`}</Label>
+                <Label htmlFor="return-refund">{t("refund", { currency: sale.currency })}</Label>
                 <Input key={back} id="return-refund" name="refund" type="number" min="0" max={back} step="0.01" defaultValue={back} />
-                <FieldHint>Put less if you&apos;ll give the rest back later.</FieldHint>
+                <FieldHint>{t("refundHint")}</FieldHint>
               </div>
               <div>
-                <Label htmlFor="return-method">Given back by</Label>
+                <Label htmlFor="return-method">{t("givenBackBy")}</Label>
                 <MethodSelect id="return-method" value={method} onChange={setMethod} />
               </div>
             </>
           )}
           <div className="sm:col-span-2">
-            <Label htmlFor="return-reason">Reason (optional)</Label>
-            <Input id="return-reason" name="reason" maxLength={500} placeholder="Printed on the credit note" />
+            <Label htmlFor="return-reason">{t("reason")}</Label>
+            <Input id="return-reason" name="reason" maxLength={500} placeholder={t("reasonPlaceholder")} />
           </div>
           <FieldError className="sm:col-span-2">{error ?? undefined}</FieldError>
           <div className="flex justify-end gap-2 sm:col-span-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="gold" disabled={pending}>{pending ? "Saving..." : "Save return"}</Button>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{tCommon("cancel")}</Button>
+            <Button type="submit" variant="gold" disabled={pending}>{pending ? tCommon("saving") : t("save")}</Button>
           </div>
         </form>
       </Modal>
@@ -102,5 +105,6 @@ export function ReturnDialog({ sale, today }: { sale: ReturnableSale; today: str
 }
 
 export function UndoReturn({ id, code }: { id: string; code: string }) {
-  return <DeleteButton action={() => undoReturnAction(id)} message={`Remove return ${code}? Its stones count as sold again, and the money given back for it is removed too.`} label="Remove" />;
+  const t = useTranslations("admin.ledger.returns");
+  return <DeleteButton action={() => undoReturnAction(id)} message={t("undoConfirm", { code })} label={t("remove")} />;
 }

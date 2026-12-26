@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { Panel } from "@/components/admin/ledger/Panel";
 import { LinkExistingExpense, MakingExpenseForm, MakingExpenseList } from "@/components/admin/ledger/MakingForms";
@@ -25,23 +26,20 @@ export async function PieceMaking({ piece }: { piece: { id: string; name: string
     getExpenseTypes(),
     latestFxRates(),
   ]);
+  const [t, locale] = await Promise.all([getTranslations("admin.ledger.pieceMaking"), getLocale()]);
   const currency = listingCurrency(piece.market);
   const total = makingShare(linked.map((e) => ({ jewelryId: piece.id, expense: { ...e, jewelryLinks: e.jewelryLinks.map((l) => ({ jewelryId: l.jewelry.id, amount: l.amount })) } })), currency, rates.get("LKR")?.rate ?? null);
 
   return (
     <Panel
       className="mt-6"
-      title="Making costs"
-      hint={
-        linked.length === 0
-          ? "Casting, polishing, CAD design... Each is shared between the pieces it's linked to (equally, or by the amounts you set), and this piece's part goes on its cost price."
-          : `This piece's part: ${total === null ? "not known until there's an exchange rate" : ledgerMoney(total, currency)}, already in its cost price.`
-      }
-      action={<Link href="/admin/making-costs" className="text-xs text-gold-deep underline">All making costs</Link>}
+      title={t("title")}
+      hint={linked.length === 0 ? t("hintNone") : t("hintPart", { part: total === null ? t("unknown") : ledgerMoney(total, currency) })}
+      action={<Link href="/admin/making-costs" className="text-xs text-gold-deep underline">{t("all")}</Link>}
     >
-      <MakingExpenseList expenses={linked.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} empty="None linked to this piece yet." />
+      <MakingExpenseList expenses={linked.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} empty={t("empty")} />
       <div className="mt-5 border-t border-border-subtle pt-5">
-        <p className="mb-3 text-sm text-charcoal/75">Add a cost for this piece alone:</p>
+        <p className="mb-3 text-sm text-charcoal/75">{t("addAlone")}</p>
         <MakingExpenseForm types={makingTypeOptions(types)} today={todayInColombo()} artisans={artisans} piece={{ id: piece.id, label: `${piece.itemNumber} · ${piece.name}`, currency }} />
       </div>
       {offered.length > 0 && (
@@ -50,7 +48,7 @@ export async function PieceMaking({ piece }: { piece: { id: string; name: string
             jewelryId={piece.id}
             expenses={offered.map((e) => ({
               id: e.id,
-              label: [e.category, ledgerMoney(e.amount, e.currency), ledgerDate(e.spentAt), e.artisan?.name, e._count.jewelryLinks > 0 ? `shared by ${e._count.jewelryLinks}` : "not linked yet"].filter(Boolean).join(" · "),
+              label: [e.category, ledgerMoney(e.amount, e.currency), ledgerDate(e.spentAt, locale), e.artisan?.name, e._count.jewelryLinks > 0 ? t("sharedBy", { count: e._count.jewelryLinks }) : t("notLinked")].filter(Boolean).join(" · "),
             }))}
           />
         </div>

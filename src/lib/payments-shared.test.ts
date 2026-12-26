@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { dealBalance, dueStatus, moneyByCurrency } from "@/lib/payments-shared";
+import { dealBalance, dueKey, dueStatus, moneyByCurrency } from "@/lib/payments-shared";
 
 const deal = { amount: 300000, currency: "LKR", foreignAmount: 1000, foreignCurrency: "USD", payInParts: true, dueOn: null };
 
@@ -28,7 +28,10 @@ it("never adds different currencies together", () => {
 
 it("says how late a payment is", () => {
   const on = (d: string) => dueStatus(new Date(`${d}T00:00:00Z`), "2026-12-07");
-  expect(on("2026-12-06")).toEqual({ late: true, label: "1 day late" });
-  expect(on("2026-12-07")).toEqual({ late: false, label: "Due today" });
+  expect(on("2026-12-06")).toMatchObject({ late: true, label: "1 day late" });
+  expect(on("2026-12-07")).toMatchObject({ late: false, label: "Due today" });
+  expect(dueKey(on("2026-12-06")!)).toEqual({ key: "late", count: 1 });
+  expect(dueKey(on("2026-12-07")!)).toEqual({ key: "today", count: 0 });
+  expect(dueKey(on("2026-12-17")!)).toEqual({ key: "in", count: 10 });
   expect(on("2026-12-17")?.label).toBe("Due in 10 days");
 });

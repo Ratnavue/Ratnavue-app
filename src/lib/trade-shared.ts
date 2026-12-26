@@ -53,9 +53,12 @@ export function ledgerMoney(amount: number, currency: string): string {
   return amount < 0 && text !== "Rs 0" ? `-${text}` : text;
 }
 
+/** English keeps the day-month-year order; other languages use their own. */
+export const dateTag = (locale?: string) => (!locale || locale === "en" ? "en-GB" : locale);
+
 // Ledger dates are calendar days, stored as midnight UTC.
-export function ledgerDate(d: Date): string {
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export function ledgerDate(d: Date, locale?: string): string {
+  return d.toLocaleDateString(dateTag(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 export const toDateInput = (d: Date) => d.toISOString().slice(0, 10);
 export const todayInColombo = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
@@ -238,14 +241,14 @@ export function sumEntries(entries: readonly LedgerEntry[]): Totals {
 }
 
 /** Totals per calendar month ("2026-12"), one per month of the range, empty months included. */
-export function monthlyTotals(entries: readonly LedgerEntry[], from: Date, to: Date): (Totals & { month: string; label: string })[] {
+export function monthlyTotals(entries: readonly LedgerEntry[], from: Date, to: Date, locale?: string): (Totals & { month: string; label: string })[] {
   const out: (Totals & { month: string; label: string })[] = [];
   const cursor = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), 1));
   while (cursor <= to) {
     const month = cursor.toISOString().slice(0, 7);
     out.push({
       month,
-      label: cursor.toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" }),
+      label: cursor.toLocaleDateString(dateTag(locale), { month: "short", year: "2-digit", timeZone: "UTC" }),
       ...sumEntries(entries.filter((e) => e.at.toISOString().slice(0, 7) === month)),
     });
     cursor.setUTCMonth(cursor.getUTCMonth() + 1);
@@ -274,11 +277,11 @@ function monthStart(day: string, n: number): string {
 }
 
 export const periodPresets = (today: string) => [
-  { label: "This month", from: monthStart(today, 0), to: today },
-  { label: "Last 3 months", from: monthStart(today, 2), to: today },
-  { label: "Last 6 months", from: monthStart(today, 5), to: today },
-  { label: "Last 12 months", from: monthStart(today, 11), to: today },
-  { label: "This year", from: `${today.slice(0, 4)}-01-01`, to: today },
+  { key: "thisMonth", label: "This month", from: monthStart(today, 0), to: today },
+  { key: "last3", label: "Last 3 months", from: monthStart(today, 2), to: today },
+  { key: "last6", label: "Last 6 months", from: monthStart(today, 5), to: today },
+  { key: "last12", label: "Last 12 months", from: monthStart(today, 11), to: today },
+  { key: "thisYear", label: "This year", from: `${today.slice(0, 4)}-01-01`, to: today },
 ];
 
 /** The ?from=&to= days (last 6 months by default), whole days inclusive. */

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { ExpenseTypesManager } from "@/components/admin/ledger/Expenses";
@@ -8,15 +9,12 @@ export const dynamic = "force-dynamic";
 
 export default async function ExpenseTypesPage() {
   const types = await prisma.expenseType.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, groupName: true } });
+  const t = await getTranslations("admin.ledger.costTypes");
   return (
     <div>
-      <BackLink href="/admin/ledger" label="Back to Ledger" />
-      <h1 className="font-serif text-3xl text-charcoal">Cost types</h1>
-      <p className="mb-5 mt-1 max-w-prose text-sm text-charcoal/65">
-        The choices in every cost dropdown: expenses (general, on a sale or lot, making costs) and a listing&apos;s cost
-        breakdown, grouped as below. Add your own under any group. Renaming one renames it on what&apos;s already
-        recorded too; removing one only takes it off the list.
-      </p>
+      <BackLink href="/admin/ledger" label={t("back")} />
+      <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+      <p className="mb-5 mt-1 max-w-prose text-sm text-charcoal/65">{t("intro")}</p>
       <ExpenseTypesManager types={types} />
     </div>
   );

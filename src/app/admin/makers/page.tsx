@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
@@ -16,31 +17,32 @@ export default async function MakersPage({ searchParams }: PageProps<"/admin/mak
     orderBy: { name: "asc" },
     include: { expenses: { select: { amount: true, currency: true, spentAt: true } } },
   });
+  const [t, tCommon, locale] = await Promise.all([getTranslations("admin.ledger.makers"), getTranslations("admin.common"), getLocale()]);
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
+      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-charcoal">Makers &amp; Designers</h1>
-          <p className="mt-1 text-sm text-charcoal/65">The jewelry makers, CAD designers, casters and polishers you pay, and what you&apos;ve paid them.</p>
+          <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+          <p className="mt-1 text-sm text-charcoal/65">{t("intro")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/making-costs" className="self-center text-sm text-gold-deep underline">Making costs</Link>
+          <Link href="/admin/making-costs" className="self-center text-sm text-gold-deep underline">{t("makingCosts")}</Link>
           <ArtisanDialog />
         </div>
       </div>
-      <div className="mt-4"><AdminSearchBox placeholder="Search by name, work or phone..." /></div>
+      <div className="mt-4"><AdminSearchBox placeholder={t("search")} /></div>
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Maker</th>
-              <th className="px-4 py-3">Contact</th>
-              <th className="px-4 py-3">Expenses</th>
-              <th className="px-4 py-3">Last paid</th>
-              <th className="px-4 py-3 text-right">Paid in all</th>
+              <th className="px-4 py-3">{t("maker")}</th>
+              <th className="px-4 py-3">{t("contact")}</th>
+              <th className="px-4 py-3">{t("expenses")}</th>
+              <th className="px-4 py-3">{t("lastPaid")}</th>
+              <th className="px-4 py-3 text-right">{t("paidInAll")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
@@ -52,15 +54,15 @@ export default async function MakersPage({ searchParams }: PageProps<"/admin/mak
                     <Link href={`/admin/makers/${m.id}`} className="text-charcoal hover:text-gold-deep">{m.name}</Link>
                     {m.role && <span className="block text-xs text-charcoal/65">{m.role}</span>}
                   </td>
-                  <td data-label="Contact" className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[m.phone, m.email].filter(Boolean).join(" · ") || "None"}</td>
-                  <td data-label="Expenses" className={`${CARD_TD} text-charcoal/75`}>{m.expenses.length}</td>
-                  <td data-label="Last paid" className={`${CARD_TD} text-charcoal/75`}>{last ? ledgerDate(last) : "Never"}</td>
-                  <td data-label="Paid in all" className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>{m.expenses.length > 0 ? moneyByCurrency(m.expenses) : "Nothing"}</td>
+                  <td data-label={t("contact")} className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[m.phone, m.email].filter(Boolean).join(" · ") || t("none")}</td>
+                  <td data-label={t("expenses")} className={`${CARD_TD} text-charcoal/75`}>{m.expenses.length}</td>
+                  <td data-label={t("lastPaid")} className={`${CARD_TD} text-charcoal/75`}>{last ? ledgerDate(last, locale) : t("never")}</td>
+                  <td data-label={t("paidInAll")} className={`${CARD_TD} tabular-nums text-charcoal lg:text-right`}>{m.expenses.length > 0 ? moneyByCurrency(m.expenses) : t("nothing")}</td>
                 </tr>
               );
             })}
             {makers.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q ? "No makers match that search." : "No makers or designers yet."}</td></tr>
+              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q ? t("noMatch") : t("empty")}</td></tr>
             )}
           </tbody>
         </table>

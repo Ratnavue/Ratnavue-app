@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { Panel, Stat } from "@/components/admin/ledger/Panel";
@@ -19,30 +20,31 @@ export default async function MakerPage({ params }: PageProps<"/admin/makers/[id
   if (!maker) notFound();
   const year = todayInColombo().slice(0, 4);
   const thisYear = maker.expenses.filter((e) => e.spentAt.toISOString().startsWith(year));
+  const t = await getTranslations("admin.ledger.maker");
   const pieces = new Set(maker.expenses.flatMap((e) => e.jewelryLinks.map((l) => l.jewelry.id)));
 
   return (
     <div className="max-w-5xl">
-      <BackLink href="/admin/makers" label="Back to Makers & Designers" />
+      <BackLink href="/admin/makers" label={t("back")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{maker.name}</h1>
         <ArtisanDialog key={maker.updatedAt.getTime()} initial={maker} />
       </div>
-      <p className="mt-2 text-sm text-charcoal/75 [overflow-wrap:anywhere]">{[maker.role, maker.phone, maker.email, maker.address].filter(Boolean).join(" · ") || "No contact details"}</p>
+      <p className="mt-2 text-sm text-charcoal/75 [overflow-wrap:anywhere]">{[maker.role, maker.phone, maker.email, maker.address].filter(Boolean).join(" · ") || t("noContact")}</p>
       {maker.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{maker.note}</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Paid in all" value={moneyByCurrency(maker.expenses)} hint={`${maker.expenses.length} ${maker.expenses.length === 1 ? "expense" : "expenses"}`} />
-        <Stat label={`Paid in ${year}`} value={moneyByCurrency(thisYear)} />
-        <Stat label="Pieces worked on" value={String(pieces.size)} hint="Linked to their expenses" />
+        <Stat label={t("paidInAll")} value={moneyByCurrency(maker.expenses)} hint={t("expenseCount", { count: maker.expenses.length })} />
+        <Stat label={t("paidIn", { year })} value={moneyByCurrency(thisYear)} />
+        <Stat label={t("pieces")} value={String(pieces.size)} hint={t("piecesHint")} />
       </div>
 
-      <Panel className="mt-6" title="Record a payment to them" hint="Its type comes from your cost types. Share it with the pieces it was for, now or later.">
+      <Panel className="mt-6" title={t("recordTitle")} hint={t("recordHint")}>
         <MakingExpenseForm types={makingTypeOptions(types)} today={todayInColombo()} artisans={artisans} defaultArtisanId={maker.id} />
       </Panel>
 
-      <Panel className="mt-6" title="What you've paid them">
-        <MakingExpenseList expenses={maker.expenses.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} showArtisan={false} empty="Nothing recorded yet." />
+      <Panel className="mt-6" title={t("paidTitle")}>
+        <MakingExpenseList expenses={maker.expenses.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} showArtisan={false} empty={t("empty")} />
       </Panel>
 
       {maker.expenses.length === 0 && <div className="mt-6"><DeleteArtisan id={maker.id} name={maker.name} /></div>}

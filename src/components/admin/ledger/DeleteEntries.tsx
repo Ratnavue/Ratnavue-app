@@ -1,12 +1,15 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { deleteLotAction, deleteTradeSaleAction } from "@/actions/trade";
 import { DeleteButton } from "@/components/admin/ledger/shared";
 
 export function DeleteSale({ id, code }: { id: string; code: string }) {
-  return <DeleteButton action={() => deleteTradeSaleAction(id)} message={`Delete sale ${code}, with its payments, expenses and the stones received on it? You can restore it from the recycle bin for 30 days.`} label="Delete sale" />;
+  const t = useTranslations("admin.ledger.common");
+  return <DeleteButton action={() => deleteTradeSaleAction(id)} message={t("deleteSaleConfirm", { code })} label={t("deleteSale")} />;
 }
 
 export function DeleteLot({ id, code }: { id: string; code: string }) {
-  return <DeleteButton action={() => deleteLotAction(id)} message={`Delete ${code}? You can restore it from the recycle bin for 30 days.`} label="Delete lot" />;
+  const t = useTranslations("admin.ledger.common");
+  return <DeleteButton action={() => deleteLotAction(id)} message={t("deleteLotConfirm", { code })} label={t("deleteLot")} />;
 }

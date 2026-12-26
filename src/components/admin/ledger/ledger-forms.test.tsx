@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { render as rtlRender, screen, fireEvent, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../../messages/en.json";
 import { SaleForm } from "./SaleForm";
 import { CostPriceField, StonesField, stoneCosts } from "./ListingLedgerFields";
 import type { SourceRow, StockOption } from "@/lib/stock-shared";
@@ -15,6 +18,8 @@ vi.mock("@/actions/business-documents", () => ({}));
 vi.mock("@/components/providers/ConfirmProvider", () => ({ useConfirm: () => vi.fn() }));
 vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn() }));
 
+const render = (ui: React.ReactElement) =>
+  rtlRender(ui, { wrapper: ({ children }: { children: ReactNode }) => <NextIntlClientProvider locale="en" messages={messages} timeZone="Asia/Colombo">{children}</NextIntlClientProvider> });
 const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } });
 /** Picks an option in a searchable dropdown (components/ui/SearchableSelect). */
 const choose = (name: string, option: string) => {

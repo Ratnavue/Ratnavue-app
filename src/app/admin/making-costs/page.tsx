@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
@@ -15,9 +16,9 @@ import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 30;
 const FILTERS = [
-  ["All", undefined],
-  ["Not linked yet", "unlinked"],
-  ["Shared by several pieces", "shared"],
+  ["all", undefined],
+  ["unlinked", "unlinked"],
+  ["shared", "shared"],
 ] as const;
 
 export default async function MakingCostsPage({ searchParams }: PageProps<"/admin/making-costs">) {
@@ -42,50 +43,48 @@ export default async function MakingCostsPage({ searchParams }: PageProps<"/admi
     getExpenseTypes(),
     prisma.tradeExpense.findMany({ where: { AND: [MAKING, { spentAt: { gte: new Date(`${today.slice(0, 4)}-01-01T00:00:00Z`) } }] }, select: { amount: true, currency: true } }),
   ]);
+  const [t, tCommon] = await Promise.all([getTranslations("admin.ledger.makingCosts"), getTranslations("admin.common")]);
 
   return (
     <div className="max-w-5xl">
-      <BackLink href="/admin" label="Back to Dashboard" />
+      <BackLink href="/admin" label={tCommon("backToDashboard")} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-charcoal">Making Costs</h1>
-          <p className="mt-1 max-w-2xl text-sm text-charcoal/65">
-            CAD design, casting, polishing and the rest. Link an expense to the pieces it was for and it&apos;s shared between them, equally or by the amount you set for each, each piece&apos;s part
-            going on its cost price. Everything here also counts as an expense in the ledger, on the day it was paid.
-          </p>
+          <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-charcoal/65">{t("intro")}</p>
         </div>
-        <LinkButton href="/admin/makers" variant="outline" size="sm">Makers &amp; designers</LinkButton>
+        <LinkButton href="/admin/makers" variant="outline" size="sm">{t("makers")}</LinkButton>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <Stat label={`Making costs in ${today.slice(0, 4)}`} value={moneyByCurrency(totals)} />
-        <Stat label="Not linked to a piece yet" value={unlinked.length > 0 ? moneyByCurrency(unlinked) : "None"} hint={unlinked.length > 0 ? `${unlinked.length} ${unlinked.length === 1 ? "expense" : "expenses"}: not in any piece's cost yet` : undefined} loss={unlinked.length > 0} />
+        <Stat label={t("inYear", { year: today.slice(0, 4) })} value={moneyByCurrency(totals)} />
+        <Stat label={t("unlinked")} value={unlinked.length > 0 ? moneyByCurrency(unlinked) : t("none")} hint={unlinked.length > 0 ? t("unlinkedHint", { count: unlinked.length }) : undefined} loss={unlinked.length > 0} />
       </div>
 
       <Panel
         className="mt-6"
-        title="Add a making expense"
-        hint="Enter the whole amount once. It's divided between the pieces you link, now or later: equally, or set an amount for each."
-        action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">Edit cost types</Link>}
+        title={t("addTitle")}
+        hint={t("addHint")}
+        action={<Link href="/admin/expense-types" className="text-xs text-gold-deep underline">{t("editTypes")}</Link>}
       >
         <MakingExpenseForm types={makingTypeOptions(types)} today={today} artisans={artisans} />
       </Panel>
 
-      <Panel className="mt-6" title="Making expenses" hint="Each linked piece shows its part. Edit split to set an amount per piece; take a piece off with × and the others share its part.">
+      <Panel className="mt-6" title={t("listTitle")} hint={t("listHint")}>
         <div className="mb-3 flex flex-wrap gap-2">
-          {FILTERS.map(([label, value]) => (
+          {FILTERS.map(([key, value]) => (
             <Link
-              key={label}
+              key={key}
               href={value ? `/admin/making-costs?show=${value}` : "/admin/making-costs"}
               scroll={false}
               aria-current={show === value ? "true" : undefined}
               className={cn("rounded-full border px-3 py-1 text-xs", show === value ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/75")}
             >
-              {label}
+              {t(`filter.${key}`)}
             </Link>
           ))}
         </div>
-        <MakingExpenseList expenses={expenses.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} empty={show === "unlinked" ? "Every making expense is linked to a piece." : show === "shared" ? "No expense is shared by several pieces yet." : "No making expenses yet."} />
+        <MakingExpenseList expenses={expenses.map(makingRow)} artisans={artisans} types={makingTypeOptions(types)} empty={show === "unlinked" ? t("allLinked") : show === "shared" ? t("noneShared") : t("empty")} />
         <Pagination currentPage={page} totalPages={Math.max(1, Math.ceil(count / PAGE_SIZE))} searchParams={sp} />
       </Panel>
     </div>

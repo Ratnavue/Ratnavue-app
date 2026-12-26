@@ -1,15 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../../messages/en.json";
 import { prismaMock, resetPrismaMock } from "@/test/prisma-mock";
 import LedgerPage from "./page";
 
 vi.mock("@/lib/prisma", async () => ({ prisma: (await import("@/test/prisma-mock")).prismaMock }));
 vi.mock("@/actions/trade", () => ({}));
 vi.mock("@/components/admin/ledger/Expenses", () => ({ ExpenseForm: () => null, ExpenseList: () => null }));
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl");
+  const en = (await import("../../../../messages/en.json")).default;
+  return {
+    getLocale: async () => "en",
+    getTranslations: async (namespace?: string) => createTranslator({ locale: "en", messages: en, namespace: namespace as never }),
+  };
+});
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin/ledger", useRouter: () => ({}) }));
 
 async function open(searchParams: Record<string, string>) {
-  render(await LedgerPage({ params: Promise.resolve({}), searchParams: Promise.resolve(searchParams) }));
+  render(<NextIntlClientProvider locale="en" messages={messages} timeZone="Asia/Colombo">{await LedgerPage({ params: Promise.resolve({}), searchParams: Promise.resolve(searchParams) })}</NextIntlClientProvider>);
   // The sales list is the only tradeSale query that counts.
   return prismaMock.tradeSale.count.mock.calls[0][0]?.where;
 }

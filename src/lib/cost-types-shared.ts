@@ -12,6 +12,9 @@ export const COST_GROUPS = [
   "Running the business",
 ] as const;
 export type CostGroup = (typeof COST_GROUPS)[number];
+/** Translation keys for the built-in groups, under admin.ledger.common.costGroup. */
+const COST_GROUP_KEYS = ["stones", "making", "packaging", "selling", "running"] as const;
+export const costGroupKey = (group: string) => COST_GROUP_KEYS[(COST_GROUPS as readonly string[]).indexOf(group)] ?? null;
 export const DEFAULT_COST_GROUP: CostGroup = "Running the business";
 
 export const DEFAULT_COST_TYPES: Record<CostGroup, string[]> = {
