@@ -1586,7 +1586,41 @@
       "viewAll": "Alle ansehen",
       "configuredGem": "Konfigurierter Stein",
       "noQuotes": "Noch keine Angebotsanfragen.",
-      "noSourcing": "Noch keine Beschaffungsanfragen."
+      "noSourcing": "Noch keine Beschaffungsanfragen.",
+      "greeting": {
+        "morning": "Guten Morgen, {name}",
+        "afternoon": "Guten Tag, {name}",
+        "evening": "Guten Abend, {name}"
+      },
+      "money": {
+        "in": "Einnahmen diesen Monat",
+        "out": "Ausgaben diesen Monat",
+        "net": "Netto diesen Monat",
+        "vs": "{change} ggü. {month}",
+        "plusUsd": "plus {amount} in Dollar",
+        "chartTitle": "Einnahmen und Ausgaben, letzte 6 Monate"
+      },
+      "attention": {
+        "title": "Braucht Ihre Aufmerksamkeit",
+        "clear": "Alles erledigt — nichts wartet auf Sie.",
+        "unread": "{count, plural, one {Kundengespräch mit neuen Nachrichten} other {Kundengespräche mit neuen Nachrichten}}",
+        "buyerReplies": "{count, plural, one {Käuferanfrage wartet auf Ihre Antwort} other {Käuferanfragen warten auf Ihre Antwort}}",
+        "toShip": "{count, plural, one {Bezahlte Bestellung zu versenden} other {Bezahlte Bestellungen zu versenden}}",
+        "refunds": "{count, plural, one {Rückerstattungsanfrage} other {Rückerstattungsanfragen}}",
+        "quotes": "{count, plural, one {Neue Angebotsanfrage} other {Neue Angebotsanfragen}}",
+        "sourcing": "{count, plural, one {Neue Beschaffungsanfrage} other {Neue Beschaffungsanfragen}}",
+        "buyerReactions": "{count, plural, one {Käuferanfrage mit neuen Daumen diese Woche} other {Käuferanfragen mit neuen Daumen diese Woche}}",
+        "awaitingPayment": "{count, plural, one {Bestellung wartet auf Zahlung} other {Bestellungen warten auf Zahlung}}",
+        "auctions": "{count, plural, one {Auktion wartet auf Bestätigung} other {Auktionen warten auf Bestätigung}}",
+        "wholesale": "{count, plural, one {Großhandelsantrag} other {Großhandelsanträge}}",
+        "reviews": "{count, plural, one {Bewertung zu prüfen} other {Bewertungen zu prüfen}}",
+        "owedLate": "{count, plural, one {Zahlung an Sie ist überfällig} other {Zahlungen an Sie sind überfällig}}",
+        "stonesLate": "{count, plural, one {Ausgegebener Stein ist überfällig} other {Ausgegebene Steine sind überfällig}}"
+      },
+      "glance": "Auf einen Blick",
+      "owedTitle": "Offene Beträge",
+      "activity": "Letzte Aktivität",
+      "noActivity": "Noch nichts erfasst."
     },
     "quoteStatus": {
       "SUBMITTED": "Eingereicht",

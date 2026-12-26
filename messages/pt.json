@@ -1586,7 +1586,41 @@
       "viewAll": "Ver todos",
       "configuredGem": "Gema configurada",
       "noQuotes": "Ainda não há pedidos de orçamento.",
-      "noSourcing": "Ainda não há pedidos de procura."
+      "noSourcing": "Ainda não há pedidos de procura.",
+      "greeting": {
+        "morning": "Bom dia, {name}",
+        "afternoon": "Boa tarde, {name}",
+        "evening": "Boa noite, {name}"
+      },
+      "money": {
+        "in": "Entradas este mês",
+        "out": "Saídas este mês",
+        "net": "Líquido este mês",
+        "vs": "{change} vs {month}",
+        "plusUsd": "mais {amount} em dólares",
+        "chartTitle": "Entradas e saídas, últimos 6 meses"
+      },
+      "attention": {
+        "title": "Precisa da sua atenção",
+        "clear": "Tudo em dia — nada está esperando por você.",
+        "unread": "{count, plural, one {Conversa com cliente com novas mensagens} other {Conversas com clientes com novas mensagens}}",
+        "buyerReplies": "{count, plural, one {Pedido de comprador aguardando sua resposta} other {Pedidos de compradores aguardando sua resposta}}",
+        "toShip": "{count, plural, one {Pedido pago para enviar} other {Pedidos pagos para enviar}}",
+        "refunds": "{count, plural, one {Pedido de reembolso} other {Pedidos de reembolso}}",
+        "quotes": "{count, plural, one {Novo pedido de orçamento} other {Novos pedidos de orçamento}}",
+        "sourcing": "{count, plural, one {Novo pedido de busca} other {Novos pedidos de busca}}",
+        "buyerReactions": "{count, plural, one {Pedido de comprador com novas reações esta semana} other {Pedidos de compradores com novas reações esta semana}}",
+        "awaitingPayment": "{count, plural, one {Pedido aguardando pagamento} other {Pedidos aguardando pagamento}}",
+        "auctions": "{count, plural, one {Leilão aguardando confirmação} other {Leilões aguardando confirmação}}",
+        "wholesale": "{count, plural, one {Solicitação de atacado} other {Solicitações de atacado}}",
+        "reviews": "{count, plural, one {Avaliação para moderar} other {Avaliações para moderar}}",
+        "owedLate": "{count, plural, one {Pagamento devido a você está atrasado} other {Pagamentos devidos a você estão atrasados}}",
+        "stonesLate": "{count, plural, one {Pedra emprestada atrasada} other {Pedras emprestadas atrasadas}}"
+      },
+      "glance": "Visão rápida",
+      "owedTitle": "Valores pendentes",
+      "activity": "Atividade recente",
+      "noActivity": "Nada registrado ainda."
     },
     "quoteStatus": {
       "SUBMITTED": "Enviado",

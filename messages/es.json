@@ -1586,7 +1586,41 @@
       "viewAll": "Ver todas",
       "configuredGem": "Gema configurada",
       "noQuotes": "Todavía no hay solicitudes de presupuesto.",
-      "noSourcing": "Todavía no hay solicitudes de búsqueda."
+      "noSourcing": "Todavía no hay solicitudes de búsqueda.",
+      "greeting": {
+        "morning": "Buenos días, {name}",
+        "afternoon": "Buenas tardes, {name}",
+        "evening": "Buenas noches, {name}"
+      },
+      "money": {
+        "in": "Entradas este mes",
+        "out": "Salidas este mes",
+        "net": "Neto este mes",
+        "vs": "{change} vs {month}",
+        "plusUsd": "más {amount} en dólares",
+        "chartTitle": "Entradas y salidas, últimos 6 meses"
+      },
+      "attention": {
+        "title": "Requiere tu atención",
+        "clear": "Todo al día: nada te está esperando.",
+        "unread": "{count, plural, one {Conversación con cliente con mensajes nuevos} other {Conversaciones con clientes con mensajes nuevos}}",
+        "buyerReplies": "{count, plural, one {Solicitud de comprador esperando tu respuesta} other {Solicitudes de compradores esperando tu respuesta}}",
+        "toShip": "{count, plural, one {Pedido pagado por enviar} other {Pedidos pagados por enviar}}",
+        "refunds": "{count, plural, one {Solicitud de reembolso} other {Solicitudes de reembolso}}",
+        "quotes": "{count, plural, one {Nueva solicitud de presupuesto} other {Nuevas solicitudes de presupuesto}}",
+        "sourcing": "{count, plural, one {Nueva solicitud de búsqueda} other {Nuevas solicitudes de búsqueda}}",
+        "buyerReactions": "{count, plural, one {Solicitud de comprador con nuevos pulgares esta semana} other {Solicitudes de compradores con nuevos pulgares esta semana}}",
+        "awaitingPayment": "{count, plural, one {Pedido pendiente de pago} other {Pedidos pendientes de pago}}",
+        "auctions": "{count, plural, one {Subasta pendiente de confirmar} other {Subastas pendientes de confirmar}}",
+        "wholesale": "{count, plural, one {Solicitud mayorista} other {Solicitudes mayoristas}}",
+        "reviews": "{count, plural, one {Reseña por moderar} other {Reseñas por moderar}}",
+        "owedLate": "{count, plural, one {Pago que te deben está atrasado} other {Pagos que te deben están atrasados}}",
+        "stonesLate": "{count, plural, one {Piedra prestada vencida} other {Piedras prestadas vencidas}}"
+      },
+      "glance": "De un vistazo",
+      "owedTitle": "Dinero pendiente",
+      "activity": "Actividad reciente",
+      "noActivity": "Aún no hay nada registrado."
     },
     "quoteStatus": {
       "SUBMITTED": "Enviada",

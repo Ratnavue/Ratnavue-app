@@ -1586,7 +1586,41 @@
       "viewAll": "Tout voir",
       "configuredGem": "Pierre configurée",
       "noQuotes": "Aucune demande de devis pour l'instant.",
-      "noSourcing": "Aucune demande de recherche pour l'instant."
+      "noSourcing": "Aucune demande de recherche pour l'instant.",
+      "greeting": {
+        "morning": "Bonjour, {name}",
+        "afternoon": "Bon après-midi, {name}",
+        "evening": "Bonsoir, {name}"
+      },
+      "money": {
+        "in": "Entrées ce mois-ci",
+        "out": "Sorties ce mois-ci",
+        "net": "Net ce mois-ci",
+        "vs": "{change} vs {month}",
+        "plusUsd": "plus {amount} en dollars",
+        "chartTitle": "Entrées et sorties, 6 derniers mois"
+      },
+      "attention": {
+        "title": "À traiter",
+        "clear": "Tout est à jour — rien ne vous attend.",
+        "unread": "{count, plural, one {Conversation client avec nouveaux messages} other {Conversations clients avec nouveaux messages}}",
+        "buyerReplies": "{count, plural, one {Demande d'acheteur attend votre réponse} other {Demandes d'acheteurs attendent votre réponse}}",
+        "toShip": "{count, plural, one {Commande payée à expédier} other {Commandes payées à expédier}}",
+        "refunds": "{count, plural, one {Demande de remboursement} other {Demandes de remboursement}}",
+        "quotes": "{count, plural, one {Nouvelle demande de devis} other {Nouvelles demandes de devis}}",
+        "sourcing": "{count, plural, one {Nouvelle demande de recherche} other {Nouvelles demandes de recherche}}",
+        "buyerReactions": "{count, plural, one {Demande d'acheteur avec nouveaux avis cette semaine} other {Demandes d'acheteurs avec nouveaux avis cette semaine}}",
+        "awaitingPayment": "{count, plural, one {Commande en attente de paiement} other {Commandes en attente de paiement}}",
+        "auctions": "{count, plural, one {Enchère à confirmer} other {Enchères à confirmer}}",
+        "wholesale": "{count, plural, one {Demande grossiste} other {Demandes grossistes}}",
+        "reviews": "{count, plural, one {Avis à modérer} other {Avis à modérer}}",
+        "owedLate": "{count, plural, one {Paiement qui vous est dû en retard} other {Paiements qui vous sont dus en retard}}",
+        "stonesLate": "{count, plural, one {Pierre sortie en retard} other {Pierres sorties en retard}}"
+      },
+      "glance": "En un coup d'œil",
+      "owedTitle": "Sommes dues",
+      "activity": "Activité récente",
+      "noActivity": "Rien d'enregistré pour l'instant."
     },
     "quoteStatus": {
       "SUBMITTED": "Envoyée",

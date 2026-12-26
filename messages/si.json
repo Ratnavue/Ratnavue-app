@@ -1586,7 +1586,41 @@
       "viewAll": "සියල්ල බලන්න",
       "configuredGem": "සකසන ලද මැණික",
       "noQuotes": "තවම මිල ගණන් ඉල්ලීම් නැත.",
-      "noSourcing": "තවම සොයා දීමේ ඉල්ලීම් නැත."
+      "noSourcing": "තවම සොයා දීමේ ඉල්ලීම් නැත.",
+      "greeting": {
+        "morning": "සුබ උදෑසනක්, {name}",
+        "afternoon": "සුබ දහවලක්, {name}",
+        "evening": "සුබ සන්ධ්‍යාවක්, {name}"
+      },
+      "money": {
+        "in": "මෙම මාසයේ ලැබීම්",
+        "out": "මෙම මාසයේ වියදම්",
+        "net": "මෙම මාසයේ ශුද්ධ",
+        "vs": "{month} ට සාපේක්ෂව {change}",
+        "plusUsd": "ඩොලර් {amount} ද සමඟ",
+        "chartTitle": "ලැබීම් සහ වියදම්, පසුගිය මාස 6"
+      },
+      "attention": {
+        "title": "ඔබේ අවධානය අවශ්‍යයි",
+        "clear": "සියල්ල අවසන් — ඔබ එනතුරු කිසිවක් රැඳී නැත.",
+        "unread": "{count, plural, one {නව පණිවිඩ සහිත පාරිභෝගික සංවාදය} other {නව පණිවිඩ සහිත පාරිභෝගික සංවාද}}",
+        "buyerReplies": "{count, plural, one {ඔබේ පිළිතුර බලාපොරොත්තු වන ගැනුම්කරු ඉල්ලීම} other {ඔබේ පිළිතුර බලාපොරොත්තු වන ගැනුම්කරු ඉල්ලීම්}}",
+        "toShip": "{count, plural, one {යැවිය යුතු ගෙවූ ඇණවුම} other {යැවිය යුතු ගෙවූ ඇණවුම්}}",
+        "refunds": "{count, plural, one {මුදල් ආපසු ඉල්ලීම} other {මුදල් ආපසු ඉල්ලීම්}}",
+        "quotes": "{count, plural, one {නව මිල ගණන් ඉල්ලීම} other {නව මිල ගණන් ඉල්ලීම්}}",
+        "sourcing": "{count, plural, one {නව සොයාදීමේ ඉල්ලීම} other {නව සොයාදීමේ ඉල්ලීම්}}",
+        "buyerReactions": "{count, plural, one {මෙම සතියේ නව ප්‍රතිචාර සහිත ගැනුම්කරු ඉල්ලීම} other {මෙම සතියේ නව ප්‍රතිචාර සහිත ගැනුම්කරු ඉල්ලීම්}}",
+        "awaitingPayment": "{count, plural, one {ගෙවීම බලාපොරොත්තු වන ඇණවුම} other {ගෙවීම බලාපොරොත්තු වන ඇණවුම්}}",
+        "auctions": "{count, plural, one {තහවුරු කිරීම බලාපොරොත්තු වන වෙන්දේසිය} other {තහවුරු කිරීම බලාපොරොත්තු වන වෙන්දේසි}}",
+        "wholesale": "{count, plural, one {තොග අයදුම්පත} other {තොග අයදුම්පත්}}",
+        "reviews": "{count, plural, one {පරීක්ෂා කළ යුතු සමාලෝචනය} other {පරීක්ෂා කළ යුතු සමාලෝචන}}",
+        "owedLate": "{count, plural, one {ඔබට ලැබිය යුතු ගෙවීමක් ප්‍රමාදයි} other {ඔබට ලැබිය යුතු ගෙවීම් ප්‍රමාදයි}}",
+        "stonesLate": "{count, plural, one {පිටතට දුන් ගලක් කල් ඉකුත්ය} other {පිටතට දුන් ගල් කල් ඉකුත්ය}}"
+      },
+      "glance": "එක බැල්මෙන්",
+      "owedTitle": "ගෙවිය යුතු මුදල්",
+      "activity": "මෑත ක්‍රියාකාරකම්",
+      "noActivity": "තවම කිසිවක් සටහන් කර නැත."
     },
     "quoteStatus": {
       "SUBMITTED": "ඉදිරිපත් කළා",

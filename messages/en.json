@@ -1586,7 +1586,41 @@
       "viewAll": "View all",
       "configuredGem": "Configured gem",
       "noQuotes": "No quote requests yet.",
-      "noSourcing": "No sourcing requests yet."
+      "noSourcing": "No sourcing requests yet.",
+      "greeting": {
+        "morning": "Good morning, {name}",
+        "afternoon": "Good afternoon, {name}",
+        "evening": "Good evening, {name}"
+      },
+      "money": {
+        "in": "Money in this month",
+        "out": "Money out this month",
+        "net": "Net this month",
+        "vs": "{change} vs {month}",
+        "plusUsd": "plus {amount} in dollars",
+        "chartTitle": "Money in and out, last 6 months"
+      },
+      "attention": {
+        "title": "Needs your attention",
+        "clear": "All caught up — nothing is waiting on you.",
+        "unread": "{count, plural, one {Customer conversation with new messages} other {Customer conversations with new messages}}",
+        "buyerReplies": "{count, plural, one {Buyer request waiting for your reply} other {Buyer requests waiting for your reply}}",
+        "toShip": "{count, plural, one {Paid order to ship} other {Paid orders to ship}}",
+        "refunds": "{count, plural, one {Refund request} other {Refund requests}}",
+        "quotes": "{count, plural, one {New quote request} other {New quote requests}}",
+        "sourcing": "{count, plural, one {New sourcing request} other {New sourcing requests}}",
+        "buyerReactions": "{count, plural, one {Buyer request with new thumbs this week} other {Buyer requests with new thumbs this week}}",
+        "awaitingPayment": "{count, plural, one {Order awaiting payment} other {Orders awaiting payment}}",
+        "auctions": "{count, plural, one {Auction awaiting confirmation} other {Auctions awaiting confirmation}}",
+        "wholesale": "{count, plural, one {Wholesale application} other {Wholesale applications}}",
+        "reviews": "{count, plural, one {Review to moderate} other {Reviews to moderate}}",
+        "owedLate": "{count, plural, one {Payment owed to you is late} other {Payments owed to you are late}}",
+        "stonesLate": "{count, plural, one {Stone out is overdue} other {Stones out are overdue}}"
+      },
+      "glance": "At a glance",
+      "owedTitle": "Money owed",
+      "activity": "Recent activity",
+      "noActivity": "Nothing recorded yet."
     },
     "quoteStatus": {
       "SUBMITTED": "Submitted",
