@@ -22,7 +22,7 @@ import { SITE_URL } from "@/lib/seo";
 
 export default async function ExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]">) {
   const [{ requestId }, t, locale, session] = await Promise.all([params, getTranslations("externalBuyers"), getLocale(), auth()]);
-  // Suppliers belong to the private ledger: only an admin sees or links them.
+  // Staff pick suppliers here too, but the suppliers pages are admin-only.
   const isAdmin = session?.user?.role === "ADMIN";
   const f = externalFormatters(locale, t);
   const request = await prisma.externalRequest.findUnique({
@@ -36,7 +36,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
     },
   });
   if (!request) notFound();
-  const suppliers = isAdmin ? await prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true } }) : undefined;
+  const suppliers = await prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true } });
   const today = todayInColombo();
   const counts = SUBMISSION_STATUSES.map((s) => ({ status: s, n: request.submissions.filter((x) => x.status === s).length })).filter((c) => c.n > 0);
 
@@ -131,11 +131,11 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                   </p>
                   <p className="mt-1 text-xs text-charcoal/65">
                     {t("request.sent", { date: f.date(s.submittedOn) })} · {s.price == null ? t("request.noPrice") : f.money(Number(s.price), s.currency)}
-                    {isAdmin && s.supplier && (
+                    {s.supplier && (
                       <>
                         {" · "}
                         {t("supplier.from")}{" "}
-                        <Link href={`/admin/suppliers/${s.supplier.id}`} className="text-gold-deep hover:underline">{s.supplier.name}</Link>
+                        {isAdmin ? <Link href={`/admin/suppliers/${s.supplier.id}`} className="text-gold-deep hover:underline">{s.supplier.name}</Link> : s.supplier.name}
                       </>
                     )}
                   </p>
@@ -155,7 +155,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                       price: s.price == null ? "" : String(Number(s.price)),
                       currency: s.currency,
                       note: s.note,
-                      supplier: isAdmin ? s.supplier : null,
+                      supplier: s.supplier,
                     }}
                   />
                   <DeleteSubmission id={s.id} />

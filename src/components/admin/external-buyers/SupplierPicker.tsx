@@ -17,7 +17,8 @@ export interface SupplierOption {
 /**
  * Links a submission to one of the ledger's suppliers: type to find them,
  * or register them on the spot when they aren't on file. Sends the choice
- * as a hidden `supplierId` with the form it sits in. Admin-only.
+ * as a hidden `supplierId` with the form it sits in. For admins and staff
+ * with the requests area.
  */
 export function SupplierPicker({ idPrefix, suppliers, initial }: { idPrefix: string; suppliers: SupplierOption[]; initial?: SupplierOption | null }) {
   const t = useTranslations("externalBuyers.supplier");

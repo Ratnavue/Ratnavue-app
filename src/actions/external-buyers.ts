@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, requireStaffArea } from "@/lib/rbac";
+import { requireStaffArea } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { createDirectUpload, deleteUploadedFile, inspectDirectUpload } from "@/lib/media";
 import { externalBuyerSchema, externalRequestSchema, externalShareSchema, externalSubmissionSchema, quickSupplierSchema } from "@/lib/validation/external-buyers";
@@ -132,11 +132,8 @@ export async function saveExternalSubmissionAction(id: string | null, requestId:
   const user = await requireStaffArea("requests");
   const parsed = externalSubmissionSchema.safeParse(input);
   if (!parsed.success) return failed(parsed.error);
-  // Suppliers are the private ledger's: only an admin sees or sets them, so
-  // a staff member's save leaves the link as it was.
-  const { supplierId, ...fields } = parsed.data;
-  if (user.role === "ADMIN" && supplierId && !(await prisma.supplier.findUnique({ where: { id: supplierId }, select: { id: true } }))) return failed("errors.supplierGone");
-  const data = user.role === "ADMIN" ? { ...fields, supplierId } : fields;
+  const data = parsed.data;
+  if (data.supplierId && !(await prisma.supplier.findUnique({ where: { id: data.supplierId }, select: { id: true } }))) return failed("errors.supplierGone");
   if (id) {
     const { count } = await prisma.externalSubmission.updateMany({ where: { id }, data });
     if (count === 0) return failed("errors.submissionDeleted");
@@ -150,9 +147,11 @@ export async function saveExternalSubmissionAction(id: string | null, requestId:
   return { ok: true };
 }
 
-/** Registers a supplier from the submission popup, when the one it came from isn't on file yet. Admin-only, like the suppliers list. */
+/** Registers a supplier from the submission popup, when the one it came from isn't on file yet.
+ * Open to staff with the requests area, who pick suppliers here; the
+ * suppliers pages themselves (and editing or deleting one) stay admin-only. */
 export async function addSupplierFromSubmissionAction(input: unknown): Promise<{ ok: true; supplier: { id: string; name: string } } | { ok: false; error: string }> {
-  const user = await requireAdmin();
+  const user = await requireStaffArea("requests");
   const parsed = quickSupplierSchema.safeParse(input);
   if (!parsed.success) return failed(parsed.error);
   const supplier = await prisma.supplier.create({ data: parsed.data, select: { id: true, name: true } });

@@ -29,8 +29,7 @@ export interface SubmissionInitial {
 }
 
 /** Adds a stone offered for a request, or edits one. Photos and videos go on its card. */
-/** `suppliers` is given to admins only: it adds the supplier link. */
-export function SubmissionDialog({ requestId, initial, today, defaultCurrency, suppliers }: { requestId: string; initial?: SubmissionInitial; today: string; defaultCurrency: string; suppliers?: SupplierOption[] }) {
+export function SubmissionDialog({ requestId, initial, today, defaultCurrency, suppliers }: { requestId: string; initial?: SubmissionInitial; today: string; defaultCurrency: string; suppliers: SupplierOption[] }) {
   const t = useTranslations("externalBuyers");
   const [open, setOpen] = useState(false);
   const { run, error, pending } = useLedgerAction(useWords());
@@ -51,11 +50,9 @@ export function SubmissionDialog({ requestId, initial, today, defaultCurrency, s
             <Label htmlFor={`${idPrefix}-description`}>{t("submissionForm.what")}</Label>
             <Input id={`${idPrefix}-description`} name="description" maxLength={300} defaultValue={initial?.description ?? ""} placeholder={t("submissionForm.whatPlaceholder")} />
           </div>
-          {suppliers && (
-            <div className="sm:col-span-2">
-              <SupplierPicker idPrefix={idPrefix} suppliers={suppliers} initial={initial?.supplier} />
-            </div>
-          )}
+          <div className="sm:col-span-2">
+            <SupplierPicker idPrefix={idPrefix} suppliers={suppliers} initial={initial?.supplier} />
+          </div>
           <div>
             <Label htmlFor={`${idPrefix}-date`}>{t("submissionForm.sentOn")}</Label>
             <Input id={`${idPrefix}-date`} name="submittedOn" type="date" required defaultValue={initial?.submittedOn ?? today} />

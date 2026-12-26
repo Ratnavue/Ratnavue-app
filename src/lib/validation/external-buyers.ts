@@ -51,7 +51,7 @@ export const externalSubmissionSchema = z.object({
   price: optionalMoney("errors.price"),
   currency,
   note: optionalText(4000),
-  /** Who it came from: one of the ledger's suppliers. Only an admin's choice is kept. */
+  /** Who it came from: one of the ledger's suppliers. */
   supplierId: optionalId,
 });
 

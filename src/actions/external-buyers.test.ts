@@ -214,14 +214,15 @@ describe("submissions", () => {
     expect(prismaMock.externalSubmission.create.mock.calls[0][0].data).toMatchObject({ supplierId: "sup1" });
   });
 
-  it("never lets staff set or clear the supplier, which is the admin's ledger", async () => {
+  it("lets staff with the requests area pick a supplier and register a new one", async () => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "u1", name: "Ravi", role: "STAFF", staffMarketScope: "lk", staffPermissions: ["requests"] } } as never);
     prismaMock.externalSubmission.updateMany.mockResolvedValue({ count: 1 } as never);
+    prismaMock.supplier.findUnique.mockResolvedValue({ id: "sup1" } as never);
+    prismaMock.supplier.create.mockResolvedValue({ id: "sup2", name: "Nimal" } as never);
 
-    await actions.saveExternalSubmissionAction("s1", "r1", { submittedOn: "2026-12-22", currency: "LKR", supplierId: "" });
-
-    expect(prismaMock.externalSubmission.updateMany.mock.calls[0][0].data).not.toHaveProperty("supplierId");
-    await expect(actions.addSupplierFromSubmissionAction({ name: "Nimal" })).rejects.toThrow("FORBIDDEN");
+    expect(await actions.saveExternalSubmissionAction("s1", "r1", { submittedOn: "2026-12-22", currency: "LKR", supplierId: "sup1" })).toEqual({ ok: true });
+    expect(prismaMock.externalSubmission.updateMany.mock.calls[0][0].data).toMatchObject({ supplierId: "sup1" });
+    expect(await actions.addSupplierFromSubmissionAction({ name: "Nimal" })).toEqual({ ok: true, supplier: { id: "sup2", name: "Nimal" } });
   });
 
   it("registers a new supplier from the popup", async () => {
