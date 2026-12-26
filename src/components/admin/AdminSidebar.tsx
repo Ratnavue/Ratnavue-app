@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LogOut, Menu, X } from "lucide-react";
+import { LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 import { EXPORT_LINKS, navKey, staffCanAccessPath, staffNavLinks } from "@/lib/staff-permissions";
@@ -12,6 +12,9 @@ import { FormBusy } from "@/components/layout/BusyOverlay";
 import { AdminLanguageSelect } from "@/components/admin/AdminLanguageSelect";
 import { AdminNavSearch } from "@/components/admin/AdminNavSearch";
 import type { NavEntry } from "@/lib/admin-nav-search";
+
+/** Whether the desktop sidebar is put away ("hidden") — read by admin/layout.tsx. */
+export const ADMIN_NAV_COOKIE = "admin-nav";
 
 interface Language {
   locale: string;
@@ -157,7 +160,20 @@ function NavLinks({ pathname, onNavigate, role, staffPermissions, language, shor
     })),
     ...groups.flatMap(([group, items]) => items.map((item) => ({ href: item.href, label: label(item), english: item.label, group }))),
   ];
-  const search = <AdminNavSearch entries={entries} query={query} onQuery={setQuery} onNavigate={onNavigate} shortcut={shortcut} />;
+  const search = (
+    <>
+      <AdminNavSearch entries={entries} query={query} onQuery={setQuery} onNavigate={onNavigate} shortcut={shortcut} />
+      {!query && (
+        <Link
+          href="/admin/menu"
+          onClick={onNavigate}
+          className={cn("mt-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-white/10 hover:text-cream", pathname === "/admin/menu" && "bg-white/10 text-cream")}
+        >
+          <LayoutGrid size={15} aria-hidden className="text-gold" /> {t("sidebar.browse")}
+        </Link>
+      )}
+    </>
+  );
 
   if (isStaff) {
     return (
@@ -230,10 +246,18 @@ function Logo({ children }: { children: ReactNode }) {
   );
 }
 
-export function AdminSidebar({ role, staffPermissions = [], language }: { role: string; staffPermissions?: string[]; language: Language }) {
+export function AdminSidebar({ role, staffPermissions = [], language, hidden: startHidden = false }: { role: string; staffPermissions?: string[]; language: Language; hidden?: boolean }) {
   const t = useTranslations("admin.sidebar");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // The desktop sidebar can be put away for more room; a cookie keeps the
+  // choice, so the server draws the page the same way next time.
+  const [hidden, setHidden] = useState(startHidden);
+  function toggleHidden() {
+    const next = !hidden;
+    setHidden(next);
+    document.cookie = `${ADMIN_NAV_COOKIE}=${next ? "hidden" : "shown"}; path=/admin; max-age=31536000; samesite=lax`;
+  }
 
   // Close the drawer on navigation. Adjusted during render (React's
   // documented pattern for "reset state when a prop changes") rather than
@@ -295,14 +319,31 @@ export function AdminSidebar({ role, staffPermissions = [], language }: { role: 
         </div>
       )}
 
-      {/* Desktop sidebar — unchanged from before, just now gated to lg+
-          instead of always rendering. */}
-      <nav className="hidden w-60 shrink-0 border-r border-white/10 bg-night px-4 py-8 text-cream/80 print:hidden lg:block">
-        <Logo>{t("title")}</Logo>
+      {/* Desktop sidebar, lg+ only. Sticky with its own scroll, so the search
+          stays in reach however far down a page is read. */}
+      {hidden ? (
+        <button
+          type="button"
+          onClick={toggleHidden}
+          aria-label={t("showMenu")}
+          title={t("showMenu")}
+          className="fixed left-0 top-4 z-30 hidden rounded-r-md border border-l-0 border-white/10 bg-night p-1.5 text-cream/80 shadow-md hover:text-cream print:hidden lg:block"
+        >
+          <PanelLeftOpen size={18} />
+        </button>
+      ) : (
+      <nav className="hidden w-60 shrink-0 border-r border-white/10 bg-night px-4 py-8 text-cream/80 print:hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
+        <div className="flex items-center justify-between gap-2">
+          <Logo>{t("title")}</Logo>
+          <button type="button" onClick={toggleHidden} aria-label={t("hideMenu")} title={t("hideMenu")} className="rounded p-1 text-cream/50 hover:bg-white/10 hover:text-cream">
+            <PanelLeftClose size={18} />
+          </button>
+        </div>
         <div className="mt-8">
           <NavLinks pathname={pathname} role={role} staffPermissions={staffPermissions} language={language} shortcut />
         </div>
       </nav>
+      )}
     </>
   );
 }

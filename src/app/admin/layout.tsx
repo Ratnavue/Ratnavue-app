@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { APP_PATH_HEADER } from "@/lib/market-shared";
 import { firstStaffPath, staffCanAccessPath } from "@/lib/staff-permissions";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { clientMessages } from "@/lib/client-messages";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { ADMIN_NAV_COOKIE, AdminSidebar } from "@/components/admin/AdminSidebar";
 import { getActiveCustomLocales } from "@/lib/locales";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Ratnavue Admin" }, robots: { index: false } };
@@ -35,7 +35,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     redirect("/unauthorized");
   }
 
-  const [locale, customLocales, messages] = await Promise.all([getLocale(), getActiveCustomLocales(), getMessages()]);
+  const [locale, customLocales, messages, cookieStore] = await Promise.all([getLocale(), getActiveCustomLocales(), getMessages(), cookies()]);
+  const navHidden = cookieStore.get(ADMIN_NAV_COOKIE)?.value === "hidden";
   const language = { locale, customLocales: customLocales.map((l) => ({ code: l.code, nativeName: l.nativeName })) };
 
   return (
@@ -62,7 +63,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     // The admin namespaces of messages/*.json reach only these pages (lib/client-messages.ts).
     <NextIntlClientProvider messages={clientMessages(messages, { admin: true })}>
     <div data-theme="light" className="admin-shell flex min-h-[calc(100vh-1px)] flex-col bg-ivory-soft text-charcoal print:block print:bg-white lg:flex-row">
-      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} />
+      <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} hidden={navHidden} />
       {/* relative: lets AdminPageLoader (the Suspense fallback — see
           admin/loading.tsx) cover this box exactly via `absolute inset-0`
           — see the matching comment on MainWrapper's <main> for why a

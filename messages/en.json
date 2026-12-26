@@ -1428,7 +1428,10 @@
       "signOut": "Sign Out",
       "toggleMenu": "Toggle admin menu",
       "closeMenu": "Close menu",
-      "language": "Language"
+      "language": "Language",
+      "browse": "Browse all features",
+      "hideMenu": "Hide menu",
+      "showMenu": "Show menu"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -2772,6 +2775,28 @@
         "orders": "Orders",
         "created": "Created",
         "empty": "No business accounts yet."
+      }
+    },
+    "menu": {
+      "title": "Menu",
+      "intro": "Pick an area, then the page or task you want.",
+      "trail": "Where you are in the menu",
+      "count": "{count, plural, one {# item} other {# items}}",
+      "tasks": "Quick tasks",
+      "groups": {
+        "insights": "Overview",
+        "sales": "Sales & Orders",
+        "catalog": "Catalog",
+        "customers": "Customers & Requests",
+        "business": "My Business",
+        "money": "Money",
+        "stock": "Stock & Making",
+        "records": "Records & Settings",
+        "masterData": "Master Data",
+        "website": "Website",
+        "rewards": "Rewards",
+        "export": "Export",
+        "settings": "Store Settings"
       }
     }
   },

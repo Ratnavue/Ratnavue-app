@@ -73,16 +73,16 @@ export function AdminNavSearch({ entries, query, onQuery, onNavigate, shortcut =
           }}
           placeholder={t("placeholder")}
           aria-label={t("label")}
+          aria-keyshortcuts={shortcut ? "Control+K Meta+K /" : undefined}
+          title={shortcut ? `${t("label")} (Ctrl K)` : undefined}
           aria-controls="admin-nav-results"
           aria-activedescendant={query && results[current] ? `admin-nav-result-${current}` : undefined}
-          className="w-full rounded-md border border-white/10 bg-white/5 py-2 pl-8 pr-14 text-sm text-cream placeholder:text-cream/40 focus:border-gold/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="w-full rounded-md border border-white/10 bg-white/5 py-2 pl-8 pr-8 text-sm text-cream placeholder:text-cream/40 placeholder:truncate focus:border-gold/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
-        {query ? (
+        {query && (
           <button type="button" onClick={() => onQuery("")} aria-label={t("clear")} className="absolute right-2 top-1/2 -translate-y-1/2 text-cream/50 hover:text-cream">
             <X size={14} />
           </button>
-        ) : (
-          shortcut && <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-white/15 px-1.5 text-[10px] text-cream/40">Ctrl K</kbd>
         )}
       </div>
 

@@ -43,6 +43,8 @@ export function staffAreaForPath(pathname: string): StaffArea | null {
 }
 
 export function staffCanAccessPath(permissions: readonly string[], pathname: string): boolean {
+  // The tile menu lists only what they may open, so anyone with an area can use it.
+  if (pathname === "/admin/menu") return permissions.length > 0;
   const area = staffAreaForPath(pathname);
   return area !== null && permissions.includes(area);
 }

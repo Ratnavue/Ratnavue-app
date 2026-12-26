@@ -163,7 +163,7 @@ export default auth(async (req) => {
     // sign-in (which can be stale), so it just gates "could this ever be a
     // staff page"; the precise per-account check happens in
     // admin/layout.tsx and again in every action, against fresh data.
-    const staffAllowed = role === "STAFF" && (pathname === "/admin" || staffAreaForPath(pathname) !== null);
+    const staffAllowed = role === "STAFF" && (pathname === "/admin" || pathname === "/admin/menu" || staffAreaForPath(pathname) !== null);
     if (role !== "ADMIN" && !staffAllowed) {
       return NextResponse.redirect(new URL("/unauthorized", req.nextUrl.origin));
     }

@@ -1428,7 +1428,10 @@
       "signOut": "Abmelden",
       "toggleMenu": "Admin-Menü ein- oder ausblenden",
       "closeMenu": "Menü schließen",
-      "language": "Sprache"
+      "language": "Sprache",
+      "browse": "Alle Funktionen",
+      "hideMenu": "Menü ausblenden",
+      "showMenu": "Menü einblenden"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -2772,6 +2775,28 @@
         "orders": "Bestellungen",
         "created": "Erstellt",
         "empty": "Noch keine Geschäftskonten."
+      }
+    },
+    "menu": {
+      "title": "Menü",
+      "intro": "Wählen Sie einen Bereich, dann die gewünschte Seite oder Aufgabe.",
+      "trail": "Ihre Position im Menü",
+      "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "tasks": "Schnelle Aufgaben",
+      "groups": {
+        "insights": "Überblick",
+        "sales": "Verkäufe & Bestellungen",
+        "catalog": "Katalog",
+        "customers": "Kunden & Anfragen",
+        "business": "Mein Geschäft",
+        "money": "Geld",
+        "stock": "Bestand & Anfertigung",
+        "records": "Unterlagen & Einstellungen",
+        "masterData": "Stammdaten",
+        "website": "Website",
+        "rewards": "Prämien",
+        "export": "Export",
+        "settings": "Shop-Einstellungen"
       }
     }
   },

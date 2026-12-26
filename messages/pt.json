@@ -1428,7 +1428,10 @@
       "signOut": "Terminar sessão",
       "toggleMenu": "Mostrar ou ocultar o menu",
       "closeMenu": "Fechar menu",
-      "language": "Idioma"
+      "language": "Idioma",
+      "browse": "Ver todas as funções",
+      "hideMenu": "Ocultar menu",
+      "showMenu": "Mostrar menu"
     },
     "dashboard": {
       "title": "Painel",
@@ -2772,6 +2775,28 @@
         "orders": "Pedidos",
         "created": "Criada em",
         "empty": "Ainda não há contas empresariais."
+      }
+    },
+    "menu": {
+      "title": "Menu",
+      "intro": "Escolha uma área e depois a página ou tarefa que deseja.",
+      "trail": "Onde você está no menu",
+      "count": "{count, plural, one {# item} other {# itens}}",
+      "tasks": "Tarefas rápidas",
+      "groups": {
+        "insights": "Visão geral",
+        "sales": "Vendas e pedidos",
+        "catalog": "Catálogo",
+        "customers": "Clientes e pedidos",
+        "business": "Meu negócio",
+        "money": "Dinheiro",
+        "stock": "Estoque e fabricação",
+        "records": "Registros e configurações",
+        "masterData": "Dados mestres",
+        "website": "Site",
+        "rewards": "Recompensas",
+        "export": "Exportação",
+        "settings": "Configurações da loja"
       }
     }
   },

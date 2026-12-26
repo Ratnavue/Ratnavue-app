@@ -1428,7 +1428,10 @@
       "signOut": "Se déconnecter",
       "toggleMenu": "Afficher ou masquer le menu",
       "closeMenu": "Fermer le menu",
-      "language": "Langue"
+      "language": "Langue",
+      "browse": "Toutes les fonctions",
+      "hideMenu": "Masquer le menu",
+      "showMenu": "Afficher le menu"
     },
     "dashboard": {
       "title": "Tableau de bord",
@@ -2772,6 +2775,28 @@
         "orders": "Commandes",
         "created": "Créé le",
         "empty": "Aucun compte entreprise pour l’instant."
+      }
+    },
+    "menu": {
+      "title": "Menu",
+      "intro": "Choisissez un domaine, puis la page ou la tâche voulue.",
+      "trail": "Votre position dans le menu",
+      "count": "{count, plural, one {# élément} other {# éléments}}",
+      "tasks": "Tâches rapides",
+      "groups": {
+        "insights": "Vue d'ensemble",
+        "sales": "Ventes et commandes",
+        "catalog": "Catalogue",
+        "customers": "Clients et demandes",
+        "business": "Mon entreprise",
+        "money": "Argent",
+        "stock": "Stock et fabrication",
+        "records": "Dossiers et réglages",
+        "masterData": "Données de référence",
+        "website": "Site web",
+        "rewards": "Récompenses",
+        "export": "Export",
+        "settings": "Réglages de la boutique"
       }
     }
   },
