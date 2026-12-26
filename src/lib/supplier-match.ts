@@ -208,3 +208,51 @@ export function whatsappNumber(phone: string | null): string | null {
   digits = digits.replace(/\D/g, "");
   return digits.length >= 9 && digits.length <= 15 ? digits : null;
 }
+
+export interface WantedItem {
+  id: string;
+  variety: string;
+  amount: number;
+  unit: "PCS" | "CT";
+  pieceWeight: number | null;
+  shape: string | null;
+  clarity: string | null;
+  heat: Heat;
+}
+
+export interface MatchRow {
+  supplierId: string;
+  name: string;
+  strength: 1 | 2 | 3;
+  /** Dates as ISO strings, to cross to the browser. */
+  reasons: (Exclude<MatchReason, { kind: "lots" }> | { kind: "lots"; count: number; last: string })[];
+  /** Admins only: the supplier pages and contact details are theirs. */
+  contact: { whatsapp: string | null; email: string | null } | null;
+  message: string;
+}
+
+export interface MatchTab {
+  itemId: string;
+  label: string;
+  subject: string;
+  rows: MatchRow[];
+}
+
+/** The finder's panel: for each item asked for, the suppliers who could fill it and a ready enquiry to each. */
+export function supplierMatchTabs(items: WantedItem[], suppliers: MatchSupplier[], contacts: Record<string, { whatsapp: string | null; email: string | null }> | null, requestId: string, limit = 8): MatchTab[] {
+  return items
+    .filter((item) => item.variety.trim())
+    .map((item) => ({
+      itemId: item.id,
+      label: item.variety,
+      subject: `Enquiry: ${item.variety}`,
+      rows: matchSuppliers(item, suppliers, requestId, limit).map((m) => ({
+        supplierId: m.supplierId,
+        name: m.name,
+        strength: m.strength,
+        reasons: m.reasons.map((r) => (r.kind === "lots" ? { ...r, last: r.last.toISOString() } : r)),
+        contact: contacts ? (contacts[m.supplierId] ?? null) : null,
+        message: enquiryText(m.name, [item]),
+      })),
+    }));
+}

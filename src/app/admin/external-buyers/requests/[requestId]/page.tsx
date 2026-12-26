@@ -14,8 +14,9 @@ import {
   SubmissionStatusPicker,
 } from "@/components/admin/external-buyers/SubmissionForms";
 import { ShareLinks } from "@/components/admin/external-buyers/ShareLinks";
-import { SupplierMatches, type MatchTab } from "@/components/admin/external-buyers/SupplierMatches";
-import { enquiryText, matchSuppliers, whatsappNumber } from "@/lib/supplier-match";
+import { SupplierMatches } from "@/components/admin/external-buyers/SupplierMatches";
+import { supplierMatchTabs } from "@/lib/supplier-match";
+import { loadSupplierMatchData } from "@/lib/supplier-match-data";
 import { Badge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { SUBMISSION_STATUSES, SUBMISSION_STATUS_STYLES, externalFormatters } from "@/lib/external-buyers-shared";
@@ -40,46 +41,16 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
     },
   });
   if (!request) notFound();
-  // Everything the supplier finder weighs: tags, the stock they sold you and their offers on buyer requests.
-  const supplierRows = await prisma.supplier.findMany({
-    orderBy: { name: "asc" },
-    select: {
-      id: true, name: true, role: true, specialties: true, phone: true, whatsapp: true, email: true,
-      lots: { select: { name: true, acquiredAt: true, stockItems: { select: { name: true } } } },
-      externalSubmissions: { select: { requestId: true, status: true, buyerResponse: true, createdAt: true, description: true, request: { select: { items: { select: { variety: true } } } } } },
-    },
-  });
-  const suppliers = supplierRows.map((s) => ({ id: s.id, name: s.name, role: s.role, specialties: s.specialties }));
-  const matchInput = supplierRows.map((s) => ({
-    id: s.id,
-    name: s.name,
-    specialties: s.specialties,
-    lots: s.lots.map((l) => ({ names: [l.name, ...l.stockItems.map((x) => x.name)], acquiredAt: l.acquiredAt })),
-    offers: s.externalSubmissions.map((o) => ({
-      requestId: o.requestId,
-      varieties: [...o.request.items.map((x) => x.variety), ...(o.description ? [o.description] : [])],
-      status: o.status,
-      buyerResponse: o.buyerResponse,
-      at: o.createdAt,
-    })),
-  }));
-  const contactOf = new Map(supplierRows.map((s) => [s.id, { whatsapp: whatsappNumber(s.whatsapp || s.phone), email: s.email }]));
-  const matchTabs: MatchTab[] = request.items.map((item) => {
-    const wanted = { variety: item.variety, amount: Number(item.amount), unit: item.unit, pieceWeight: item.pieceWeight == null ? null : Number(item.pieceWeight), shape: item.shape, clarity: item.clarity, heat: item.heat };
-    return {
-      itemId: item.id,
-      label: item.variety,
-      subject: `Enquiry: ${item.variety}`,
-      rows: matchSuppliers({ id: item.id, ...wanted }, matchInput, request.id).map((m) => ({
-        supplierId: m.supplierId,
-        name: m.name,
-        strength: m.strength,
-        reasons: m.reasons.map((r) => (r.kind === "lots" ? { ...r, last: r.last.toISOString() } : r)),
-        contact: isAdmin ? (contactOf.get(m.supplierId) ?? null) : null,
-        message: enquiryText(m.name, [wanted]),
-      })),
-    };
-  });
+  const [suppliers, matchData] = await Promise.all([
+    prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true, specialties: true } }),
+    loadSupplierMatchData(isAdmin),
+  ]);
+  const matchTabs = supplierMatchTabs(
+    request.items.map((i) => ({ id: i.id, variety: i.variety, amount: Number(i.amount), unit: i.unit, pieceWeight: i.pieceWeight == null ? null : Number(i.pieceWeight), shape: i.shape, clarity: i.clarity, heat: i.heat })),
+    matchData.suppliers,
+    isAdmin ? matchData.contacts : null,
+    request.id,
+  );
   const today = todayInColombo();
   const commentsOn = (submissionId: string | null): AdminComment[] =>
     request.comments.filter((c) => c.submissionId === submissionId).map((c) => ({ id: c.id, fromBuyer: c.fromBuyer, authorName: c.authorName, body: c.body, at: c.createdAt.toISOString() }));

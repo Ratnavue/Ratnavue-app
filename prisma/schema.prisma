@@ -3087,6 +3087,9 @@ model CommerceSettings {
   // The language of the new-order and new-request alerts to the sales
   // inbox (lib/staff-alerts.ts), set in the Email card on /admin/site-status.
   salesAlertLocale String @default("en")
+  // Who hears at once when an external buyer comments or taps a thumb on a
+  // shared request (lib/external-feedback.ts). Empty: the sales inbox.
+  buyerAlertEmails String[] @default([])
 
   // Every order is charged in USD through PayHere regardless of shipping
   // destination — PayHere itself settles USD (and EUR/GBP/AUD) as well as

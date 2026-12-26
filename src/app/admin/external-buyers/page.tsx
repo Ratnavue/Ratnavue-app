@@ -7,6 +7,11 @@ import { Badge } from "@/components/ui/Badge";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { externalFormatters } from "@/lib/external-buyers-shared";
 import { ContactLinks } from "@/components/admin/ContactLinks";
+import { BuyerAlerts } from "@/components/admin/external-buyers/BuyerAlerts";
+import { auth } from "@/lib/auth";
+import { getCommerceSettings } from "@/lib/commerce-settings";
+import { emailProvider } from "@/lib/email";
+import { salesInbox } from "@/lib/staff-alerts";
 
 export async function generateMetadata() {
   const t = await getTranslations("externalBuyers");
@@ -14,7 +19,9 @@ export async function generateMetadata() {
 }
 
 export default async function ExternalBuyersPage({ searchParams }: PageProps<"/admin/external-buyers">) {
-  const [sp, t, locale] = await Promise.all([searchParams, getTranslations("externalBuyers"), getLocale()]);
+  const [sp, t, locale, session] = await Promise.all([searchParams, getTranslations("externalBuyers"), getLocale(), auth()]);
+  // Who hears about buyers' comments and thumbs: admins set it.
+  const alerts = session?.user?.role === "ADMIN" ? (await getCommerceSettings()).buyerAlertEmails : null;
   const f = externalFormatters(locale, t);
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const contains = { contains: q, mode: "insensitive" as const };
@@ -119,6 +126,8 @@ export default async function ExternalBuyersPage({ searchParams }: PageProps<"/a
           </tbody>
         </table>
       </div>
+
+      {alerts && <BuyerAlerts emails={alerts} salesInbox={salesInbox()} emailReady={emailProvider() !== null} />}
     </div>
   );
 }

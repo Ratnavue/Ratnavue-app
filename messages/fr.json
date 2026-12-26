@@ -1052,7 +1052,8 @@
       "buyerCommented": "{buyer} a laissé un commentaire",
       "buyerRequest": "Demande",
       "buyerOffer": "Offre",
-      "buyerComment": "Commentaire"
+      "buyerComment": "Commentaire",
+      "buyerTest": "Test : les alertes acheteurs arrivent dans cette boîte"
     },
     "sharedReply": {
       "subject": "Une réponse sur {title}",
@@ -1408,7 +1409,8 @@
       "supplierGone": "Ce fournisseur a été supprimé. Choisissez-en un autre.",
       "commentEmpty": "Écrivez d'abord un commentaire.",
       "phone": "Vérifiez le numéro de téléphone.",
-      "whatsapp": "Vérifiez le numéro WhatsApp."
+      "whatsapp": "Vérifiez le numéro WhatsApp.",
+      "tooManyEmails": "Jusqu'à 10 adresses."
     },
     "each": "~{amount} ct chacune",
     "heat": {
@@ -1470,6 +1472,23 @@
       "copy": "Copier le message",
       "copied": "Message copié",
       "copyFailed": "Impossible de copier le message"
+    },
+    "alerts": {
+      "title": "Alertes acheteurs instantanées",
+      "intro": "Quand un acheteur commente ou touche Intéressé / Pas pour moi sur une page partagée, un e-mail part immédiatement à :",
+      "fallback": "{email} (la boîte des ventes)",
+      "edit": "Modifier",
+      "test": "Envoyer un test",
+      "testing": "Envoi…",
+      "placeholder": "une@example.com\nautre@example.com",
+      "hint": "Une adresse par ligne, jusqu'à 10. Laissez vide pour utiliser {email}.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "saved": "Adresses d'alerte enregistrées",
+      "testSent": "Test envoyé à {list}. Vérifiez la boîte de réception et les spams.",
+      "testFailed": "Envoi impossible : {error}",
+      "notReady": "L'envoi d'e-mails n'est pas encore configuré sur ce serveur, aucune alerte ne peut donc partir. Configurez-le dans État du site → E-mail."
     }
   },
   "admin": {

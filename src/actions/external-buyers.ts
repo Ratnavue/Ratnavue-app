@@ -2,15 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import type { z } from "zod";
+import { z as zod, type z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireStaffArea } from "@/lib/rbac";
+import { requireAdmin, requireStaffArea } from "@/lib/rbac";
+import { getCommerceSettings } from "@/lib/commerce-settings";
+import { salesInbox } from "@/lib/staff-alerts";
 import { logActivity } from "@/lib/activity";
 import { createDirectPdfUpload, createDirectUpload, deleteUploadedFile, inspectDirectPdf, inspectDirectUpload, isDirectPdfKey } from "@/lib/media";
 import { externalBuyerSchema, externalRequestSchema, externalShareSchema, externalSubmissionSchema, quickSupplierSchema } from "@/lib/validation/external-buyers";
 import { newShareCode, newShareToken } from "@/lib/external-share";
 import { REQUEST_STATUSES, SUBMISSION_STATUSES } from "@/lib/external-buyers-shared";
-import { emailBuyersOfReply } from "@/lib/external-feedback";
+import { emailBuyersOfReply, sendBuyerAlertTest } from "@/lib/external-feedback";
 import { COMMENT_MAX } from "@/lib/external-share";
 import type { ActionResult } from "./auth";
 
@@ -321,4 +323,32 @@ export async function deleteExternalShareAction(id: string): Promise<ActionResul
   await logActivity(user, "Turned off a share link for an external buyer request", requestPath(share.requestId));
   refresh();
   return { ok: true };
+}
+
+// ---------- Who hears about buyers' comments and thumbs ----------
+
+const MAX_ALERT_EMAILS = 10;
+
+/** Saves the addresses buyer alerts go to (any separators); none means the sales inbox. Admins only. */
+export async function saveBuyerAlertEmailsAction(text: string): Promise<{ ok: true; emails: string[] } | { ok: false; error: string }> {
+  const user = await requireAdmin();
+  const emails = [...new Set(String(text ?? "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  if (emails.length > MAX_ALERT_EMAILS) return failed("errors.tooManyEmails");
+  if (emails.some((e) => !zod.email().safeParse(e).success)) return failed("errors.email");
+  await getCommerceSettings();
+  await prisma.commerceSettings.update({ where: { id: "singleton" }, data: { buyerAlertEmails: emails } });
+  await logActivity(user, "Changed who gets buyer alerts", BASE);
+  refresh();
+  return { ok: true, emails };
+}
+
+/** Sends a sample alert to the saved addresses (or the sales inbox), to see they arrive. */
+export async function sendBuyerAlertTestAction(): Promise<{ ok: true; sentTo: string[] } | { ok: false; error: string }> {
+  await requireAdmin();
+  const settings = await getCommerceSettings();
+  const recipients = settings.buyerAlertEmails.length ? settings.buyerAlertEmails : [salesInbox()];
+  const results = await sendBuyerAlertTest(recipients);
+  const failedOne = results.find((r) => !r.ok);
+  if (failedOne) return { ok: false, error: failedOne.error ?? "" };
+  return { ok: true, sentTo: recipients };
 }

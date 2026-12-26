@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { RequestForm } from "@/components/admin/external-buyers/RequestForm";
 import { requestSuggestions } from "@/lib/external-buyers";
+import { auth } from "@/lib/auth";
+import { loadSupplierMatchData } from "@/lib/supplier-match-data";
 import { toDateInput, todayInColombo } from "@/lib/trade-shared";
 
 export default async function EditExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]/edit">) {
@@ -12,6 +14,10 @@ export default async function EditExternalRequestPage({ params }: PageProps<"/ad
     prisma.externalRequest.findUnique({ where: { id: requestId }, include: { buyer: { select: { name: true } }, items: { orderBy: { sortOrder: "asc" } } } }),
     requestSuggestions(),
   ]);
+  // Suppliers' contacts and pages are the admin's; staff see the names and reasons.
+  const isAdmin = (await auth())?.user?.role === "ADMIN";
+  const match = await loadSupplierMatchData(isAdmin);
+  const matchData = { suppliers: match.suppliers, contacts: isAdmin ? match.contacts : null, linkSuppliers: isAdmin };
   if (!request) notFound();
   const back = `/admin/external-buyers/requests/${request.id}`;
   return (
@@ -23,6 +29,7 @@ export default async function EditExternalRequestPage({ params }: PageProps<"/ad
         today={todayInColombo()}
         suggestions={suggestions}
         cancelHref={back}
+        matchData={matchData}
         initial={{
           id: request.id,
           title: request.title,

@@ -6,25 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { Copy, Mail, MessageCircle, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/providers/ToastProvider";
-import type { MatchReason } from "@/lib/supplier-match";
+import type { MatchRow, MatchTab } from "@/lib/supplier-match";
 
-export interface MatchRow {
-  supplierId: string;
-  name: string;
-  strength: 1 | 2 | 3;
-  /** Dates as ISO strings, to cross to the browser. */
-  reasons: (Exclude<MatchReason, { kind: "lots" }> | { kind: "lots"; count: number; last: string })[];
-  /** Admins only: the supplier pages and contact details are theirs. */
-  contact: { whatsapp: string | null; email: string | null } | null;
-  message: string;
-}
-
-export interface MatchTab {
-  itemId: string;
-  label: string;
-  subject: string;
-  rows: MatchRow[];
-}
+export type { MatchRow, MatchTab };
 
 const STRENGTH_STYLE = { 3: "bg-emerald-50 text-emerald-800 border-emerald-200", 2: "bg-gold/10 text-gold-deep border-gold/30", 1: "bg-charcoal/5 text-charcoal/70 border-border-subtle" } as const;
 

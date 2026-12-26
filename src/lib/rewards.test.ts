@@ -36,6 +36,7 @@ const commerceFixture: CommerceSettings = {
   handlingFeeMarginPercent: 1,
   birthdayDiscountPercent: 10,
   salesAlertLocale: "en",
+  buyerAlertEmails: [],
   usdToLkrRate: 300,
   freeShippingThresholdUsd: null,
   freeShippingThresholdLkr: null,

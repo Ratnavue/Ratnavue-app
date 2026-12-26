@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { saveExternalRequestAction } from "@/actions/external-buyers";
@@ -8,6 +8,8 @@ import { AddRow, useLedgerAction } from "@/components/admin/ledger/shared";
 import { useWords } from "@/components/admin/external-buyers/useWords";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
+import { SupplierMatches } from "@/components/admin/external-buyers/SupplierMatches";
+import { supplierMatchTabs, type MatchSupplier } from "@/lib/supplier-match";
 import { COMMON_CURRENCIES, HEAT_OPTIONS, REQUEST_STATUSES } from "@/lib/external-buyers-shared";
 
 export interface RequestLine {
@@ -43,16 +45,45 @@ export function RequestForm({
   today,
   suggestions,
   cancelHref,
+  matchData,
 }: {
   buyerId: string;
   initial?: RequestInitial;
   today: string;
   suggestions: { varieties: string[]; shapes: string[]; clarities: string[] };
   cancelHref: string;
+  /** For the live supplier suggestions under the items; contacts and supplier links for admins only. */
+  matchData?: { suppliers: MatchSupplier[]; contacts: Record<string, { whatsapp: string | null; email: string | null }> | null; linkSuppliers: boolean };
 }) {
   const t = useTranslations("externalBuyers");
   const { run, error, pending } = useLedgerAction(useWords());
   const [lines, setLines] = useState<RequestLine[]>(initial?.items.length ? initial.items : [emptyLine()]);
+
+  // Who could fill it, worked out again as the items are typed (deferred, so typing stays quick).
+  const typed = useDeferredValue(lines);
+  const requestId = initial?.id ?? "";
+  const matchTabs = useMemo(
+    () =>
+      matchData
+        ? supplierMatchTabs(
+            typed.map((l, i) => ({
+              id: String(i),
+              variety: l.variety,
+              amount: Number(l.amount) || 0,
+              unit: l.unit === "PCS" ? "PCS" : "CT",
+              pieceWeight: l.pieceWeight ? Number(l.pieceWeight) || null : null,
+              shape: l.shape.trim() || null,
+              clarity: l.clarity.trim() || null,
+              heat: l.heat === "HEATED" || l.heat === "UNHEATED" ? l.heat : null,
+            })),
+            matchData.suppliers,
+            matchData.contacts,
+            requestId,
+            6,
+          )
+        : [],
+    [typed, matchData, requestId],
+  );
 
   function setLine(index: number, patch: Partial<RequestLine>) {
     setLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)));
@@ -137,6 +168,8 @@ export function RequestForm({
         <datalist id="eb-shapes">{suggestions.shapes.map((v) => <option key={v} value={v} />)}</datalist>
         <datalist id="eb-clarities">{suggestions.clarities.map((v) => <option key={v} value={v} />)}</datalist>
       </section>
+
+      {matchData && matchTabs.length > 0 && <SupplierMatches tabs={matchTabs} linkSuppliers={matchData.linkSuppliers} />}
 
       <section className="grid gap-4 rounded-xl border border-border-subtle bg-surface p-5 sm:grid-cols-2">
         <div className="sm:col-span-2">

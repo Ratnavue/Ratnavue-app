@@ -13,16 +13,19 @@ import { SITE_URL } from "@/lib/seo";
 
 const base = () => process.env.AUTH_URL ?? "http://localhost:3000";
 
-/** Tells the sales inbox what the buyer did. Best-effort: never throws. */
+/** Tells the shop what the buyer did, at once: the buyer-alert addresses (or the sales inbox). Best-effort: never throws. */
 export async function alertBuyerFeedback(input: { requestId: string; offer: string | null; what: "interested" | "notForMe" | "comment"; comment?: string; buyerEmail?: string | null }): Promise<void> {
   try {
     const request = await prisma.externalRequest.findUnique({ where: { id: input.requestId }, select: { title: true, buyer: { select: { name: true } } } });
     if (!request) return;
     let locale = "en";
+    let recipients = [salesInbox()];
     try {
-      locale = (await getCommerceSettings()).salesAlertLocale;
+      const settings = await getCommerceSettings();
+      locale = settings.salesAlertLocale;
+      if (settings.buyerAlertEmails.length) recipients = settings.buyerAlertEmails;
     } catch {
-      // English, then.
+      // English, to the sales inbox, then.
     }
     const t = await emailTranslator(locale);
     const heading = t(`salesAlert.buyer${input.what === "interested" ? "Interested" : input.what === "notForMe" ? "NotForMe" : "Commented"}`, { buyer: request.buyer.name });
@@ -37,8 +40,11 @@ export async function alertBuyerFeedback(input: { requestId: string; offer: stri
       actionUrl: `${base()}/admin/external-buyers/requests/${input.requestId}`,
       actionLabel: t("salesAlert.openRequest"),
     }, t);
-    const result = await sendEmail({ to: salesInbox(), ...content, ...(input.buyerEmail ? { replyTo: input.buyerEmail } : {}) });
-    if (!result.ok) console.warn(`Buyer feedback alert not sent for request ${input.requestId}: ${result.error}`);
+    // Each address gets its own copy, so one bad address can't stop the rest.
+    const results = await Promise.all(recipients.map((to) => sendEmail({ to, ...content, ...(input.buyerEmail ? { replyTo: input.buyerEmail } : {}) })));
+    results.forEach((result, i) => {
+      if (!result.ok) console.warn(`Buyer feedback alert not sent to recipient ${i + 1} for request ${input.requestId}: ${result.error}`);
+    });
   } catch (error) {
     console.warn(`Buyer feedback alert failed for request ${input.requestId}:`, error);
   }
@@ -68,4 +74,23 @@ export async function emailBuyersOfReply(requestId: string, reply: string): Prom
     console.warn(`Reply emails failed for request ${requestId}:`, error);
   }
   return sent;
+}
+
+/** A sample buyer alert to each address, to check they arrive. The result for each, in order. */
+export async function sendBuyerAlertTest(recipients: string[]): Promise<{ to: string; ok: boolean; error?: string }[]> {
+  let locale = "en";
+  try {
+    locale = (await getCommerceSettings()).salesAlertLocale;
+  } catch {
+    // English, then.
+  }
+  const t = await emailTranslator(locale);
+  const heading = t("salesAlert.buyerTest");
+  const content = staffAlertEmail({ subject: heading, heading, rows: [], actionUrl: `${base()}/admin/external-buyers`, actionLabel: t("salesAlert.openRequest") }, t);
+  return Promise.all(
+    recipients.map(async (to) => {
+      const result = await sendEmail({ to, ...content });
+      return result.ok ? { to, ok: true } : { to, ok: false, error: result.error };
+    }),
+  );
 }

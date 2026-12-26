@@ -1052,7 +1052,8 @@
       "buyerCommented": "{buyer} hat einen Kommentar hinterlassen",
       "buyerRequest": "Anfrage",
       "buyerOffer": "Angebot",
-      "buyerComment": "Kommentar"
+      "buyerComment": "Kommentar",
+      "buyerTest": "Test: Käufer-Benachrichtigungen erreichen dieses Postfach"
     },
     "sharedReply": {
       "subject": "Eine Antwort zu {title}",
@@ -1408,7 +1409,8 @@
       "supplierGone": "Dieser Lieferant wurde gelöscht. Wähle einen anderen.",
       "commentEmpty": "Schreiben Sie zuerst einen Kommentar.",
       "phone": "Prüfen Sie die Telefonnummer.",
-      "whatsapp": "Prüfen Sie die WhatsApp-Nummer."
+      "whatsapp": "Prüfen Sie die WhatsApp-Nummer.",
+      "tooManyEmails": "Bis zu 10 Adressen."
     },
     "each": "~{amount} ct pro Stück",
     "heat": {
@@ -1470,6 +1472,23 @@
       "copy": "Nachricht kopieren",
       "copied": "Nachricht kopiert",
       "copyFailed": "Nachricht konnte nicht kopiert werden"
+    },
+    "alerts": {
+      "title": "Sofortige Käufer-Benachrichtigungen",
+      "intro": "Wenn ein Käufer auf einer geteilten Seite kommentiert oder Interessiert / Nichts für mich tippt, geht sofort eine E-Mail an:",
+      "fallback": "{email} (das Vertriebspostfach)",
+      "edit": "Ändern",
+      "test": "Test senden",
+      "testing": "Wird gesendet…",
+      "placeholder": "eine@example.com\nandere@example.com",
+      "hint": "Eine Adresse pro Zeile, bis zu 10. Leer lassen für {email}.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "saved": "Benachrichtigungsadressen gespeichert",
+      "testSent": "Test an {list} gesendet. Prüfen Sie Posteingang und Spam-Ordner.",
+      "testFailed": "Senden fehlgeschlagen: {error}",
+      "notReady": "Der E-Mail-Versand ist auf diesem Server noch nicht eingerichtet, daher können keine Benachrichtigungen verschickt werden. Richten Sie ihn unter Seitenstatus → E-Mail ein."
     }
   },
   "admin": {

@@ -1052,7 +1052,8 @@
       "buyerCommented": "{buyer} dejó un comentario",
       "buyerRequest": "Solicitud",
       "buyerOffer": "Oferta",
-      "buyerComment": "Comentario"
+      "buyerComment": "Comentario",
+      "buyerTest": "Prueba: los avisos de compradores llegan a este buzón"
     },
     "sharedReply": {
       "subject": "Una respuesta sobre {title}",
@@ -1408,7 +1409,8 @@
       "supplierGone": "Ese proveedor se eliminó. Elige otro.",
       "commentEmpty": "Escriba un comentario primero.",
       "phone": "Revisa el número de teléfono.",
-      "whatsapp": "Revisa el número de WhatsApp."
+      "whatsapp": "Revisa el número de WhatsApp.",
+      "tooManyEmails": "Hasta 10 direcciones."
     },
     "each": "~{amount} ct cada una",
     "heat": {
@@ -1470,6 +1472,23 @@
       "copy": "Copiar mensaje",
       "copied": "Mensaje copiado",
       "copyFailed": "No se pudo copiar el mensaje"
+    },
+    "alerts": {
+      "title": "Avisos instantáneos de compradores",
+      "intro": "Cuando un comprador comenta o pulsa Me interesa / No es para mí en una página compartida, se envía al instante un correo a:",
+      "fallback": "{email} (el buzón de ventas)",
+      "edit": "Cambiar",
+      "test": "Enviar prueba",
+      "testing": "Enviando…",
+      "placeholder": "uno@example.com\notro@example.com",
+      "hint": "Una dirección por línea, hasta 10. Déjalo vacío para usar {email}.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "saved": "Direcciones de aviso guardadas",
+      "testSent": "Prueba enviada a {list}. Revisa la bandeja de entrada y el spam.",
+      "testFailed": "No se pudo enviar: {error}",
+      "notReady": "El envío de correo aún no está configurado en este servidor, así que no pueden salir avisos. Configúralo en Estado del sitio → Correo."
     }
   },
   "admin": {

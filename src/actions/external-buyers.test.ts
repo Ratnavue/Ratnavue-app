@@ -13,10 +13,12 @@ vi.mock("next-intl/server", async () => {
   return {
     getTranslations: async (namespace: string) =>
       createTranslator({ locale: intl.locale, messages: (await import(`../../messages/${intl.locale}.json`)).default, namespace: namespace as never }),
+    getRequestConfig: (f: unknown) => f,
   };
 });
 const { emailReply } = vi.hoisted(() => ({ emailReply: vi.fn(async () => 1) }));
-vi.mock("@/lib/external-feedback", () => ({ emailBuyersOfReply: emailReply }));
+const { alertTest } = vi.hoisted(() => ({ alertTest: vi.fn(async (to: string[]) => to.map((t) => ({ to: t, ok: true }))) }));
+vi.mock("@/lib/external-feedback", () => ({ emailBuyersOfReply: emailReply, sendBuyerAlertTest: alertTest }));
 vi.mock("@/lib/media", () => ({
   createDirectUpload: vi.fn(async () => ({ key: "k.jpg", uploadUrl: "https://upload", type: "IMAGE" })),
   inspectDirectUpload: vi.fn(),
@@ -264,6 +266,25 @@ describe("submissions", () => {
     expect(await actions.setExternalSubmissionStatusAction("s1", "DONE")).toEqual({ ok: false, error: "Choose a status." });
     expect(await actions.setExternalSubmissionStatusAction("s1", "ACCEPTED")).toEqual({ ok: true });
     expect(prismaMock.externalSubmission.update).toHaveBeenCalledWith({ where: { id: "s1" }, data: { status: "ACCEPTED" } });
+  });
+});
+
+describe("who hears about buyers' comments", () => {
+  it("saves the addresses, tidied, and tests them", async () => {
+    signIn("ADMIN");
+    prismaMock.commerceSettings.findUnique.mockResolvedValue({ id: "singleton", buyerAlertEmails: ["a@shop.com", "b@shop.com"] } as never);
+    expect(await actions.saveBuyerAlertEmailsAction(" A@Shop.com, b@shop.com\na@shop.com ")).toEqual({ ok: true, emails: ["a@shop.com", "b@shop.com"] });
+    expect(prismaMock.commerceSettings.update).toHaveBeenCalledWith({ where: { id: "singleton" }, data: { buyerAlertEmails: ["a@shop.com", "b@shop.com"] } });
+    expect(await actions.sendBuyerAlertTestAction()).toEqual({ ok: true, sentTo: ["a@shop.com", "b@shop.com"] });
+  });
+
+  it("refuses a bad address, and staff can't change it", async () => {
+    signIn("ADMIN");
+    prismaMock.commerceSettings.findUnique.mockResolvedValue({ id: "singleton", buyerAlertEmails: [] } as never);
+    expect(await actions.saveBuyerAlertEmailsAction("not-an-email")).toMatchObject({ ok: false });
+    signIn("STAFF");
+    await expect(actions.saveBuyerAlertEmailsAction("a@shop.com")).rejects.toThrow();
+    expect(prismaMock.commerceSettings.update).not.toHaveBeenCalled();
   });
 });
 

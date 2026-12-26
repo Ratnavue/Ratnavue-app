@@ -1052,7 +1052,8 @@
       "buyerCommented": "{buyer} left a comment",
       "buyerRequest": "Request",
       "buyerOffer": "Offer",
-      "buyerComment": "Comment"
+      "buyerComment": "Comment",
+      "buyerTest": "Test: buyer alerts reach this inbox"
     },
     "sharedReply": {
       "subject": "A reply on {title}",
@@ -1408,7 +1409,8 @@
       "supplierGone": "That supplier was deleted. Choose another.",
       "commentEmpty": "Write a comment first.",
       "phone": "Check the phone number.",
-      "whatsapp": "Check the WhatsApp number."
+      "whatsapp": "Check the WhatsApp number.",
+      "tooManyEmails": "Up to 10 addresses."
     },
     "each": "~{amount} ct each",
     "heat": {
@@ -1470,6 +1472,23 @@
       "copy": "Copy message",
       "copied": "Message copied",
       "copyFailed": "Couldn't copy the message"
+    },
+    "alerts": {
+      "title": "Instant buyer alerts",
+      "intro": "When a buyer comments or taps Interested / Not for me on a shared page, an email goes out at once to:",
+      "fallback": "{email} (the sales inbox)",
+      "edit": "Change",
+      "test": "Send a test",
+      "testing": "Sending…",
+      "placeholder": "one@example.com\nanother@example.com",
+      "hint": "One address per line, up to 10. Leave empty to use {email}.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Alert addresses saved",
+      "testSent": "Test sent to {list}. Check the inbox and the spam folder.",
+      "testFailed": "Couldn't send: {error}",
+      "notReady": "Email sending isn't set up on this server yet, so no alerts can go out. Set it up under Site status → Email."
     }
   },
   "admin": {
