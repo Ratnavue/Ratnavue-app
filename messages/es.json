@@ -2813,6 +2813,18 @@
         "export": "Exportación",
         "settings": "Ajustes de la tienda"
       }
+    },
+    "supplierTags": {
+      "title": "Especialidades (opcional)",
+      "label": "Añadir una especialidad",
+      "placeholder": "Escriba para buscar, p. ej. zafiro azul, espinela…",
+      "addMore": "Añadir otra…",
+      "full": "Como máximo {max} especialidades",
+      "addCustom": "Añadir «{tag}»",
+      "remove": "Quitar {tag}",
+      "hint": "Elija de la lista o escriba la suya y pulse Intro.",
+      "filter": "Especialidad:",
+      "all": "Todas"
     }
   },
   "chat": {

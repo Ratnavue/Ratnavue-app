@@ -1093,6 +1093,9 @@ model Supplier {
   email   String?
   address String?
   note    String? @db.Text
+  // What they deal in: tags like "Blue sapphire" or "Unheated sapphires",
+  // from the list in lib/supplier-specialties.ts or typed in.
+  specialties String[] @default([])
 
   lots                StockLot[]
   externalSubmissions ExternalSubmission[]

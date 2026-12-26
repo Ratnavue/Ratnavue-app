@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { deleteSupplierAction, saveSupplierAction } from "@/actions/suppliers";
 import { DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import { Button } from "@/components/ui/Button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { SpecialtiesField } from "@/components/admin/SpecialtiesField";
 
 export interface SupplierInitial {
   id: string;
@@ -15,9 +17,12 @@ export interface SupplierInitial {
   email: string | null;
   address: string | null;
   note: string | null;
+  specialties: string[];
 }
 
-export function SupplierDialog({ initial }: { initial?: SupplierInitial }) {
+/** Adds or edits a supplier. `knownSpecialties`: tags other suppliers have, offered while typing. */
+export function SupplierDialog({ initial, knownSpecialties = [] }: { initial?: SupplierInitial; knownSpecialties?: string[] }) {
+  const tTags = useTranslations("admin.supplierTags");
   const [open, setOpen] = useState(false);
   const { run, error, pending } = useLedgerAction();
   return (
@@ -48,6 +53,10 @@ export function SupplierDialog({ initial }: { initial?: SupplierInitial }) {
           <div>
             <Label htmlFor="sup-email">Email (optional)</Label>
             <Input id="sup-email" name="email" type="email" defaultValue={initial?.email ?? ""} />
+          </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="sup-specialties">{tTags("title")}</Label>
+            <SpecialtiesField inputId="sup-specialties" initial={initial?.specialties} known={knownSpecialties} />
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="sup-address">Address (optional)</Label>

@@ -36,7 +36,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
     },
   });
   if (!request) notFound();
-  const suppliers = await prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true } });
+  const suppliers = await prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true, specialties: true } });
   const today = todayInColombo();
   const counts = SUBMISSION_STATUSES.map((s) => ({ status: s, n: request.submissions.filter((x) => x.status === s).length })).filter((c) => c.n > 0);
 

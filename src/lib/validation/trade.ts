@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PAYMENT_METHOD_KEYS } from "@/lib/payments-shared";
+import { parseSpecialties } from "@/lib/supplier-specialties";
 
 // Form fields shared by the private ledger's actions.
 
@@ -27,6 +28,8 @@ export const supplierSchema = z.object({
   email: optionalEmail,
   address: optionalText(500),
   note: optionalText(2000),
+  /** One tag per line (lib/supplier-specialties.ts). Left out: unchanged. */
+  specialties: z.unknown().optional().transform((v) => (v === undefined ? undefined : parseSpecialties(v))),
 });
 
 type Failure = { ok: false; error: string };

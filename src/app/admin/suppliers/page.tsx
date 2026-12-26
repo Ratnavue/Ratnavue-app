@@ -1,5 +1,10 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { SpecialtyChips } from "@/components/admin/SpecialtyChips";
+import { specialtiesMatch } from "@/lib/supplier-specialties";
+import { getKnownSpecialties } from "@/lib/suppliers";
+import { cn } from "@/lib/utils";
 import { BackLink } from "@/components/admin/BackLink";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { SupplierDialog } from "@/components/admin/ledger/SupplierForms";
@@ -9,12 +14,26 @@ import { dealBalance, moneyByCurrency } from "@/lib/payments-shared";
 export default async function SuppliersPage({ searchParams }: PageProps<"/admin/suppliers">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
-  const contains = { contains: q, mode: "insensitive" as const };
-  const suppliers = await prisma.supplier.findMany({
-    where: q ? { OR: [{ name: contains }, { role: contains }, { phone: contains }, { email: contains }] } : {},
-    orderBy: { name: "asc" },
-    include: { lots: { include: { payments: { select: { amount: true } } } } },
-  });
+  const tag = typeof sp.tag === "string" ? sp.tag.trim() : "";
+  const [all, known, tTags] = await Promise.all([
+    prisma.supplier.findMany({
+      where: tag ? { specialties: { has: tag } } : {},
+      orderBy: { name: "asc" },
+      include: { lots: { include: { payments: { select: { amount: true } } } } },
+    }),
+    getKnownSpecialties(),
+    getTranslations("admin.supplierTags"),
+  ]);
+  // Searched here rather than in the query: part of a speciality tag matches too.
+  const needle = q.toLowerCase();
+  const suppliers = q ? all.filter((s) => [s.name, s.role, s.phone, s.email].some((v) => v?.toLowerCase().includes(needle)) || specialtiesMatch(s.specialties, q)) : all;
+  const filterHref = (value: string | null) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (value) params.set("tag", value);
+    const s = params.toString();
+    return s ? `/admin/suppliers?${s}` : "/admin/suppliers";
+  };
 
   return (
     <div>
@@ -24,9 +43,20 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
           <h1 className="font-serif text-3xl text-charcoal">Suppliers</h1>
           <p className="mt-1 text-sm text-charcoal/65">The miners, dealers and brokers you buy from, and what you owe them.</p>
         </div>
-        <SupplierDialog />
+        <SupplierDialog knownSpecialties={known.map((k) => k.tag)} />
       </div>
-      <div className="mt-4"><AdminSearchBox placeholder="Search by name, type or phone..." /></div>
+      <div className="mt-4"><AdminSearchBox placeholder="Search by name, type, phone or speciality..." /></div>
+      {known.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="mr-1 text-charcoal/60">{tTags("filter")}</span>
+          <Link href={filterHref(null)} className={cn("rounded-full border px-2.5 py-0.5", !tag ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/75 hover:border-gold")}>{tTags("all")}</Link>
+          {known.slice(0, 24).map((k) => (
+            <Link key={k.tag} href={filterHref(k.tag)} className={cn("rounded-full border px-2.5 py-0.5", tag === k.tag ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/75 hover:border-gold")}>
+              {k.tag} <span className="opacity-60">{k.count}</span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className={CARD_TABLE}>
@@ -48,6 +78,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
                   <td className={CARD_FIRST}>
                     <Link href={`/admin/suppliers/${s.id}`} className="text-charcoal hover:text-gold-deep">{s.name}</Link>
                     {s.role && <span className="block text-xs text-charcoal/65">{s.role}</span>}
+                    <SpecialtyChips tags={s.specialties} href={filterHref} className="mt-1" />
                   </td>
                   <td data-label="Contact" className={`${CARD_TD} text-charcoal/75 [overflow-wrap:anywhere]`}>{[s.phone, s.email].filter(Boolean).join(" · ") || "None"}</td>
                   <td data-label="Lots" className={`${CARD_TD} text-charcoal/75`}>{s.lots.length}</td>
@@ -57,7 +88,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
               );
             })}
             {suppliers.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q ? "No suppliers match that search." : "No suppliers yet. You can also add one while adding a lot."}</td></tr>
+              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{q || tag ? "No suppliers match that search." : "No suppliers yet. You can also add one while adding a lot."}</td></tr>
             )}
           </tbody>
         </table>

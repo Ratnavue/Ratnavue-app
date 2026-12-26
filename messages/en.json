@@ -2813,6 +2813,18 @@
         "export": "Export",
         "settings": "Store Settings"
       }
+    },
+    "supplierTags": {
+      "title": "Specialities (optional)",
+      "label": "Add a speciality",
+      "placeholder": "Type to search, e.g. blue sapphire, spinel…",
+      "addMore": "Add another…",
+      "full": "At most {max} specialities",
+      "addCustom": "Add “{tag}”",
+      "remove": "Remove {tag}",
+      "hint": "Pick from the list or type your own and press Enter.",
+      "filter": "Speciality:",
+      "all": "All"
     }
   },
   "chat": {

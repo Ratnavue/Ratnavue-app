@@ -7,11 +7,13 @@ import { addSupplierFromSubmissionAction } from "@/actions/external-buyers";
 import { Button } from "@/components/ui/Button";
 import { FieldError, Input, Label } from "@/components/ui/Field";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
+import { specialtiesMatch } from "@/lib/supplier-specialties";
 
 export interface SupplierOption {
   id: string;
   name: string;
   role?: string | null;
+  specialties?: string[];
 }
 
 /**
@@ -30,7 +32,7 @@ export function SupplierPicker({ idPrefix, suppliers, initial }: { idPrefix: str
   const [pending, startTransition] = useBusyTransition();
 
   const q = query.trim().toLowerCase();
-  const matches = q ? list.filter((s) => `${s.name} ${s.role ?? ""}`.toLowerCase().includes(q)).slice(0, 6) : [];
+  const matches = q ? list.filter((s) => `${s.name} ${s.role ?? ""}`.toLowerCase().includes(q) || specialtiesMatch(s.specialties ?? [], q)).slice(0, 6) : [];
   const exact = list.some((s) => s.name.trim().toLowerCase() === q);
 
   function choose(supplier: SupplierOption) {
@@ -127,6 +129,7 @@ export function SupplierPicker({ idPrefix, suppliers, initial }: { idPrefix: str
                   <button type="button" onClick={() => choose(s)} className="block w-full px-3 py-2 text-left text-charcoal hover:bg-gold/10">
                     {s.name}
                     {s.role && <span className="text-charcoal/55"> · {s.role}</span>}
+                    {s.specialties && s.specialties.length > 0 && <span className="block truncate text-xs text-charcoal/55">{s.specialties.join(", ")}</span>}
                   </button>
                 </li>
               ))}

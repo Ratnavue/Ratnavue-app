@@ -7,6 +7,8 @@ import { LotDialog } from "@/components/admin/ledger/LotForms";
 import { Panel, Stat } from "@/components/admin/ledger/Panel";
 import { PaymentDialog } from "@/components/admin/ledger/Payments";
 import { DeleteSupplier, SupplierDialog } from "@/components/admin/ledger/SupplierForms";
+import { SpecialtyChips } from "@/components/admin/SpecialtyChips";
+import { getKnownSpecialties } from "@/lib/suppliers";
 import { dealBalance, dealMoney, dueStatus, methodLabel, moneyByCurrency } from "@/lib/payments-shared";
 import { getStockBook } from "@/lib/stock";
 import { getLatestRates, getSupplierOptions } from "@/lib/trade";
@@ -14,7 +16,7 @@ import { ledgerDate, ledgerMoney, lotCode, todayInColombo } from "@/lib/trade-sh
 
 export default async function SupplierPage({ params }: PageProps<"/admin/suppliers/[id]">) {
   const { id } = await params;
-  const [supplier, book, latestRates, suppliers] = await Promise.all([prisma.supplier.findUnique({ where: { id } }), getStockBook(), getLatestRates(), getSupplierOptions()]);
+  const [supplier, book, latestRates, suppliers, known] = await Promise.all([prisma.supplier.findUnique({ where: { id } }), getStockBook(), getLatestRates(), getSupplierOptions(), getKnownSpecialties()]);
   if (!supplier) notFound();
   const today = todayInColombo();
   const lots = book.lots.filter((l) => l.supplierId === id).map((lot) => ({ lot, balance: dealBalance(lot) }));
@@ -26,9 +28,10 @@ export default async function SupplierPage({ params }: PageProps<"/admin/supplie
       <BackLink href="/admin/suppliers" label="Back to Suppliers" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="font-serif text-3xl text-charcoal [overflow-wrap:anywhere]">{supplier.name}</h1>
-        <SupplierDialog key={supplier.updatedAt.getTime()} initial={supplier} />
+        <SupplierDialog key={supplier.updatedAt.getTime()} initial={supplier} knownSpecialties={known.map((k) => k.tag)} />
       </div>
       <p className="mt-2 text-sm text-charcoal/75 [overflow-wrap:anywhere]">{[supplier.role, supplier.phone, supplier.email, supplier.address].filter(Boolean).join(" · ") || "No contact details"}</p>
+      <SpecialtyChips tags={supplier.specialties} href={(tag) => `/admin/suppliers?${new URLSearchParams({ tag })}`} className="mt-2" />
       {supplier.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/75">{supplier.note}</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

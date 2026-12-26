@@ -2813,6 +2813,18 @@
         "export": "Export",
         "settings": "Réglages de la boutique"
       }
+    },
+    "supplierTags": {
+      "title": "Spécialités (facultatif)",
+      "label": "Ajouter une spécialité",
+      "placeholder": "Tapez pour chercher, ex. saphir bleu, spinelle…",
+      "addMore": "En ajouter une autre…",
+      "full": "{max} spécialités au maximum",
+      "addCustom": "Ajouter « {tag} »",
+      "remove": "Retirer {tag}",
+      "hint": "Choisissez dans la liste ou tapez la vôtre puis Entrée.",
+      "filter": "Spécialité :",
+      "all": "Toutes"
     }
   },
   "chat": {

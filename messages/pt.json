@@ -2813,6 +2813,18 @@
         "export": "Exportação",
         "settings": "Configurações da loja"
       }
+    },
+    "supplierTags": {
+      "title": "Especialidades (opcional)",
+      "label": "Adicionar uma especialidade",
+      "placeholder": "Digite para buscar, ex. safira azul, espinélio…",
+      "addMore": "Adicionar outra…",
+      "full": "No máximo {max} especialidades",
+      "addCustom": "Adicionar “{tag}”",
+      "remove": "Remover {tag}",
+      "hint": "Escolha da lista ou digite a sua e pressione Enter.",
+      "filter": "Especialidade:",
+      "all": "Todas"
     }
   },
   "chat": {

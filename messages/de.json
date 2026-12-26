@@ -2813,6 +2813,18 @@
         "export": "Export",
         "settings": "Shop-Einstellungen"
       }
+    },
+    "supplierTags": {
+      "title": "Spezialgebiete (optional)",
+      "label": "Spezialgebiet hinzufügen",
+      "placeholder": "Tippen zum Suchen, z. B. Blauer Saphir, Spinell…",
+      "addMore": "Weiteres hinzufügen…",
+      "full": "Höchstens {max} Spezialgebiete",
+      "addCustom": "„{tag}“ hinzufügen",
+      "remove": "{tag} entfernen",
+      "hint": "Aus der Liste wählen oder eigenes eingeben und Enter drücken.",
+      "filter": "Spezialgebiet:",
+      "all": "Alle"
     }
   },
   "chat": {
