@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getMasterData } from "@/lib/catalog";
 import { BackLink } from "@/components/admin/BackLink";
@@ -6,9 +7,10 @@ import { SourcingOrderBuilder } from "@/components/admin/SourcingOrderBuilder";
 
 export default async function BuildSourcingOrderPage({ params }: PageProps<"/admin/sourcing/[id]/build-order">) {
   const { id } = await params;
-  const [request, masterData] = await Promise.all([
+  const [request, masterData, t] = await Promise.all([
     prisma.sourcingRequest.findUnique({ where: { id }, include: { user: true, order: true } }),
     getMasterData(),
+    getTranslations("admin.requests.builder"),
   ]);
   if (!request) notFound();
   // Already built (idempotent, same as ensureOrderForSourcing/
@@ -17,11 +19,10 @@ export default async function BuildSourcingOrderPage({ params }: PageProps<"/adm
 
   return (
     <div>
-      <BackLink href={`/admin/sourcing/${id}`} label="Back to Sourcing Request" />
-      <h1 className="font-serif text-3xl text-charcoal">Build Order</h1>
+      <BackLink href={`/admin/sourcing/${id}`} label={t("back")} />
+      <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-1 text-sm text-charcoal/60">
-        For {request.user.name ?? request.user.email} — &ldquo;{request.mineralDescription}&rdquo;. Add the item(s) you
-        sourced (existing catalog items or brand-new ones just for this sale), then send it to the customer as unpaid.
+        {t("intro", { name: request.user.name ?? request.user.email, request: request.mineralDescription })}
       </p>
       <div className="mt-6">
         <SourcingOrderBuilder

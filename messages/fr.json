@@ -1476,7 +1476,8 @@
       "savedDot": "Enregistré.",
       "failed": "Une erreur s'est produite. Veuillez réessayer.",
       "done": "Terminé.",
-      "choose": "Choisir…"
+      "choose": "Choisir…",
+      "backToDashboard": "Retour au tableau de bord"
     },
     "messages": {
       "orderNotFound": "Commande introuvable.",
@@ -1557,7 +1558,19 @@
       "alreadyResolved": "Cette demande a déjà été traitée.",
       "enterPartial": "Saisissez un montant de remboursement partiel.",
       "checkRate": "Vérifiez le taux de change.",
-      "notDollarOrder": "Ce n'est pas une commande en dollars."
+      "notDollarOrder": "Ce n'est pas une commande en dollars.",
+      "invalidStatus": "Statut non valide.",
+      "quoteNotFound": "Devis introuvable.",
+      "quotePriceFirst": "Fixez un prix avant de marquer ce devis comme Chiffré ou Accepté.",
+      "sourcingNotFound": "Demande de recherche introuvable.",
+      "sourcingPriceFirst": "Fixez un prix avant de marquer cette demande comme Chiffrée ou Acceptée.",
+      "selectMineral": "Choisissez un minéral.",
+      "selectMineralShort": "Choisissez un minéral",
+      "selectCut": "Choisissez une taille",
+      "selectClarity": "Choisissez un degré de pureté",
+      "selectTreatment": "Choisissez un traitement",
+      "selectOrigin": "Choisissez une origine",
+      "checkItem": "Vérifiez les détails de l'article."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Paiement en attente",
@@ -1879,6 +1892,195 @@
         "newAuction": "Lancer une enchère",
         "ledgerSale": "Enregistrer une vente au registre"
       }
+    },
+    "requests": {
+      "messages": {
+        "col": {
+          "customer": "Client",
+          "type": "Type",
+          "item": "Article",
+          "lastMessage": "Dernier message",
+          "status": "Statut"
+        },
+        "type": {
+          "quote": "Devis",
+          "sourcing": "Recherche",
+          "general": "Assistance"
+        },
+        "attachmentOnly": "Pièce jointe seule",
+        "empty": "Aucune conversation trouvée.",
+        "select": "Choisissez une conversation pour répondre.",
+        "fullPage": "Pleine page ↗",
+        "loading": "Chargement...",
+        "configured": "{mineral} configuré",
+        "customDesign": "Création sur mesure",
+        "item": "Article",
+        "supportChat": "Discussion avec l'assistance",
+        "title": "Messages",
+        "unread": "{count} non lus",
+        "intro": "Tous les devis, demandes de recherche et discussions d'assistance avec une conversation active, au même endroit.",
+        "search": "Rechercher par client, article ou message...",
+        "searchButton": "Rechercher",
+        "recent": "Plus récents",
+        "unreadFirst": "Non lus d'abord"
+      },
+      "support": {
+        "back": "Retour aux messages"
+      },
+      "shared": {
+        "customer": "Client",
+        "history": "Voir l'historique du client",
+        "all": "Toutes",
+        "submitted": "Envoyée",
+        "flagged": "Signalée",
+        "status": "Statut",
+        "customDesign": "Création sur mesure",
+        "configuredGem": "Pierre configurée",
+        "priceFlag": "⚠ Prix ?",
+        "submittedOn": "Envoyée le {date}",
+        "validUntil": "Valable jusqu'au {date}",
+        "priceOffer": "⚠ Peut contenir une offre de prix — à vérifier"
+      },
+      "quotes": {
+        "title": "Demandes de devis",
+        "search": "Rechercher par e-mail du client ou article...",
+        "col": {
+          "item": "Article",
+          "qty": "Qté",
+          "price": "Prix",
+          "documents": "Documents"
+        },
+        "printQuote": "Imprimer le devis",
+        "quote": "Devis",
+        "printInvoice": "Imprimer la facture",
+        "invoice": "Facture",
+        "empty": "Aucune demande de devis trouvée.",
+        "back": "Retour aux demandes de devis",
+        "heading": "Demande de devis",
+        "quantity": "Quantité : {count}",
+        "colourCut": "Couleur et taille",
+        "customerNote": "Note du client",
+        "referenceImages": "Images de référence",
+        "viewDesign": "Voir/modifier le modèle",
+        "referenceAlt": "Image de référence du client",
+        "viewPrintable": "Voir le devis imprimable →",
+        "viewInvoice": "Voir la facture {number} →"
+      },
+      "sourcing": {
+        "title": "Demandes de recherche",
+        "search": "Rechercher par e-mail du client ou description...",
+        "col": {
+          "request": "Demande"
+        },
+        "empty": "Aucune demande de recherche trouvée.",
+        "back": "Retour aux demandes de recherche",
+        "heading": "Demande de recherche",
+        "details": "Détails de la demande",
+        "size": "Taille : {value}",
+        "cut": "Taille de la pierre : {value}",
+        "colour": "Couleur : {value}",
+        "customerNotes": "Notes du client",
+        "order": "Commande",
+        "viewOrder": "Voir la commande {number}",
+        "buildIntro": "Article(s) trouvé(s) ? Créez une commande à partir d'articles réels du catalogue (existants ou nouveaux) au lieu du prix unique chiffré ci-dessus.",
+        "build": "Créer la commande à partir du catalogue"
+      },
+      "statusForm": {
+        "title": "Gérer le statut",
+        "status": "Statut",
+        "price": "Prix proposé (USD)",
+        "pricePlaceholder": "Ex. 4200",
+        "priceHintQuote": "Obligatoire avant de pouvoir marquer Chiffré ou Accepté — c'est ce qu'affichent le devis imprimable et toute facture qui en découle.",
+        "priceHintSourcing": "Obligatoire avant de pouvoir marquer Chiffré ou Accepté — c'est ce qu'affiche la ligne du panier une fois acceptée.",
+        "validUntil": "Valable jusqu'au (facultatif)",
+        "notes": "Notes au client (affichées dans son compte comme \"De Ratnavue\")"
+      },
+      "builder": {
+        "back": "Retour à la demande de recherche",
+        "title": "Créer la commande",
+        "intro": "Pour {name} — « {request} ». Ajoutez les articles trouvés (articles du catalogue ou nouveaux, juste pour cette vente), puis envoyez la commande au client comme non payée.",
+        "needItem": "Ajoutez au moins un article.",
+        "searchLabel": "Ajouter un article existant du catalogue",
+        "searchPlaceholder": "Rechercher des pierres ou bijoux disponibles par nom...",
+        "searching": "Recherche...",
+        "noMatch": "Aucun article disponible ne correspond.",
+        "add": "Ajouter",
+        "createTitle": "Ou créez un article privé juste pour cette vente",
+        "createHint": "Non publié ni consultable — le client n'y accède que par cette commande.",
+        "newGem": "+ Nouvelle pierre",
+        "newJewelry": "+ Nouveau bijou",
+        "name": "Nom",
+        "description": "Description",
+        "mineral": "Minéral",
+        "cut": "Taille",
+        "carat": "Poids en carats",
+        "clarity": "Pureté",
+        "treatment": "Traitement",
+        "origin": "Origine",
+        "pieceType": "Type de bijou",
+        "metalType": "Type de métal",
+        "piece": {
+          "RING": "Bague",
+          "NECKLACE": "Collier",
+          "EARRINGS": "Boucles d'oreilles",
+          "BRACELET": "Bracelet",
+          "PENDANT": "Pendentif",
+          "BROOCH": "Broche",
+          "OTHER": "Autre"
+        },
+        "metal": {
+          "GOLD": "Or",
+          "WHITE_GOLD": "Or blanc",
+          "ROSE_GOLD": "Or rose",
+          "PLATINUM": "Platine",
+          "SILVER": "Argent"
+        },
+        "select": "Sélectionner...",
+        "creating": "Création...",
+        "createAdd": "Créer et ajouter",
+        "items": "Articles de cette commande",
+        "noItems": "Aucun article ajouté.",
+        "remove": "Retirer",
+        "total": "Total : {amount}",
+        "sending": "Envoi...",
+        "submit": "Créer la commande et prévenir le client"
+      }
     }
+  },
+  "chat": {
+    "title": "Messages",
+    "empty": "Aucun message pour l'instant — dites bonjour.",
+    "placeholder": "Écrivez un message...",
+    "noAttachment": "Aucune pièce jointe",
+    "tagGem": "Joindre une pierre",
+    "tagJewelry": "Joindre un bijou",
+    "tagCart": "Joindre le panier",
+    "requestVideoCall": "Demander un appel vidéo",
+    "select": "Sélectionner...",
+    "cartContents": "Contenu du panier",
+    "videoCallRequest": "Demande d'appel vidéo",
+    "sending": "Envoi...",
+    "send": "Envoyer",
+    "you": "Vous",
+    "videoCallRequested": "Appel vidéo demandé",
+    "cartAtTheTime": "Panier à ce moment-là",
+    "total": "Total",
+    "errors": {
+      "signIn": "Connexion requise.",
+      "notFound": "Demande introuvable.",
+      "empty": "Écrivez un message ou joignez quelque chose d'abord.",
+      "tooLong": "Les messages sont limités à 2000 caractères.",
+      "gemGone": "Cette pierre est introuvable.",
+      "jewelryGone": "Ce bijou est introuvable.",
+      "noCart": "Aucun panier ouvert avec des articles à joindre."
+    }
+  },
+  "quoteStatus": {
+    "SUBMITTED": "Envoyée",
+    "UNDER_REVIEW": "En cours d'examen",
+    "QUOTED": "Chiffrée",
+    "ACCEPTED": "Acceptée",
+    "DECLINED": "Refusée",
+    "EXPIRED": "Expirée"
   }
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Printer, Receipt, MessageCircle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getUnreadCountsFor } from "@/lib/chat";
@@ -15,7 +16,7 @@ const STATUSES = ["SUBMITTED", "UNDER_REVIEW", "QUOTED", "ACCEPTED", "DECLINED",
 const PAGE_SIZE = 20;
 
 export default async function AdminQuotesPage({ searchParams }: PageProps<"/admin/quotes">) {
-  const sp = await searchParams;
+  const [sp, t, ts, common, locale] = await Promise.all([searchParams, getTranslations("admin.requests"), getTranslations("quoteStatus"), getTranslations("admin.common"), getLocale()]);
   const status = typeof sp.status === "string" ? sp.status : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
@@ -52,11 +53,11 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
-      <h1 className="font-serif text-3xl text-charcoal">Quote Requests</h1>
+      <BackLink href="/admin" label={common("backToDashboard")} />
+      <h1 className="font-serif text-3xl text-charcoal">{t("quotes.title")}</h1>
 
       <div className="mt-4">
-        <AdminSearchBox placeholder="Search by customer email or item..." />
+        <AdminSearchBox placeholder={t("quotes.search")} />
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -64,7 +65,7 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
           href={`/admin/quotes${q ? `?q=${encodeURIComponent(q)}` : ""}`}
           className={cn("rounded-full border px-3 py-1 text-xs", !status ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
         >
-          All
+          {t("shared.all")}
         </Link>
         {STATUSES.map((s) => (
           <Link
@@ -72,7 +73,7 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
             href={`/admin/quotes?status=${s}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className={cn("rounded-full border px-3 py-1 text-xs", status === s ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
           >
-            {s.replaceAll("_", " ")}
+            {ts(s)}
           </Link>
         ))}
       </div>
@@ -81,14 +82,14 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Item</th>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Qty</th>
-              <th className="px-4 py-3">Price</th>
-              <th className="px-4 py-3">Submitted</th>
-              <th className="px-4 py-3">Flagged</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Documents</th>
+              <th className="px-4 py-3">{t("quotes.col.item")}</th>
+              <th className="px-4 py-3">{t("shared.customer")}</th>
+              <th className="px-4 py-3">{t("quotes.col.qty")}</th>
+              <th className="px-4 py-3">{t("quotes.col.price")}</th>
+              <th className="px-4 py-3">{t("shared.submitted")}</th>
+              <th className="px-4 py-3">{t("shared.flagged")}</th>
+              <th className="px-4 py-3">{t("shared.status")}</th>
+              <th className="px-4 py-3">{t("quotes.col.documents")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
@@ -107,7 +108,7 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
                         aria-hidden
                       />
                     )}
-                    {q.gemstone?.name ?? q.jewelry?.name ?? (q.productType === "CUSTOM" ? "Custom Design" : "Configured gem")}
+                    {q.gemstone?.name ?? q.jewelry?.name ?? (q.productType === "CUSTOM" ? t("shared.customDesign") : t("shared.configuredGem"))}
                     {unread > 0 && (
                       <span className="flex items-center gap-1 rounded-full bg-gold px-1.5 py-0.5 text-[10px] font-medium text-night">
                         <MessageCircle size={10} /> {unread}
@@ -115,29 +116,29 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
                     )}
                   </Link>
                 </td>
-                <td data-label="Customer" className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{q.user.email}</td>
-                <td data-label="Qty" className={`${CARD_TD} text-charcoal/70`}>{q.quantity}</td>
-                <td data-label="Price" className={`${CARD_TD} text-charcoal/70`}>{q.quotedPrice != null ? formatPrice(q.quotedPrice) : "—"}</td>
-                <td data-label="Submitted" className={`${CARD_TD} text-charcoal/70`}>{q.createdAt.toLocaleDateString()}</td>
-                <td data-label="Flagged" className={CARD_TD}>{q.noteFlaggedForPrice ? <span className="text-amber-700">⚠ Price?</span> : "—"}</td>
-                <td data-label="Status" className={CARD_SECOND}><QuoteStatusBadge status={q.status} /></td>
+                <td data-label={t("shared.customer")} className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{q.user.email}</td>
+                <td data-label={t("quotes.col.qty")} className={`${CARD_TD} text-charcoal/70`}>{q.quantity}</td>
+                <td data-label={t("quotes.col.price")} className={`${CARD_TD} text-charcoal/70`}>{q.quotedPrice != null ? formatPrice(q.quotedPrice) : "—"}</td>
+                <td data-label={t("shared.submitted")} className={`${CARD_TD} text-charcoal/70`}>{q.createdAt.toLocaleDateString(locale)}</td>
+                <td data-label={t("shared.flagged")} className={CARD_TD}>{q.noteFlaggedForPrice ? <span className="text-amber-700">{t("shared.priceFlag")}</span> : "—"}</td>
+                <td data-label={t("shared.status")} className={CARD_SECOND}><QuoteStatusBadge status={q.status} /></td>
                 <td className={CARD_TD_ACTIONS}>
                   {q.quotedPrice != null ? (
                     <div className="flex items-center gap-3">
                       <Link
                         href={`/admin/quotes/${q.id}/print`}
-                        title="Print quote"
+                        title={t("quotes.printQuote")}
                         className="flex items-center gap-1 text-xs text-charcoal/60 hover:text-gold"
                       >
-                        <Printer size={14} /> Quote
+                        <Printer size={14} /> {t("quotes.quote")}
                       </Link>
                       {q.invoice && (
                         <Link
                           href={`/admin/invoices/${q.invoice.id}`}
-                          title="Print invoice"
+                          title={t("quotes.printInvoice")}
                           className="flex items-center gap-1 text-xs text-charcoal/60 hover:text-gold"
                         >
-                          <Receipt size={14} /> Invoice
+                          <Receipt size={14} /> {t("quotes.invoice")}
                         </Link>
                       )}
                     </div>
@@ -149,7 +150,7 @@ export default async function AdminQuotesPage({ searchParams }: PageProps<"/admi
               );
             })}
             {quotes.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={8} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No quote requests found.</td></tr>
+              <tr className="max-lg:block"><td colSpan={8} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{t("quotes.empty")}</td></tr>
             )}
           </tbody>
         </table>

@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../messages/en.json";
 import { AdminMessagesInbox, type InboxRow } from "./AdminMessagesInbox";
 import { pollChatMessages, getHasOpenCartForRequest } from "@/actions/chat";
 
@@ -32,7 +34,7 @@ const rows: InboxRow[] = [
 describe("AdminMessagesInbox", () => {
   it("clears a row's unread badge when it's selected", async () => {
     const user = userEvent.setup();
-    render(<AdminMessagesInbox rows={rows} currentAdminId="admin-1" />);
+    render(<NextIntlClientProvider locale="en" messages={messages}><AdminMessagesInbox rows={rows} currentAdminId="admin-1" /></NextIntlClientProvider>);
 
     const row = screen.getByText("Jane Doe").closest("tr")!;
     expect(within(row).getByText("2")).toBeInTheDocument();

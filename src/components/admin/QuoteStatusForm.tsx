@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { updateQuoteRequest, updateSourcingRequest } from "@/actions/admin-requests";
 import { useAdminAction } from "@/lib/hooks/useAdminAction";
 import { Select, Textarea, Input, Label, FieldError } from "@/components/ui/Field";
@@ -31,6 +32,9 @@ export function QuoteStatusForm({
   currentQuoteValidUntil?: string | null;
 }) {
   const router = useRouter();
+  const t = useTranslations("admin.requests.statusForm");
+  const ts = useTranslations("quoteStatus");
+  const common = useTranslations("admin.common");
   const [status, setStatus] = useState(currentStatus);
   const [adminNotes, setAdminNotes] = useState(currentAdminNotes);
   const [price, setPrice] = useState(currentQuotedPrice != null ? String(currentQuotedPrice) : "");
@@ -51,16 +55,16 @@ export function QuoteStatusForm({
 
   return (
     <div className="rounded-xl border border-border-subtle bg-surface p-5">
-      <p className="font-serif text-lg text-charcoal">Manage Status</p>
+      <p className="font-serif text-lg text-charcoal">{t("title")}</p>
       <div className="mt-4">
-        <Label htmlFor="status">Status</Label>
+        <Label htmlFor="status">{t("status")}</Label>
         <Select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          {STATUSES.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
+          {STATUSES.map((s) => <option key={s} value={s}>{ts(s)}</option>)}
         </Select>
       </div>
 
       <div className="mt-4">
-        <Label htmlFor="quotedPrice">Quoted Price (USD)</Label>
+        <Label htmlFor="quotedPrice">{t("price")}</Label>
         <Input
           id="quotedPrice"
           type="number"
@@ -68,25 +72,24 @@ export function QuoteStatusForm({
           min="0"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          placeholder="E.g. 4200"
+          placeholder={t("pricePlaceholder")}
         />
         <p className="mt-1 text-xs text-charcoal/45">
-          Required before this can be marked Quoted or Accepted — it&apos;s what the printable
-          {kind === "quote" ? " quote and any resulting invoice show" : " cart line item shows once accepted"}.
+          {kind === "quote" ? t("priceHintQuote") : t("priceHintSourcing")}
         </p>
       </div>
       <div className="mt-4">
-        <Label htmlFor="quoteValidUntil">Valid Until (optional)</Label>
+        <Label htmlFor="quoteValidUntil">{t("validUntil")}</Label>
         <Input id="quoteValidUntil" type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
       </div>
 
       <div className="mt-4">
-        <Label htmlFor="adminNotes">Notes to Customer (shown on their account as &quot;From Ratnavue&quot;)</Label>
+        <Label htmlFor="adminNotes">{t("notes")}</Label>
         <Textarea id="adminNotes" value={adminNotes} onChange={(e) => setAdminNotes(e.target.value)} />
       </div>
 
       <Button className="mt-4" variant="gold" disabled={pending} onClick={handleSave}>
-        {pending ? "Saving..." : "Save"}
+        {pending ? common("saving") : common("save")}
       </Button>
       <FieldError>{error ?? undefined}</FieldError>
     </div>

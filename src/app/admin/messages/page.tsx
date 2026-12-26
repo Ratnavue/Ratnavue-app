@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getUnreadCountsFor } from "@/lib/chat";
@@ -11,17 +12,22 @@ import type { ConfiguredSpec } from "@/lib/validation/quote";
 
 const PAGE_SIZE = 20;
 
-function quoteItemLabel(q: {
-  gemstone: { name: string } | null;
-  jewelry: { name: string } | null;
-  configuredSpec: unknown;
-  productType: string | null;
-}): string {
+type T = Awaited<ReturnType<typeof getTranslations<"admin.requests.messages">>>;
+
+function quoteItemLabel(
+  q: {
+    gemstone: { name: string } | null;
+    jewelry: { name: string } | null;
+    configuredSpec: unknown;
+    productType: string | null;
+  },
+  t: T,
+): string {
   if (q.gemstone) return q.gemstone.name;
   if (q.jewelry) return q.jewelry.name;
   const spec = q.configuredSpec as ConfiguredSpec | null;
-  if (spec?.mineralName) return `Configured ${spec.mineralName}`;
-  return q.productType === "CUSTOM" ? "Custom Design" : "Item";
+  if (spec?.mineralName) return t("configured", { mineral: spec.mineralName });
+  return q.productType === "CUSTOM" ? t("customDesign") : t("item");
 }
 
 /** A unified view across both request types' chat threads — the two admin
@@ -40,8 +46,9 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
   const sort = sp.sort === "unread" ? "unread" : "recent";
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const session = await auth();
+  const [session, t, common] = await Promise.all([auth(), getTranslations("admin.requests.messages"), getTranslations("admin.common")]);
 
+  const supportChatLabel = t("supportChat");
   const [quotes, sourcing, general] = await Promise.all([
     prisma.quoteRequest.findMany({
       include: {
@@ -72,7 +79,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
       .map((r) => ({
         requestType: "quote" as const,
         requestId: r.id,
-        itemLabel: quoteItemLabel(r),
+        itemLabel: quoteItemLabel(r, t),
         customerName: r.user.name ?? r.user.email,
         customerEmail: r.user.email,
         status: r.status,
@@ -101,7 +108,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
       .map((t) => ({
         requestType: "general" as const,
         requestId: t.generalUser!.id,
-        itemLabel: "Chat with Support",
+        itemLabel: supportChatLabel,
         customerName: t.generalUser!.name ?? t.generalUser!.email,
         customerEmail: t.generalUser!.email,
         status: null,
@@ -136,16 +143,16 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
+      <BackLink href="/admin" label={common("backToDashboard")} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl text-charcoal">Messages</h1>
+        <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
         {totalUnread > 0 && (
           <span className="flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-medium text-night">
-            <MessageCircle size={12} /> {totalUnread} unread
+            <MessageCircle size={12} /> {t("unread", { count: totalUnread })}
           </span>
         )}
       </div>
-      <p className="mt-1 text-sm text-charcoal/60">Every quote, sourcing request, and support chat with an active conversation, in one place.</p>
+      <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <form action="/admin/messages" method="get" className="flex min-w-0 items-center gap-2">
@@ -154,11 +161,12 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Search by customer, item, or message..."
+            placeholder={t("search")}
+            aria-label={t("search")}
             className="w-full min-w-0 rounded-full border border-border-subtle bg-surface px-4 py-2 text-sm focus:border-gold focus:outline-none sm:w-64"
           />
           <button type="submit" className="shrink-0 rounded-full border border-border-subtle px-4 py-2 text-sm text-charcoal/70 hover:border-charcoal/40">
-            Search
+            {t("searchButton")}
           </button>
         </form>
 
@@ -167,13 +175,13 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
             href={q ? `/admin/messages?q=${encodeURIComponent(q)}` : "/admin/messages"}
             className={cn("rounded-full border px-3 py-1.5 text-xs", sort !== "unread" ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
           >
-            Most Recent
+            {t("recent")}
           </Link>
           <Link
             href={`/admin/messages?sort=unread${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className={cn("rounded-full border px-3 py-1.5 text-xs", sort === "unread" ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
           >
-            Unread First
+            {t("unreadFirst")}
           </Link>
         </div>
       </div>

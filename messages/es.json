@@ -1476,7 +1476,8 @@
       "savedDot": "Guardado.",
       "failed": "Algo salió mal. Inténtalo de nuevo.",
       "done": "Hecho.",
-      "choose": "Elegir…"
+      "choose": "Elegir…",
+      "backToDashboard": "Volver al panel"
     },
     "messages": {
       "orderNotFound": "Pedido no encontrado.",
@@ -1557,7 +1558,19 @@
       "alreadyResolved": "Esta solicitud ya se ha resuelto.",
       "enterPartial": "Introduce un importe de reembolso parcial.",
       "checkRate": "Revisa el tipo de cambio.",
-      "notDollarOrder": "Ese no es un pedido en dólares."
+      "notDollarOrder": "Ese no es un pedido en dólares.",
+      "invalidStatus": "Estado no válido.",
+      "quoteNotFound": "Cotización no encontrada.",
+      "quotePriceFirst": "Fije un precio antes de marcar esta cotización como Cotizada o Aceptada.",
+      "sourcingNotFound": "Solicitud de búsqueda no encontrada.",
+      "sourcingPriceFirst": "Fije un precio antes de marcar esta solicitud como Cotizada o Aceptada.",
+      "selectMineral": "Seleccione un mineral.",
+      "selectMineralShort": "Seleccione un mineral",
+      "selectCut": "Seleccione un tallado",
+      "selectClarity": "Seleccione un grado de pureza",
+      "selectTreatment": "Seleccione un tratamiento",
+      "selectOrigin": "Seleccione un origen",
+      "checkItem": "Revise los datos del artículo."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pago pendiente",
@@ -1879,6 +1892,195 @@
         "newAuction": "Iniciar una subasta",
         "ledgerSale": "Registrar una venta en el libro"
       }
+    },
+    "requests": {
+      "messages": {
+        "col": {
+          "customer": "Cliente",
+          "type": "Tipo",
+          "item": "Artículo",
+          "lastMessage": "Último mensaje",
+          "status": "Estado"
+        },
+        "type": {
+          "quote": "Cotización",
+          "sourcing": "Búsqueda",
+          "general": "Soporte"
+        },
+        "attachmentOnly": "Solo adjunto",
+        "empty": "No se encontraron conversaciones.",
+        "select": "Seleccione una conversación para responder.",
+        "fullPage": "Página completa ↗",
+        "loading": "Cargando...",
+        "configured": "{mineral} configurado",
+        "customDesign": "Diseño personalizado",
+        "item": "Artículo",
+        "supportChat": "Chat con soporte",
+        "title": "Mensajes",
+        "unread": "{count} sin leer",
+        "intro": "Todas las cotizaciones, solicitudes de búsqueda y chats de soporte con una conversación activa, en un solo lugar.",
+        "search": "Buscar por cliente, artículo o mensaje...",
+        "searchButton": "Buscar",
+        "recent": "Más recientes",
+        "unreadFirst": "No leídos primero"
+      },
+      "support": {
+        "back": "Volver a mensajes"
+      },
+      "shared": {
+        "customer": "Cliente",
+        "history": "Ver historial del cliente",
+        "all": "Todas",
+        "submitted": "Enviada",
+        "flagged": "Marcada",
+        "status": "Estado",
+        "customDesign": "Diseño personalizado",
+        "configuredGem": "Gema configurada",
+        "priceFlag": "⚠ ¿Precio?",
+        "submittedOn": "Enviada el {date}",
+        "validUntil": "Válida hasta {date}",
+        "priceOffer": "⚠ Puede contener una oferta de precio — revisar"
+      },
+      "quotes": {
+        "title": "Solicitudes de cotización",
+        "search": "Buscar por correo del cliente o artículo...",
+        "col": {
+          "item": "Artículo",
+          "qty": "Cant.",
+          "price": "Precio",
+          "documents": "Documentos"
+        },
+        "printQuote": "Imprimir cotización",
+        "quote": "Cotización",
+        "printInvoice": "Imprimir factura",
+        "invoice": "Factura",
+        "empty": "No se encontraron solicitudes de cotización.",
+        "back": "Volver a solicitudes de cotización",
+        "heading": "Solicitud de cotización",
+        "quantity": "Cantidad: {count}",
+        "colourCut": "Color y tallado",
+        "customerNote": "Nota del cliente",
+        "referenceImages": "Imágenes de referencia",
+        "viewDesign": "Ver/editar diseño",
+        "referenceAlt": "Imagen de referencia del cliente",
+        "viewPrintable": "Ver cotización imprimible →",
+        "viewInvoice": "Ver factura {number} →"
+      },
+      "sourcing": {
+        "title": "Solicitudes de búsqueda",
+        "search": "Buscar por correo del cliente o descripción...",
+        "col": {
+          "request": "Solicitud"
+        },
+        "empty": "No se encontraron solicitudes de búsqueda.",
+        "back": "Volver a solicitudes de búsqueda",
+        "heading": "Solicitud de búsqueda",
+        "details": "Detalles de la solicitud",
+        "size": "Tamaño: {value}",
+        "cut": "Tallado: {value}",
+        "colour": "Color: {value}",
+        "customerNotes": "Notas del cliente",
+        "order": "Pedido",
+        "viewOrder": "Ver pedido {number}",
+        "buildIntro": "¿Consiguió los artículos? Cree un pedido con artículos reales del catálogo (existentes o nuevos) en lugar del precio único cotizado arriba.",
+        "build": "Crear pedido con artículos del catálogo"
+      },
+      "statusForm": {
+        "title": "Gestionar estado",
+        "status": "Estado",
+        "price": "Precio cotizado (USD)",
+        "pricePlaceholder": "Ej. 4200",
+        "priceHintQuote": "Obligatorio antes de marcarla como Cotizada o Aceptada — es lo que muestran la cotización imprimible y cualquier factura resultante.",
+        "priceHintSourcing": "Obligatorio antes de marcarla como Cotizada o Aceptada — es lo que muestra la línea del carrito una vez aceptada.",
+        "validUntil": "Válida hasta (opcional)",
+        "notes": "Notas para el cliente (se muestran en su cuenta como \"De Ratnavue\")"
+      },
+      "builder": {
+        "back": "Volver a la solicitud de búsqueda",
+        "title": "Crear pedido",
+        "intro": "Para {name} — «{request}». Añada los artículos que consiguió (del catálogo o nuevos solo para esta venta) y envíelo al cliente como no pagado.",
+        "needItem": "Añada al menos un artículo.",
+        "searchLabel": "Añadir un artículo existente del catálogo",
+        "searchPlaceholder": "Buscar gemas o joyas disponibles por nombre...",
+        "searching": "Buscando...",
+        "noMatch": "No hay artículos disponibles que coincidan.",
+        "add": "Añadir",
+        "createTitle": "O cree un artículo privado nuevo solo para esta venta",
+        "createHint": "No se publica ni se puede explorar — el cliente solo llega a él a través de este pedido.",
+        "newGem": "+ Nueva gema",
+        "newJewelry": "+ Nueva joya",
+        "name": "Nombre",
+        "description": "Descripción",
+        "mineral": "Mineral",
+        "cut": "Tallado",
+        "carat": "Peso en quilates",
+        "clarity": "Pureza",
+        "treatment": "Tratamiento",
+        "origin": "Origen",
+        "pieceType": "Tipo de pieza",
+        "metalType": "Tipo de metal",
+        "piece": {
+          "RING": "Anillo",
+          "NECKLACE": "Collar",
+          "EARRINGS": "Pendientes",
+          "BRACELET": "Pulsera",
+          "PENDANT": "Colgante",
+          "BROOCH": "Broche",
+          "OTHER": "Otro"
+        },
+        "metal": {
+          "GOLD": "Oro",
+          "WHITE_GOLD": "Oro blanco",
+          "ROSE_GOLD": "Oro rosa",
+          "PLATINUM": "Platino",
+          "SILVER": "Plata"
+        },
+        "select": "Seleccionar...",
+        "creating": "Creando...",
+        "createAdd": "Crear y añadir",
+        "items": "Artículos de este pedido",
+        "noItems": "Aún no se han añadido artículos.",
+        "remove": "Quitar",
+        "total": "Total: {amount}",
+        "sending": "Enviando...",
+        "submit": "Crear pedido y avisar al cliente"
+      }
     }
+  },
+  "chat": {
+    "title": "Mensajes",
+    "empty": "Aún no hay mensajes — salude.",
+    "placeholder": "Escriba un mensaje...",
+    "noAttachment": "Sin adjunto",
+    "tagGem": "Etiquetar una gema",
+    "tagJewelry": "Etiquetar una joya",
+    "tagCart": "Etiquetar el carrito",
+    "requestVideoCall": "Solicitar una videollamada",
+    "select": "Seleccionar...",
+    "cartContents": "Contenido del carrito",
+    "videoCallRequest": "Solicitud de videollamada",
+    "sending": "Enviando...",
+    "send": "Enviar",
+    "you": "Usted",
+    "videoCallRequested": "Videollamada solicitada",
+    "cartAtTheTime": "Carrito en ese momento",
+    "total": "Total",
+    "errors": {
+      "signIn": "Debe iniciar sesión.",
+      "notFound": "Solicitud no encontrada.",
+      "empty": "Escriba un mensaje o adjunte algo primero.",
+      "tooLong": "Los mensajes tienen un límite de 2000 caracteres.",
+      "gemGone": "No se encontró esa gema.",
+      "jewelryGone": "No se encontró esa joya.",
+      "noCart": "No hay un carrito abierto con artículos para adjuntar."
+    }
+  },
+  "quoteStatus": {
+    "SUBMITTED": "Enviada",
+    "UNDER_REVIEW": "En revisión",
+    "QUOTED": "Cotizada",
+    "ACCEPTED": "Aceptada",
+    "DECLINED": "Rechazada",
+    "EXPIRED": "Vencida"
   }
 }

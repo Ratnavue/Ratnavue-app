@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { AUCTION_STATE_LABELS, type AuctionDisplayState } from "@/lib/auctions";
 
@@ -36,8 +37,10 @@ export function StockBadge({ status }: { status: string }) {
   return <Badge className={STOCK_STYLES[status] ?? ""}>{status.charAt(0) + status.slice(1).toLowerCase()}</Badge>;
 }
 
+/** A quote or sourcing request's status, in the reader's language (quoteStatus in messages/*.json). */
 export function QuoteStatusBadge({ status }: { status: string }) {
-  return <Badge className={QUOTE_STATUS_STYLES[status] ?? ""}>{status.replaceAll("_", " ")}</Badge>;
+  const t = useTranslations("quoteStatus");
+  return <Badge className={QUOTE_STATUS_STYLES[status] ?? ""}>{t.has(status) ? t(status as "SUBMITTED") : status.replaceAll("_", " ")}</Badge>;
 }
 
 const PAYMENT_STATUS_STYLES: Record<string, string> = {

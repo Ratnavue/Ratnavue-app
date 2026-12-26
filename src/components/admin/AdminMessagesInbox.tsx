@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { QuoteStatusBadge } from "@/components/ui/Badge";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { pollChatMessages, getHasOpenCartForRequest, type ChatMessageView } from "@/actions/chat";
@@ -42,6 +43,8 @@ function rowKey(r: Pick<InboxRow, "requestType" | "requestId">): string {
  * page (still one click away via "Full page" for anything that needs
  * more, like changing a quote's status). */
 export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows: InboxRow[]; currentAdminId: string }) {
+  const t = useTranslations("admin.requests.messages");
+  const locale = useLocale();
   const [rows, setRows] = useState(initialRows);
   const [selected, setSelected] = useState<InboxRow | null>(null);
   const [panelMessages, setPanelMessages] = useState<ChatMessageView[] | null>(null);
@@ -71,11 +74,11 @@ export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Item</th>
-              <th className="px-4 py-3">Last Message</th>
-              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">{t("col.customer")}</th>
+              <th className="px-4 py-3">{t("col.type")}</th>
+              <th className="px-4 py-3">{t("col.item")}</th>
+              <th className="px-4 py-3">{t("col.lastMessage")}</th>
+              <th className="px-4 py-3">{t("col.status")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
@@ -98,24 +101,24 @@ export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows
                     </div>
                     <p className="text-xs text-charcoal/45">{r.customerEmail}</p>
                   </td>
-                  <td data-label="Type" className={`${CARD_TD} text-charcoal/70`}>{r.requestType === "quote" ? "Quote" : r.requestType === "sourcing" ? "Sourcing" : "Support"}</td>
-                  <td data-label="Item" className={`${CARD_TD} text-charcoal/70`}>{r.itemLabel}</td>
-                  <td data-label="Last message" className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left`}>
+                  <td data-label={t("col.type")} className={`${CARD_TD} text-charcoal/70`}>{t(`type.${r.requestType === "quote" || r.requestType === "sourcing" ? r.requestType : "general"}`)}</td>
+                  <td data-label={t("col.item")} className={`${CARD_TD} text-charcoal/70`}>{r.itemLabel}</td>
+                  <td data-label={t("col.lastMessage")} className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left`}>
                     {r.lastMessagePreview ? (
                       <>
                         <p className="max-w-xs truncate max-lg:max-w-none">{r.lastMessagePreview}</p>
-                        <p className="text-xs text-charcoal/45">{r.lastMessageAt?.toLocaleString()}</p>
+                        <p className="text-xs text-charcoal/45">{r.lastMessageAt?.toLocaleString(locale)}</p>
                       </>
                     ) : (
-                      <span className="text-charcoal/40">Attachment only</span>
+                      <span className="text-charcoal/40">{t("attachmentOnly")}</span>
                     )}
                   </td>
-                  <td data-label="Status" className={CARD_SECOND}>{r.status ? <QuoteStatusBadge status={r.status} /> : <span className="text-charcoal/30">—</span>}</td>
+                  <td data-label={t("col.status")} className={CARD_SECOND}>{r.status ? <QuoteStatusBadge status={r.status} /> : <span className="text-charcoal/30">—</span>}</td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No conversations found.</td></tr>
+              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{t("empty")}</td></tr>
             )}
           </tbody>
         </table>
@@ -124,7 +127,7 @@ export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows
       <div className="lg:sticky lg:top-6">
         {!selected ? (
           <div className="rounded-xl border border-dashed border-border-subtle bg-surface p-6 text-center text-sm text-charcoal/50">
-            Select a conversation to reply.
+            {t("select")}
           </div>
         ) : (
           <div>
@@ -134,12 +137,12 @@ export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows
                 <p className="truncate text-xs text-charcoal/50">{selected.itemLabel}</p>
               </div>
               <Link href={rowHref(selected)} className="shrink-0 text-xs text-gold hover:underline">
-                Full page ↗
+                {t("fullPage")}
               </Link>
             </div>
             {panelMessages === null ? (
               <div className="rounded-b-xl border border-t-0 border-border-subtle bg-surface p-5">
-                <p className="text-sm text-charcoal/50">Loading...</p>
+                <p className="text-sm text-charcoal/50">{t("loading")}</p>
               </div>
             ) : (
               <div className="[&>div]:rounded-t-none">

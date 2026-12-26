@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { MessageCircle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getUnreadCountsFor } from "@/lib/chat";
@@ -13,7 +14,7 @@ const STATUSES = ["SUBMITTED", "UNDER_REVIEW", "QUOTED", "ACCEPTED", "DECLINED",
 const PAGE_SIZE = 20;
 
 export default async function AdminSourcingPage({ searchParams }: PageProps<"/admin/sourcing">) {
-  const sp = await searchParams;
+  const [sp, t, ts, common, locale] = await Promise.all([searchParams, getTranslations("admin.requests"), getTranslations("quoteStatus"), getTranslations("admin.common"), getLocale()]);
   const status = typeof sp.status === "string" ? sp.status : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
@@ -37,11 +38,11 @@ export default async function AdminSourcingPage({ searchParams }: PageProps<"/ad
 
   return (
     <div>
-      <BackLink href="/admin" label="Back to Dashboard" />
-      <h1 className="font-serif text-3xl text-charcoal">Sourcing Requests</h1>
+      <BackLink href="/admin" label={common("backToDashboard")} />
+      <h1 className="font-serif text-3xl text-charcoal">{t("sourcing.title")}</h1>
 
       <div className="mt-4">
-        <AdminSearchBox placeholder="Search by customer email or description..." />
+        <AdminSearchBox placeholder={t("sourcing.search")} />
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -49,7 +50,7 @@ export default async function AdminSourcingPage({ searchParams }: PageProps<"/ad
           href={`/admin/sourcing${q ? `?q=${encodeURIComponent(q)}` : ""}`}
           className={cn("rounded-full border px-3 py-1 text-xs", !status ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
         >
-          All
+          {t("shared.all")}
         </Link>
         {STATUSES.map((s) => (
           <Link
@@ -57,7 +58,7 @@ export default async function AdminSourcingPage({ searchParams }: PageProps<"/ad
             href={`/admin/sourcing?status=${s}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className={cn("rounded-full border px-3 py-1 text-xs", status === s ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70")}
           >
-            {s.replaceAll("_", " ")}
+            {ts(s)}
           </Link>
         ))}
       </div>
@@ -66,11 +67,11 @@ export default async function AdminSourcingPage({ searchParams }: PageProps<"/ad
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">Request</th>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Submitted</th>
-              <th className="px-4 py-3">Flagged</th>
-              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">{t("sourcing.col.request")}</th>
+              <th className="px-4 py-3">{t("shared.customer")}</th>
+              <th className="px-4 py-3">{t("shared.submitted")}</th>
+              <th className="px-4 py-3">{t("shared.flagged")}</th>
+              <th className="px-4 py-3">{t("shared.status")}</th>
             </tr>
           </thead>
           <tbody className={CARD_TBODY}>
@@ -88,15 +89,15 @@ export default async function AdminSourcingPage({ searchParams }: PageProps<"/ad
                     )}
                   </Link>
                 </td>
-                <td data-label="Customer" className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{r.user.email}</td>
-                <td data-label="Submitted" className={`${CARD_TD} text-charcoal/70`}>{r.createdAt.toLocaleDateString()}</td>
-                <td data-label="Flagged" className={CARD_TD}>{r.noteFlaggedForPrice ? <span className="text-amber-700">⚠ Price?</span> : "—"}</td>
-                <td data-label="Status" className={CARD_SECOND}><QuoteStatusBadge status={r.status} /></td>
+                <td data-label={t("shared.customer")} className={`${CARD_TD} text-charcoal/70 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:text-left max-lg:[overflow-wrap:anywhere]`}>{r.user.email}</td>
+                <td data-label={t("shared.submitted")} className={`${CARD_TD} text-charcoal/70`}>{r.createdAt.toLocaleDateString(locale)}</td>
+                <td data-label={t("shared.flagged")} className={CARD_TD}>{r.noteFlaggedForPrice ? <span className="text-amber-700">{t("shared.priceFlag")}</span> : "—"}</td>
+                <td data-label={t("shared.status")} className={CARD_SECOND}><QuoteStatusBadge status={r.status} /></td>
               </tr>
               );
             })}
             {requests.length === 0 && (
-              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">No sourcing requests found.</td></tr>
+              <tr className="max-lg:block"><td colSpan={5} className="px-4 py-8 text-center text-charcoal/65 max-lg:block">{t("sourcing.empty")}</td></tr>
             )}
           </tbody>
         </table>

@@ -1476,7 +1476,8 @@
       "savedDot": "Saved.",
       "failed": "Something went wrong. Please try again.",
       "done": "Done.",
-      "choose": "Choose…"
+      "choose": "Choose…",
+      "backToDashboard": "Back to Dashboard"
     },
     "messages": {
       "orderNotFound": "Order not found.",
@@ -1557,7 +1558,19 @@
       "alreadyResolved": "This request has already been resolved.",
       "enterPartial": "Enter a partial refund amount.",
       "checkRate": "Check the exchange rate.",
-      "notDollarOrder": "That isn't a dollar order."
+      "notDollarOrder": "That isn't a dollar order.",
+      "invalidStatus": "Invalid status.",
+      "quoteNotFound": "Quote not found.",
+      "quotePriceFirst": "Set a price before marking this quote as Quoted or Accepted.",
+      "sourcingNotFound": "Sourcing request not found.",
+      "sourcingPriceFirst": "Set a price before marking this request as Quoted or Accepted.",
+      "selectMineral": "Select a mineral.",
+      "selectMineralShort": "Select a mineral",
+      "selectCut": "Select a cut",
+      "selectClarity": "Select a clarity grade",
+      "selectTreatment": "Select a treatment",
+      "selectOrigin": "Select an origin",
+      "checkItem": "Check the item details."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pending payment",
@@ -1879,6 +1892,195 @@
         "newAuction": "Start an auction",
         "ledgerSale": "Record a ledger sale"
       }
+    },
+    "requests": {
+      "messages": {
+        "col": {
+          "customer": "Customer",
+          "type": "Type",
+          "item": "Item",
+          "lastMessage": "Last message",
+          "status": "Status"
+        },
+        "type": {
+          "quote": "Quote",
+          "sourcing": "Sourcing",
+          "general": "Support"
+        },
+        "attachmentOnly": "Attachment only",
+        "empty": "No conversations found.",
+        "select": "Select a conversation to reply.",
+        "fullPage": "Full page ↗",
+        "loading": "Loading...",
+        "configured": "Configured {mineral}",
+        "customDesign": "Custom Design",
+        "item": "Item",
+        "supportChat": "Chat with Support",
+        "title": "Messages",
+        "unread": "{count} unread",
+        "intro": "Every quote, sourcing request, and support chat with an active conversation, in one place.",
+        "search": "Search by customer, item, or message...",
+        "searchButton": "Search",
+        "recent": "Most Recent",
+        "unreadFirst": "Unread First"
+      },
+      "support": {
+        "back": "Back to Messages"
+      },
+      "shared": {
+        "customer": "Customer",
+        "history": "View customer history",
+        "all": "All",
+        "submitted": "Submitted",
+        "flagged": "Flagged",
+        "status": "Status",
+        "customDesign": "Custom Design",
+        "configuredGem": "Configured gem",
+        "priceFlag": "⚠ Price?",
+        "submittedOn": "Submitted {date}",
+        "validUntil": "Valid until {date}",
+        "priceOffer": "⚠ May contain a price offer — review"
+      },
+      "quotes": {
+        "title": "Quote Requests",
+        "search": "Search by customer email or item...",
+        "col": {
+          "item": "Item",
+          "qty": "Qty",
+          "price": "Price",
+          "documents": "Documents"
+        },
+        "printQuote": "Print quote",
+        "quote": "Quote",
+        "printInvoice": "Print invoice",
+        "invoice": "Invoice",
+        "empty": "No quote requests found.",
+        "back": "Back to Quote Requests",
+        "heading": "Quote Request",
+        "quantity": "Quantity: {count}",
+        "colourCut": "Colour & Cut",
+        "customerNote": "Customer Note",
+        "referenceImages": "Reference Images",
+        "viewDesign": "View/edit design",
+        "referenceAlt": "Customer reference image",
+        "viewPrintable": "View printable quote →",
+        "viewInvoice": "View invoice {number} →"
+      },
+      "sourcing": {
+        "title": "Sourcing Requests",
+        "search": "Search by customer email or description...",
+        "col": {
+          "request": "Request"
+        },
+        "empty": "No sourcing requests found.",
+        "back": "Back to Sourcing Requests",
+        "heading": "Sourcing Request",
+        "details": "Request Details",
+        "size": "Size: {value}",
+        "cut": "Cut: {value}",
+        "colour": "Colour: {value}",
+        "customerNotes": "Customer Notes",
+        "order": "Order",
+        "viewOrder": "View order {number}",
+        "buildIntro": "Sourced the item(s)? Build an order from real catalog items (existing or brand-new) instead of the single quoted price above.",
+        "build": "Build Order From Catalog Items"
+      },
+      "statusForm": {
+        "title": "Manage Status",
+        "status": "Status",
+        "price": "Quoted Price (USD)",
+        "pricePlaceholder": "E.g. 4200",
+        "priceHintQuote": "Required before this can be marked Quoted or Accepted — it's what the printable quote and any resulting invoice show.",
+        "priceHintSourcing": "Required before this can be marked Quoted or Accepted — it's what the cart line item shows once accepted.",
+        "validUntil": "Valid Until (optional)",
+        "notes": "Notes to Customer (shown on their account as \"From Ratnavue\")"
+      },
+      "builder": {
+        "back": "Back to Sourcing Request",
+        "title": "Build Order",
+        "intro": "For {name} — “{request}”. Add the item(s) you sourced (existing catalog items or brand-new ones just for this sale), then send it to the customer as unpaid.",
+        "needItem": "Add at least one item.",
+        "searchLabel": "Add an existing catalog item",
+        "searchPlaceholder": "Search available gems or jewelry by name...",
+        "searching": "Searching...",
+        "noMatch": "No available items match.",
+        "add": "Add",
+        "createTitle": "Or create a new private item just for this sale",
+        "createHint": "Not published or browsable — the customer only ever reaches it through this order.",
+        "newGem": "+ New Gemstone",
+        "newJewelry": "+ New Jewelry Piece",
+        "name": "Name",
+        "description": "Description",
+        "mineral": "Mineral",
+        "cut": "Cut",
+        "carat": "Carat Weight",
+        "clarity": "Clarity",
+        "treatment": "Treatment",
+        "origin": "Origin",
+        "pieceType": "Piece Type",
+        "metalType": "Metal Type",
+        "piece": {
+          "RING": "Ring",
+          "NECKLACE": "Necklace",
+          "EARRINGS": "Earrings",
+          "BRACELET": "Bracelet",
+          "PENDANT": "Pendant",
+          "BROOCH": "Brooch",
+          "OTHER": "Other"
+        },
+        "metal": {
+          "GOLD": "Gold",
+          "WHITE_GOLD": "White Gold",
+          "ROSE_GOLD": "Rose Gold",
+          "PLATINUM": "Platinum",
+          "SILVER": "Silver"
+        },
+        "select": "Select...",
+        "creating": "Creating...",
+        "createAdd": "Create & Add",
+        "items": "Items in this order",
+        "noItems": "No items added yet.",
+        "remove": "Remove",
+        "total": "Total: {amount}",
+        "sending": "Sending...",
+        "submit": "Create Order & Notify Customer"
+      }
     }
+  },
+  "chat": {
+    "title": "Messages",
+    "empty": "No messages yet — say hello.",
+    "placeholder": "Write a message...",
+    "noAttachment": "No attachment",
+    "tagGem": "Tag a gemstone",
+    "tagJewelry": "Tag a jewelry piece",
+    "tagCart": "Tag the cart",
+    "requestVideoCall": "Request a video call",
+    "select": "Select...",
+    "cartContents": "Cart contents",
+    "videoCallRequest": "Video call request",
+    "sending": "Sending...",
+    "send": "Send",
+    "you": "You",
+    "videoCallRequested": "Video call requested",
+    "cartAtTheTime": "Cart at the time",
+    "total": "Total",
+    "errors": {
+      "signIn": "Sign in required.",
+      "notFound": "Request not found.",
+      "empty": "Write a message or attach something first.",
+      "tooLong": "Messages are limited to 2000 characters.",
+      "gemGone": "That gemstone couldn't be found.",
+      "jewelryGone": "That jewelry piece couldn't be found.",
+      "noCart": "There's no open cart with items to attach."
+    }
+  },
+  "quoteStatus": {
+    "SUBMITTED": "Submitted",
+    "UNDER_REVIEW": "Under review",
+    "QUOTED": "Quoted",
+    "ACCEPTED": "Accepted",
+    "DECLINED": "Declined",
+    "EXPIRED": "Expired"
   }
 }

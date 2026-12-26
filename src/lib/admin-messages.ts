@@ -92,6 +92,18 @@ export const ADMIN_MESSAGE_TEMPLATES = {
   enterPartial: "Enter a partial refund amount.",
   checkRate: "Check the exchange rate.",
   notDollarOrder: "That isn't a dollar order.",
+  invalidStatus: "Invalid status.",
+  quoteNotFound: "Quote not found.",
+  quotePriceFirst: "Set a price before marking this quote as Quoted or Accepted.",
+  sourcingNotFound: "Sourcing request not found.",
+  sourcingPriceFirst: "Set a price before marking this request as Quoted or Accepted.",
+  selectMineral: "Select a mineral.",
+  selectMineralShort: "Select a mineral",
+  selectCut: "Select a cut",
+  selectClarity: "Select a clarity grade",
+  selectTreatment: "Select a treatment",
+  selectOrigin: "Select an origin",
+  checkItem: "Check the item details.",
 } as const;
 
 export type AdminMessageKey = keyof typeof ADMIN_MESSAGE_TEMPLATES;

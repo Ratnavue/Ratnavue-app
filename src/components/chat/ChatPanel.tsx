@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "@/components/ui/MarketLink";
 import Image from "next/image";
 import { Gem, Paperclip, Video, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { sendChatMessage, markChatRead, pollChatMessages, getChatTagOptions, type ChatMessageView } from "@/actions/chat";
 import type { ChatRequestType } from "@/lib/chat";
 import { Textarea, Select, FieldError } from "@/components/ui/Field";
@@ -12,6 +13,18 @@ import { cn, formatPrice } from "@/lib/utils";
 import { useCurrency } from "@/components/providers/MarketProvider";
 
 const POLL_INTERVAL_MS = 3000;
+
+// The English sendChatMessage sends back, matched to chat.errors keys so
+// both sides of the chat read it in their own language.
+const ERROR_KEYS: Record<string, string> = {
+  "Sign in required.": "signIn",
+  "Request not found.": "notFound",
+  "Write a message or attach something first.": "empty",
+  "Messages are limited to 2000 characters.": "tooLong",
+  "That gemstone couldn't be found.": "gemGone",
+  "That jewelry piece couldn't be found.": "jewelryGone",
+  "There's no open cart with items to attach.": "noCart",
+};
 
 interface TagOption {
   id: string;
@@ -39,6 +52,7 @@ export function ChatPanel({
    * committing; an order or general support thread isn't. */
   allowVideoCallRequest?: boolean;
 }) {
+  const t = useTranslations("chat");
   const [messages, setMessages] = useState(initialMessages);
   const [body, setBody] = useState("");
   const [tagType, setTagType] = useState<"none" | "gemstone" | "jewelry" | "cart" | "videoCall">("none");
@@ -121,7 +135,8 @@ export function ChatPanel({
     startTransition(async () => {
       const result = await sendChatMessage({ requestType, requestId, body: body.trim(), tag });
       if (!result.ok) {
-        setError(result.error);
+        const key = ERROR_KEYS[result.error];
+        setError(key ? t(`errors.${key}`) : result.error);
         return;
       }
       setBody("");
@@ -134,10 +149,10 @@ export function ChatPanel({
 
   return (
     <div className="rounded-xl border border-border-subtle bg-surface p-5">
-      <p className="font-serif text-lg text-charcoal">Messages</p>
+      <p className="font-serif text-lg text-charcoal">{t("title")}</p>
 
       <div className="mt-4 max-h-96 space-y-3 overflow-y-auto pr-1">
-        {messages.length === 0 && <p className="text-sm text-charcoal/65">No messages yet — say hello.</p>}
+        {messages.length === 0 && <p className="text-sm text-charcoal/65">{t("empty")}</p>}
         {messages.map((m) => (
           <ChatBubble key={m.id} message={m} isMine={m.senderId === currentUserId} />
         ))}
@@ -148,7 +163,7 @@ export function ChatPanel({
         <Textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Write a message..."
+          placeholder={t("placeholder")}
           className="min-h-16"
         />
 
@@ -162,15 +177,15 @@ export function ChatPanel({
               }}
               className="w-auto py-1.5 text-xs"
             >
-              <option value="none">No attachment</option>
-              <option value="gemstone">Tag a gemstone</option>
-              <option value="jewelry">Tag a jewelry piece</option>
-              {hasOpenCart && <option value="cart">Tag the cart</option>}
-              {allowVideoCallRequest && <option value="videoCall">Request a video call</option>}
+              <option value="none">{t("noAttachment")}</option>
+              <option value="gemstone">{t("tagGem")}</option>
+              <option value="jewelry">{t("tagJewelry")}</option>
+              {hasOpenCart && <option value="cart">{t("tagCart")}</option>}
+              {allowVideoCallRequest && <option value="videoCall">{t("requestVideoCall")}</option>}
             </Select>
             {(tagType === "gemstone" || tagType === "jewelry") && (
               <Select value={tagId} onChange={(e) => setTagId(e.target.value)} className="w-48 py-1.5 text-xs">
-                <option value="">Select...</option>
+                <option value="">{t("select")}</option>
                 {(tagType === "gemstone" ? gemstones : jewelry).map((o) => (
                   <option key={o.id} value={o.id}>{o.name}</option>
                 ))}
@@ -178,7 +193,7 @@ export function ChatPanel({
             )}
             {tagType === "cart" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-xs text-charcoal/70">
-                <Paperclip size={11} /> Cart contents
+                <Paperclip size={11} /> {t("cartContents")}
                 <button type="button" onClick={() => setTagType("none")} className="ml-0.5 text-charcoal/65 hover:text-charcoal">
                   <X size={11} />
                 </button>
@@ -186,7 +201,7 @@ export function ChatPanel({
             )}
             {tagType === "videoCall" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-xs text-charcoal/70">
-                <Video size={11} /> Video call request
+                <Video size={11} /> {t("videoCallRequest")}
                 <button type="button" onClick={() => setTagType("none")} className="ml-0.5 text-charcoal/65 hover:text-charcoal">
                   <X size={11} />
                 </button>
@@ -194,7 +209,7 @@ export function ChatPanel({
             )}
           </div>
           <Button type="button" variant="gold" size="sm" disabled={!canSend} onClick={handleSend}>
-            {pending ? "Sending..." : "Send"}
+            {pending ? t("sending") : t("send")}
           </Button>
         </div>
         <FieldError>{error ?? undefined}</FieldError>
@@ -204,17 +219,19 @@ export function ChatPanel({
 }
 
 function ChatBubble({ message, isMine }: { message: ChatMessageView; isMine: boolean }) {
-  const time = new Date(message.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const t = useTranslations("chat");
+  const locale = useLocale();
+  const time = new Date(message.createdAt).toLocaleString(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   return (
     <div className={cn("flex", isMine ? "justify-end" : "justify-start")}>
       <div className={cn("max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm", isMine ? "bg-gold/15" : "bg-ivory-soft")}>
         <p className="text-[10px] uppercase tracking-wide text-charcoal/65">
-          {isMine ? "You" : message.senderName} · {time}
+          {isMine ? t("you") : message.senderName} · {time}
         </p>
         {message.body && <p className="mt-1 whitespace-pre-wrap text-charcoal [overflow-wrap:anywhere]">{message.body}</p>}
         {message.isVideoCallRequest && (
           <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-gold/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-gold-deep">
-            <Video size={13} /> Video call requested
+            <Video size={13} /> {t("videoCallRequested")}
           </p>
         )}
         {message.taggedGemstone && <TaggedItemCard href={`/gems/${message.taggedGemstone.slug}`} item={message.taggedGemstone} />}
@@ -245,9 +262,10 @@ function TaggedItemCard({ href, item }: { href: string; item: { name: string; pr
 }
 
 function TaggedCartCard({ snapshot }: { snapshot: { items: { label: string; amount: number }[]; total: number } }) {
+  const t = useTranslations("chat");
   return (
     <div className="mt-2 rounded-lg border border-border-subtle bg-surface p-2.5">
-      <p className="text-[10px] uppercase tracking-wide text-charcoal/65">Cart at the time</p>
+      <p className="text-[10px] uppercase tracking-wide text-charcoal/65">{t("cartAtTheTime")}</p>
       <div className="mt-1.5 space-y-1">
         {snapshot.items.map((item, i) => (
           <div key={i} className="flex items-center justify-between gap-3 text-xs text-charcoal/70">
@@ -257,7 +275,7 @@ function TaggedCartCard({ snapshot }: { snapshot: { items: { label: string; amou
         ))}
       </div>
       <div className="mt-1.5 flex items-center justify-between border-t border-border-subtle pt-1.5 text-xs font-medium text-charcoal">
-        <span>Total</span>
+        <span>{t("total")}</span>
         <span>{formatPrice(snapshot.total)}</span>
       </div>
     </div>

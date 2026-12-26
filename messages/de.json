@@ -1476,7 +1476,8 @@
       "savedDot": "Gespeichert.",
       "failed": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "done": "Erledigt.",
-      "choose": "Auswählen…"
+      "choose": "Auswählen…",
+      "backToDashboard": "Zurück zum Dashboard"
     },
     "messages": {
       "orderNotFound": "Bestellung nicht gefunden.",
@@ -1557,7 +1558,19 @@
       "alreadyResolved": "Diese Anfrage wurde bereits bearbeitet.",
       "enterPartial": "Gib einen Teilerstattungsbetrag ein.",
       "checkRate": "Prüfe den Wechselkurs.",
-      "notDollarOrder": "Das ist keine Dollar-Bestellung."
+      "notDollarOrder": "Das ist keine Dollar-Bestellung.",
+      "invalidStatus": "Ungültiger Status.",
+      "quoteNotFound": "Angebot nicht gefunden.",
+      "quotePriceFirst": "Legen Sie einen Preis fest, bevor Sie dieses Angebot als Angeboten oder Angenommen markieren.",
+      "sourcingNotFound": "Beschaffungsanfrage nicht gefunden.",
+      "sourcingPriceFirst": "Legen Sie einen Preis fest, bevor Sie diese Anfrage als Angeboten oder Angenommen markieren.",
+      "selectMineral": "Wählen Sie ein Mineral.",
+      "selectMineralShort": "Wählen Sie ein Mineral",
+      "selectCut": "Wählen Sie einen Schliff",
+      "selectClarity": "Wählen Sie einen Reinheitsgrad",
+      "selectTreatment": "Wählen Sie eine Behandlung",
+      "selectOrigin": "Wählen Sie eine Herkunft",
+      "checkItem": "Prüfen Sie die Artikeldaten."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Zahlung ausstehend",
@@ -1879,6 +1892,195 @@
         "newAuction": "Auktion starten",
         "ledgerSale": "Verkauf im Hauptbuch erfassen"
       }
+    },
+    "requests": {
+      "messages": {
+        "col": {
+          "customer": "Kunde",
+          "type": "Art",
+          "item": "Artikel",
+          "lastMessage": "Letzte Nachricht",
+          "status": "Status"
+        },
+        "type": {
+          "quote": "Angebot",
+          "sourcing": "Beschaffung",
+          "general": "Support"
+        },
+        "attachmentOnly": "Nur Anhang",
+        "empty": "Keine Unterhaltungen gefunden.",
+        "select": "Wählen Sie eine Unterhaltung, um zu antworten.",
+        "fullPage": "Ganze Seite ↗",
+        "loading": "Wird geladen...",
+        "configured": "Konfiguriert: {mineral}",
+        "customDesign": "Individuelles Design",
+        "item": "Artikel",
+        "supportChat": "Chat mit dem Support",
+        "title": "Nachrichten",
+        "unread": "{count} ungelesen",
+        "intro": "Alle Angebote, Beschaffungsanfragen und Support-Chats mit einer aktiven Unterhaltung an einem Ort.",
+        "search": "Nach Kunde, Artikel oder Nachricht suchen...",
+        "searchButton": "Suchen",
+        "recent": "Neueste zuerst",
+        "unreadFirst": "Ungelesene zuerst"
+      },
+      "support": {
+        "back": "Zurück zu den Nachrichten"
+      },
+      "shared": {
+        "customer": "Kunde",
+        "history": "Kundenhistorie ansehen",
+        "all": "Alle",
+        "submitted": "Eingereicht",
+        "flagged": "Markiert",
+        "status": "Status",
+        "customDesign": "Individuelles Design",
+        "configuredGem": "Konfigurierter Edelstein",
+        "priceFlag": "⚠ Preis?",
+        "submittedOn": "Eingereicht am {date}",
+        "validUntil": "Gültig bis {date}",
+        "priceOffer": "⚠ Enthält evtl. ein Preisangebot — prüfen"
+      },
+      "quotes": {
+        "title": "Angebotsanfragen",
+        "search": "Nach Kunden-E-Mail oder Artikel suchen...",
+        "col": {
+          "item": "Artikel",
+          "qty": "Menge",
+          "price": "Preis",
+          "documents": "Dokumente"
+        },
+        "printQuote": "Angebot drucken",
+        "quote": "Angebot",
+        "printInvoice": "Rechnung drucken",
+        "invoice": "Rechnung",
+        "empty": "Keine Angebotsanfragen gefunden.",
+        "back": "Zurück zu den Angebotsanfragen",
+        "heading": "Angebotsanfrage",
+        "quantity": "Menge: {count}",
+        "colourCut": "Farbe & Schliff",
+        "customerNote": "Kundennotiz",
+        "referenceImages": "Referenzbilder",
+        "viewDesign": "Design ansehen/bearbeiten",
+        "referenceAlt": "Referenzbild des Kunden",
+        "viewPrintable": "Druckbares Angebot ansehen →",
+        "viewInvoice": "Rechnung {number} ansehen →"
+      },
+      "sourcing": {
+        "title": "Beschaffungsanfragen",
+        "search": "Nach Kunden-E-Mail oder Beschreibung suchen...",
+        "col": {
+          "request": "Anfrage"
+        },
+        "empty": "Keine Beschaffungsanfragen gefunden.",
+        "back": "Zurück zu den Beschaffungsanfragen",
+        "heading": "Beschaffungsanfrage",
+        "details": "Anfragedetails",
+        "size": "Größe: {value}",
+        "cut": "Schliff: {value}",
+        "colour": "Farbe: {value}",
+        "customerNotes": "Kundennotizen",
+        "order": "Bestellung",
+        "viewOrder": "Bestellung {number} ansehen",
+        "buildIntro": "Artikel beschafft? Erstellen Sie eine Bestellung aus echten Katalogartikeln (vorhanden oder neu) statt des einzelnen Angebotspreises oben.",
+        "build": "Bestellung aus Katalogartikeln erstellen"
+      },
+      "statusForm": {
+        "title": "Status verwalten",
+        "status": "Status",
+        "price": "Angebotspreis (USD)",
+        "pricePlaceholder": "z. B. 4200",
+        "priceHintQuote": "Erforderlich, bevor dies als Angeboten oder Angenommen markiert werden kann — dieser Preis erscheint auf dem druckbaren Angebot und jeder daraus erstellten Rechnung.",
+        "priceHintSourcing": "Erforderlich, bevor dies als Angeboten oder Angenommen markiert werden kann — dieser Preis erscheint nach der Annahme als Position im Warenkorb.",
+        "validUntil": "Gültig bis (optional)",
+        "notes": "Hinweise an den Kunden (im Konto als \"Von Ratnavue\" angezeigt)"
+      },
+      "builder": {
+        "back": "Zurück zur Beschaffungsanfrage",
+        "title": "Bestellung erstellen",
+        "intro": "Für {name} — „{request}“. Fügen Sie die beschafften Artikel hinzu (vorhandene Katalogartikel oder neue nur für diesen Verkauf) und senden Sie die Bestellung dann unbezahlt an den Kunden.",
+        "needItem": "Fügen Sie mindestens einen Artikel hinzu.",
+        "searchLabel": "Vorhandenen Katalogartikel hinzufügen",
+        "searchPlaceholder": "Verfügbare Edelsteine oder Schmuck nach Namen suchen...",
+        "searching": "Suche läuft...",
+        "noMatch": "Keine verfügbaren Artikel gefunden.",
+        "add": "Hinzufügen",
+        "createTitle": "Oder einen neuen privaten Artikel nur für diesen Verkauf anlegen",
+        "createHint": "Nicht veröffentlicht oder auffindbar — der Kunde erreicht ihn nur über diese Bestellung.",
+        "newGem": "+ Neuer Edelstein",
+        "newJewelry": "+ Neues Schmuckstück",
+        "name": "Name",
+        "description": "Beschreibung",
+        "mineral": "Mineral",
+        "cut": "Schliff",
+        "carat": "Karatgewicht",
+        "clarity": "Reinheit",
+        "treatment": "Behandlung",
+        "origin": "Herkunft",
+        "pieceType": "Schmuckart",
+        "metalType": "Metallart",
+        "piece": {
+          "RING": "Ring",
+          "NECKLACE": "Halskette",
+          "EARRINGS": "Ohrringe",
+          "BRACELET": "Armband",
+          "PENDANT": "Anhänger",
+          "BROOCH": "Brosche",
+          "OTHER": "Sonstiges"
+        },
+        "metal": {
+          "GOLD": "Gold",
+          "WHITE_GOLD": "Weißgold",
+          "ROSE_GOLD": "Roségold",
+          "PLATINUM": "Platin",
+          "SILVER": "Silber"
+        },
+        "select": "Auswählen...",
+        "creating": "Wird angelegt...",
+        "createAdd": "Anlegen & hinzufügen",
+        "items": "Artikel in dieser Bestellung",
+        "noItems": "Noch keine Artikel hinzugefügt.",
+        "remove": "Entfernen",
+        "total": "Summe: {amount}",
+        "sending": "Wird gesendet...",
+        "submit": "Bestellung erstellen & Kunden benachrichtigen"
+      }
     }
+  },
+  "chat": {
+    "title": "Nachrichten",
+    "empty": "Noch keine Nachrichten — sagen Sie Hallo.",
+    "placeholder": "Nachricht schreiben...",
+    "noAttachment": "Kein Anhang",
+    "tagGem": "Edelstein markieren",
+    "tagJewelry": "Schmuckstück markieren",
+    "tagCart": "Warenkorb markieren",
+    "requestVideoCall": "Videoanruf anfragen",
+    "select": "Auswählen...",
+    "cartContents": "Warenkorbinhalt",
+    "videoCallRequest": "Videoanruf-Anfrage",
+    "sending": "Wird gesendet...",
+    "send": "Senden",
+    "you": "Sie",
+    "videoCallRequested": "Videoanruf angefragt",
+    "cartAtTheTime": "Warenkorb zu diesem Zeitpunkt",
+    "total": "Summe",
+    "errors": {
+      "signIn": "Anmeldung erforderlich.",
+      "notFound": "Anfrage nicht gefunden.",
+      "empty": "Schreiben Sie zuerst eine Nachricht oder hängen Sie etwas an.",
+      "tooLong": "Nachrichten sind auf 2000 Zeichen begrenzt.",
+      "gemGone": "Dieser Edelstein wurde nicht gefunden.",
+      "jewelryGone": "Dieses Schmuckstück wurde nicht gefunden.",
+      "noCart": "Es gibt keinen offenen Warenkorb mit Artikeln zum Anhängen."
+    }
+  },
+  "quoteStatus": {
+    "SUBMITTED": "Eingereicht",
+    "UNDER_REVIEW": "In Prüfung",
+    "QUOTED": "Angeboten",
+    "ACCEPTED": "Angenommen",
+    "DECLINED": "Abgelehnt",
+    "EXPIRED": "Abgelaufen"
   }
 }
