@@ -1889,7 +1889,11 @@
       "fileTooBig": "Files can be at most 20MB.",
       "uploadFailedRetry": "The upload failed. Please try again.",
       "checkPhone": "Prüfen Sie die Telefonnummer.",
-      "checkWhatsapp": "Prüfen Sie die WhatsApp-Nummer."
+      "checkWhatsapp": "Prüfen Sie die WhatsApp-Nummer.",
+      "handOverFailed": "Die Bestellung konnte nicht als übergeben markiert werden.",
+      "handOverPaidOnly": "Nur eine bezahlte Bestellung kann als übergeben markiert werden.",
+      "handOverCod": "Eine Nachnahme-Bestellung wird abgeschlossen, indem das kassierte Bargeld erfasst wird.",
+      "shipAtMost50": "Höchstens 50 Bestellungen auf einmal versenden."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Zahlung ausstehend",
@@ -2195,6 +2199,32 @@
         "reset": "Auf den Text der Vorlage zurücksetzen",
         "exportFailed": "Die Karte konnte nicht exportiert werden.",
         "printFailed": "Der Druckdialog konnte nicht geöffnet werden."
+      },
+      "handOver": {
+        "button": "Als zugestellt markieren (übergeben)",
+        "confirm": "{order} als zugestellt markieren? Für Käufer, die die Ware mitgenommen haben — kein Versand, keine E-Mail.",
+        "done": "{order} als zugestellt markiert.",
+        "hint": "Für einen Verkauf vor Ort oder eine Abholung"
+      },
+      "bulk": {
+        "selectRow": "{order} auswählen",
+        "shipSelected": "Auswahl versenden",
+        "title": "{count, plural, one {# Bestellung versenden} other {# Bestellungen versenden}}",
+        "intro": "Jede Bestellung bekommt ihre eigene Sendungsnummer. Jeder Kunde erhält eine E-Mail, sobald seine Bestellung als versendet markiert ist.",
+        "carrierAll": "Versanddienst (für alle Bestellungen)",
+        "carrierOwn": "Versanddienst für diese Bestellung, falls abweichend",
+        "carrierFor": "Versanddienst für {order}",
+        "trackingFor": "Sendungsnummer für {order}",
+        "urlFor": "Sendungslink für {order}",
+        "urlShort": "Sendungslink (optional)",
+        "leaveOut": "{order} weglassen",
+        "scanHint": "Enter springt zum nächsten Feld, so kann ein Barcodescanner die Felder nacheinander füllen.",
+        "missingTracking": "Geben Sie für jede Bestellung eine Sendungsnummer ein.",
+        "missingCarrier": "Geben Sie einen Versanddienst ein.",
+        "submit": "{count, plural, one {# als versendet markieren} other {# als versendet markieren}}",
+        "shipping": "Wird versendet…",
+        "done": "{count, plural, one {# Bestellung als versendet markiert.} other {# Bestellungen als versendet markiert.}}",
+        "someFailed": "{count, plural, one {# Bestellung konnte nicht versendet werden — siehe unten.} other {# Bestellungen konnten nicht versendet werden — siehe unten.}}"
       }
     },
     "search": {
@@ -4136,6 +4166,35 @@
         "metalWeight": "Metallgewicht",
         "ringSize": "Ringgröße",
         "style": "Stil"
+      }
+    },
+    "orderPanel": {
+      "open": "Neben der Liste öffnen",
+      "openNamed": "{order} neben der Liste öffnen",
+      "title": "Bestellung",
+      "missing": "Diese Bestellung existiert nicht mehr oder gehört zu einem Shop, den Sie nicht sehen.",
+      "walkIn": "Laufkunde",
+      "openFull": "Ganze Bestellung öffnen",
+      "nameNotGiven": "Kein Name angegeben",
+      "customer": "Kunde",
+      "shipTo": "Lieferadresse",
+      "noAddress": "Noch keine Lieferadresse.",
+      "items": "Artikel",
+      "handOverHint": "Hat der Käufer die Ware mitgenommen?",
+      "steps": {
+        "placed": "Bestellt",
+        "paid": "Bezahlt",
+        "shipped": "Versendet",
+        "delivered": "Zugestellt"
+      },
+      "money": {
+        "subtotal": "Zwischensumme",
+        "discount": "Rabatte",
+        "points": "Punkte",
+        "shipping": "Versand",
+        "handling": "Bearbeitung",
+        "tax": "Steuer",
+        "total": "Gesamt"
       }
     }
   },

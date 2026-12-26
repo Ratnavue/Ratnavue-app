@@ -8,6 +8,9 @@ import { Pagination } from "@/components/ui/Pagination";
 import { OrderActions } from "@/components/admin/OrderActions";
 import { ShipOrderForm } from "@/components/admin/ShipOrderForm";
 import { MarkDeliveredButton } from "@/components/admin/MarkDeliveredButton";
+import { MarkHandedOverButton } from "@/components/admin/MarkHandedOverButton";
+import { OrderShipSelection, OrderShipBar, OrderRowCheckbox, OrderSelectAll } from "@/components/admin/OrderBulkShip";
+import { OrderPanelButton, OrderPanelDrawer } from "@/components/admin/OrderPanel";
 import { CartContentForm } from "@/components/admin/CartContentForm";
 import { AdminSearchBox } from "@/components/admin/AdminSearchBox";
 import { Button } from "@/components/ui/Button";
@@ -15,19 +18,11 @@ import { getPageContent, DEFAULT_LK_PAYMENTS_CONTENT, LK_PAYMENTS_KEY } from "@/
 import { formatPrice } from "@/lib/utils";
 import { CARD_TABLE, CARD_THEAD, CARD_TBODY, CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 import { cn } from "@/lib/utils";
+import { ORDER_STATUS_STYLES } from "@/components/admin/order-status";
 
 const STATUSES = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED", "PAYMENT_FAILED", "CANCELLED", "PAYMENT_REVERSED"];
 const PAGE_SIZE = 20;
 
-const STATUS_STYLES: Record<string, string> = {
-  PENDING_PAYMENT: "bg-amber-50 text-amber-800 border-amber-200",
-  PAID: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  SHIPPED: "bg-sapphire-soft/15 text-sapphire border-sapphire-soft/30",
-  DELIVERED: "bg-gold-soft/25 text-charcoal border-gold/40",
-  PAYMENT_FAILED: "bg-red-50 text-red-700 border-red-200",
-  CANCELLED: "bg-charcoal/5 text-charcoal/60 border-charcoal/15",
-  PAYMENT_REVERSED: "bg-red-50 text-red-700 border-red-200",
-};
 
 export default async function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
   const sp = await searchParams;
@@ -68,6 +63,14 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     getPageContent(LK_PAYMENTS_KEY, DEFAULT_LK_PAYMENTS_CONTENT),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // Paid and with an address: the rows that can be ticked and shipped together.
+  const canShipRow = (o: (typeof orders)[number]) => o.status === "PAID" && !o.needsShippingDetails;
+  const shippable = orders.filter(canShipRow).map((o) => ({
+    id: o.id,
+    orderNumber: o.orderNumber,
+    customer: o.user?.email ?? (o.shipName.trim() || t("orders.list.nameNotGiven")),
+    shipTo: `${o.shipCity}, ${o.shipCountry}`,
+  }));
 
   return (
     <div>
@@ -127,11 +130,19 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
         ))}
       </div>
 
+      <OrderShipSelection items={shippable}>
+      <OrderShipBar />
+      <OrderPanelDrawer ids={orders.map((o) => o.id)} />
       <div className="mt-6 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className={CARD_TABLE}>
           <thead className={CARD_THEAD}>
             <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wide text-charcoal/65">
-              <th className="px-4 py-3">{t("orders.list.col.order")}</th>
+              <th className="px-4 py-3">
+                <span className="inline-flex items-center gap-2">
+                  <OrderSelectAll />
+                  {t("orders.list.col.order")}
+                </span>
+              </th>
               <th className="px-4 py-3">{t("orders.list.col.customer")}</th>
               <th className="px-4 py-3">{t("orders.list.col.store")}</th>
               <th className="px-4 py-3">{t("orders.list.col.payment")}</th>
@@ -146,7 +157,11 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             {orders.map((o) => (
               <tr key={o.id} className={CARD_TR}>
                 <td className={`${CARD_FIRST} font-mono text-charcoal`}>
-                  <Link href={`/admin/orders/${o.id}`} className="whitespace-nowrap hover:text-gold-deep hover:underline">{o.orderNumber}</Link>
+                  <span className="inline-flex items-center gap-1.5 align-middle">
+                    {canShipRow(o) && <OrderRowCheckbox id={o.id} orderNumber={o.orderNumber} />}
+                    <Link href={`/admin/orders/${o.id}`} className="whitespace-nowrap hover:text-gold-deep hover:underline">{o.orderNumber}</Link>
+                    <OrderPanelButton id={o.id} orderNumber={o.orderNumber} />
+                  </span>
                   {(o.quoteRequestId || o.sourcingRequestId) && (
                     <span className="ml-2 rounded-full border border-border-subtle px-2 py-0.5 font-sans text-[10px] uppercase tracking-wide text-charcoal/55">
                       {o.quoteRequestId ? t("orders.badge.quote") : t("orders.badge.sourcing")}
@@ -174,11 +189,17 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                 <td data-label={t("orders.list.col.total")} className={`${CARD_TD} text-charcoal/70`}>{formatPrice(o.total, o.currency === "LKR" ? "LKR" : "USD")}{o.currency === "LKR" ? "" : ` ${o.currency}`}</td>
                 <td data-label={t("orders.list.col.shipTo")} className={`${CARD_TD} text-charcoal/70`}>{o.needsShippingDetails ? "—" : `${o.shipCity}, ${o.shipCountry}`}</td>
                 <td data-label={t("orders.list.col.placed")} className={`${CARD_TD} text-charcoal/70`}>{o.createdAt.toLocaleDateString(locale)}</td>
-                <td data-label={t("orders.list.col.status")} className={CARD_SECOND}><Badge className={STATUS_STYLES[o.status] ?? ""}>{statusLabel(o.status)}</Badge></td>
+                <td data-label={t("orders.list.col.status")} className={CARD_SECOND}><Badge className={ORDER_STATUS_STYLES[o.status] ?? ""}>{statusLabel(o.status)}</Badge></td>
                 <td className={CARD_TD_ACTIONS}>
                   {o.needsShippingDetails && <p className="text-xs text-charcoal/60">{t("orders.list.awaitingShipping")}</p>}
                   {o.status === "PENDING_PAYMENT" && o.paymentMethod === "WIRE_TRANSFER" && (!o.needsShippingDetails || !isStaff) && <OrderActions orderId={o.id} orderNumber={o.orderNumber} canCancel={!isStaff} canMarkPaid={!o.needsShippingDetails} />}
                   {!o.needsShippingDetails && o.status === "PAID" && <ShipOrderForm orderId={o.id} orderNumber={o.orderNumber} />}
+                  {/* Handed over in person (a walk-in sale, a collection): straight to Delivered. */}
+                  {o.status === "PAID" && o.paymentMethod !== "COD" && (
+                    <div className="mt-1.5">
+                      <MarkHandedOverButton orderId={o.id} orderNumber={o.orderNumber} variant={o.manualSale || !o.userId ? "gold" : "outline"} />
+                    </div>
+                  )}
                   {!isStaff && o.status === "SHIPPED" && (
                     <div className="space-y-1">
                       <p className="text-xs text-charcoal/60">{o.carrier} · {o.trackingNumber}</p>
@@ -205,6 +226,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           </tbody>
         </table>
       </div>
+      </OrderShipSelection>
 
       <Pagination currentPage={page} totalPages={totalPages} searchParams={sp} />
     </div>

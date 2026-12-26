@@ -1889,7 +1889,11 @@
       "fileTooBig": "Files can be at most 20MB.",
       "uploadFailedRetry": "The upload failed. Please try again.",
       "checkPhone": "Vérifiez le numéro de téléphone.",
-      "checkWhatsapp": "Vérifiez le numéro WhatsApp."
+      "checkWhatsapp": "Vérifiez le numéro WhatsApp.",
+      "handOverFailed": "Impossible de marquer cette commande comme remise.",
+      "handOverPaidOnly": "Seule une commande payée peut être marquée comme remise.",
+      "handOverCod": "Une commande contre remboursement se termine en enregistrant l’argent encaissé.",
+      "shipAtMost50": "Expédiez au plus 50 commandes à la fois."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Paiement en attente",
@@ -2195,6 +2199,32 @@
         "reset": "Revenir au texte du modèle",
         "exportFailed": "La carte n'a pas pu être exportée.",
         "printFailed": "La fenêtre d'impression n'a pas pu s'ouvrir."
+      },
+      "handOver": {
+        "button": "Marquer livrée (remise en main propre)",
+        "confirm": "Marquer {order} comme livrée ? À utiliser quand l’acheteur l’a emportée — pas d’expédition, aucun e-mail envoyé.",
+        "done": "{order} marquée livrée.",
+        "hint": "Pour une vente en boutique ou un retrait en personne"
+      },
+      "bulk": {
+        "selectRow": "Sélectionner {order}",
+        "shipSelected": "Expédier la sélection",
+        "title": "{count, plural, one {Expédier # commande} other {Expédier # commandes}}",
+        "intro": "Chaque commande a son propre numéro de suivi. Chaque client reçoit un e-mail quand sa commande est marquée expédiée.",
+        "carrierAll": "Transporteur (pour toutes les commandes)",
+        "carrierOwn": "Transporteur de cette commande, s’il diffère",
+        "carrierFor": "Transporteur pour {order}",
+        "trackingFor": "Numéro de suivi pour {order}",
+        "urlFor": "Lien de suivi pour {order}",
+        "urlShort": "Lien de suivi (facultatif)",
+        "leaveOut": "Retirer {order}",
+        "scanHint": "Entrée passe à la case suivante : un lecteur de codes-barres peut les remplir l’une après l’autre.",
+        "missingTracking": "Saisissez un numéro de suivi pour chaque commande.",
+        "missingCarrier": "Saisissez un transporteur.",
+        "submit": "{count, plural, one {Marquer # expédiée} other {Marquer # expédiées}}",
+        "shipping": "Expédition…",
+        "done": "{count, plural, one {# commande marquée expédiée.} other {# commandes marquées expédiées.}}",
+        "someFailed": "{count, plural, one {# commande n’a pas pu être expédiée — voir ci-dessous.} other {# commandes n’ont pas pu être expédiées — voir ci-dessous.}}"
       }
     },
     "search": {
@@ -4136,6 +4166,35 @@
         "metalWeight": "Poids du métal",
         "ringSize": "Tour de doigt",
         "style": "Style"
+      }
+    },
+    "orderPanel": {
+      "open": "Ouvrir à côté de la liste",
+      "openNamed": "Ouvrir {order} à côté de la liste",
+      "title": "Commande",
+      "missing": "Cette commande n’existe plus ou appartient à une boutique que vous ne voyez pas.",
+      "walkIn": "Client en boutique",
+      "openFull": "Ouvrir la commande",
+      "nameNotGiven": "Nom non indiqué",
+      "customer": "Client",
+      "shipTo": "Livrer à",
+      "noAddress": "Pas encore d’adresse de livraison.",
+      "items": "Articles",
+      "handOverHint": "L’acheteur l’a emportée ?",
+      "steps": {
+        "placed": "Passée",
+        "paid": "Payée",
+        "shipped": "Expédiée",
+        "delivered": "Livrée"
+      },
+      "money": {
+        "subtotal": "Sous-total",
+        "discount": "Remises",
+        "points": "Points",
+        "shipping": "Livraison",
+        "handling": "Frais de traitement",
+        "tax": "Taxes",
+        "total": "Total"
       }
     }
   },

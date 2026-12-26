@@ -1,6 +1,7 @@
 // Short confirmations in the corner of the back office ("3 items set to
 // Live", with an Undo). Any client component can raise one with toast();
-// AdminToaster (mounted once by the admin layout) shows them.
+// the site-wide ToastProvider (components/providers) shows them, in the
+// same stack as useToast()'s, so there is only ever one.
 
 export type ToastTone = "success" | "error" | "info";
 

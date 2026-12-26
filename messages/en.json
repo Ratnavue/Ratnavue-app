@@ -1889,7 +1889,11 @@
       "fileTooBig": "Files can be at most 20MB.",
       "uploadFailedRetry": "The upload failed. Please try again.",
       "checkPhone": "Check the phone number.",
-      "checkWhatsapp": "Check the WhatsApp number."
+      "checkWhatsapp": "Check the WhatsApp number.",
+      "handOverFailed": "Couldn't mark this order handed over.",
+      "handOverPaidOnly": "Only a paid order can be marked handed over.",
+      "handOverCod": "A cash-on-delivery order is completed by recording the cash collected.",
+      "shipAtMost50": "Ship at most 50 orders at a time."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pending payment",
@@ -2195,6 +2199,32 @@
         "reset": "Reset to the template's wording",
         "exportFailed": "The card couldn't be exported.",
         "printFailed": "The print dialog couldn't be opened."
+      },
+      "handOver": {
+        "button": "Mark delivered (handed over)",
+        "confirm": "Mark {order} delivered? Use this when the buyer took it with them — no shipping, and no email is sent.",
+        "done": "{order} marked delivered.",
+        "hint": "For a walk-in sale or a customer who collected in person"
+      },
+      "bulk": {
+        "selectRow": "Select {order}",
+        "shipSelected": "Ship selected",
+        "title": "{count, plural, one {Ship # order} other {Ship # orders}}",
+        "intro": "Each order gets its own tracking number. Each customer is emailed as their order is marked shipped.",
+        "carrierAll": "Carrier (for every order)",
+        "carrierOwn": "Carrier for this order, if different",
+        "carrierFor": "Carrier for {order}",
+        "trackingFor": "Tracking number for {order}",
+        "urlFor": "Tracking link for {order}",
+        "urlShort": "Tracking link (optional)",
+        "leaveOut": "Leave {order} out",
+        "scanHint": "Enter moves to the next tracking box, so a barcode scanner can fill them one after another.",
+        "missingTracking": "Enter a tracking number for every order.",
+        "missingCarrier": "Enter a carrier.",
+        "submit": "{count, plural, one {Mark # shipped} other {Mark # shipped}}",
+        "shipping": "Shipping…",
+        "done": "{count, plural, one {# order marked shipped.} other {# orders marked shipped.}}",
+        "someFailed": "{count, plural, one {# order couldn't be shipped — see below.} other {# orders couldn't be shipped — see below.}}"
       }
     },
     "search": {
@@ -4136,6 +4166,35 @@
         "metalWeight": "Metal weight",
         "ringSize": "Ring size",
         "style": "Style"
+      }
+    },
+    "orderPanel": {
+      "open": "Open beside the list",
+      "openNamed": "Open {order} beside the list",
+      "title": "Order",
+      "missing": "This order is gone, or is in a store you can't see.",
+      "walkIn": "Walk-in customer",
+      "openFull": "Open full order",
+      "nameNotGiven": "Name not given",
+      "customer": "Customer",
+      "shipTo": "Ship to",
+      "noAddress": "No shipping address yet.",
+      "items": "Items",
+      "handOverHint": "Buyer took it with them?",
+      "steps": {
+        "placed": "Placed",
+        "paid": "Paid",
+        "shipped": "Shipped",
+        "delivered": "Delivered"
+      },
+      "money": {
+        "subtotal": "Subtotal",
+        "discount": "Discounts",
+        "points": "Points",
+        "shipping": "Shipping",
+        "handling": "Handling",
+        "tax": "Tax",
+        "total": "Total"
       }
     }
   },

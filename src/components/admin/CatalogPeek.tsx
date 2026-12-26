@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, ExternalLink, Eye, Pencil, QrCode, Star, X } from "lucide-react";
+import { ExternalLink, Eye, Pencil, QrCode, Star } from "lucide-react";
 import { catalogPeekAction, type CatalogPeek } from "@/actions/catalog-peek";
 import type { CatalogKind } from "@/actions/catalog-admin";
+import { SideDrawer, DrawerSkeleton, useDrawerRow, openDrawer } from "@/components/admin/SideDrawer";
 import { ListingStatusMenu } from "@/components/admin/ListingStatusMenu";
 import { StockBadge, Badge } from "@/components/ui/Badge";
 import { withMarket } from "@/lib/market-shared";
@@ -16,7 +16,7 @@ const PEEK_EVENT = "admin-catalog-peek";
 
 /** Opens the quick-view panel on this item (the list's CatalogPeekDrawer listens). */
 export function openCatalogPeek(id: string): void {
-  window.dispatchEvent(new CustomEvent<string>(PEEK_EVENT, { detail: id }));
+  openDrawer(PEEK_EVENT, id);
 }
 
 /** The eye button on a list row. */
@@ -45,34 +45,9 @@ type Loaded = { id: string; peek: CatalogPeek | null; failed?: boolean };
  */
 export function CatalogPeekDrawer({ kind, ids }: { kind: CatalogKind; ids: string[] }) {
   const t = useTranslations("admin.peek");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const { openId, close, step } = useDrawerRow(PEEK_EVENT, ids);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [reload, setReload] = useState(0);
-  const [photo, setPhoto] = useState(0);
-  const panel = useRef<HTMLDivElement>(null);
-
-  const close = useCallback(() => setOpenId(null), []);
-  const index = openId ? ids.indexOf(openId) : -1;
-  const step = useCallback(
-    (by: number) => {
-      if (index < 0) return;
-      const next = ids[index + by];
-      if (next) {
-        setOpenId(next);
-        setPhoto(0);
-      }
-    },
-    [ids, index],
-  );
-
-  useEffect(() => {
-    function onPeek(e: Event) {
-      setOpenId((e as CustomEvent<string>).detail);
-      setPhoto(0);
-    }
-    window.addEventListener(PEEK_EVENT, onPeek);
-    return () => window.removeEventListener(PEEK_EVENT, onPeek);
-  }, []);
 
   useEffect(() => {
     if (!openId) return;
@@ -85,78 +60,21 @@ export function CatalogPeekDrawer({ kind, ids }: { kind: CatalogKind; ids: strin
     };
   }, [kind, openId, reload]);
 
-  useEffect(() => {
-    if (!openId) return;
-    function onKey(e: KeyboardEvent) {
-      const el = e.target as HTMLElement | null;
-      const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
-      if (e.key === "Escape") {
-        // A menu open inside the panel closes first (it stops the event).
-        e.preventDefault();
-        close();
-      } else if (!typing && e.key === "ArrowRight") step(1);
-      else if (!typing && e.key === "ArrowLeft") step(-1);
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [openId, close, step]);
-
-  useEffect(() => {
-    if (openId) panel.current?.focus();
-  }, [openId]);
-
   if (!openId) return null;
   const current = loaded?.id === openId ? loaded : null;
   const peek = current?.peek ?? null;
+  const base = `/admin/${kind === "gemstone" ? "gems" : "jewelry"}`;
 
-  return createPortal(
-    <div className="fixed inset-0 z-50 print:hidden">
-      <div className="animate-fade-in absolute inset-0 bg-charcoal/30" onClick={close} aria-hidden />
-      <aside
-        ref={panel}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={peek ? peek.name : t("title")}
-        className="admin-drawer absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface shadow-2xl outline-none"
-      >
-        <header className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <p className="font-mono text-xs text-charcoal/55">{peek?.itemNumber ?? " "}</p>
-            <h2 className="truncate font-serif text-lg text-charcoal">{peek?.name ?? t("title")}</h2>
-          </div>
-          {ids.length > 1 && index >= 0 && (
-            <div className="flex items-center gap-1 text-xs text-charcoal/55">
-              <button type="button" onClick={() => step(-1)} disabled={index === 0} aria-label={t("prev")} title={`${t("prev")} (←)`} className="rounded-full p-1.5 hover:bg-charcoal/5 disabled:opacity-30">
-                <ChevronLeft className="h-4 w-4" aria-hidden />
-              </button>
-              <span className="tabular-nums">{t("position", { n: index + 1, total: ids.length })}</span>
-              <button type="button" onClick={() => step(1)} disabled={index === ids.length - 1} aria-label={t("next")} title={`${t("next")} (→)`} className="rounded-full p-1.5 hover:bg-charcoal/5 disabled:opacity-30">
-                <ChevronRight className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-          )}
-          <button type="button" onClick={close} aria-label={t("close")} title={`${t("close")} (Esc)`} className="rounded-full p-1.5 text-charcoal/60 hover:bg-charcoal/5 hover:text-charcoal">
-            <X className="h-4 w-4" aria-hidden />
-          </button>
-        </header>
-
-        <div className="flex-1 overflow-y-auto">
-          {!current ? (
-            <PeekSkeleton />
-          ) : !peek ? (
-            <p className="p-6 text-sm text-charcoal/65">{current.failed ? t("failed") : t("missing")}</p>
-          ) : (
-            <PeekBody peek={peek} photo={Math.min(photo, Math.max(0, peek.images.length - 1))} onPhoto={setPhoto} onChanged={() => setReload((n) => n + 1)} />
-          )}
-        </div>
-
-        {peek && (
-          <footer className="flex flex-wrap items-center gap-2 border-t border-border-subtle px-4 py-3">
-            <Link
-              href={`/admin/${kind === "gemstone" ? "gems" : "jewelry"}/${peek.id}`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-night px-4 py-2 text-sm text-cream hover:bg-charcoal"
-            >
+  return (
+    <SideDrawer
+      title={peek?.name ?? t("title")}
+      subtitle={peek?.itemNumber}
+      onClose={close}
+      step={step}
+      footer={
+        peek && (
+          <>
+            <Link href={`${base}/${peek.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-night px-4 py-2 text-sm text-cream hover:bg-charcoal">
               <Pencil className="h-3.5 w-3.5" aria-hidden />
               {t("edit")}
             </Link>
@@ -171,34 +89,28 @@ export function CatalogPeekDrawer({ kind, ids }: { kind: CatalogKind; ids: strin
                 {t("viewStore")}
               </a>
             )}
-            <a
-              href={`/admin/${kind === "gemstone" ? "gems" : "jewelry"}/qr-labels?ids=${peek.id}`}
-              target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle px-3 py-2 text-sm text-charcoal hover:border-gold"
-            >
+            <a href={`${base}/qr-labels?ids=${peek.id}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle px-3 py-2 text-sm text-charcoal hover:border-gold">
               <QrCode className="h-3.5 w-3.5" aria-hidden />
               {t("label")}
             </a>
-          </footer>
-        )}
-      </aside>
-    </div>,
-    document.body,
+          </>
+        )
+      }
+    >
+      {!current ? (
+        <DrawerSkeleton />
+      ) : !peek ? (
+        <p className="p-6 text-sm text-charcoal/65">{current.failed ? t("failed") : t("missing")}</p>
+      ) : (
+        <PeekBody key={peek.id} peek={peek} onChanged={() => setReload((n) => n + 1)} />
+      )}
+    </SideDrawer>
   );
 }
 
-function PeekSkeleton() {
-  return (
-    <div className="animate-pulse space-y-4 p-4" aria-hidden>
-      <div className="aspect-[4/3] rounded-xl bg-charcoal/5" />
-      <div className="h-4 w-1/2 rounded bg-charcoal/5" />
-      <div className="h-4 w-2/3 rounded bg-charcoal/5" />
-      <div className="h-24 rounded bg-charcoal/5" />
-    </div>
-  );
-}
-
-function PeekBody({ peek, photo, onPhoto, onChanged }: { peek: CatalogPeek; photo: number; onPhoto: (i: number) => void; onChanged: () => void }) {
+function PeekBody({ peek, onChanged }: { peek: CatalogPeek; onChanged: () => void }) {
+  const [picked, onPhoto] = useState(0);
+  const photo = Math.min(picked, Math.max(0, peek.images.length - 1));
   const t = useTranslations("admin.peek");
   const tc = useTranslations("admin.catalog");
   const ts = useTranslations("admin.store");

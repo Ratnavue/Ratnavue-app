@@ -6,8 +6,9 @@ import { auth } from "@/lib/auth";
 import { requireAdmin, requireStaffArea, requireMarketAccess } from "@/lib/rbac";
 import {
   finalizePaidOrder, cancelPendingOrder, markOrderShipped, markOrderDelivered, submitOrderShippingDetails, revertOrderToUnpaid,
-  confirmCodDepositReceived, collectCodPaymentAndDeliver, setCodDeliveryDetails,
+  confirmCodDepositReceived, collectCodPaymentAndDeliver, setCodDeliveryDetails, markOrderHandedOver,
 } from "@/lib/orders";
+import { logActivity } from "@/lib/activity";
 import { shipOrderSchema, codDeliveryDetailsSchema } from "@/lib/validation/orders";
 import { shippingSchema } from "@/lib/validation/checkout";
 import type { ActionResult } from "./auth";
@@ -114,15 +115,24 @@ export async function setCodDeliveryDetailsByAdmin(orderId: string, formData: Fo
 // triggers).
 export async function markOrderShippedByAdmin(orderId: string, formData: FormData): Promise<ActionResult> {
   const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
-  if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
-
-  const parsed = shipOrderSchema.safeParse({
+  const result = await shipOne(user, orderId, {
     carrier: formData.get("carrier"),
     trackingNumber: formData.get("trackingNumber"),
     trackingUrl: formData.get("trackingUrl") ?? "",
   });
+  if (result.ok) revalidateOrders();
+  return result;
+}
+
+type OrdersUser = Awaited<ReturnType<typeof requireStaffArea>>;
+
+/** One order to shipped, for the single and the bulk action: the caller has checked the area. */
+async function shipOne(user: OrdersUser, orderId: string, input: { carrier: unknown; trackingNumber: unknown; trackingUrl: unknown }): Promise<ActionResult> {
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
+  if (!order) return { ok: false, error: "Order not found." };
+  await requireMarketAccess(user, order.market);
+
+  const parsed = shipOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid shipping details." };
 
   const result = await markOrderShipped(orderId, {
@@ -131,8 +141,38 @@ export async function markOrderShippedByAdmin(orderId: string, formData: FormDat
     trackingUrl: parsed.data.trackingUrl || undefined,
   });
   if (!result.ok) return { ok: false, error: result.error ?? "Couldn't mark this order shipped." };
-  revalidateOrders();
   return { ok: true };
+}
+
+export interface BulkShipRow {
+  orderId: string;
+  carrier: string;
+  trackingNumber: string;
+  trackingUrl?: string;
+}
+
+/**
+ * Several orders shipped at once from the orders list, each with its own
+ * tracking number. Each is checked and shipped on its own, exactly as the
+ * single action does (customer email, tracking registration), so one bad
+ * row doesn't stop the rest: the answer says how each one went.
+ */
+export async function bulkShipOrdersAction(rows: BulkShipRow[]): Promise<{ orderId: string; ok: boolean; error?: string }[]> {
+  const user = await requireStaffArea("orders");
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  if (rows.length > 50) return rows.map((r) => ({ orderId: String(r?.orderId ?? ""), ok: false, error: "Ship at most 50 orders at a time." }));
+  const results: { orderId: string; ok: boolean; error?: string }[] = [];
+  for (const row of rows) {
+    const orderId = typeof row?.orderId === "string" ? row.orderId : "";
+    try {
+      const result = await shipOne(user, orderId, { carrier: row.carrier, trackingNumber: row.trackingNumber, trackingUrl: row.trackingUrl ?? "" });
+      results.push(result.ok ? { orderId, ok: true } : { orderId, ok: false, error: result.error });
+    } catch {
+      results.push({ orderId, ok: false, error: "Couldn't mark this order shipped." });
+    }
+  }
+  if (results.some((r) => r.ok)) revalidateOrders();
+  return results;
 }
 
 // Staff or admin correcting a mistaken/bounced payment — see
@@ -161,6 +201,21 @@ export async function markOrderDeliveredByAdmin(orderId: string): Promise<Action
   const result = await markOrderDelivered(orderId, { source: "admin" });
   if (!result.ok) return { ok: false, error: "This order isn't marked shipped yet." };
   revalidateOrders();
+  return { ok: true };
+}
+
+// A paid order handed to the buyer in person (a walk-in sale, a collection)
+// — done without shipping. Same people who may ship an order may do this.
+export async function markOrderHandedOverByAdmin(orderId: string): Promise<ActionResult> {
+  const user = await requireStaffArea("orders");
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, orderNumber: true } });
+  if (!order) return { ok: false, error: "Order not found." };
+  await requireMarketAccess(user, order.market);
+  const result = await markOrderHandedOver(orderId);
+  if (!result.ok) return { ok: false, error: result.error ?? "Couldn't mark this order handed over." };
+  await logActivity(user, `Marked order ${order.orderNumber} handed over (delivered in person)`, `/admin/orders/${orderId}`);
+  revalidateOrders();
+  revalidatePath(`/admin/orders/${orderId}`);
   return { ok: true };
 }
 

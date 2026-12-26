@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 
 // The fallback for when no 17track webhook has (or ever will) mark this
 // order delivered automatically — see lib/orders.ts's markOrderDelivered.
-export function MarkDeliveredButton({ orderId, orderNumber }: { orderId: string; orderNumber: string }) {
+export function MarkDeliveredButton({ orderId, orderNumber, onDone }: { orderId: string; orderNumber: string; onDone?: () => void }) {
   const t = useTranslations("admin.orders.delivered");
   const common = useTranslations("admin.common");
   const router = useRouter();
@@ -18,7 +18,10 @@ export function MarkDeliveredButton({ orderId, orderNumber }: { orderId: string;
 
   async function handleClick() {
     if (!(await confirm(t("confirm", { order: orderNumber })))) return;
-    run(() => markOrderDeliveredByAdmin(orderId), () => router.refresh());
+    run(() => markOrderDeliveredByAdmin(orderId), () => {
+      router.refresh();
+      onDone?.();
+    });
   }
 
   return (

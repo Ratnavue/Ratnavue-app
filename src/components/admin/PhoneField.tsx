@@ -80,9 +80,13 @@ export function PhoneField({ id, name, defaultValue, required = false, onValue }
   return (
     <div>
       <div className="flex gap-2">
-        <div className="w-36 shrink-0">
+        {/* Narrow when closed (flag and code only), so the number keeps the room; the list shows full names. */}
+        <div className="w-[6.75rem] shrink-0">
           <Select
             aria-label={t("country")}
+            title={countryName}
+            closedLabel={`${flagOf(country)} +${PHONE_COUNTRIES.find((c) => c.code === country)?.dial ?? ""}`}
+            listClassName="w-72 max-w-[80vw]"
             value={country}
             onChange={(e) => {
               if (isCountryCode(e.target.value)) setCountry(e.target.value);
@@ -128,8 +132,10 @@ export function PhoneField({ id, name, defaultValue, required = false, onValue }
 export function WhatsAppLabel({ htmlFor }: { htmlFor: string }) {
   const t = useTranslations("admin.phone");
   return (
-    <Label htmlFor={htmlFor}>
-      {t("whatsapp")} <span className="font-normal text-charcoal/55">· {t("whatsappHint")}</span>
+    // One line, like the labels beside it: a long hint is cut short (in full on hover).
+    <Label htmlFor={htmlFor} title={`${t("whatsapp")} · ${t("whatsappHint")}`} className="flex min-w-0 gap-1">
+      <span className="shrink-0">{t("whatsapp")}</span>
+      <span className="truncate font-normal normal-case tracking-normal text-charcoal/55">· {t("whatsappHint")}</span>
     </Label>
   );
 }

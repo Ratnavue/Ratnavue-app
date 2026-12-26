@@ -10,6 +10,7 @@ import { BackLink } from "@/components/admin/BackLink";
 import { OrderActions } from "@/components/admin/OrderActions";
 import { ShipOrderForm } from "@/components/admin/ShipOrderForm";
 import { MarkDeliveredButton } from "@/components/admin/MarkDeliveredButton";
+import { MarkHandedOverButton } from "@/components/admin/MarkHandedOverButton";
 import { ConfirmCodDepositButton } from "@/components/admin/ConfirmCodDepositButton";
 import { MarkCodCollectedButton } from "@/components/admin/MarkCodCollectedButton";
 import { CodDeliveryDetailsForm } from "@/components/admin/CodDeliveryDetailsForm";
@@ -322,6 +323,10 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
                 order.status === "PAID"
                 || (order.paymentMethod === "COD" && order.status === "PENDING_PAYMENT" && (!order.codDepositRequired || order.codDepositPaidAt != null))
               ) && <ShipOrderForm orderId={order.id} orderNumber={order.orderNumber} />}
+              {/* Handed to the buyer in person (a walk-in sale, a collection): straight to Delivered. */}
+              {order.status === "PAID" && order.paymentMethod !== "COD" && (
+                <MarkHandedOverButton orderId={order.id} orderNumber={order.orderNumber} variant={order.manualSale || !order.userId ? "gold" : "outline"} />
+              )}
               {isStaff && order.status === "PAID" && order.paymentMethod !== "COD" && <RevertToUnpaidForm orderId={order.id} orderNumber={order.orderNumber} />}
               {!isStaff && order.status === "SHIPPED" && order.paymentMethod !== "COD" && <MarkDeliveredButton orderId={order.id} orderNumber={order.orderNumber} />}
               {order.paymentMethod === "COD" && (order.status === "SHIPPED" || order.status === "PAID") && (

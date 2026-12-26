@@ -11,7 +11,6 @@ import { clientMessages } from "@/lib/client-messages";
 import { ADMIN_NAV_COOKIE, ADMIN_NAV_OPEN_COOKIE, AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { AdminCommandPalette } from "@/components/admin/AdminCommandPalette";
-import { AdminToaster } from "@/components/admin/AdminToaster";
 import { AdminFilterMemory } from "@/components/admin/AdminFilterMemory";
 import { getAttention, navCounts } from "@/lib/admin-attention";
 import { getActiveCustomLocales } from "@/lib/locales";
@@ -75,7 +74,6 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div data-theme="light" className="admin-shell flex min-h-[calc(100vh-1px)] flex-col bg-ivory-soft text-charcoal print:block print:bg-white lg:flex-row">
       <AdminSidebar role={session.user.role} staffPermissions={session.user.staffPermissions} language={language} user={user} hidden={navHidden} openAreas={openAreas} counts={navCounts(attention)} />
       <AdminCommandPalette role={session.user.role} staffPermissions={session.user.staffPermissions} />
-      <AdminToaster />
       <Suspense fallback={null}>
         <AdminFilterMemory />
       </Suspense>

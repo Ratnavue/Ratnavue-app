@@ -57,7 +57,7 @@ function flattenOptions(children: ReactNode): FlatOption[] {
  * (it carries no `name`).
  */
 export function Select({
-  className, children, value, defaultValue, onChange, name, id, required, disabled, placeholder, listClassName, optionClassName,
+  className, children, value, defaultValue, onChange, name, id, required, disabled, placeholder, listClassName, optionClassName, closedLabel, title,
   "aria-label": ariaLabel,
 }: SelectHTMLAttributes<HTMLSelectElement> & {
   placeholder?: string;
@@ -67,6 +67,9 @@ export function Select({
   listClassName?: string;
   /** Overrides each option row's text/hover styling, same reasoning as listClassName. */
   optionClassName?: string;
+  /** What the closed box shows instead of the chosen option's full label —
+   * for a narrow box (the phone field shows "LK +94", its list the full names). */
+  closedLabel?: string;
 }) {
   const options = useMemo(() => flattenOptions(children), [children]);
   const isControlled = value !== undefined;
@@ -230,6 +233,7 @@ export function Select({
         ref={inputRef}
         id={id}
         aria-label={ariaLabel}
+        title={title}
         type="text"
         role="combobox"
         aria-expanded={open}
@@ -238,7 +242,7 @@ export function Select({
         aria-autocomplete="list"
         autoComplete="off"
         disabled={disabled}
-        value={open ? query : (selected?.label ?? "")}
+        value={open ? query : (closedLabel ?? selected?.label ?? "")}
         placeholder={open ? "Search…" : (placeholder ?? "Select…")}
         onFocus={() => {
           if (windowLeft.current) {

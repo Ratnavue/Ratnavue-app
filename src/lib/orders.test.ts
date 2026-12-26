@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { prismaMock } from "@/test/prisma-mock";
 import {
-  finalizePaidOrder, cancelPendingOrder, markOrderShipped, markOrderDelivered, ensureOrderForQuote, ensureOrderForSourcing,
+  finalizePaidOrder, cancelPendingOrder, markOrderShipped, markOrderDelivered, markOrderHandedOver, ensureOrderForQuote, ensureOrderForSourcing,
   submitOrderShippingDetails, recomputeJewelryAvailability, createManualSaleOrder, createOrderFromSourcing, ensureOrderForAuctionWin,
   revertOrderToUnpaid, confirmCodDepositReceived, collectCodPaymentAndDeliver, setCodDeliveryDetails,
 } from "@/lib/orders";
@@ -1272,5 +1272,28 @@ describe("createManualSaleOrder", () => {
     const result = await createManualSaleOrder({ customerUserId: "user-1", market: "intl", items: [{ gemstoneId: "gem-1", unitPrice: 500 }], paymentMethod: "CASH" });
 
     expect(result).toEqual({ ok: false, error: "One of the selected items was just taken elsewhere — refresh and try again." });
+  });
+});
+
+describe("markOrderHandedOver", () => {
+  it("takes a paid order straight to delivered, with no shipping", async () => {
+    prismaMock.order.findUnique.mockResolvedValue({ status: "PAID", paymentMethod: "CASH" } as never);
+    const result = await markOrderHandedOver("order-1");
+    expect(result).toEqual({ ok: true });
+    expect(prismaMock.order.update).toHaveBeenCalledWith({ where: { id: "order-1" }, data: { status: "DELIVERED", deliveredAt: expect.any(Date) } });
+  });
+
+  it("refuses an unpaid order, and leaves cash on delivery to its own step", async () => {
+    prismaMock.order.findUnique.mockResolvedValueOnce({ status: "PENDING_PAYMENT", paymentMethod: "WIRE_TRANSFER" } as never);
+    expect(await markOrderHandedOver("order-1")).toEqual({ ok: false, error: "Only a paid order can be marked handed over." });
+    prismaMock.order.findUnique.mockResolvedValueOnce({ status: "PAID", paymentMethod: "COD" } as never);
+    expect((await markOrderHandedOver("order-1")).ok).toBe(false);
+    expect(prismaMock.order.update).not.toHaveBeenCalled();
+  });
+
+  it("does nothing and succeeds on an order already delivered", async () => {
+    prismaMock.order.findUnique.mockResolvedValue({ status: "DELIVERED", paymentMethod: "CASH" } as never);
+    expect(await markOrderHandedOver("order-1")).toEqual({ ok: true });
+    expect(prismaMock.order.update).not.toHaveBeenCalled();
   });
 });

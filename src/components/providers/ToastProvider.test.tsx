@@ -89,3 +89,17 @@ describe("ToastProvider", () => {
     expect(screen.getByText("result: null")).toBeInTheDocument();
   });
 });
+
+describe("ToastProvider and toast()", () => {
+  it("shows a toast raised with toast(), and its action closes it after running", async () => {
+    const { toast } = await import("@/lib/admin-toast");
+    const run = vi.fn();
+    const user = userEvent.setup();
+    render(<ToastProvider><span /></ToastProvider>);
+    act(() => toast({ message: "3 items set to Live.", action: { label: "Undo", run } }));
+    expect(screen.getByRole("status")).toHaveTextContent("3 items set to Live.");
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});

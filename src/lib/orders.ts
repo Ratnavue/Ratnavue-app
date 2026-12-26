@@ -440,6 +440,25 @@ export async function markOrderDelivered(orderId: string, options: { source: "ad
 }
 
 /**
+ * A paid order the buyer took with them — a walk-in sale, or a customer
+ * collecting in person — goes straight from PAID to DELIVERED, with no
+ * carrier or tracking. Cash on delivery keeps its own path
+ * (collectCodPaymentAndDeliver), since that one also records the cash.
+ * Nothing is sent to the customer: they have the piece in hand. Called on
+ * an order that is already DELIVERED it does nothing and succeeds, like
+ * markOrderDelivered, so a double-click doesn't fail.
+ */
+export async function markOrderHandedOver(orderId: string): Promise<{ ok: boolean; error?: string }> {
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true, paymentMethod: true } });
+  if (!order) return { ok: false, error: "Order not found." };
+  if (order.status === "DELIVERED") return { ok: true };
+  if (order.paymentMethod === "COD") return { ok: false, error: "A cash-on-delivery order is completed by recording the cash collected." };
+  if (order.status !== "PAID") return { ok: false, error: "Only a paid order can be marked handed over." };
+  await prisma.order.update({ where: { id: orderId }, data: { status: "DELIVERED", deliveredAt: new Date() } });
+  return { ok: true };
+}
+
+/**
  * An admin confirming a COD order's required deposit bank transfer
  * landed — the COD counterpart of markOrderPaid for wire transfer, except
  * this is a partial payment: it never touches Order.status or runs

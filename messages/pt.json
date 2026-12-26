@@ -1889,7 +1889,11 @@
       "fileTooBig": "Files can be at most 20MB.",
       "uploadFailedRetry": "The upload failed. Please try again.",
       "checkPhone": "Verifique o número de telefone.",
-      "checkWhatsapp": "Verifique o número do WhatsApp."
+      "checkWhatsapp": "Verifique o número do WhatsApp.",
+      "handOverFailed": "Não foi possível marcar esta encomenda como entregue em mão.",
+      "handOverPaidOnly": "Só uma encomenda paga pode ser marcada como entregue em mão.",
+      "handOverCod": "Uma encomenda à cobrança conclui-se registando o dinheiro recebido.",
+      "shipAtMost50": "Envie no máximo 50 encomendas de cada vez."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pagamento pendente",
@@ -2195,6 +2199,32 @@
         "reset": "Voltar ao texto do modelo",
         "exportFailed": "Não foi possível exportar o cartão.",
         "printFailed": "Não foi possível abrir a janela de impressão."
+      },
+      "handOver": {
+        "button": "Marcar como entregue (em mão)",
+        "confirm": "Marcar {order} como entregue? Use quando o comprador levou consigo — sem envio e sem e-mail.",
+        "done": "{order} marcado como entregue.",
+        "hint": "Para uma venda na loja ou um cliente que levantou em pessoa"
+      },
+      "bulk": {
+        "selectRow": "Selecionar {order}",
+        "shipSelected": "Enviar selecionados",
+        "title": "{count, plural, one {Enviar # encomenda} other {Enviar # encomendas}}",
+        "intro": "Cada encomenda tem o seu próprio número de rastreio. Cada cliente recebe um e-mail quando a encomenda é marcada como enviada.",
+        "carrierAll": "Transportadora (para todas as encomendas)",
+        "carrierOwn": "Transportadora desta encomenda, se for outra",
+        "carrierFor": "Transportadora de {order}",
+        "trackingFor": "Número de rastreio de {order}",
+        "urlFor": "Link de rastreio de {order}",
+        "urlShort": "Link de rastreio (opcional)",
+        "leaveOut": "Deixar {order} de fora",
+        "scanHint": "Enter passa para a caixa seguinte, por isso um leitor de códigos de barras pode preenchê-las uma após outra.",
+        "missingTracking": "Introduza um número de rastreio para cada encomenda.",
+        "missingCarrier": "Introduza uma transportadora.",
+        "submit": "{count, plural, one {Marcar # como enviada} other {Marcar # como enviadas}}",
+        "shipping": "A enviar…",
+        "done": "{count, plural, one {# encomenda marcada como enviada.} other {# encomendas marcadas como enviadas.}}",
+        "someFailed": "{count, plural, one {# encomenda não pôde ser enviada — veja abaixo.} other {# encomendas não puderam ser enviadas — veja abaixo.}}"
       }
     },
     "search": {
@@ -4136,6 +4166,35 @@
         "metalWeight": "Peso do metal",
         "ringSize": "Tamanho do anel",
         "style": "Estilo"
+      }
+    },
+    "orderPanel": {
+      "open": "Abrir ao lado da lista",
+      "openNamed": "Abrir {order} ao lado da lista",
+      "title": "Encomenda",
+      "missing": "Esta encomenda já não existe ou pertence a uma loja que não pode ver.",
+      "walkIn": "Cliente de balcão",
+      "openFull": "Abrir encomenda completa",
+      "nameNotGiven": "Nome não indicado",
+      "customer": "Cliente",
+      "shipTo": "Enviar para",
+      "noAddress": "Ainda sem morada de envio.",
+      "items": "Artigos",
+      "handOverHint": "O comprador levou consigo?",
+      "steps": {
+        "placed": "Feita",
+        "paid": "Paga",
+        "shipped": "Enviada",
+        "delivered": "Entregue"
+      },
+      "money": {
+        "subtotal": "Subtotal",
+        "discount": "Descontos",
+        "points": "Pontos",
+        "shipping": "Envio",
+        "handling": "Manuseamento",
+        "tax": "Imposto",
+        "total": "Total"
       }
     }
   },
