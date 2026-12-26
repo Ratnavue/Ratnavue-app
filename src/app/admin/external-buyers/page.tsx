@@ -71,7 +71,7 @@ export default async function ExternalBuyersPage({ searchParams }: PageProps<"/a
                     </div>
                     {r.title && <p className="mt-1 text-sm text-charcoal/80">{r.title}</p>}
                     <ul className="mt-2 text-sm text-charcoal/80">
-                      {r.items.map((item) => <li key={item.id}>{f.item({ ...item, amount: Number(item.amount) })}</li>)}
+                      {r.items.map((item) => <li key={item.id}>{f.item({ ...item, amount: Number(item.amount), pieceWeight: item.pieceWeight == null ? null : Number(item.pieceWeight) })}</li>)}
                     </ul>
                     <p className="mt-2 text-xs text-charcoal/65">{summary.join(" · ")}</p>
                   </Link>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { BackLink } from "@/components/admin/BackLink";
 import { ExternalMediaGallery } from "@/components/admin/external-buyers/ExternalMedia";
 import {
@@ -20,7 +21,9 @@ import { shareState } from "@/lib/external-share";
 import { SITE_URL } from "@/lib/seo";
 
 export default async function ExternalRequestPage({ params }: PageProps<"/admin/external-buyers/requests/[requestId]">) {
-  const [{ requestId }, t, locale] = await Promise.all([params, getTranslations("externalBuyers"), getLocale()]);
+  const [{ requestId }, t, locale, session] = await Promise.all([params, getTranslations("externalBuyers"), getLocale(), auth()]);
+  // Suppliers belong to the private ledger: only an admin sees or links them.
+  const isAdmin = session?.user?.role === "ADMIN";
   const f = externalFormatters(locale, t);
   const request = await prisma.externalRequest.findUnique({
     where: { id: requestId },
@@ -28,11 +31,12 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
       buyer: { select: { id: true, name: true, country: true } },
       items: { orderBy: { sortOrder: "asc" } },
       media: { orderBy: { sortOrder: "asc" } },
-      submissions: { orderBy: [{ submittedOn: "desc" }, { createdAt: "desc" }], include: { media: { orderBy: { sortOrder: "asc" } } } },
+      submissions: { orderBy: [{ submittedOn: "desc" }, { createdAt: "desc" }], include: { media: { orderBy: { sortOrder: "asc" } }, supplier: { select: { id: true, name: true, role: true } } } },
       shares: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!request) notFound();
+  const suppliers = isAdmin ? await prisma.supplier.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, role: true } }) : undefined;
   const today = todayInColombo();
   const counts = SUBMISSION_STATUSES.map((s) => ({ status: s, n: request.submissions.filter((x) => x.status === s).length })).filter((c) => c.n > 0);
 
@@ -62,16 +66,18 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                 <th className="py-2 pr-4">{t("request.variety")}</th>
                 <th className="py-2 pr-4">{t("request.amount")}</th>
                 <th className="py-2 pr-4">{t("request.shape")}</th>
-                <th className="py-2">{t("request.clarity")}</th>
+                <th className="py-2 pr-4">{t("request.clarity")}</th>
+                <th className="py-2">{t("request.heat")}</th>
               </tr>
             </thead>
             <tbody>
               {request.items.map((item) => (
                 <tr key={item.id} className="border-b border-border-subtle/60 last:border-0">
                   <td className="py-2 pr-4 text-charcoal">{item.variety}</td>
-                  <td className="py-2 pr-4 tabular-nums text-charcoal">{f.amount(Number(item.amount), item.unit)}</td>
+                  <td className="py-2 pr-4 tabular-nums text-charcoal">{f.quantity({ amount: Number(item.amount), unit: item.unit, pieceWeight: item.pieceWeight == null ? null : Number(item.pieceWeight) })}</td>
                   <td className="py-2 pr-4 text-charcoal/80">{item.shape ?? t("request.any")}</td>
-                  <td className="py-2 text-charcoal/80">{item.clarity ?? t("request.any")}</td>
+                  <td className="py-2 pr-4 text-charcoal/80">{item.clarity ?? t("request.any")}</td>
+                  <td className="py-2 text-charcoal/80">{f.heat(item.heat) ?? t("request.any")}</td>
                 </tr>
               ))}
             </tbody>
@@ -109,7 +115,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
           <h2 className="font-serif text-xl text-charcoal">{t("request.submissions")}</h2>
           {counts.length > 0 && <p className="mt-1 text-xs text-charcoal/65">{counts.map((c) => t("statusCount", { count: c.n, status: t(`submissionStatus.${c.status}`) })).join(" · ")}</p>}
         </div>
-        <SubmissionDialog requestId={request.id} today={today} defaultCurrency={request.budgetCurrency} />
+        <SubmissionDialog requestId={request.id} today={today} defaultCurrency={request.budgetCurrency} suppliers={suppliers} />
       </div>
       {request.submissions.length === 0 ? (
         <p className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-charcoal/65">{t("request.noSubmissions")}</p>
@@ -125,6 +131,13 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                   </p>
                   <p className="mt-1 text-xs text-charcoal/65">
                     {t("request.sent", { date: f.date(s.submittedOn) })} · {s.price == null ? t("request.noPrice") : f.money(Number(s.price), s.currency)}
+                    {isAdmin && s.supplier && (
+                      <>
+                        {" · "}
+                        {t("supplier.from")}{" "}
+                        <Link href={`/admin/suppliers/${s.supplier.id}`} className="text-gold-deep hover:underline">{s.supplier.name}</Link>
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -133,6 +146,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                     requestId={request.id}
                     today={today}
                     defaultCurrency={request.budgetCurrency}
+                    suppliers={suppliers}
                     initial={{
                       id: s.id,
                       submittedOn: toDateInput(s.submittedOn),
@@ -141,6 +155,7 @@ export default async function ExternalRequestPage({ params }: PageProps<"/admin/
                       price: s.price == null ? "" : String(Number(s.price)),
                       currency: s.currency,
                       note: s.note,
+                      supplier: isAdmin ? s.supplier : null,
                     }}
                   />
                   <DeleteSubmission id={s.id} />

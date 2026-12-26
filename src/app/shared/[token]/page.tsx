@@ -105,16 +105,18 @@ export default async function SharedRequestPage({ params }: PageProps<"/shared/[
                 <th className="py-2 pr-4">{t("variety")}</th>
                 <th className="py-2 pr-4">{t("amount")}</th>
                 <th className="py-2 pr-4">{t("shape")}</th>
-                <th className="py-2">{t("clarity")}</th>
+                <th className="py-2 pr-4">{t("clarity")}</th>
+                <th className="py-2">{t("heatLabel")}</th>
               </tr>
             </thead>
             <tbody>
               {request.items.map((item) => (
                 <tr key={item.id} className="border-b border-border-subtle/60 last:border-0">
                   <td className="py-2 pr-4 text-charcoal">{item.variety}</td>
-                  <td className="py-2 pr-4 tabular-nums text-charcoal">{f.amount(Number(item.amount), item.unit)}</td>
+                  <td className="py-2 pr-4 tabular-nums text-charcoal">{f.quantity({ amount: Number(item.amount), unit: item.unit, pieceWeight: item.pieceWeight == null ? null : Number(item.pieceWeight) })}</td>
                   <td className="py-2 pr-4 text-charcoal/80">{item.shape ?? t("any")}</td>
-                  <td className="py-2 text-charcoal/80">{item.clarity ?? t("any")}</td>
+                  <td className="py-2 pr-4 text-charcoal/80">{item.clarity ?? t("any")}</td>
+                  <td className="py-2 text-charcoal/80">{f.heat(item.heat) ?? t("any")}</td>
                 </tr>
               ))}
             </tbody>

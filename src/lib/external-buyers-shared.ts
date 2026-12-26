@@ -22,8 +22,21 @@ export const SUBMISSION_STATUS_STYLES: Record<SubmissionStatus, string> = {
 
 export const COMMON_CURRENCIES = ["USD", "EUR", "GBP", "CHF", "AUD", "CAD", "JPY", "CNY", "HKD", "SGD", "AED", "THB", "LKR"];
 
-/** A translator for one namespace that has "pcs" and "ct" keys taking {amount}. */
-type UnitT = (key: "pcs" | "ct", values: { amount: string }) => string;
+export const HEAT_OPTIONS = ["HEATED", "UNHEATED"] as const;
+
+/** A translator for one namespace with "pcs", "ct" and "each" keys taking
+ * {amount}, and "heat.HEATED" / "heat.UNHEATED". */
+type UnitT = (key: "pcs" | "ct" | "each" | "heat.HEATED" | "heat.UNHEATED", values?: { amount: string }) => string;
+
+interface ItemLike {
+  variety: string;
+  amount: number;
+  unit: string;
+  shape: string | null;
+  clarity: string | null;
+  pieceWeight?: number | null;
+  heat?: string | null;
+}
 
 /** Dates, amounts and money the way `locale` writes them. Dates are calendar
  * days stored as midnight UTC, so they're read in UTC. */
@@ -31,9 +44,15 @@ export function externalFormatters(locale: string, t: UnitT) {
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const amount = (value: number, unit: string) => t(unit === "CT" ? "ct" : "pcs", { amount: number.format(value) });
+  /** "2 pcs (~2 ct each)": the amount, with the weight per piece when there is one. */
+  const quantity = (item: Pick<ItemLike, "amount" | "unit" | "pieceWeight">) =>
+    item.pieceWeight ? `${amount(item.amount, item.unit)} (${t("each", { amount: number.format(item.pieceWeight) })})` : amount(item.amount, item.unit);
+  const heat = (value: string | null | undefined) => (value === "HEATED" || value === "UNHEATED" ? t(`heat.${value}`) : null);
   return {
     date: (d: Date) => date.format(d),
     amount,
+    quantity,
+    heat,
     money: (value: number, currency: string) => {
       try {
         return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
@@ -41,9 +60,8 @@ export function externalFormatters(locale: string, t: UnitT) {
         return `${currency} ${number.format(value)}`;
       }
     },
-    /** "Blue sapphire 5 ct, Oval, VS": what the admin typed, with the amount in this language. */
-    item: (item: { variety: string; amount: number; unit: string; shape: string | null; clarity: string | null }) =>
-      [`${item.variety} ${amount(item.amount, item.unit)}`, item.shape, item.clarity].filter(Boolean).join(", "),
+    /** "Pink sapphire 2 pcs (~2 ct each), Oval, VS, Unheated": what the admin typed, with the amount in this language. */
+    item: (item: ItemLike) => [`${item.variety} ${quantity(item)}`, item.shape, item.clarity, heat(item.heat)].filter(Boolean).join(", "),
     list: (parts: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(parts),
   };
 }

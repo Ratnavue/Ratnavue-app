@@ -8,7 +8,7 @@ import { AddRow, useLedgerAction } from "@/components/admin/ledger/shared";
 import { useWords } from "@/components/admin/external-buyers/useWords";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
-import { COMMON_CURRENCIES, REQUEST_STATUSES } from "@/lib/external-buyers-shared";
+import { COMMON_CURRENCIES, HEAT_OPTIONS, REQUEST_STATUSES } from "@/lib/external-buyers-shared";
 
 export interface RequestLine {
   variety: string;
@@ -16,6 +16,10 @@ export interface RequestLine {
   unit: string;
   shape: string;
   clarity: string;
+  /** Carats each, for pieces; "" when not given. */
+  pieceWeight: string;
+  /** "HEATED", "UNHEATED" or "" for either. */
+  heat: string;
 }
 
 export interface RequestInitial {
@@ -29,7 +33,7 @@ export interface RequestInitial {
   items: RequestLine[];
 }
 
-const emptyLine = (): RequestLine => ({ variety: "", amount: "", unit: "CT", shape: "", clarity: "" });
+const emptyLine = (): RequestLine => ({ variety: "", amount: "", unit: "CT", shape: "", clarity: "", pieceWeight: "", heat: "" });
 
 /** What a buyer wants: one line per variety, then the budget and the date it opened.
  * Variety, shape and clarity suggest the master data but take anything. */
@@ -78,7 +82,7 @@ export function RequestForm({
         <h2 className="font-serif text-xl text-charcoal">{t("requestForm.whatTheyWant")}</h2>
         <div className="mt-4 space-y-4">
           {lines.map((line, i) => (
-            <div key={i} className="grid items-end gap-3 rounded-lg border border-border-subtle/70 p-3 sm:grid-cols-[2fr_1fr_6rem_1.5fr_1.5fr_auto]">
+            <div key={i} className="grid items-end gap-3 rounded-lg border border-border-subtle/70 p-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_6rem_1.2fr_1.5fr_1.5fr_8rem_auto]">
               <div>
                 <Label htmlFor={`line-variety-${i}`}>{t("requestForm.variety")}</Label>
                 <Input id={`line-variety-${i}`} required maxLength={100} list="eb-varieties" autoComplete="off" value={line.variety} onChange={(e) => setLine(i, { variety: e.target.value })} placeholder={t("requestForm.varietyPlaceholder")} />
@@ -94,6 +98,12 @@ export function RequestForm({
                   <option value="CT">{t("requestForm.unitCt")}</option>
                 </Select>
               </div>
+              {line.unit === "PCS" ? (
+                <div>
+                  <Label htmlFor={`line-weight-${i}`}>{t("requestForm.pieceWeight")}</Label>
+                  <Input id={`line-weight-${i}`} type="number" inputMode="decimal" min="0.01" step="0.01" value={line.pieceWeight} onChange={(e) => setLine(i, { pieceWeight: e.target.value })} placeholder={t("requestForm.pieceWeightPlaceholder")} />
+                </div>
+              ) : <span className="hidden lg:block" />}
               <div>
                 <Label htmlFor={`line-shape-${i}`}>{t("requestForm.shape")}</Label>
                 <Input id={`line-shape-${i}`} maxLength={100} list="eb-shapes" autoComplete="off" value={line.shape} onChange={(e) => setLine(i, { shape: e.target.value })} />
@@ -101,6 +111,13 @@ export function RequestForm({
               <div>
                 <Label htmlFor={`line-clarity-${i}`}>{t("requestForm.clarity")}</Label>
                 <Input id={`line-clarity-${i}`} maxLength={100} list="eb-clarities" autoComplete="off" value={line.clarity} onChange={(e) => setLine(i, { clarity: e.target.value })} />
+              </div>
+              <div>
+                <Label htmlFor={`line-heat-${i}`}>{t("requestForm.heat")}</Label>
+                <Select id={`line-heat-${i}`} value={line.heat} onChange={(e) => setLine(i, { heat: e.target.value })}>
+                  <option value="">{t("requestForm.heatAny")}</option>
+                  {HEAT_OPTIONS.map((h) => <option key={h} value={h}>{t(`heat.${h}`)}</option>)}
+                </Select>
               </div>
               {lines.length > 1 ? (
                 <button

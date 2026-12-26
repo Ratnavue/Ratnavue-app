@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireStaffArea } from "@/lib/rbac";
+import { requireAdmin, requireStaffArea } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { createDirectUpload, deleteUploadedFile, inspectDirectUpload } from "@/lib/media";
-import { externalBuyerSchema, externalRequestSchema, externalShareSchema, externalSubmissionSchema } from "@/lib/validation/external-buyers";
+import { externalBuyerSchema, externalRequestSchema, externalShareSchema, externalSubmissionSchema, quickSupplierSchema } from "@/lib/validation/external-buyers";
 import { newShareCode, newShareToken } from "@/lib/external-share";
 import { REQUEST_STATUSES, SUBMISSION_STATUSES } from "@/lib/external-buyers-shared";
 import type { ActionResult } from "./auth";
@@ -132,17 +132,33 @@ export async function saveExternalSubmissionAction(id: string | null, requestId:
   const user = await requireStaffArea("requests");
   const parsed = externalSubmissionSchema.safeParse(input);
   if (!parsed.success) return failed(parsed.error);
+  // Suppliers are the private ledger's: only an admin sees or sets them, so
+  // a staff member's save leaves the link as it was.
+  const { supplierId, ...fields } = parsed.data;
+  if (user.role === "ADMIN" && supplierId && !(await prisma.supplier.findUnique({ where: { id: supplierId }, select: { id: true } }))) return failed("errors.supplierGone");
+  const data = user.role === "ADMIN" ? { ...fields, supplierId } : fields;
   if (id) {
-    const { count } = await prisma.externalSubmission.updateMany({ where: { id }, data: parsed.data });
+    const { count } = await prisma.externalSubmission.updateMany({ where: { id }, data });
     if (count === 0) return failed("errors.submissionDeleted");
   } else {
     const request = await prisma.externalRequest.findUnique({ where: { id: requestId }, select: { id: true } });
     if (!request) return failed("errors.requestDeleted");
-    await prisma.externalSubmission.create({ data: { ...parsed.data, requestId } });
+    await prisma.externalSubmission.create({ data: { ...data, requestId } });
   }
   await logActivity(user, `${id ? "Edited" : "Added"} a submission to an external buyer request`, requestPath(requestId));
   refresh();
   return { ok: true };
+}
+
+/** Registers a supplier from the submission popup, when the one it came from isn't on file yet. Admin-only, like the suppliers list. */
+export async function addSupplierFromSubmissionAction(input: unknown): Promise<{ ok: true; supplier: { id: string; name: string } } | { ok: false; error: string }> {
+  const user = await requireAdmin();
+  const parsed = quickSupplierSchema.safeParse(input);
+  if (!parsed.success) return failed(parsed.error);
+  const supplier = await prisma.supplier.create({ data: parsed.data, select: { id: true, name: true } });
+  await logActivity(user, `Added supplier ${supplier.name}`, `/admin/suppliers/${supplier.id}`);
+  revalidatePath("/admin/suppliers", "layout");
+  return { ok: true, supplier };
 }
 
 export async function setExternalSubmissionStatusAction(id: string, status: string): Promise<ActionResult> {

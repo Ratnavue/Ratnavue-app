@@ -1094,7 +1094,13 @@
       "gone": "Dieser Link ist nicht mehr verfügbar.",
       "tooManyTries": "Zu viele Versuche. Bitte warten Sie 15 Minuten und versuchen Sie es erneut.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
-    }
+    },
+    "each": "~{amount} ct pro Stück",
+    "heat": {
+      "HEATED": "Erhitzt",
+      "UNHEATED": "Unerhitzt"
+    },
+    "heatLabel": "Erhitzung"
   },
   "externalBuyers": {
     "title": "Externe Käufer",
@@ -1177,7 +1183,11 @@
       "budgetHint": "Leer lassen für ein offenes Budget.",
       "mediaLater": "Die Fotos und Videos des Käufers können Sie hinzufügen, sobald die Anfrage gespeichert ist.",
       "saveChanges": "Änderungen speichern",
-      "saveRequest": "Anfrage speichern"
+      "saveRequest": "Anfrage speichern",
+      "pieceWeight": "Gewicht pro Stück (ct, ca.)",
+      "pieceWeightPlaceholder": "Optional",
+      "heat": "Erhitzung (optional)",
+      "heatAny": "Egal"
     },
     "requestStatus": {
       "OPEN": "Offen",
@@ -1218,7 +1228,8 @@
       "noSubmissions": "Noch nichts angeboten. Fügen Sie für jeden Stein oder jedes Paket, das Sie dem Käufer schicken, ein Angebot hinzu.",
       "submissionN": "Angebot {number}",
       "sent": "Gesendet am {date}",
-      "noPrice": "Kein Preis angegeben"
+      "noPrice": "Kein Preis angegeben",
+      "heat": "Erhitzung"
     },
     "media": {
       "add": "Fotos oder Videos hinzufügen",
@@ -1308,7 +1319,33 @@
       "submissionGone": "Dieses Angebot wurde bereits gelöscht.",
       "missingOwner": "Es fehlt, wozu die Datei gehört.",
       "deletedWhileUploading": "Das wurde gelöscht, während die Datei hochgeladen wurde.",
-      "linkDeleted": "Dieser Link wurde gelöscht."
+      "linkDeleted": "Dieser Link wurde gelöscht.",
+      "pieceWeight": "Prüfe das Gewicht pro Stück.",
+      "heat": "Wähle erhitzt oder unerhitzt.",
+      "supplierName": "Gib den Namen des Lieferanten ein.",
+      "supplierGone": "Dieser Lieferant wurde gelöscht. Wähle einen anderen."
+    },
+    "each": "~{amount} ct pro Stück",
+    "heat": {
+      "HEATED": "Erhitzt",
+      "UNHEATED": "Unerhitzt"
+    },
+    "supplier": {
+      "label": "Lieferant (optional)",
+      "placeholder": "Namen eines Lieferanten eingeben…",
+      "notFound": "Kein Lieferant mit diesem Namen.",
+      "registerNamed": "„{name}“ als neuen Lieferanten anlegen",
+      "newTitle": "Neuer Lieferant",
+      "name": "Name",
+      "role": "Was er ist (optional)",
+      "rolePlaceholder": "Z. B. Schürfer, Händler",
+      "phone": "Telefon (optional)",
+      "register": "Lieferant anlegen",
+      "saving": "Wird gespeichert...",
+      "cancel": "Abbrechen",
+      "remove": "Lieferant entfernen",
+      "failed": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "from": "Von"
     }
   },
   "admin": {

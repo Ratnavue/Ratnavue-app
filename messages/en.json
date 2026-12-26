@@ -1094,7 +1094,13 @@
       "gone": "This link is no longer available.",
       "tooManyTries": "Too many tries. Please wait 15 minutes and try again.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "each": "~{amount} ct each",
+    "heat": {
+      "HEATED": "Heated",
+      "UNHEATED": "Unheated"
+    },
+    "heatLabel": "Heat"
   },
   "externalBuyers": {
     "title": "External Buyers",
@@ -1177,7 +1183,11 @@
       "budgetHint": "Leave it empty for an open budget.",
       "mediaLater": "You can add the buyer's photos and videos once the request is saved.",
       "saveChanges": "Save changes",
-      "saveRequest": "Save request"
+      "saveRequest": "Save request",
+      "pieceWeight": "Weight each (ct, approx.)",
+      "pieceWeightPlaceholder": "Optional",
+      "heat": "Heat (optional)",
+      "heatAny": "Either"
     },
     "requestStatus": {
       "OPEN": "Open",
@@ -1218,7 +1228,8 @@
       "noSubmissions": "Nothing offered yet. Add a submission for each stone or parcel you send the buyer.",
       "submissionN": "Submission {number}",
       "sent": "Sent {date}",
-      "noPrice": "No price given"
+      "noPrice": "No price given",
+      "heat": "Heat"
     },
     "media": {
       "add": "Add photos or videos",
@@ -1308,7 +1319,33 @@
       "submissionGone": "That submission was already deleted.",
       "missingOwner": "Missing what the file belongs to.",
       "deletedWhileUploading": "That was deleted while the file was uploading.",
-      "linkDeleted": "That link was deleted."
+      "linkDeleted": "That link was deleted.",
+      "pieceWeight": "Check the weight per piece.",
+      "heat": "Choose heated or unheated.",
+      "supplierName": "Enter the supplier's name.",
+      "supplierGone": "That supplier was deleted. Choose another."
+    },
+    "each": "~{amount} ct each",
+    "heat": {
+      "HEATED": "Heated",
+      "UNHEATED": "Unheated"
+    },
+    "supplier": {
+      "label": "Supplier (optional)",
+      "placeholder": "Type a supplier's name…",
+      "notFound": "No supplier by that name.",
+      "registerNamed": "Register “{name}” as a new supplier",
+      "newTitle": "New supplier",
+      "name": "Name",
+      "role": "What they are (optional)",
+      "rolePlaceholder": "E.g. Miner, dealer",
+      "phone": "Phone (optional)",
+      "register": "Register supplier",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "remove": "Remove supplier",
+      "failed": "Something went wrong. Please try again.",
+      "from": "From"
     }
   },
   "admin": {

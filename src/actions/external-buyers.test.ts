@@ -126,12 +126,30 @@ describe("requests", () => {
         buyerId: "b1",
         items: {
           create: [
-            { variety: "Blue sapphire", amount: 5, unit: "CT", shape: "Oval", clarity: null, sortOrder: 0 },
-            { variety: "Spinel", amount: 2, unit: "PCS", shape: null, clarity: "VS", sortOrder: 1 },
+            { variety: "Blue sapphire", amount: 5, unit: "CT", shape: "Oval", clarity: null, pieceWeight: null, heat: null, sortOrder: 0 },
+            { variety: "Spinel", amount: 2, unit: "PCS", shape: null, clarity: "VS", pieceWeight: null, heat: null, sortOrder: 1 },
           ],
         },
       },
     });
+  });
+
+  it("keeps a weight per piece only for pieces, and heated or unheated when chosen", async () => {
+    prismaMock.externalBuyer.findUnique.mockResolvedValue({ id: "b1" } as never);
+    prismaMock.externalRequest.create.mockResolvedValue({ id: "r1" } as never);
+
+    await actions.saveExternalRequestAction(null, "b1", {
+      ...request,
+      items: [
+        { variety: "Pink sapphire", amount: "2", unit: "PCS", shape: "", clarity: "", pieceWeight: "2", heat: "UNHEATED" },
+        { variety: "Spinel", amount: "5", unit: "CT", shape: "", clarity: "", pieceWeight: "1.5", heat: "" },
+      ],
+    });
+
+    const items = prismaMock.externalRequest.create.mock.calls[0][0].data.items as { create: { pieceWeight: number | null; heat: string | null }[] };
+    expect(items.create.map((i) => [i.pieceWeight, i.heat])).toEqual([[2, "UNHEATED"], [null, null]]);
+    expect(await actions.saveExternalRequestAction(null, "b1", { ...request, items: [{ ...request.items[1], heat: "WARM" }] })).toEqual({ ok: false, error: "Choose heated or unheated." });
+    expect(await actions.saveExternalRequestAction(null, "b1", { ...request, items: [{ ...request.items[1], pieceWeight: "-1" }] })).toEqual({ ok: false, error: "Check the weight per piece." });
   });
 
   it("says what's wrong in the page's language", async () => {
@@ -180,8 +198,38 @@ describe("submissions", () => {
 
     expect(result).toEqual({ ok: true });
     expect(prismaMock.externalSubmission.create).toHaveBeenCalledWith({
-      data: { submittedOn: new Date("2026-12-22T00:00:00Z"), status: "PENDING", description: "Sapphire 5.1 ct", price: 1800, currency: "USD", note: null, requestId: "r1" },
+      data: { submittedOn: new Date("2026-12-22T00:00:00Z"), status: "PENDING", description: "Sapphire 5.1 ct", price: 1800, currency: "USD", note: null, supplierId: null, requestId: "r1" },
     });
+  });
+
+  it("links an admin's chosen supplier, if it still exists", async () => {
+    prismaMock.externalRequest.findUnique.mockResolvedValue({ id: "r1" } as never);
+    const input = { submittedOn: "2026-12-22", currency: "LKR", supplierId: "sup1" };
+
+    prismaMock.supplier.findUnique.mockResolvedValue(null);
+    expect(await actions.saveExternalSubmissionAction(null, "r1", input)).toEqual({ ok: false, error: "That supplier was deleted. Choose another." });
+
+    prismaMock.supplier.findUnique.mockResolvedValue({ id: "sup1" } as never);
+    expect(await actions.saveExternalSubmissionAction(null, "r1", input)).toEqual({ ok: true });
+    expect(prismaMock.externalSubmission.create.mock.calls[0][0].data).toMatchObject({ supplierId: "sup1" });
+  });
+
+  it("never lets staff set or clear the supplier, which is the admin's ledger", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: "u1", name: "Ravi", role: "STAFF", staffMarketScope: "lk", staffPermissions: ["requests"] } } as never);
+    prismaMock.externalSubmission.updateMany.mockResolvedValue({ count: 1 } as never);
+
+    await actions.saveExternalSubmissionAction("s1", "r1", { submittedOn: "2026-12-22", currency: "LKR", supplierId: "" });
+
+    expect(prismaMock.externalSubmission.updateMany.mock.calls[0][0].data).not.toHaveProperty("supplierId");
+    await expect(actions.addSupplierFromSubmissionAction({ name: "Nimal" })).rejects.toThrow("FORBIDDEN");
+  });
+
+  it("registers a new supplier from the popup", async () => {
+    prismaMock.supplier.create.mockResolvedValue({ id: "sup2", name: "Nimal" } as never);
+
+    expect(await actions.addSupplierFromSubmissionAction({ name: "  ", role: "", phone: "" })).toEqual({ ok: false, error: "Enter the supplier's name." });
+    expect(await actions.addSupplierFromSubmissionAction({ name: "Nimal", role: "Miner", phone: "" })).toEqual({ ok: true, supplier: { id: "sup2", name: "Nimal" } });
+    expect(prismaMock.supplier.create).toHaveBeenCalledWith({ data: { name: "Nimal", role: "Miner", phone: null }, select: { id: true, name: true } });
   });
 
   it("changes the status to a known one only", async () => {

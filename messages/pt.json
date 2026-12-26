@@ -1094,7 +1094,13 @@
       "gone": "Este link já não está disponível.",
       "tooManyTries": "Demasiadas tentativas. Aguarde 15 minutos e tente novamente.",
       "generic": "Algo correu mal. Tente novamente."
-    }
+    },
+    "each": "~{amount} ct cada",
+    "heat": {
+      "HEATED": "Aquecida",
+      "UNHEATED": "Não aquecida"
+    },
+    "heatLabel": "Aquecimento"
   },
   "externalBuyers": {
     "title": "Compradores externos",
@@ -1177,7 +1183,11 @@
       "budgetHint": "Deixe vazio para um orçamento em aberto.",
       "mediaLater": "Pode adicionar as fotos e vídeos do comprador depois de guardar o pedido.",
       "saveChanges": "Guardar alterações",
-      "saveRequest": "Guardar pedido"
+      "saveRequest": "Guardar pedido",
+      "pieceWeight": "Peso de cada (ct, aprox.)",
+      "pieceWeightPlaceholder": "Opcional",
+      "heat": "Aquecimento (opcional)",
+      "heatAny": "Tanto faz"
     },
     "requestStatus": {
       "OPEN": "Em aberto",
@@ -1218,7 +1228,8 @@
       "noSubmissions": "Ainda nada proposto. Adicione uma proposta por cada pedra ou lote que enviar ao comprador.",
       "submissionN": "Proposta {number}",
       "sent": "Enviada a {date}",
-      "noPrice": "Sem preço indicado"
+      "noPrice": "Sem preço indicado",
+      "heat": "Aquecimento"
     },
     "media": {
       "add": "Adicionar fotos ou vídeos",
@@ -1308,7 +1319,33 @@
       "submissionGone": "Essa proposta já tinha sido eliminada.",
       "missingOwner": "Falta indicar a que pertence o ficheiro.",
       "deletedWhileUploading": "Foi eliminado enquanto o ficheiro estava a ser enviado.",
-      "linkDeleted": "Esse link foi eliminado."
+      "linkDeleted": "Esse link foi eliminado.",
+      "pieceWeight": "Verifique o peso por peça.",
+      "heat": "Escolha aquecida ou não aquecida.",
+      "supplierName": "Informe o nome do fornecedor.",
+      "supplierGone": "Esse fornecedor foi excluído. Escolha outro."
+    },
+    "each": "~{amount} ct cada",
+    "heat": {
+      "HEATED": "Aquecida",
+      "UNHEATED": "Não aquecida"
+    },
+    "supplier": {
+      "label": "Fornecedor (opcional)",
+      "placeholder": "Digite o nome de um fornecedor…",
+      "notFound": "Nenhum fornecedor com esse nome.",
+      "registerNamed": "Cadastrar “{name}” como novo fornecedor",
+      "newTitle": "Novo fornecedor",
+      "name": "Nome",
+      "role": "O que ele é (opcional)",
+      "rolePlaceholder": "Ex.: minerador, comerciante",
+      "phone": "Telefone (opcional)",
+      "register": "Cadastrar fornecedor",
+      "saving": "Salvando...",
+      "cancel": "Cancelar",
+      "remove": "Remover fornecedor",
+      "failed": "Algo deu errado. Tente novamente.",
+      "from": "De"
     }
   },
   "admin": {

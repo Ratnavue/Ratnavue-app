@@ -31,7 +31,7 @@ export default async function EditExternalRequestPage({ params }: PageProps<"/ad
           budget: request.budget == null ? "" : String(Number(request.budget)),
           budgetCurrency: request.budgetCurrency,
           note: request.note,
-          items: request.items.map((i) => ({ variety: i.variety, amount: String(Number(i.amount)), unit: i.unit, shape: i.shape ?? "", clarity: i.clarity ?? "" })),
+          items: request.items.map((i) => ({ variety: i.variety, amount: String(Number(i.amount)), unit: i.unit, shape: i.shape ?? "", clarity: i.clarity ?? "", pieceWeight: i.pieceWeight == null ? "" : String(Number(i.pieceWeight)), heat: i.heat ?? "" })),
         }}
       />
     </div>

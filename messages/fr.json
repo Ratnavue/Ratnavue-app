@@ -1094,7 +1094,13 @@
       "gone": "Ce lien n'est plus disponible.",
       "tooManyTries": "Trop d'essais. Patientez 15 minutes et réessayez.",
       "generic": "Un problème est survenu. Veuillez réessayer."
-    }
+    },
+    "each": "~{amount} ct chacune",
+    "heat": {
+      "HEATED": "Chauffée",
+      "UNHEATED": "Non chauffée"
+    },
+    "heatLabel": "Chauffe"
   },
   "externalBuyers": {
     "title": "Acheteurs externes",
@@ -1177,7 +1183,11 @@
       "budgetHint": "Laissez vide pour un budget ouvert.",
       "mediaLater": "Vous pourrez ajouter les photos et vidéos de l'acheteur une fois la demande enregistrée.",
       "saveChanges": "Enregistrer les modifications",
-      "saveRequest": "Enregistrer la demande"
+      "saveRequest": "Enregistrer la demande",
+      "pieceWeight": "Poids de chaque pièce (ct, env.)",
+      "pieceWeightPlaceholder": "Facultatif",
+      "heat": "Chauffe (facultatif)",
+      "heatAny": "Peu importe"
     },
     "requestStatus": {
       "OPEN": "Ouverte",
@@ -1218,7 +1228,8 @@
       "noSubmissions": "Rien de proposé pour l'instant. Ajoutez une proposition pour chaque pierre ou lot envoyé à l'acheteur.",
       "submissionN": "Proposition {number}",
       "sent": "Envoyée le {date}",
-      "noPrice": "Aucun prix indiqué"
+      "noPrice": "Aucun prix indiqué",
+      "heat": "Chauffe"
     },
     "media": {
       "add": "Ajouter des photos ou des vidéos",
@@ -1308,7 +1319,33 @@
       "submissionGone": "Cette proposition était déjà supprimée.",
       "missingOwner": "Il manque l'élément auquel le fichier appartient.",
       "deletedWhileUploading": "L'élément a été supprimé pendant l'envoi du fichier.",
-      "linkDeleted": "Ce lien a été supprimé."
+      "linkDeleted": "Ce lien a été supprimé.",
+      "pieceWeight": "Vérifiez le poids par pièce.",
+      "heat": "Choisissez chauffée ou non chauffée.",
+      "supplierName": "Saisissez le nom du fournisseur.",
+      "supplierGone": "Ce fournisseur a été supprimé. Choisissez-en un autre."
+    },
+    "each": "~{amount} ct chacune",
+    "heat": {
+      "HEATED": "Chauffée",
+      "UNHEATED": "Non chauffée"
+    },
+    "supplier": {
+      "label": "Fournisseur (facultatif)",
+      "placeholder": "Tapez le nom d'un fournisseur…",
+      "notFound": "Aucun fournisseur à ce nom.",
+      "registerNamed": "Enregistrer « {name} » comme nouveau fournisseur",
+      "newTitle": "Nouveau fournisseur",
+      "name": "Nom",
+      "role": "Ce qu'il est (facultatif)",
+      "rolePlaceholder": "Ex. mineur, négociant",
+      "phone": "Téléphone (facultatif)",
+      "register": "Enregistrer le fournisseur",
+      "saving": "Enregistrement...",
+      "cancel": "Annuler",
+      "remove": "Retirer le fournisseur",
+      "failed": "Une erreur s'est produite. Veuillez réessayer.",
+      "from": "De"
     }
   },
   "admin": {

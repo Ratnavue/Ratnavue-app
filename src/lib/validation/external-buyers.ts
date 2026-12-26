@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { blankToNull, day, optionalEmail, optionalText } from "@/lib/validation/trade";
+import { blankToNull, day, optionalEmail, optionalId, optionalText } from "@/lib/validation/trade";
 
 // The back office's external buyers (see lib/external-buyers-shared.ts).
 // Messages are keys under externalBuyers in messages/*.json; the actions
@@ -20,13 +20,19 @@ export const externalBuyerSchema = z.object({
   note: optionalText(4000),
 });
 
-export const externalRequestItemSchema = z.object({
-  variety: z.string().trim().min(1, "errors.variety").max(100, "errors.tooLong"),
-  amount: z.coerce.number({ error: "errors.amount" }).positive("errors.amount").max(1_000_000, "errors.amount"),
-  unit: z.enum(["PCS", "CT"], { error: "errors.unit" }),
-  shape: optionalText(100),
-  clarity: optionalText(100),
-});
+export const externalRequestItemSchema = z
+  .object({
+    variety: z.string().trim().min(1, "errors.variety").max(100, "errors.tooLong"),
+    amount: z.coerce.number({ error: "errors.amount" }).positive("errors.amount").max(1_000_000, "errors.amount"),
+    unit: z.enum(["PCS", "CT"], { error: "errors.unit" }),
+    shape: optionalText(100),
+    clarity: optionalText(100),
+    /** Roughly what each piece should weigh, in carats. Kept only for pieces. */
+    pieceWeight: z.preprocess(blankToNull, z.coerce.number({ error: "errors.pieceWeight" }).positive("errors.pieceWeight").max(100_000, "errors.pieceWeight").nullable()).optional(),
+    /** Blank: either is fine. */
+    heat: z.preprocess(blankToNull, z.enum(["HEATED", "UNHEATED"], { error: "errors.heat" }).nullable()).optional(),
+  })
+  .transform((item) => ({ ...item, pieceWeight: item.unit === "PCS" ? (item.pieceWeight ?? null) : null, heat: item.heat ?? null }));
 
 export const externalRequestSchema = z.object({
   title: optionalText(200),
@@ -45,6 +51,15 @@ export const externalSubmissionSchema = z.object({
   price: optionalMoney("errors.price"),
   currency,
   note: optionalText(4000),
+  /** Who it came from: one of the ledger's suppliers. Only an admin's choice is kept. */
+  supplierId: optionalId,
+});
+
+/** A supplier registered from the submission popup: just enough to find them again. */
+export const quickSupplierSchema = z.object({
+  name: z.string().trim().min(1, "errors.supplierName").max(200, "errors.tooLong"),
+  role: optionalText(80),
+  phone: optionalText(50),
 });
 
 const checkbox = z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean());

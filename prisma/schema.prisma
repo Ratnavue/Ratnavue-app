@@ -1094,7 +1094,8 @@ model Supplier {
   address String?
   note    String? @db.Text
 
-  lots StockLot[]
+  lots                StockLot[]
+  externalSubmissions ExternalSubmission[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3492,6 +3493,12 @@ enum ExternalAmountUnit {
   CT
 }
 
+// Whether the buyer wants heated or unheated stones; none = either.
+enum ExternalHeat {
+  HEATED
+  UNHEATED
+}
+
 // One variety asked for, and how much of it.
 model ExternalRequestItem {
   id        String          @id @default(cuid())
@@ -3503,6 +3510,9 @@ model ExternalRequestItem {
   unit      ExternalAmountUnit
   shape     String?
   clarity   String?
+  // Pieces only: roughly what each one should weigh, in carats.
+  pieceWeight Decimal?     @db.Decimal(10, 2)
+  heat        ExternalHeat?
   sortOrder Int                @default(0)
 
   @@index([requestId])
@@ -3528,12 +3538,17 @@ model ExternalSubmission {
   currency    String                   @default("USD")
   note        String?                  @db.Text
 
+  // Who the stone came from (the ledger's suppliers). Admin-only.
+  supplierId String?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
   media ExternalMedia[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([requestId])
+  @@index([supplierId])
 }
 
 // A photo or video on a request (what the buyer sent) or on a submission

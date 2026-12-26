@@ -14,6 +14,7 @@ import { useWords } from "@/components/admin/external-buyers/useWords";
 import { Button } from "@/components/ui/Button";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { SupplierPicker, type SupplierOption } from "@/components/admin/external-buyers/SupplierPicker";
 import { COMMON_CURRENCIES, REQUEST_STATUSES, SUBMISSION_STATUSES } from "@/lib/external-buyers-shared";
 
 export interface SubmissionInitial {
@@ -24,10 +25,12 @@ export interface SubmissionInitial {
   price: string;
   currency: string;
   note: string | null;
+  supplier?: SupplierOption | null;
 }
 
 /** Adds a stone offered for a request, or edits one. Photos and videos go on its card. */
-export function SubmissionDialog({ requestId, initial, today, defaultCurrency }: { requestId: string; initial?: SubmissionInitial; today: string; defaultCurrency: string }) {
+/** `suppliers` is given to admins only: it adds the supplier link. */
+export function SubmissionDialog({ requestId, initial, today, defaultCurrency, suppliers }: { requestId: string; initial?: SubmissionInitial; today: string; defaultCurrency: string; suppliers?: SupplierOption[] }) {
   const t = useTranslations("externalBuyers");
   const [open, setOpen] = useState(false);
   const { run, error, pending } = useLedgerAction(useWords());
@@ -48,6 +51,11 @@ export function SubmissionDialog({ requestId, initial, today, defaultCurrency }:
             <Label htmlFor={`${idPrefix}-description`}>{t("submissionForm.what")}</Label>
             <Input id={`${idPrefix}-description`} name="description" maxLength={300} defaultValue={initial?.description ?? ""} placeholder={t("submissionForm.whatPlaceholder")} />
           </div>
+          {suppliers && (
+            <div className="sm:col-span-2">
+              <SupplierPicker idPrefix={idPrefix} suppliers={suppliers} initial={initial?.supplier} />
+            </div>
+          )}
           <div>
             <Label htmlFor={`${idPrefix}-date`}>{t("submissionForm.sentOn")}</Label>
             <Input id={`${idPrefix}-date`} name="submittedOn" type="date" required defaultValue={initial?.submittedOn ?? today} />
