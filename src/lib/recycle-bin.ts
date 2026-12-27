@@ -54,10 +54,10 @@ const SNAPSHOTS: Record<BinKind, (tx: Tx, id: string) => Promise<Snapshot | null
     return { stockItem: [row], stoneOut: outs };
   },
   async expense(tx, id) {
-    const expense = await tx.tradeExpense.findUnique({ where: { id }, include: { jewelryLinks: true } });
+    const expense = await tx.tradeExpense.findUnique({ where: { id }, include: { jewelryLinks: true, payments: true } });
     if (!expense) return null;
-    const { jewelryLinks, ...row } = expense;
-    return { tradeExpense: [row], expenseJewelryLink: jewelryLinks };
+    const { jewelryLinks, payments, ...row } = expense;
+    return { tradeExpense: [row], expenseJewelryLink: jewelryLinks, tradePayment: payments };
   },
   artisan: async (tx, id) => one("artisan", await tx.artisan.findUnique({ where: { id } })),
   payment: async (tx, id) => one("tradePayment", await tx.tradePayment.findUnique({ where: { id } })),
@@ -101,7 +101,7 @@ const LINKS: Partial<Record<Table, Record<string, { to: Table | "user" | "jewelr
   stockUse: { itemId: { to: "stockItem", needed: "The stones that were sold are no longer in their lot. Restore the lot first." } },
   tradeExpense: { saleId: { to: "tradeSale", needed: "The sale it was on has been deleted. Restore that first." }, lotId: { to: "stockLot", needed: "The lot it was on has been deleted. Restore that first." }, artisanId: { to: "artisan" } },
   expenseJewelryLink: { expenseId: { to: "tradeExpense", drop: true }, jewelryId: { to: "jewelryPiece", drop: true } },
-  tradePayment: { saleId: { to: "tradeSale", needed: "The sale it was for has been deleted. Restore that first." }, lotId: { to: "stockLot", needed: "The lot it was for has been deleted. Restore that first." }, returnId: { to: "tradeReturn", needed: "The return it was for has been removed." } },
+  tradePayment: { saleId: { to: "tradeSale", needed: "The sale it was for has been deleted. Restore that first." }, lotId: { to: "stockLot", needed: "The lot it was for has been deleted. Restore that first." }, returnId: { to: "tradeReturn", needed: "The return it was for has been removed." }, expenseId: { to: "tradeExpense", needed: "The expense it was for has been deleted. Restore that first." } },
 };
 
 export interface Restored {

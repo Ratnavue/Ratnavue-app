@@ -96,6 +96,19 @@ describe("updateExpenseAction", () => {
   });
 });
 
+describe("updateExpenseAction on an expense paid in parts", () => {
+  const input = { category: "Casting", amount: "6000", currency: "LKR", spentAt: "2026-12-14", note: "", taxPeriod: "" };
+  const owed = { category: "Casting", amount: 10000, currency: "LKR", saleId: null, lotId: null, taxPeriod: null, artisanId: null, jewelryLinks: [], payInParts: true, payments: [{ amount: 7000 }] };
+
+  it("won't go below what's paid, or change the currency the payments are in", async () => {
+    prismaMock.tradeExpense.findUnique.mockResolvedValue(owed as never);
+    expect(await updateExpenseAction("x1", mine, input)).toMatchObject({ ok: false, error: expect.stringContaining("already paid") });
+    expect(await updateExpenseAction("x1", mine, { ...input, amount: "8000", currency: "USD" })).toMatchObject({ ok: false, error: expect.stringContaining("currency") });
+    expect(prismaMock.tradeExpense.update).not.toHaveBeenCalled();
+    expect(await updateExpenseAction("x1", mine, { ...input, amount: "8000" })).toEqual({ ok: true });
+  });
+});
+
 describe("deleteExpenseAction", () => {
   const expense = { lotId: null, category: "Casting", amount: 5000, currency: "LKR", jewelryLinks: [] };
 

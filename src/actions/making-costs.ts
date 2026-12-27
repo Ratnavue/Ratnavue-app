@@ -7,7 +7,8 @@ import { requireAdmin } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { moveToBin } from "@/lib/recycle-bin";
 import { keepTypedCosts, piecesSharing, syncJewelryCosts } from "@/lib/making-costs";
-import { blankToNull, day, invalid, money, optionalEmail, optionalId, optionalPhone, optionalText, uploadedFile, WHATSAPP_INVALID } from "@/lib/validation/trade";
+import { blankToNull, day, invalid, money, optionalEmail, optionalId, optionalPhone, optionalText, uploadedFile, WHATSAPP_INVALID, firstPayment } from "@/lib/validation/trade";
+import { expensePaymentData } from "@/lib/trade";
 import { ledgerMoney } from "@/lib/trade-shared";
 import { splitProblem } from "@/lib/making-costs-shared";
 import type { ActionResult } from "./auth";
@@ -45,6 +46,7 @@ const makingExpenseSchema = z.object({
   jewelryIds: pieceIds,
   amounts: setAmounts,
   file: uploadedFile,
+  payment: firstPayment,
 });
 
 function refresh() {
@@ -52,6 +54,7 @@ function refresh() {
   revalidatePath("/admin/making-costs");
   revalidatePath("/admin/expenses");
   revalidatePath("/admin/ledger", "layout");
+  revalidatePath("/admin/owed");
   revalidatePath("/admin/jewelry", "layout");
   revalidatePath("/admin");
 }
@@ -98,7 +101,9 @@ export async function createMakingExpenseAction(input: unknown): Promise<ActionR
   const user = await requireAdmin();
   const parsed = makingExpenseSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { file, jewelryIds, amounts, ...data } = parsed.data;
+  const { file, jewelryIds, amounts, payment, ...data } = parsed.data;
+  const paid = expensePaymentData(payment, data.amount, data.spentAt);
+  if (!paid) return { ok: false, error: "The amount paid now is more than the price." };
   const split = jewelryIds.map((id) => amounts[id] ?? null);
   const problem = splitProblem(data.amount, split, data.currency);
   if (problem) return { ok: false, error: problem };
@@ -107,7 +112,7 @@ export async function createMakingExpenseAction(input: unknown): Promise<ActionR
 
   await keepTypedCosts(jewelryIds);
   await prisma.tradeExpense.create({
-    data: { ...data, isMaking: true, fileKey: file?.key ?? null, fileName: file?.name || null, jewelryLinks: { create: jewelryIds.map((jewelryId, i) => ({ jewelryId, amount: split[i] })) } },
+    data: { ...data, ...paid, isMaking: true, fileKey: file?.key ?? null, fileName: file?.name || null, jewelryLinks: { create: jewelryIds.map((jewelryId, i) => ({ jewelryId, amount: split[i] })) } },
   });
   await syncJewelryCosts(jewelryIds);
   const shared = jewelryIds.length === 0 ? "not linked to a piece yet" : jewelryIds.length === 1 ? "for 1 piece" : `shared by ${jewelryIds.length} pieces`;

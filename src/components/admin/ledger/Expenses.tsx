@@ -8,6 +8,8 @@ import { Input, Label, Select, FieldError, FieldHint } from "@/components/ui/Fie
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
+import { ExpenseBalance } from "@/components/admin/ledger/ExpenseBalance";
+import { FirstPaymentFields, PAID_IN_FULL, firstPaymentInput, type FirstPaymentValue } from "@/components/admin/ledger/Payments";
 import { CostTypeSelect, DeleteButton, formValues, useCostGroupLabel, useLedgerAction } from "@/components/admin/ledger/shared";
 import { COST_GROUPS, type CostTypeGroup } from "@/lib/cost-types-shared";
 import { ledgerMoney, type EditableExpense, type ExpenseRow } from "@/lib/trade-shared";
@@ -20,6 +22,10 @@ export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { type
   const t = useTranslations("admin.ledger.expenses");
   const [formKey, setFormKey] = useState(0);
   const general = !saleId && !lotId;
+  // Owed in parts: only a general expense (one on a sale or a lot is paid with it; tax is paid when recorded).
+  const canOwe = general && !tax;
+  const [currency, setCurrency] = useState("LKR");
+  const [payment, setPayment] = useState<FirstPaymentValue>(PAID_IN_FULL);
 
   return (
     <form
@@ -28,8 +34,9 @@ export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { type
       onSubmit={(e) => {
         e.preventDefault();
         const v = formValues(e.currentTarget);
-        run(() => saveWithFile((file) => createExpenseAction({ currency: "LKR", ...v, saleId, lotId, file })), () => {
+        run(() => saveWithFile((file) => createExpenseAction({ currency: "LKR", ...v, saleId, lotId, file, ...(canOwe ? { payment: firstPaymentInput(payment) } : {}) })), () => {
           setFile(null);
+          setPayment(PAID_IN_FULL);
           setFormKey((k) => k + 1);
         });
       }}
@@ -51,7 +58,7 @@ export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { type
       {general && (
         <div>
           <Label htmlFor="expense-currency">{t("currency")}</Label>
-          <Select id="expense-currency" name="currency" defaultValue="LKR">
+          <Select id="expense-currency" name="currency" value={currency} onChange={(e) => setCurrency(e.target.value)}>
             <option value="LKR">LKR</option>
             <option value="USD">USD</option>
           </Select>
@@ -65,6 +72,7 @@ export function ExpenseForm({ types, today, saleId, lotId, tax = false }: { type
         <Label htmlFor="expense-note">{t("note")}</Label>
         <Input id="expense-note" name="note" maxLength={500} />
       </div>
+      {canOwe && <FirstPaymentFields id="expense-pay" label={t("paid")} value={payment} onChange={setPayment} currency={currency} />}
       <div className="col-span-2"><FileInput id="expense-file" label={t("receipt")} onChange={setFile} /></div>
       <div className="col-span-2">
         <Button type="submit" size="sm" variant="gold" disabled={pending}>{progress ?? (pending ? t("adding") : tax ? t("addTax") : t("add"))}</Button>
@@ -87,6 +95,7 @@ export function ExpenseList({ expenses, empty, types = [] }: { expenses: Expense
           <AttachedFile kind="expense" id={x.id} hasFile={x.hasFile} />
           <EditExpenseButton expense={x.edit} types={types} />
           <DeleteExpenseButton expense={x} message={t("deleteConfirm", { category: x.category, amount: ledgerMoney(x.amount, x.currency) })} />
+          {x.pay && <div className="w-full"><ExpenseBalance id={x.id} pay={x.pay} spentOn={x.edit.spentOn} /></div>}
         </li>
       ))}
     </ul>

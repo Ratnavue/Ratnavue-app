@@ -1,6 +1,7 @@
 import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { convertMoney } from "@/lib/stock-shared";
 import { ledgerMoney, type EditableExpense } from "@/lib/trade-shared";
+import type { ExpensePay } from "@/lib/expense-pay";
 
 // Making expenses (CAD design, casting, polishing...) and the jewelry pieces
 // they're shared between. See ExpenseJewelryLink in prisma/schema.prisma.
@@ -21,6 +22,7 @@ export interface MakingExpenseRow {
    * it gets either way. */
   pieces: (Option & { amount: number | null; part: number })[];
   edit: EditableExpense;
+  pay: ExpensePay;
 }
 
 

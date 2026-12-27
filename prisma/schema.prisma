@@ -1038,6 +1038,14 @@ model TradeExpense {
   // that's on a sale or a lot.
   jewelryLinks ExpenseJewelryLink[]
 
+  // Paid in full on spentAt, unless payInParts: then only its payments are
+  // paid and the rest is owed (to the maker, say), due by dueOn. Like a lot
+  // bought on credit, the whole amount still counts as spent on spentAt.
+  // Never on an expense on a sale or a lot: those are paid with the deal.
+  payInParts Boolean   @default(false)
+  dueOn      DateTime?
+  payments   TradePayment[]
+
   createdAt DateTime @default(now())
 
   @@index([saleId])
@@ -1110,16 +1118,19 @@ model Supplier {
   updatedAt DateTime @updatedAt
 }
 
-// Money towards a private sale or a lot, in the currency that deal was agreed
+// Money towards a private sale, a lot or an expense paid in parts, in the currency that deal was agreed
 // in (foreignCurrency, or rupees). Negative: money given back to the customer.
 model TradePayment {
   id String @id @default(cuid())
 
-  // Exactly one of these two.
+  // Exactly one of these three.
   saleId String?
   sale   TradeSale? @relation(fields: [saleId], references: [id], onDelete: Cascade)
   lotId  String?
   lot    StockLot?  @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  // An expense not paid in full at once (TradeExpense.payInParts).
+  expenseId String?
+  expense   TradeExpense? @relation(fields: [expenseId], references: [id], onDelete: Cascade)
   // The return this money was given back for.
   returnId String?
   return   TradeReturn? @relation(fields: [returnId], references: [id], onDelete: Cascade)
@@ -1138,6 +1149,7 @@ model TradePayment {
   @@index([saleId])
   @@index([lotId])
   @@index([returnId])
+  @@index([expenseId])
 }
 
 // Goods brought back on a private sale. Its stones go back to their lots.

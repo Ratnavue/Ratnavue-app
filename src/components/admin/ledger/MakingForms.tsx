@@ -7,6 +7,8 @@ import { X } from "lucide-react";
 import { createMakingExpenseAction, deleteArtisanAction, linkPiecesAction, saveArtisanAction, searchJewelryForExpense, setExpenseArtisanAction, setSplitAction, unlinkPieceAction } from "@/actions/making-costs";
 import { AttachedFile, FileInput, useFileSave } from "@/components/admin/ledger/Files";
 import { DeleteExpenseButton, EditExpenseButton } from "@/components/admin/ledger/Expenses";
+import { ExpenseBalance } from "@/components/admin/ledger/ExpenseBalance";
+import { FirstPaymentFields, PAID_IN_FULL, firstPaymentInput, type FirstPaymentValue } from "@/components/admin/ledger/Payments";
 import { CostTypeSelect, DeleteButton, formValues, useLedgerAction } from "@/components/admin/ledger/shared";
 import type { CostTypeGroup } from "@/lib/cost-types-shared";
 import { Button } from "@/components/ui/Button";
@@ -200,6 +202,7 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
   const [currency, setCurrency] = useState<string>(piece?.currency ?? "LKR");
   const [splitting, setSplitting] = useState(false);
   const [amounts, setAmounts] = useState<Amounts>({});
+  const [payment, setPayment] = useState<FirstPaymentValue>(PAID_IN_FULL);
   const count = piece ? 1 : pieces.length;
   const custom = splitting && count > 1;
 
@@ -212,8 +215,9 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
         const v = formValues(e.currentTarget);
         const jewelryIds = piece ? [piece.id] : pieces.map((p) => p.id);
         const split = custom ? Object.fromEntries(pieces.map((p) => [p.id, amounts[p.id] ?? ""])) : {};
-        run(() => saveWithFile((file) => createMakingExpenseAction({ ...v, amount, currency, jewelryIds, amounts: split, file })), () => {
+        run(() => saveWithFile((file) => createMakingExpenseAction({ ...v, amount, currency, jewelryIds, amounts: split, file, payment: firstPaymentInput(payment) })), () => {
           setFile(null);
+          setPayment(PAID_IN_FULL);
           setPieces([]);
           setAmounts({});
           setSplitting(false);
@@ -284,6 +288,7 @@ export function MakingExpenseForm({ types, today, artisans, piece, defaultArtisa
           )}
         </div>
       )}
+      <FirstPaymentFields id="making-pay" label={t("paid")} value={payment} onChange={setPayment} currency={currency} />
       <div className="col-span-2"><FileInput id="making-file" label={t("slip")} onChange={setFile} /></div>
       <div className="col-span-2">
         <Button type="submit" size="sm" variant="gold" disabled={pending}>{progress ?? (pending ? t("adding") : t("addExpense"))}</Button>
@@ -338,6 +343,7 @@ function MakingExpenseItem({ expense: x, artisans, types, showArtisan }: { expen
         {left > 0.005 && <span className="text-xs text-amber-800">{t("leftOver", { amount: ledgerMoney(left, x.currency) })}</span>}
         {!showArtisan || x.artisan ? null : <ArtisanSetter expenseId={x.id} artisans={artisans} />}
       </div>
+      <div className="mt-1.5"><ExpenseBalance id={x.id} pay={x.pay} spentOn={x.edit.spentOn} /></div>
       <LinkPiecesDialog open={linking} onClose={() => setLinking(false)} expense={x} />
       {splitting && <SplitDialog onClose={() => setSplitting(false)} expense={x} />}
     </li>

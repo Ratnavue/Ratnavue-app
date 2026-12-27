@@ -8,10 +8,10 @@ import { requireAdmin } from "@/lib/rbac";
 import { logActivity } from "@/lib/activity";
 import { SHIPMENT_STAGE_KEYS, dealCurrency } from "@/lib/payments-shared";
 import { moveToBin } from "@/lib/recycle-bin";
-import { createTradeSale, firstPaymentData, goodsFields, lotInUse, manualCustomerData } from "@/lib/trade";
+import { createTradeSale, expensePaymentData, firstPaymentData, goodsFields, lotInUse, manualCustomerData } from "@/lib/trade";
 import { returnedTotals } from "@/lib/trade-payments";
 import { checkDocumentUpload } from "@/lib/business-documents";
-import { blankToNull, day, invalid, money, optionalDay, optionalEmail, optionalId, optionalPhone, optionalText, paymentMethod, WHATSAPP_INVALID, supplierSchema, uploadedFile } from "@/lib/validation/trade";
+import { blankToNull, day, invalid, money, optionalDay, optionalEmail, optionalId, optionalPhone, optionalText, WHATSAPP_INVALID, supplierSchema, uploadedFile, firstPayment } from "@/lib/validation/trade";
 import { StockError, replaceStockUses, sourcesProblem, syncListingCosts, type ListingRef } from "@/lib/stock";
 import { formatQuantity, parseSources, type StockSource } from "@/lib/stock-shared";
 import { FOREIGN_CURRENCIES, costLinesTotal, ledgerMoney, lotCode, resolveMoney, saleCode } from "@/lib/trade-shared";
@@ -56,10 +56,6 @@ const customerSchema = z.object({
   note: optionalText(2000),
 });
 
-// Left out: paid in full.
-const firstPayment = z
-  .object({ payInParts: z.boolean(), paidNow: money("amount paid now"), method: paymentMethod, dueOn: optionalDay })
-  .default({ payInParts: false, paidNow: 0, method: "cash", dueOn: null });
 const PAID_TOO_MUCH: { ok: false; error: string } = { ok: false, error: "The amount paid now is more than the price." };
 
 const saleFields = {
@@ -98,7 +94,7 @@ const lotSchema = z.object({
   expectedOn: optionalDay,
 });
 
-const expenseSchema = z.object({ category, amount: money("amount").refine((v) => v > 0, "Enter the amount."), currency, spentAt: day, note: optionalText(500), saleId: optionalId, lotId: optionalId, taxPeriod: optionalText(100), file: uploadedFile });
+const expenseSchema = z.object({ category, amount: money("amount").refine((v) => v > 0, "Enter the amount."), currency, spentAt: day, note: optionalText(500), saleId: optionalId, lotId: optionalId, taxPeriod: optionalText(100), file: uploadedFile, payment: firstPayment });
 
 type Failure = { ok: false; error: string };
 
@@ -359,8 +355,12 @@ export async function createExpenseAction(input: unknown): Promise<ActionResult>
   const user = await requireAdmin();
   const parsed = expenseSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { file, ...data } = parsed.data;
+  const { file, payment, ...data } = parsed.data;
   if (data.saleId && data.lotId) return { ok: false, error: "An expense belongs to a sale or a lot, not both." };
+  // Only a general expense can be owed: one on a sale or a lot is paid with
+  // that deal, and a tax payment is paid when it's recorded.
+  const paid = expensePaymentData(data.saleId || data.lotId || data.taxPeriod ? { ...payment, payInParts: false } : payment, data.amount, data.spentAt);
+  if (!paid) return PAID_TOO_MUCH;
   if (data.saleId || data.lotId) {
     const owner = data.saleId
       ? await prisma.tradeSale.findUnique({ where: { id: data.saleId }, select: { currency: true } })
@@ -372,7 +372,7 @@ export async function createExpenseAction(input: unknown): Promise<ActionResult>
     const problem = await checkDocumentUpload(file.key).then(() => null, (e: Error) => e.message);
     if (problem) return { ok: false, error: problem };
   }
-  await prisma.tradeExpense.create({ data: { ...data, fileKey: file?.key ?? null, fileName: file?.name || null } });
+  await prisma.tradeExpense.create({ data: { ...data, ...paid, fileKey: file?.key ?? null, fileName: file?.name || null } });
   if (data.lotId) await syncListingCosts({ lotId: data.lotId });
   await logActivity(user, `Added an expense: ${data.category}, ${ledgerMoney(data.amount, data.currency)}`, data.saleId ? `/admin/ledger/${data.saleId}` : data.lotId ? `/admin/lots/${data.lotId}` : data.taxPeriod ? "/admin/taxes" : "/admin/ledger");
   refresh();
@@ -401,7 +401,7 @@ export async function updateExpenseAction(id: string, credentials: { username: s
   if (!parsed.success) return invalid(parsed.error);
   const before = await prisma.tradeExpense.findUnique({
     where: { id },
-    select: { category: true, amount: true, currency: true, saleId: true, lotId: true, taxPeriod: true, artisanId: true, jewelryLinks: { select: { jewelryId: true, amount: true } } },
+    select: { category: true, amount: true, currency: true, saleId: true, lotId: true, taxPeriod: true, artisanId: true, payInParts: true, payments: { select: { amount: true } }, jewelryLinks: { select: { jewelryId: true, amount: true } } },
   });
   if (!before) return { ok: false, error: "That expense was deleted." };
   const { artisanId, ...fields } = parsed.data;
@@ -410,6 +410,12 @@ export async function updateExpenseAction(id: string, credentials: { username: s
   if (artisanId && !(await prisma.artisan.findUnique({ where: { id: artisanId }, select: { id: true } }))) return { ok: false, error: "That maker no longer exists." };
   const problem = splitProblem(data.amount, before.jewelryLinks.map((l) => l.amount), data.currency);
   if (problem) return { ok: false, error: `${problem} Edit the split first.` };
+  // Paid in parts: what's been paid already stays in the currency it was paid in, and within the amount.
+  if (before.payInParts && before.payments.length > 0) {
+    if (data.currency !== before.currency) return { ok: false, error: "Payments are already recorded in its currency, so that can't change." };
+    const paid = before.payments.reduce((n, p) => n + p.amount, 0);
+    if (data.amount < paid - 0.005) return { ok: false, error: `${ledgerMoney(paid, before.currency)} is already paid, so the amount can't be less than that.` };
+  }
 
   await prisma.tradeExpense.update({ where: { id }, data: { ...data, ...(artisanId === undefined ? {} : { artisanId }) } });
   if (before.lotId) await syncListingCosts({ lotId: before.lotId });

@@ -1859,7 +1859,7 @@
       "paymentAlreadyDeleted": "That payment was already deleted.",
       "pieceAlreadyOff": "That piece was already taken off this expense.",
       "recordDeleted": "That record was deleted.",
-      "saleOrLotGone": "That sale or lot no longer exists.",
+      "saleOrLotGone": "Esa venta, lote o gasto ya no existe.",
       "supplierGone": "That supplier no longer exists.",
       "supplierAlreadyDeleted": "That supplier was already deleted.",
       "supplierDeleted": "That supplier was deleted.",
@@ -1893,7 +1893,13 @@
       "handOverFailed": "No se pudo marcar el pedido como entregado en mano.",
       "handOverPaidOnly": "Solo un pedido pagado puede marcarse como entregado en mano.",
       "handOverCod": "Un pedido contra reembolso se completa registrando el efectivo cobrado.",
-      "shipAtMost50": "Envía como máximo 50 pedidos a la vez."
+      "shipAtMost50": "Envía como máximo 50 pedidos a la vez.",
+      "expenseOnDeal": "Un gasto de una venta o un lote se paga con esa operación.",
+      "taxPaidWhenRecorded": "Un pago de impuestos se paga cuando se registra.",
+      "expenseAlreadyInParts": "Este gasto ya se está pagando a plazos. Registra un pago en su lugar.",
+      "moreThanExpense": "Eso es más que el gasto.",
+      "expenseCurrencyLocked": "Ya hay pagos registrados en su moneda, así que no puede cambiar.",
+      "expenseBelowPaid": "Ya se pagó {amount}, así que el importe no puede ser menor."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pago pendiente",
@@ -3316,7 +3322,13 @@
         "dueBy": "Due by (optional)",
         "wasPaidInFull": "It was paid in full",
         "none": "No payments recorded yet.",
-        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin."
+        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin.",
+        "hidePayments": "Ocultar pagos",
+        "showPayments": "{count, plural, one {# pago} other {# pagos}}",
+        "oweIntro": "El gasto es de {amount}. Indica cuánto se pagó ya: el resto aparecerá como pendiente. Después registra cada pago a medida que lo hagas.",
+        "paidSoFar": "Pagado hasta ahora ({currency})",
+        "paidSoFarHint": "Deja 0 si aún no se pagó nada.",
+        "paidSoFarOn": "Pagado el"
       },
       "files": {
         "openReceipt": "Open receipt",
@@ -3443,7 +3455,8 @@
         "rename": "Rename",
         "removeTypeConfirm": "Take \"{name}\" off the list? Costs already recorded keep it.",
         "remove": "Remove",
-        "name": "Name"
+        "name": "Name",
+        "paid": "Pagado"
       },
       "lotForm": {
         "editLot": "Edit lot",
@@ -3677,7 +3690,8 @@
         "setWhoPaid": "Set who was paid",
         "shareExisting": "Or share an expense already recorded, like a CAD design for several pieces:",
         "expenseToShare": "Expense to share",
-        "chooseExpense": "Choose an expense"
+        "chooseExpense": "Choose an expense",
+        "paid": "Pagado"
       },
       "records": {
         "notes": "Private notes",
@@ -3841,7 +3855,7 @@
       },
       "owed": {
         "title": "Money Owed",
-        "intro": "Private sales and lots that aren't fully paid. Mark one as “Not fully paid yet” when you record it, or on its own page.",
+        "intro": "Ventas, lotes y gastos que no están pagados del todo. Márcalos como “Aún no pagado del todo” al registrarlos, o más tarde desde su fila.",
         "owedToYou": "Owed to you",
         "late": "Of that, late",
         "youOwe": "You owe",
@@ -3854,7 +3868,10 @@
         "giveBack": "Money to give back",
         "giveBackHint": "After a return or a changed price.",
         "gaveBack": "Gave it back",
-        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>."
+        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>.",
+        "makers": "Artesanos y facturas que debes",
+        "makersHint": "Trabajos y gastos aún no pagados del todo.",
+        "oweNoMaker": "No le debes nada a ningún artesano ni factura."
       },
       "stockReport": {
         "title": "Stock Report",
@@ -3943,15 +3960,20 @@
       "maker": {
         "back": "Back to Makers & Designers",
         "noContact": "No contact details",
-        "paidInAll": "Paid in all",
+        "paidInAll": "Pagado",
         "expenseCount": "{count, plural, one {# expense} other {# expenses}}",
         "paidIn": "Paid in {year}",
         "pieces": "Pieces worked on",
         "piecesHint": "Linked to their expenses",
-        "recordTitle": "Record a payment to them",
-        "recordHint": "Its type comes from your cost types. Share it with the pieces it was for, now or later.",
-        "paidTitle": "What you've paid them",
-        "empty": "Nothing recorded yet."
+        "recordTitle": "Registrar trabajo o un pago",
+        "recordHint": "El tipo viene de tus tipos de costo. Trabajo a crédito: elige “Aún no pagado del todo” y registra cada pago cuando lo hagas.",
+        "paidTitle": "Sus trabajos y pagos",
+        "empty": "Nothing recorded yet.",
+        "workInAll": "Trabajo en total",
+        "stillOwed": "Aún se le debe",
+        "owedCount": "{count, plural, one {En # gasto} other {En # gastos}}",
+        "nothingOwed": "No se debe nada",
+        "workIn": "{amount} de trabajo en {year}"
       },
       "makingCosts": {
         "title": "Making Costs",

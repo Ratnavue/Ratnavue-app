@@ -14,7 +14,7 @@ export async function accountsSheets(from: Date, to: Date): Promise<Sheet[]> {
     prisma.order.findMany({ where: { ...SOLD_ORDER, paidAt: range }, orderBy: { paidAt: "asc" }, select: { ...ORDER_MONEY, orderNumber: true, paidAt: true, market: true, total: true, items: { select: { lineTotal: true, quantity: true, gemstone: { select: { name: true } }, jewelry: { select: { name: true } } } } } }),
     prisma.tradeSale.findMany({ where: { soldAt: range }, orderBy: [{ soldAt: "asc" }, { number: "asc" }], include: { customer: { select: { name: true } }, expenses: { select: { amount: true } }, receivedLots: { select: { amount: true } }, stockUses: { select: { id: true } }, payments: { select: { amount: true } }, returns: { select: { amount: true } } } }),
     prisma.tradeReturn.findMany({ where: { returnedOn: range }, orderBy: { number: "asc" }, include: { sale: deal } }),
-    prisma.tradePayment.findMany({ where: { paidOn: range }, orderBy: [{ paidOn: "asc" }, { createdAt: "asc" }], include: { sale: { select: { ...deal.select, customer: { select: { name: true } } } }, lot: { select: { ...deal.select, supplier: { select: { name: true } } } } } }),
+    prisma.tradePayment.findMany({ where: { paidOn: range }, orderBy: [{ paidOn: "asc" }, { createdAt: "asc" }], include: { sale: { select: { ...deal.select, customer: { select: { name: true } } } }, lot: { select: { ...deal.select, supplier: { select: { name: true } } } }, expense: { select: { category: true, currency: true, artisan: { select: { name: true } } } } } }),
     prisma.tradeExpense.findMany({ where: { spentAt: range }, orderBy: [{ spentAt: "asc" }, { createdAt: "asc" }], include: { sale: { select: { number: true } }, lot: { select: { number: true } }, artisan: { select: { name: true } }, jewelryLinks: { select: { jewelry: { select: { itemNumber: true } } } } } }),
     getStockBook(),
   ]);
@@ -46,6 +46,7 @@ export async function accountsSheets(from: Date, to: Date): Promise<Sheet[]> {
       head: ["Date", "For", "Customer or supplier", "Received", "Paid out", "Currency", "Method", "Reference", "Note"],
       rows: payments.map((p) => {
         const received = !!p.sale && p.amount > 0;
+        if (p.expense) return [p.paidOn, `Expense: ${p.expense.category}`, p.expense.artisan?.name, null, Math.abs(p.amount), p.expense.currency, methodLabel(p.method), p.reference, p.note];
         const owner = (p.sale ?? p.lot)!;
         return [p.paidOn, p.sale ? saleCode(p.sale.number) : lotCode(owner.number), p.sale?.customer?.name ?? p.lot?.supplier?.name, received ? p.amount : null, received ? null : Math.abs(p.amount), dealCurrency(owner), methodLabel(p.method), p.reference, p.note];
       }),

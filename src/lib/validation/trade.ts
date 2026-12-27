@@ -37,6 +37,11 @@ export const day = z
   .refine((d) => !Number.isNaN(d.getTime()), "Pick a date.");
 export const optionalDay = z.preprocess(blankToNull, day.nullable());
 export const paymentMethod = z.enum(PAYMENT_METHOD_KEYS, { error: "Choose how it was paid." });
+
+/** How a new sale, lot or expense was paid: in full (left out), or some now and the rest owed. */
+export const firstPayment = z
+  .object({ payInParts: z.boolean(), paidNow: money("amount paid now"), method: paymentMethod, dueOn: optionalDay })
+  .default({ payInParts: false, paidNow: 0, method: "cash", dueOn: null });
 /** A file already uploaded to the private bucket (see lib/client-upload.ts). */
 export const uploadedFile = z.object({ key: z.string(), name: z.string().trim().max(255) }).nullish().transform((v) => v ?? null);
 

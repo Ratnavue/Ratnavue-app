@@ -8,20 +8,20 @@ import { logActivity } from "@/lib/activity";
 import { checkDocumentUpload, deleteDocumentFile } from "@/lib/business-documents";
 import { creditNoteCode, dealCurrency, dealMoney } from "@/lib/payments-shared";
 import { moveToBin } from "@/lib/recycle-bin";
-import { TradeError, addPayment, addReturn, setPayInParts, undoReturn, type DealRef } from "@/lib/trade-payments";
+import { TradeError, addPayment, addReturn, oweExpense, setPayInParts, undoReturn, type DealRef } from "@/lib/trade-payments";
 import { lotCode, saleCode } from "@/lib/trade-shared";
 import { day, invalid, money, optionalDay, optionalText, paymentMethod, uploadedFile } from "@/lib/validation/trade";
 import type { ActionResult } from "./auth";
 
 // Payments, balances and returns on private sales and lots. ADMIN only.
 
-export type DealKind = "sale" | "lot";
-const refOf = (kind: DealKind, id: string): DealRef => (kind === "lot" ? { lotId: id } : { saleId: id });
-const pageOf = (kind: DealKind, id: string) => (kind === "lot" ? `/admin/lots/${id}` : `/admin/ledger/${id}`);
+export type DealKind = "sale" | "lot" | "expense";
+const refOf = (kind: DealKind, id: string): DealRef => (kind === "lot" ? { lotId: id } : kind === "expense" ? { expenseId: id } : { saleId: id });
+const pageOf = (kind: DealKind, id: string) => (kind === "lot" ? `/admin/lots/${id}` : kind === "expense" ? "/admin/owed" : `/admin/ledger/${id}`);
 
 function refresh() {
-  for (const path of ["/admin/ledger", "/admin/lots", "/admin/customers", "/admin/suppliers"]) revalidatePath(path, "layout");
-  for (const path of ["/admin", "/admin/owed", "/admin/quick", "/admin/taxes"]) revalidatePath(path);
+  for (const path of ["/admin/ledger", "/admin/lots", "/admin/customers", "/admin/suppliers", "/admin/makers", "/admin/jewelry"]) revalidatePath(path, "layout");
+  for (const path of ["/admin", "/admin/owed", "/admin/quick", "/admin/taxes", "/admin/making-costs", "/admin/expenses"]) revalidatePath(path);
 }
 
 async function attempt<T>(work: () => Promise<T>): Promise<{ ok: true; value: T } | { ok: false; error: string }> {
@@ -55,7 +55,7 @@ export async function addPaymentAction(kind: DealKind, id: string, input: unknow
   const saved = await attempt(() => addPayment(refOf(kind, id), parsed.data));
   if (!saved.ok) return saved;
   const { text, givenBack } = saved.value;
-  await logActivity(user, givenBack ? `Gave back ${text}` : kind === "lot" ? `Paid ${text} for a lot` : `Received ${text} for a sale`, pageOf(kind, id));
+  await logActivity(user, givenBack ? `Gave back ${text}` : kind === "lot" ? `Paid ${text} for a lot` : kind === "expense" ? `Paid ${text} towards an expense` : `Received ${text} for a sale`, pageOf(kind, id));
   refresh();
   return { ok: true };
 }
@@ -63,10 +63,12 @@ export async function addPaymentAction(kind: DealKind, id: string, input: unknow
 export async function deletePaymentAction(id: string): Promise<ActionResult> {
   const user = await requireAdmin();
   const deal = { select: { number: true, currency: true, foreignCurrency: true } } as const;
-  const payment = await prisma.tradePayment.findUnique({ where: { id }, select: { amount: true, sale: deal, lot: deal } });
+  const payment = await prisma.tradePayment.findUnique({ where: { id }, select: { amount: true, sale: deal, lot: deal, expense: { select: { category: true, currency: true } } } });
   const owner = payment?.sale ?? payment?.lot;
-  if (!payment || !owner) return { ok: false, error: "That payment was already deleted." };
-  const label = `${dealMoney(payment.amount, dealCurrency(owner))} on ${payment.sale ? saleCode(owner.number) : lotCode(owner.number)}`;
+  if (!payment || (!owner && !payment.expense)) return { ok: false, error: "That payment was already deleted." };
+  const label = owner
+    ? `${dealMoney(payment.amount, dealCurrency(owner))} on ${payment.sale ? saleCode(owner.number) : lotCode(owner.number)}`
+    : `${dealMoney(payment.amount, payment.expense!.currency)} towards the ${payment.expense!.category} expense`;
   await moveToBin(user, "payment", id, label);
   await logActivity(user, `Deleted a payment: ${label}`, "/admin/recycle-bin");
   refresh();
@@ -80,6 +82,18 @@ export async function setPayInPartsAction(kind: DealKind, id: string, input: unk
   const saved = await attempt(() => setPayInParts(refOf(kind, id), parsed.data));
   if (!saved.ok) return saved;
   await logActivity(user, parsed.data.payInParts ? `Set a ${kind} as not fully paid` : `Set a ${kind} as paid in full`, pageOf(kind, id));
+  refresh();
+  return { ok: true };
+}
+
+/** Says an expense saved as paid in full wasn't: what was paid so far, and when the rest is due. */
+export async function oweExpenseAction(id: string, input: unknown): Promise<ActionResult> {
+  const user = await requireAdmin();
+  const parsed = z.object({ paidSoFar: money("amount paid so far").default(0), paidOn: day, method: paymentMethod, dueOn: optionalDay }).safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const saved = await attempt(() => oweExpense(id, parsed.data));
+  if (!saved.ok) return saved;
+  await logActivity(user, `Set an expense as not fully paid: ${dealMoney(saved.value.owed, saved.value.currency)} still owed`, "/admin/owed");
   refresh();
   return { ok: true };
 }

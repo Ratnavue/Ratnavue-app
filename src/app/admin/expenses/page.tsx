@@ -9,6 +9,7 @@ import { getExpenseTypes } from "@/lib/trade";
 import { costGroupKey, costGroupOf, costGroupOrder } from "@/lib/cost-types-shared";
 import { expenseRow, ledgerMoney, parsePeriod, periodPresets, todayInColombo } from "@/lib/trade-shared";
 import { cn } from "@/lib/utils";
+import { EXPENSE_PAYMENTS, expensePay } from "@/lib/expense-pay";
 
 const SHOWN = 100;
 // Expenses not tied to a sale, a lot or a making job, and not a tax payment.
@@ -28,7 +29,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/admin/e
   const [types, all, general, generalCount] = await Promise.all([
     getExpenseTypes(),
     prisma.tradeExpense.findMany({ where: { spentAt: range }, select: { category: true, amount: true, currency: true, taxPeriod: true } }),
-    prisma.tradeExpense.findMany({ where: { spentAt: range, ...GENERAL }, orderBy: [{ spentAt: "desc" }, { createdAt: "desc" }], take: SHOWN }),
+    prisma.tradeExpense.findMany({ where: { spentAt: range, ...GENERAL }, orderBy: [{ spentAt: "desc" }, { createdAt: "desc" }], take: SHOWN, include: { payments: EXPENSE_PAYMENTS } }),
     prisma.tradeExpense.count({ where: { spentAt: range, ...GENERAL } }),
   ]);
 
@@ -124,7 +125,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/admin/e
       </Panel>
 
       <Panel className="mt-6" title={t("generalTitle")} hint={generalCount > SHOWN ? t("latest", { shown: SHOWN, count: generalCount }) : t("generalHint")}>
-        <ExpenseList types={types} empty={t("generalEmpty")} expenses={general.map((e) => expenseRow(e, "General"))} />
+        <ExpenseList types={types} empty={t("generalEmpty")} expenses={general.map((e) => ({ ...expenseRow(e, "General"), pay: expensePay(e) }))} />
       </Panel>
     </div>
   );

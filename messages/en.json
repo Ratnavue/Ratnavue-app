@@ -1859,7 +1859,7 @@
       "paymentAlreadyDeleted": "That payment was already deleted.",
       "pieceAlreadyOff": "That piece was already taken off this expense.",
       "recordDeleted": "That record was deleted.",
-      "saleOrLotGone": "That sale or lot no longer exists.",
+      "saleOrLotGone": "That sale, lot or expense no longer exists.",
       "supplierGone": "That supplier no longer exists.",
       "supplierAlreadyDeleted": "That supplier was already deleted.",
       "supplierDeleted": "That supplier was deleted.",
@@ -1893,7 +1893,13 @@
       "handOverFailed": "Couldn't mark this order handed over.",
       "handOverPaidOnly": "Only a paid order can be marked handed over.",
       "handOverCod": "A cash-on-delivery order is completed by recording the cash collected.",
-      "shipAtMost50": "Ship at most 50 orders at a time."
+      "shipAtMost50": "Ship at most 50 orders at a time.",
+      "expenseOnDeal": "An expense on a sale or a lot is paid with that deal.",
+      "taxPaidWhenRecorded": "A tax payment is paid when it's recorded.",
+      "expenseAlreadyInParts": "This expense is already being paid in parts. Record a payment instead.",
+      "moreThanExpense": "That's more than the expense.",
+      "expenseCurrencyLocked": "Payments are already recorded in its currency, so that can't change.",
+      "expenseBelowPaid": "{amount} is already paid, so the amount can't be less than that."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pending payment",
@@ -3316,7 +3322,13 @@
         "dueBy": "Due by (optional)",
         "wasPaidInFull": "It was paid in full",
         "none": "No payments recorded yet.",
-        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin."
+        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin.",
+        "hidePayments": "Hide payments",
+        "showPayments": "{count, plural, one {# payment} other {# payments}}",
+        "oweIntro": "The expense is {amount}. Say how much of it was paid already — the rest will show as owed. Then record each payment as it's made.",
+        "paidSoFar": "Paid so far ({currency})",
+        "paidSoFarHint": "Leave 0 if nothing was paid yet.",
+        "paidSoFarOn": "Paid on"
       },
       "files": {
         "openReceipt": "Open receipt",
@@ -3443,7 +3455,8 @@
         "rename": "Rename",
         "removeTypeConfirm": "Take \"{name}\" off the list? Costs already recorded keep it.",
         "remove": "Remove",
-        "name": "Name"
+        "name": "Name",
+        "paid": "Paid"
       },
       "lotForm": {
         "editLot": "Edit lot",
@@ -3677,7 +3690,8 @@
         "setWhoPaid": "Set who was paid",
         "shareExisting": "Or share an expense already recorded, like a CAD design for several pieces:",
         "expenseToShare": "Expense to share",
-        "chooseExpense": "Choose an expense"
+        "chooseExpense": "Choose an expense",
+        "paid": "Paid"
       },
       "records": {
         "notes": "Private notes",
@@ -3841,7 +3855,7 @@
       },
       "owed": {
         "title": "Money Owed",
-        "intro": "Private sales and lots that aren't fully paid. Mark one as “Not fully paid yet” when you record it, or on its own page.",
+        "intro": "Sales, lots and expenses that aren't fully paid. Mark one as “Not fully paid yet” when you record it, or later from its row.",
         "owedToYou": "Owed to you",
         "late": "Of that, late",
         "youOwe": "You owe",
@@ -3854,7 +3868,10 @@
         "giveBack": "Money to give back",
         "giveBackHint": "After a return or a changed price.",
         "gaveBack": "Gave it back",
-        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>."
+        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>.",
+        "makers": "Makers and bills you owe",
+        "makersHint": "Work and expenses not fully paid yet.",
+        "oweNoMaker": "You don't owe any maker or bill."
       },
       "stockReport": {
         "title": "Stock Report",
@@ -3943,15 +3960,20 @@
       "maker": {
         "back": "Back to Makers & Designers",
         "noContact": "No contact details",
-        "paidInAll": "Paid in all",
+        "paidInAll": "Paid",
         "expenseCount": "{count, plural, one {# expense} other {# expenses}}",
         "paidIn": "Paid in {year}",
         "pieces": "Pieces worked on",
         "piecesHint": "Linked to their expenses",
-        "recordTitle": "Record a payment to them",
-        "recordHint": "Its type comes from your cost types. Share it with the pieces it was for, now or later.",
-        "paidTitle": "What you've paid them",
-        "empty": "Nothing recorded yet."
+        "recordTitle": "Record work or a payment",
+        "recordHint": "Its type comes from your cost types. Work done on credit: choose “Not fully paid yet”, then record each payment as you make it.",
+        "paidTitle": "Their work and payments",
+        "empty": "Nothing recorded yet.",
+        "workInAll": "Work in all",
+        "stillOwed": "Still owed to them",
+        "owedCount": "{count, plural, one {On # expense} other {On # expenses}}",
+        "nothingOwed": "Nothing owed",
+        "workIn": "{amount} of work in {year}"
       },
       "makingCosts": {
         "title": "Making Costs",

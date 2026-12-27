@@ -228,7 +228,7 @@ export default async function AdminDashboardPage() {
               <h2 className="font-serif text-xl text-charcoal">{t("dashboard.owedTitle")}</h2>
               <dl className="mt-3 divide-y divide-border-subtle/70">
                 <OwedRow label={t("dashboard.owedToYou")} value={sum(owed.toMe)} late={late(owed.toMe)} lateLabel={(n) => t("dashboard.late", { count: n })} href="/admin/owed" />
-                <OwedRow label={t("dashboard.youOwe")} value={sum([...owed.toSuppliers, ...owed.toGiveBack])} late={late(owed.toSuppliers)} lateLabel={(n) => t("dashboard.late", { count: n })} href="/admin/owed" />
+                <OwedRow label={t("dashboard.youOwe")} value={sum([...owed.toSuppliers, ...owed.toMakers, ...owed.toGiveBack])} late={late([...owed.toSuppliers, ...owed.toMakers])} lateLabel={(n) => t("dashboard.late", { count: n })} href="/admin/owed" />
                 <OwedRow label={t("dashboard.stonesOut")} value={String(stonesOut.length)} late={late(stonesOut)} lateLabel={(n) => t("dashboard.late", { count: n })} href="/admin/stones-out" />
               </dl>
             </section>

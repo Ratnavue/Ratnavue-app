@@ -12,7 +12,7 @@ import { NOTHING, dealBalance, dealMoney, type ReturnedStone } from "@/lib/payme
 export class TradeError extends Error {}
 
 type Tx = Prisma.TransactionClient;
-export type DealRef = { saleId: string } | { lotId: string };
+export type DealRef = { saleId: string } | { lotId: string } | { expenseId: string };
 
 const cents = (v: number) => Math.round(v * 100) / 100;
 const SALE_BALANCE = { payments: { select: { amount: true } }, returns: { select: { amount: true } } } as const;
@@ -23,9 +23,20 @@ async function lockDeal(tx: Tx, ref: DealRef) {
     await tx.$queryRaw`SELECT "id" FROM "TradeSale" WHERE "id" = ${ref.saleId} FOR UPDATE`;
     return tx.tradeSale.findUnique({ where: { id: ref.saleId }, include: SALE_BALANCE });
   }
+  if ("expenseId" in ref) {
+    await tx.$queryRaw`SELECT "id" FROM "TradeExpense" WHERE "id" = ${ref.expenseId} FOR UPDATE`;
+    const expense = await tx.tradeExpense.findUnique({ where: { id: ref.expenseId }, include: { payments: { select: { amount: true } } } });
+    if (expense && (expense.saleId || expense.lotId)) throw new TradeError("An expense on a sale or a lot is paid with that deal.");
+    return expense && expenseDeal(expense);
+  }
   await tx.$queryRaw`SELECT "id" FROM "StockLot" WHERE "id" = ${ref.lotId} FOR UPDATE`;
   const lot = await tx.stockLot.findUnique({ where: { id: ref.lotId }, include: { payments: { select: { amount: true } } } });
   return lot && { ...lot, returns: [] };
+}
+
+/** An expense as a deal: always in its own currency, never with returns. */
+export function expenseDeal<E extends { amount: number; currency: string; payInParts: boolean; dueOn: Date | null; payments: readonly { amount: number }[] }>(expense: E) {
+  return { ...expense, foreignAmount: null, foreignCurrency: null, returns: [] as { amount: number }[] };
 }
 
 export interface PaymentInput {
@@ -42,7 +53,7 @@ export interface PaymentInput {
 export async function addPayment(ref: DealRef, input: PaymentInput): Promise<{ text: string; givenBack: boolean }> {
   return prisma.$transaction(async (tx) => {
     const deal = await lockDeal(tx, ref);
-    if (!deal) throw new TradeError("That sale or lot no longer exists.");
+    if (!deal) throw new TradeError("That sale, lot or expense no longer exists.");
     const { owed, currency } = dealBalance(deal);
     if (owed === 0) throw new TradeError("This is already paid in full.");
     if (input.amount > Math.abs(owed) + NOTHING) throw new TradeError(`Only ${dealMoney(Math.abs(owed), currency)} is ${owed > 0 ? "still owed" : "to be given back"}.`);
@@ -58,11 +69,32 @@ export async function addPayment(ref: DealRef, input: PaymentInput): Promise<{ t
 export async function setPayInParts(ref: DealRef, input: { payInParts: boolean; dueOn: Date | null }): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const deal = await lockDeal(tx, ref);
-    if (!deal) throw new TradeError("That sale or lot no longer exists.");
+    if (!deal) throw new TradeError("That sale, lot or expense no longer exists.");
     if (!input.payInParts && (deal.payments.length > 0 || deal.returns.length > 0)) throw new TradeError("Payments are already recorded here. Record the rest as a payment instead.");
     const data = { payInParts: input.payInParts, dueOn: input.payInParts ? input.dueOn : null };
     if ("saleId" in ref) await tx.tradeSale.update({ where: { id: ref.saleId }, data });
+    else if ("expenseId" in ref) await tx.tradeExpense.update({ where: { id: ref.expenseId }, data });
     else await tx.stockLot.update({ where: { id: ref.lotId }, data });
+  });
+}
+
+/**
+ * An expense recorded as paid in full that wasn't: from now on only its
+ * payments count as paid. What had been paid so far (if anything) is written
+ * down as its first payment, so the rest shows as owed.
+ */
+export async function oweExpense(expenseId: string, input: { paidSoFar: number; paidOn: Date; method: string; dueOn: Date | null }): Promise<{ owed: number; currency: string }> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "TradeExpense" WHERE "id" = ${expenseId} FOR UPDATE`;
+    const expense = await tx.tradeExpense.findUnique({ where: { id: expenseId }, select: { amount: true, currency: true, payInParts: true, saleId: true, lotId: true, taxPeriod: true } });
+    if (!expense) throw new TradeError("That expense was deleted.");
+    if (expense.saleId || expense.lotId) throw new TradeError("An expense on a sale or a lot is paid with that deal.");
+    if (expense.taxPeriod) throw new TradeError("A tax payment is paid when it's recorded.");
+    if (expense.payInParts) throw new TradeError("This expense is already being paid in parts. Record a payment instead.");
+    if (input.paidSoFar > expense.amount + NOTHING) throw new TradeError("That's more than the expense.");
+    await tx.tradeExpense.update({ where: { id: expenseId }, data: { payInParts: true, dueOn: input.dueOn } });
+    if (input.paidSoFar > 0) await tx.tradePayment.create({ data: { expenseId, amount: cents(input.paidSoFar), paidOn: input.paidOn, method: input.method } });
+    return { owed: cents(expense.amount - input.paidSoFar), currency: expense.currency };
   });
 }
 
@@ -186,11 +218,21 @@ export async function getUnpaidLots() {
   return lots.map((lot) => ({ lot, balance: dealBalance(lot) })).filter((r) => r.balance.owed !== 0);
 }
 
+/** Expenses not paid in full yet: what's owed to a maker or for a bill. */
+export async function getUnpaidExpenses() {
+  const expenses = await prisma.tradeExpense.findMany({
+    where: { payInParts: true },
+    orderBy: [{ spentAt: "asc" }, { createdAt: "asc" }],
+    include: { payments: { select: { amount: true } }, artisan: { select: { id: true, name: true, phone: true } } },
+  });
+  return expenses.map((expense) => ({ expense, balance: dealBalance(expenseDeal(expense)) })).filter((r) => r.balance.owed !== 0);
+}
+
 export const toMoney = (rows: readonly { balance: { owed: number; currency: string } }[]) => rows.map((r) => ({ amount: r.balance.owed, currency: r.balance.currency }));
 
 /** The same three lists as rows for OwedList. */
 export async function getOwedRows() {
-  const [sales, lots] = await Promise.all([getUnpaidSales(), getUnpaidLots()]);
+  const [sales, lots, expenses] = await Promise.all([getUnpaidSales(), getUnpaidLots(), getUnpaidExpenses()]);
   const saleRows = sales.map(({ sale, balance }) => ({
     deal: { kind: "sale" as const, id: sale.id, owed: balance.owed, currency: balance.currency },
     href: `/admin/ledger/${sale.id}`,
@@ -209,6 +251,14 @@ export async function getOwedRows() {
       details: `${lotCode(lot.number)} · ${ledgerDate(lot.acquiredAt)} · paid ${dealMoney(balance.paid, balance.currency)} of ${dealMoney(balance.total, balance.currency)}`,
       dueOn: lot.dueOn,
       who: lot.supplier && { name: lot.supplier.name, phone: lot.supplier.phone, href: `/admin/suppliers/${lot.supplier.id}` },
+    })),
+    toMakers: expenses.map(({ expense, balance }) => ({
+      deal: { kind: "expense" as const, id: expense.id, owed: balance.owed, currency: balance.currency },
+      href: expense.artisan ? `/admin/makers/${expense.artisan.id}` : expense.isMaking ? "/admin/making-costs" : "/admin/expenses",
+      title: [expense.category, expense.note].filter(Boolean).join(" · "),
+      details: `${ledgerDate(expense.spentAt)} · paid ${dealMoney(balance.paid, balance.currency)} of ${dealMoney(balance.total, balance.currency)}`,
+      dueOn: expense.dueOn,
+      who: expense.artisan && { name: expense.artisan.name, phone: expense.artisan.phone, href: `/admin/makers/${expense.artisan.id}` },
     })),
   };
 }

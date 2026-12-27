@@ -1859,7 +1859,7 @@
       "paymentAlreadyDeleted": "That payment was already deleted.",
       "pieceAlreadyOff": "That piece was already taken off this expense.",
       "recordDeleted": "That record was deleted.",
-      "saleOrLotGone": "That sale or lot no longer exists.",
+      "saleOrLotGone": "அந்த விற்பனை, லாட் அல்லது செலவு இப்போது இல்லை.",
       "supplierGone": "That supplier no longer exists.",
       "supplierAlreadyDeleted": "That supplier was already deleted.",
       "supplierDeleted": "That supplier was deleted.",
@@ -1893,7 +1893,13 @@
       "handOverFailed": "இந்த ஆர்டரை ஒப்படைக்கப்பட்டது எனக் குறிக்க முடியவில்லை.",
       "handOverPaidOnly": "செலுத்தப்பட்ட ஆர்டரை மட்டுமே ஒப்படைக்கப்பட்டது எனக் குறிக்கலாம்.",
       "handOverCod": "டெலிவரியின்போது பணம் செலுத்தும் ஆர்டர், பெறப்பட்ட பணத்தைப் பதிவு செய்வதன் மூலம் நிறைவடைகிறது.",
-      "shipAtMost50": "ஒரே நேரத்தில் அதிகபட்சம் 50 ஆர்டர்களை அனுப்பவும்."
+      "shipAtMost50": "ஒரே நேரத்தில் அதிகபட்சம் 50 ஆர்டர்களை அனுப்பவும்.",
+      "expenseOnDeal": "விற்பனை அல்லது லாட்டின் செலவு அந்த ஒப்பந்தத்துடன் செலுத்தப்படும்.",
+      "taxPaidWhenRecorded": "வரி செலுத்தல் பதிவு செய்யும்போதே செலுத்தப்பட்டதாகும்.",
+      "expenseAlreadyInParts": "இந்தச் செலவு ஏற்கனவே பகுதிகளாகச் செலுத்தப்படுகிறது. அதற்குப் பதிலாக ஒரு செலுத்தலைப் பதிவு செய்யவும்.",
+      "moreThanExpense": "அது செலவை விட அதிகம்.",
+      "expenseCurrencyLocked": "அதன் நாணயத்தில் ஏற்கனவே செலுத்தல்கள் பதிவாகியுள்ளதால் அதை மாற்ற முடியாது.",
+      "expenseBelowPaid": "{amount} ஏற்கனவே செலுத்தப்பட்டுள்ளதால் தொகை அதைவிடக் குறைவாக இருக்க முடியாது."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "கட்டணம் நிலுவையில்",
@@ -3316,7 +3322,13 @@
         "dueBy": "Due by (optional)",
         "wasPaidInFull": "It was paid in full",
         "none": "No payments recorded yet.",
-        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin."
+        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin.",
+        "hidePayments": "செலுத்தல்களை மறை",
+        "showPayments": "{count} செலுத்தல்கள்",
+        "oweIntro": "செலவு {amount}. ஏற்கனவே எவ்வளவு செலுத்தப்பட்டது என்று கூறவும் — மீதி நிலுவையாகக் காட்டப்படும். பின்னர் ஒவ்வொரு செலுத்தலையும் செய்யும்போது பதிவு செய்யவும்.",
+        "paidSoFar": "இதுவரை செலுத்தியது ({currency})",
+        "paidSoFarHint": "இன்னும் எதுவும் செலுத்தவில்லை என்றால் 0 ஆக விடவும்.",
+        "paidSoFarOn": "செலுத்திய தேதி"
       },
       "files": {
         "openReceipt": "Open receipt",
@@ -3443,7 +3455,8 @@
         "rename": "Rename",
         "removeTypeConfirm": "Take \"{name}\" off the list? Costs already recorded keep it.",
         "remove": "Remove",
-        "name": "Name"
+        "name": "Name",
+        "paid": "செலுத்தல்"
       },
       "lotForm": {
         "editLot": "Edit lot",
@@ -3677,7 +3690,8 @@
         "setWhoPaid": "Set who was paid",
         "shareExisting": "Or share an expense already recorded, like a CAD design for several pieces:",
         "expenseToShare": "Expense to share",
-        "chooseExpense": "Choose an expense"
+        "chooseExpense": "Choose an expense",
+        "paid": "செலுத்தல்"
       },
       "records": {
         "notes": "Private notes",
@@ -3841,7 +3855,7 @@
       },
       "owed": {
         "title": "Money Owed",
-        "intro": "Private sales and lots that aren't fully paid. Mark one as “Not fully paid yet” when you record it, or on its own page.",
+        "intro": "முழுமையாகச் செலுத்தப்படாத விற்பனைகள், லாட்கள் மற்றும் செலவுகள். பதிவு செய்யும்போது அல்லது பின்னர் அதன் வரியில் “இன்னும் முழுமையாகச் செலுத்தவில்லை” எனக் குறிக்கவும்.",
         "owedToYou": "Owed to you",
         "late": "Of that, late",
         "youOwe": "You owe",
@@ -3854,7 +3868,10 @@
         "giveBack": "Money to give back",
         "giveBackHint": "After a return or a changed price.",
         "gaveBack": "Gave it back",
-        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>."
+        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>.",
+        "makers": "நீங்கள் கடன்பட்டுள்ள கைவினைஞர்களும் பில்களும்",
+        "makersHint": "இன்னும் முழுமையாகச் செலுத்தப்படாத வேலைகளும் செலவுகளும்.",
+        "oweNoMaker": "எந்தக் கைவினைஞருக்கும் பில்லுக்கும் நீங்கள் கடன்படவில்லை."
       },
       "stockReport": {
         "title": "Stock Report",
@@ -3943,15 +3960,20 @@
       "maker": {
         "back": "Back to Makers & Designers",
         "noContact": "No contact details",
-        "paidInAll": "Paid in all",
+        "paidInAll": "செலுத்தியது",
         "expenseCount": "{count, plural, one {# expense} other {# expenses}}",
         "paidIn": "Paid in {year}",
         "pieces": "Pieces worked on",
         "piecesHint": "Linked to their expenses",
-        "recordTitle": "Record a payment to them",
-        "recordHint": "Its type comes from your cost types. Share it with the pieces it was for, now or later.",
-        "paidTitle": "What you've paid them",
-        "empty": "Nothing recorded yet."
+        "recordTitle": "வேலை அல்லது செலுத்தலைப் பதிவு செய்",
+        "recordHint": "வகை உங்கள் செலவு வகைகளிலிருந்து வருகிறது. கடனில் செய்த வேலை: “இன்னும் முழுமையாகச் செலுத்தவில்லை” என்பதைத் தேர்ந்தெடுத்து, ஒவ்வொரு செலுத்தலையும் செய்யும்போது பதிவு செய்யவும்.",
+        "paidTitle": "அவர்களின் வேலைகளும் செலுத்தல்களும்",
+        "empty": "Nothing recorded yet.",
+        "workInAll": "மொத்த வேலை",
+        "stillOwed": "இன்னும் நிலுவை",
+        "owedCount": "{count} செலவுகளில்",
+        "nothingOwed": "நிலுவை இல்லை",
+        "workIn": "{year} இல் {amount} வேலை"
       },
       "makingCosts": {
         "title": "Making Costs",

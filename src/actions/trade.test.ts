@@ -267,6 +267,24 @@ describe("expenses", () => {
     expect(prismaMock.tradeExpense.create.mock.calls[0][0].data).toMatchObject({ category: "Shop rent", amount: 1500, saleId: null, lotId: null });
   });
 
+  it("can leave part of a general one owed, with what was paid so far", async () => {
+    const payment = { payInParts: true, paidNow: "500", method: "cash", dueOn: "2027-01-15" };
+    expect(await trade.createExpenseAction({ ...expense, payment })).toEqual({ ok: true });
+    expect(prismaMock.tradeExpense.create.mock.calls[0][0].data).toMatchObject({
+      payInParts: true,
+      dueOn: new Date("2027-01-15T00:00:00Z"),
+      payments: { create: [{ amount: 500, paidOn: new Date("2026-12-07T00:00:00Z"), method: "cash" }] },
+    });
+    expect(await trade.createExpenseAction({ ...expense, payment: { ...payment, paidNow: "1501" } })).toMatchObject({ ok: false });
+    expect(prismaMock.tradeExpense.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a lot's or a tax expense paid in full", async () => {
+    const payment = { payInParts: true, paidNow: "0", method: "cash", dueOn: "" };
+    expect(await trade.createExpenseAction({ ...expense, category: "Income tax", taxPeriod: "2026/27, Q3", payment })).toEqual({ ok: true });
+    expect(prismaMock.tradeExpense.create.mock.calls[0][0].data).toMatchObject({ payInParts: false });
+  });
+
   it("uses the lot's currency whatever was sent", async () => {
     prismaMock.stockLot.findUnique.mockResolvedValue({ currency: "USD" } as never);
     prismaMock.stockLot.findMany.mockResolvedValue([]);

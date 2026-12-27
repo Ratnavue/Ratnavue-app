@@ -1859,7 +1859,7 @@
       "paymentAlreadyDeleted": "That payment was already deleted.",
       "pieceAlreadyOff": "That piece was already taken off this expense.",
       "recordDeleted": "That record was deleted.",
-      "saleOrLotGone": "That sale or lot no longer exists.",
+      "saleOrLotGone": "එම විකිණීම, තොගය හෝ වියදම තවදුරටත් නැත.",
       "supplierGone": "That supplier no longer exists.",
       "supplierAlreadyDeleted": "That supplier was already deleted.",
       "supplierDeleted": "That supplier was deleted.",
@@ -1893,7 +1893,13 @@
       "handOverFailed": "මෙම ඇණවුම භාර දුන් ලෙස සලකුණු කළ නොහැකි විය.",
       "handOverPaidOnly": "ගෙවූ ඇණවුමක් පමණක් භාර දුන් ලෙස සලකුණු කළ හැක.",
       "handOverCod": "භාරදීමේදී ගෙවන ඇණවුමක් අවසන් වන්නේ ලැබුණු මුදල සටහන් කිරීමෙනි.",
-      "shipAtMost50": "වරකට ඇණවුම් 50 කට වඩා නොයවන්න."
+      "shipAtMost50": "වරකට ඇණවුම් 50 කට වඩා නොයවන්න.",
+      "expenseOnDeal": "විකිණීමක හෝ තොගයක වියදමක් ගෙවන්නේ එම ගනුදෙනුව සමඟය.",
+      "taxPaidWhenRecorded": "බදු ගෙවීමක් සටහන් කරන විටම ගෙවූ ලෙස සැලකේ.",
+      "expenseAlreadyInParts": "මෙම වියදම දැනටමත් කොටස් වශයෙන් ගෙවමින් පවතී. ඒ වෙනුවට ගෙවීමක් සටහන් කරන්න.",
+      "moreThanExpense": "එය වියදමට වඩා වැඩිය.",
+      "expenseCurrencyLocked": "එහි මුදල් වර්ගයෙන් දැනටමත් ගෙවීම් සටහන් කර ඇති නිසා එය වෙනස් කළ නොහැක.",
+      "expenseBelowPaid": "{amount} දැනටමත් ගෙවා ඇති නිසා මුදල ඊට වඩා අඩු විය නොහැක."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "ගෙවීම බලාපොරොත්තුවෙන්",
@@ -3316,7 +3322,13 @@
         "dueBy": "Due by (optional)",
         "wasPaidInFull": "It was paid in full",
         "none": "No payments recorded yet.",
-        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin."
+        "deleteConfirm": "Delete this payment of {amount}? It goes to the recycle bin.",
+        "hidePayments": "ගෙවීම් සඟවන්න",
+        "showPayments": "ගෙවීම් {count}",
+        "oweIntro": "වියදම {amount} කි. දැනටමත් කොපමණ ගෙවා ඇත්දැයි කියන්න — ඉතිරිය ණය ලෙස පෙන්වයි. ඉන්පසු එක් එක් ගෙවීම කරන විට සටහන් කරන්න.",
+        "paidSoFar": "මෙතෙක් ගෙවූ ({currency})",
+        "paidSoFarHint": "තවම කිසිවක් ගෙවා නැත්නම් 0 ලෙස තබන්න.",
+        "paidSoFarOn": "ගෙවූ දිනය"
       },
       "files": {
         "openReceipt": "Open receipt",
@@ -3443,7 +3455,8 @@
         "rename": "Rename",
         "removeTypeConfirm": "Take \"{name}\" off the list? Costs already recorded keep it.",
         "remove": "Remove",
-        "name": "Name"
+        "name": "Name",
+        "paid": "ගෙවීම"
       },
       "lotForm": {
         "editLot": "Edit lot",
@@ -3677,7 +3690,8 @@
         "setWhoPaid": "Set who was paid",
         "shareExisting": "Or share an expense already recorded, like a CAD design for several pieces:",
         "expenseToShare": "Expense to share",
-        "chooseExpense": "Choose an expense"
+        "chooseExpense": "Choose an expense",
+        "paid": "ගෙවීම"
       },
       "records": {
         "notes": "Private notes",
@@ -3841,7 +3855,7 @@
       },
       "owed": {
         "title": "Money Owed",
-        "intro": "Private sales and lots that aren't fully paid. Mark one as “Not fully paid yet” when you record it, or on its own page.",
+        "intro": "සම්පූර්ණයෙන් නොගෙවූ විකිණීම්, තොග සහ වියදම්. සටහන් කරන විට හෝ පසුව එහි පේළියෙන් “තවම සම්පූර්ණයෙන් ගෙවා නැත” ලෙස සලකුණු කරන්න.",
         "owedToYou": "Owed to you",
         "late": "Of that, late",
         "youOwe": "You owe",
@@ -3854,7 +3868,10 @@
         "giveBack": "Money to give back",
         "giveBackHint": "After a return or a changed price.",
         "gaveBack": "Gave it back",
-        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>."
+        "onlineOrders": "Online orders waiting for payment aren't included: <link>see {count}</link>.",
+        "makers": "ඔබ ණය වී සිටින ශිල්පීන් සහ බිල්පත්",
+        "makersHint": "තවම සම්පූර්ණයෙන් නොගෙවූ වැඩ සහ වියදම්.",
+        "oweNoMaker": "ඔබ කිසිදු ශිල්පියෙකුට හෝ බිල්පතකට ණය නැත."
       },
       "stockReport": {
         "title": "Stock Report",
@@ -3943,15 +3960,20 @@
       "maker": {
         "back": "Back to Makers & Designers",
         "noContact": "No contact details",
-        "paidInAll": "Paid in all",
+        "paidInAll": "ගෙවා ඇත",
         "expenseCount": "{count, plural, one {# expense} other {# expenses}}",
         "paidIn": "Paid in {year}",
         "pieces": "Pieces worked on",
         "piecesHint": "Linked to their expenses",
-        "recordTitle": "Record a payment to them",
-        "recordHint": "Its type comes from your cost types. Share it with the pieces it was for, now or later.",
-        "paidTitle": "What you've paid them",
-        "empty": "Nothing recorded yet."
+        "recordTitle": "වැඩක් හෝ ගෙවීමක් සටහන් කරන්න",
+        "recordHint": "වර්ගය ඔබේ පිරිවැය වර්ග වලින් පැමිණේ. ණයට කළ වැඩ: “තවම සම්පූර්ණයෙන් ගෙවා නැත” තෝරා, එක් එක් ගෙවීම කරන විට සටහන් කරන්න.",
+        "paidTitle": "ඔවුන්ගේ වැඩ සහ ගෙවීම්",
+        "empty": "Nothing recorded yet.",
+        "workInAll": "සියලු වැඩ",
+        "stillOwed": "තවම ණය",
+        "owedCount": "වියදම් {count} ක",
+        "nothingOwed": "ණයක් නැත",
+        "workIn": "{year} දී වැඩ {amount}"
       },
       "makingCosts": {
         "title": "Making Costs",

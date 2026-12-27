@@ -120,6 +120,14 @@ export function firstPaymentData(payment: FirstPayment, deal: ReturnType<typeof 
   return { payInParts: true, dueOn: payment.dueOn, ...(payment.paidNow > 0 ? { payments: { create: [{ amount: payment.paidNow, paidOn, method: payment.method }] } } : {}) };
 }
 
+/** The same for a new expense (in its own currency): in full, or `paidNow`
+ * on the day with the rest owed. Null when more was "paid now" than the expense. */
+export function expensePaymentData(payment: FirstPayment, amount: number, paidOn: Date) {
+  if (!payment.payInParts) return { payInParts: false, dueOn: null };
+  if (payment.paidNow > amount + 0.005) return null;
+  return { payInParts: true, dueOn: payment.dueOn, ...(payment.paidNow > 0 ? { payments: { create: [{ amount: payment.paidNow, paidOn, method: payment.method }] } } : {}) };
+}
+
 /** Records a sale with everything that came with it, all or nothing: the
  * customer (if new), the stones received (each becomes a lot) and expenses. */
 export async function createTradeSale(input: TradeSaleInput): Promise<string> {

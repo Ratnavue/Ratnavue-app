@@ -59,6 +59,40 @@ describe("payments", () => {
   });
 });
 
+describe("expenses not fully paid", () => {
+  const expense = { amount: 20000, currency: "LKR", payInParts: false, saleId: null, lotId: null, taxPeriod: null };
+  const owe = { paidSoFar: "13000", paidOn: "2026-12-10", method: "cash", dueOn: "2027-01-31" };
+
+  it("leaves the rest owed, with what was paid as the first payment", async () => {
+    prismaMock.tradeExpense.findUnique.mockResolvedValue(expense as never);
+    expect(await payments.oweExpenseAction("e1", owe)).toEqual({ ok: true });
+    expect(prismaMock.tradeExpense.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { payInParts: true, dueOn: new Date("2027-01-31T00:00:00Z") } });
+    expect(prismaMock.tradePayment.create.mock.calls[0][0].data).toMatchObject({ expenseId: "e1", amount: 13000, method: "cash" });
+    expect(prismaMock.activityLog.create.mock.calls[0][0].data.summary).toContain("Rs 7,000 still owed");
+  });
+
+  it("refuses more than the expense, a lot's or a tax expense, and one already in parts", async () => {
+    for (const [row, error] of [
+      [expense, "more than the expense"],
+      [{ ...expense, lotId: "l1" }, "paid with that deal"],
+      [{ ...expense, taxPeriod: "2026/27, Q1" }, "tax payment"],
+      [{ ...expense, payInParts: true }, "already being paid in parts"],
+    ] as const) {
+      prismaMock.tradeExpense.findUnique.mockResolvedValueOnce(row as never);
+      const amount = row === expense ? "20001" : "0";
+      expect(await payments.oweExpenseAction("e1", { ...owe, paidSoFar: amount })).toMatchObject({ ok: false, error: expect.stringContaining(error) });
+    }
+    expect(prismaMock.tradeExpense.update).not.toHaveBeenCalled();
+  });
+
+  it("takes later payments up to what's still owed", async () => {
+    prismaMock.tradeExpense.findUnique.mockResolvedValue({ ...expense, payInParts: true, dueOn: null, payments: [{ amount: 13000 }] } as never);
+    expect(await payments.addPaymentAction("expense", "e1", { ...payment, amount: "7001" })).toEqual({ ok: false, error: "Only Rs 7,000 is still owed." });
+    expect((await payments.addPaymentAction("expense", "e1", { ...payment, amount: "7000" })).ok).toBe(true);
+    expect(prismaMock.tradePayment.create.mock.calls[0][0].data).toMatchObject({ expenseId: "e1", amount: 7000 });
+  });
+});
+
 describe("returns", () => {
   const use = { id: "use1", itemId: "i1", quantity: 5, item: { name: "Blue sapphire", unit: "CT" } };
   const back = { returnedOn: "2026-12-07", amount: "4000", cost: 0, reason: "", stones: [{ itemId: "i1", quantity: "2" }], refund: "4000", method: "cash" };

@@ -41,10 +41,10 @@ describe("recycle bin", () => {
   });
 
   it("keeps the pieces a making expense was shared with, and brings back those still there", async () => {
-    prismaMock.tradeExpense.findUnique.mockResolvedValue({ id: "e1", category: "CAD design", fileKey: null, jewelryLinks: [{ id: "k1", expenseId: "e1", jewelryId: "j1" }, { id: "k2", expenseId: "e1", jewelryId: "j2" }] } as never);
+    prismaMock.tradeExpense.findUnique.mockResolvedValue({ id: "e1", category: "CAD design", fileKey: null, jewelryLinks: [{ id: "k1", expenseId: "e1", jewelryId: "j1" }, { id: "k2", expenseId: "e1", jewelryId: "j2" }], payments: [{ id: "p1", expenseId: "e1", fileKey: null }] } as never);
     expect(await moveToBin(ravi, "expense", "e1", "CAD design")).toBe(true);
     const data = prismaMock.deletedRecord.create.mock.calls[0][0].data.data;
-    expect(data).toMatchObject({ tradeExpense: [{ id: "e1", category: "CAD design" }], expenseJewelryLink: [{ id: "k1" }, { id: "k2" }] });
+    expect(data).toMatchObject({ tradeExpense: [{ id: "e1", category: "CAD design" }], expenseJewelryLink: [{ id: "k1" }, { id: "k2" }], tradePayment: [{ id: "p1", expenseId: "e1" }] });
 
     // j2 has been deleted since: its link is left out, not the whole expense.
     inBin(data as object);
@@ -54,6 +54,7 @@ describe("recycle bin", () => {
     expect(await restoreFromBin("d1")).toMatchObject({ jewelryIds: ["j1"] });
     expect(prismaMock.tradeExpense.createMany).toHaveBeenCalledWith({ data: [expect.objectContaining({ id: "e1" })] });
     expect(prismaMock.expenseJewelryLink.createMany).toHaveBeenCalledWith({ data: [{ id: "k1", expenseId: "e1", jewelryId: "j1" }] });
+    expect(prismaMock.tradePayment.createMany).toHaveBeenCalledWith({ data: [expect.objectContaining({ id: "p1", expenseId: "e1" })] });
   });
 
   it("empties what's over 30 days old, files included", async () => {

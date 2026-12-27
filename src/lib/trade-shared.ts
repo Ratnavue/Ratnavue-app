@@ -1,3 +1,4 @@
+import type { ExpensePay } from "@/lib/expense-pay";
 // The private ledger's arithmetic and labels — pure, safe for client
 // components. Database work is in lib/trade.ts.
 //
@@ -76,6 +77,8 @@ export interface ExpenseRow {
   owner?: string;
   hasFile: boolean;
   edit: EditableExpense;
+  /** Its balance, where the list shows it (general and making expenses). */
+  pay?: ExpensePay;
 }
 
 /** What the edit form starts from. */

@@ -4,6 +4,7 @@ import { latestFxRates } from "@/lib/export-intel/rates";
 import { syncListingCosts } from "@/lib/stock";
 import { MAKING_LINKS, linkParts, listingCurrency, makingShare, type MakingExpenseRow } from "@/lib/making-costs-shared";
 import { costLinesTotal, editableExpense, ledgerDate } from "@/lib/trade-shared";
+import { EXPENSE_PAYMENTS, expensePay } from "@/lib/expense-pay";
 
 // Making expenses shared between jewelry pieces (see ExpenseJewelryLink in
 // prisma/schema.prisma). Admin only: every caller checks that first.
@@ -62,6 +63,7 @@ export async function piecesSharing(expenseIds: readonly string[]): Promise<stri
 export const MAKING_ROW = {
   artisan: { select: { id: true, name: true, role: true } },
   jewelryLinks: { orderBy: { createdAt: "asc" }, select: { amount: true, jewelry: { select: { id: true, name: true, itemNumber: true } } } },
+  payments: EXPENSE_PAYMENTS,
 } satisfies Prisma.TradeExpenseInclude;
 
 type MakingRowData = Prisma.TradeExpenseGetPayload<{ include: typeof MAKING_ROW }>;
@@ -79,6 +81,7 @@ export function makingRow(e: MakingRowData): MakingExpenseRow {
     artisan: e.artisan && { id: e.artisan.id, label: e.artisan.name },
     edit: editableExpense(e),
     pieces: e.jewelryLinks.map((l, i) => ({ id: l.jewelry.id, label: `${l.jewelry.itemNumber} · ${l.jewelry.name}`, amount: l.amount, part: parts[i] })),
+    pay: expensePay(e),
   };
 }
 
