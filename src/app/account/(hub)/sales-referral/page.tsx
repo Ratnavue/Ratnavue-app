@@ -19,7 +19,7 @@ export default async function SalesReferralPage() {
     where: { userId: session.user.id },
     include: {
       commissions: {
-        include: { order: { select: { orderNumber: true, paidAt: true } } },
+        include: { order: { select: { orderNumber: true, paidAt: true } }, payoutRequest: { select: { status: true } } },
         orderBy: { createdAt: "desc" },
       },
     },
@@ -40,6 +40,8 @@ export default async function SalesReferralPage() {
     if (c.payoutRequestId == null) {
       if (c.eligibleAt <= now) bucket.eligible += c.commissionAmount;
       else bucket.pending += c.commissionAmount;
+    } else if (c.payoutRequest?.status === "PAID") {
+      bucket.paid += c.commissionAmount;
     }
     totalsByCurrency.set(c.currency, bucket);
   }
