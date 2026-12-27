@@ -5318,5 +5318,112 @@
     "savePhoto": "Guardar foto",
     "save": "Guardar",
     "retake": "Repetir"
+  },
+  "legal": {
+    "kicker": "Legal",
+    "translationNote": "Esta traducción se ofrece para su comodidad. En caso de discrepancia, prevalece la versión en inglés.",
+    "privacy": {
+      "title": "Política de privacidad",
+      "intro": "Esta política explica qué información personal recopila Ratnavue en nuestras tiendas internacional y de Sri Lanka, por qué, quién más la trata y qué opciones tiene usted. Última actualización: {date}.",
+      "who": "Quiénes somos",
+      "whoBody": "Ratnavue vende gemas de Ceilán y alta joyería en línea. Somos responsables de la información personal descrita aquí. Puede contactarnos sobre cualquier punto de esta política a través de nuestra <contact>página de contacto</contact> o de los hilos de mensajes de su cuenta.",
+      "collect": "Qué recopilamos",
+      "collectAccount": "<b>Su cuenta.</b> Su nombre, su dirección de correo electrónico y, si nos los facilita, su número de teléfono y su fecha de nacimiento (usada solo para una oferta de cumpleaños). Su contraseña nunca se guarda tal como la escribe, solo en una forma cifrada irreversible. Si inicia sesión con Google, Google comparte con nosotros su nombre, su correo electrónico y su foto de perfil. Las cuentas de empresa también contienen el nombre de la empresa y su número de registro.",
+      "collectOrders": "<b>Sus pedidos.</b> El nombre, el teléfono y la dirección de envío, lo que compró, el precio y cómo pagó. Nunca vemos ni guardamos el número de su tarjeta: los pagos con tarjeta en la tienda de Sri Lanka los gestiona PayHere en sus propias páginas seguras.",
+      "collectSent": "<b>Lo que nos envía.</b> Mensajes a nuestro equipo, solicitudes de presupuesto y de búsqueda de gemas, reseñas que escribe, y su carrito, su lista de deseos y sus puntos de recompensa.",
+      "collectVisits": "<b>Recuento de visitantes.</b> Para saber qué páginas y piezas se consultan, contamos las visitas mediante un código aleatorio guardado en una cookie de su dispositivo, junto con las páginas que abre y la fecha. No incluye su nombre, su correo electrónico ni su dirección IP. A los visitantes de la UE, el EEE, el Reino Unido y Suiza solo los contamos si lo aceptan.",
+      "collectSecurity": "<b>Seguridad.</b> Su dirección IP se usa para frenar intentos repetidos de inicio de sesión y de registro. Los contadores que lo hacen se conservan muy poco tiempo. Su país aproximado, deducido de su dirección IP, determina qué tienda y qué esquema de colores ve primero. No se guarda.",
+      "collectTryOn": "<b>Prueba virtual.</b> Si se prueba joyas con la cámara, el vídeo se procesa en su propio dispositivo y nunca se nos envía. Para ello, su navegador descarga el software de seguimiento facial de Google y jsDelivr, que ven su dirección IP igual que cualquier sitio web que visite.",
+      "use": "Cómo la usamos",
+      "useList": {
+        "orders": "Para tramitar sus pedidos, enviarlos y gestionar devoluciones y reembolsos.",
+        "account": "Para gestionar su cuenta, sus puntos de recompensa y sus referidos.",
+        "messages": "Para responder a sus mensajes y solicitudes.",
+        "emails": "Para enviarle correos sobre sus pedidos y su cuenta, y ofertas como un descuento de cumpleaños.",
+        "security": "Para mantener seguros el sitio y su cuenta y prevenir el fraude.",
+        "improve": "Para entender qué piezas y páginas se visitan y así mejorar la tienda.",
+        "records": "Para conservar los registros que exigen las leyes fiscales y contables."
+      },
+      "noSelling": "No vendemos su información, no usamos cookies publicitarias ni le seguimos por otros sitios web.",
+      "grounds": "Si se encuentra en la UE, el EEE, el Reino Unido o Suiza, nuestras bases jurídicas son: la ejecución de nuestro contrato con usted (pedidos y su cuenta), obligaciones legales (registros contables), nuestro interés legítimo en gestionar una tienda segura y en informar a nuestros clientes sobre ofertas (puede pedirnos que paremos en cualquier momento) y su consentimiento (recuento de visitantes).",
+      "others": "Quién más la trata",
+      "othersIntro": "Trabajamos con un número reducido de proveedores, que tratan su información solo para prestarnos su servicio:",
+      "othersList": {
+        "vercel": "<b>Vercel</b> aloja el sitio web y mide la velocidad de las páginas sin cookies.",
+        "supabase": "<b>Supabase</b> almacena nuestra base de datos y los archivos subidos.",
+        "resend": "<b>Resend</b> envía nuestros correos electrónicos.",
+        "google": "<b>Google</b>, solo si decide iniciar sesión con Google.",
+        "payhere": "<b>PayHere</b> procesa los pagos con tarjeta en la tienda de Sri Lanka.",
+        "couriers": "<b>Las empresas de mensajería</b> reciben el nombre, la dirección y el teléfono de envío para entregar su pedido. <b>17TRACK</b> recibe el número de seguimiento para mostrarle dónde está."
+      },
+      "othersLaw": "También podemos compartir información si la ley lo exige, o para proteger a nuestros clientes o a nosotros mismos del fraude.",
+      "stored": "Dónde se almacena",
+      "storedBody": "Nuestra base de datos está alojada en Japón, y nuestros proveedores pueden tratar información en otros países, incluido Estados Unidos. Cuando la información de la UE, el EEE, el Reino Unido o Suiza se trata fuera de esos territorios, nos apoyamos en las garantías que ofrecen nuestros proveedores, como las cláusulas contractuales tipo de la Comisión Europea.",
+      "cookies": "Cookies",
+      "cookiesIntro": "Una cookie es un pequeño archivo que un sitio web guarda en su navegador. Estas son necesarias para que el sitio funcione y están siempre activas:",
+      "cookiesVisits": "Esta solo sirve para el recuento de visitantes, y se instala únicamente si usted lo permite donde se requiere consentimiento:",
+      "cookiesChange": "Puede cambiar su respuesta en cualquier momento en <settings></settings>. Ese enlace también está al pie de cada página. Si elige «Solo las necesarias», se borra la cookie de recuento de visitantes.",
+      "cookieHead": {
+        "name": "Cookie",
+        "purpose": "Para qué sirve",
+        "lasts": "Duración"
+      },
+      "cookieRows": {
+        "session": "Mantiene su sesión iniciada.",
+        "store": "Recuerda si eligió la tienda internacional o la de Sri Lanka.",
+        "theme": "Recuerda el modo claro u oscuro, si eligió uno.",
+        "locale": "Recuerda su idioma.",
+        "lite": "Recuerda si usa la versión ligera.",
+        "consent": "Recuerda su respuesta a la pregunta sobre cookies.",
+        "ref": "Atribuye el mérito al amigo cuyo enlace de recomendación siguió.",
+        "salesRef": "Atribuye el mérito al miembro de nuestro equipo cuyo enlace siguió.",
+        "visitor": "Un código aleatorio para contar visitantes sin saber quiénes son."
+      },
+      "lasts": {
+        "hourRenewed": "1 hora, renovada mientras navega",
+        "year": "1 año",
+        "sixMonths": "6 meses",
+        "thirtyDays": "30 días",
+        "day": "1 día"
+      },
+      "keep": "Cuánto tiempo la conservamos",
+      "keepBody": "Conservamos la información de su cuenta mientras esté abierta. Los pedidos, y los datos necesarios para contabilizarlos, se conservan durante el tiempo que exigen las leyes fiscales y contables. Los mensajes permanecen con el pedido o la solicitud a la que pertenecen. El recuento de visitantes no le identifica y se conserva para comparar las visitas a lo largo del tiempo.",
+      "rights": "Sus opciones y derechos",
+      "rightsIntro": "Puede ver y actualizar la mayoría de sus datos en <account>su cuenta</account>. También puede pedirnos que:",
+      "rightsList": {
+        "copy": "le enviemos una copia de la información personal que tenemos sobre usted;",
+        "correct": "corrijamos cualquier dato erróneo;",
+        "delete": "eliminemos su información, salvo la que debemos conservar por ley, como los registros de pedidos;",
+        "object": "dejemos de usarla para un fin al que se oponga, o dejemos de enviarle correos de ofertas."
+      },
+      "rightsHow": "Para solicitarlo, utilice nuestra <contact>página de contacto</contact>. Responderemos en el plazo de un mes. Si se encuentra en la UE, el EEE, el Reino Unido o Suiza, también puede presentar una reclamación ante su autoridad local de protección de datos.",
+      "children": "Menores",
+      "childrenBody": "Nuestras tiendas no están dirigidas a menores de 16 años, y no recopilamos a sabiendas su información.",
+      "changes": "Cambios en esta política",
+      "changesBody": "Actualizaremos esta política cuando cambie lo que recopilamos o cómo lo usamos, y cambiaremos la fecha que figura arriba."
+    },
+    "terms": {
+      "title": "Términos y condiciones",
+      "intro": "Estos términos se aplican a toda compra realizada en Ratnavue, tanto en nuestra tienda internacional como en la de Sri Lanka. Al crear una cuenta o realizar un pedido, usted los acepta.",
+      "orders": "Pedidos y pago",
+      "ordersBody": "Realizar un pedido es una oferta de compra al precio mostrado en el pago. Un pedido queda confirmado cuando se recibe el pago: con tarjeta, en el momento de la compra; con transferencia bancaria, cuando hayamos confirmado la llegada de los fondos.",
+      "unique": "Piezas únicas",
+      "uniqueBody": "Cada gema y la mayoría de las joyas publicadas en Ratnavue son piezas naturales y únicas, no diseños reproducibles. Una vez vendida una pieza, no se repone. Las fotos intentan representar la pieza real con la mayor fidelidad posible, pero las piedras naturales pueden mostrar ligeras variaciones con distinta iluminación.",
+      "shipping": "Envío",
+      "shippingBody": "Enviamos a todo el mundo con mensajería asegurada y con seguimiento. Los gastos de envío se calculan en el pago según el destino y, para algunos artículos, el peso; un artículo sin tarifa de envío fija puede aparecer como «Envío a consultar», en cuyo caso nos pondremos en contacto con usted para organizarlo.",
+      "returns": "Devoluciones y reembolsos",
+      "returnsBody": "Las devoluciones y los reembolsos no están garantizados en todas las ventas, pero Ratnavue dispone de un procedimiento para gestionarlos. Si algo no está bien con su pedido, puede iniciar una solicitud de devolución desde <b>Mis pedidos</b> una vez marcado como pagado, eligiendo el motivo que mejor describa el problema. Nuestro equipo le responderá en el hilo de mensajes de ese pedido y, cuando hayamos acordado una solución, la cerraremos como reembolso completo, reembolso descontando el coste de envío original o reembolso parcial, según corresponda.",
+      "returnsSoon": "Como la mayoría de los artículos son piezas naturales y únicas, le pedimos que inicie cualquier solicitud de devolución lo antes posible tras la entrega.",
+      "auctions": "Subastas",
+      "auctionsBody": "Ganar una subasta genera un pedido por el importe de su puja ganadora, pagadero por transferencia bancaria en las 24 horas siguientes al cierre de la subasta. Si el pago no se recibe en ese plazo, el artículo vuelve a ponerse a la venta y el pedido se cancela.",
+      "rewards": "Programa de recompensas",
+      "rewardsBody": "Ratnavue puede, a su criterio, otorgar puntos de recompensa por compras completadas y modificar o suspender el programa de recompensas en cualquier momento. Los puntos no tienen valor monetario fuera de su canje en una futura compra en Ratnavue.",
+      "conduct": "Cuenta y conducta",
+      "conductBody": "Usted es responsable de mantener seguras sus credenciales y de la exactitud de la información que nos facilita, incluida su dirección de envío. Nos reservamos el derecho de rechazar o cancelar un pedido a nuestro criterio, por ejemplo, si sospechamos fraude o si la disponibilidad indicada de un artículo era errónea.",
+      "changes": "Cambios en estos términos",
+      "changesBody": "Podemos actualizar estos términos de vez en cuando a medida que cambien nuestros servicios. A cada pedido se le aplica la versión vigente en el momento en que se realiza.",
+      "contact": "Contacto",
+      "contactBody": "Puede enviar sus preguntas sobre estos términos, o sobre un pedido existente, a través de los hilos de mensajes de su cuenta o de nuestra <contact>página de contacto</contact>."
+    }
   }
 }

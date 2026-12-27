@@ -5318,5 +5318,112 @@
     "savePhoto": "Enregistrer la photo",
     "save": "Enregistrer",
     "retake": "Reprendre"
+  },
+  "legal": {
+    "kicker": "Mentions légales",
+    "translationNote": "Cette traduction est fournie pour votre commodité. En cas de divergence, la version anglaise fait foi.",
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "intro": "Cette politique explique quelles informations personnelles Ratnavue collecte sur nos boutiques internationale et Sri Lanka, pourquoi, qui d'autre les traite et quels choix s'offrent à vous. Dernière mise à jour : {date}.",
+      "who": "Qui sommes-nous",
+      "whoBody": "Ratnavue vend en ligne des pierres précieuses de Ceylan et de la haute joaillerie. Nous sommes responsables des informations personnelles décrites ici. Vous pouvez nous contacter au sujet de cette politique via notre <contact>page de contact</contact> ou les fils de messages de votre compte.",
+      "collect": "Ce que nous collectons",
+      "collectAccount": "<b>Votre compte.</b> Votre nom, votre adresse e-mail et, si vous les indiquez, votre numéro de téléphone et votre date de naissance (utilisée uniquement pour une offre d'anniversaire). Votre mot de passe n'est jamais conservé tel que vous le saisissez, uniquement sous une forme chiffrée irréversible. Si vous vous connectez avec Google, Google nous transmet votre nom, votre adresse e-mail et votre photo de profil. Les comptes professionnels contiennent aussi le nom de l'entreprise et son numéro d'immatriculation.",
+      "collectOrders": "<b>Vos commandes.</b> Le nom, le téléphone et l'adresse de livraison, ce que vous avez acheté, le prix et le mode de paiement. Nous ne voyons ni ne conservons jamais votre numéro de carte : les paiements par carte sur la boutique Sri Lanka sont traités par PayHere sur ses propres pages sécurisées.",
+      "collectSent": "<b>Ce que vous nous envoyez.</b> Les messages à notre équipe, les demandes de devis et de recherche de pierres, les avis que vous rédigez, ainsi que votre panier, votre liste de souhaits et vos points de fidélité.",
+      "collectVisits": "<b>Mesure d'audience.</b> Pour savoir quelles pages et quelles pièces sont consultées, nous comptons les visites à l'aide d'un code aléatoire enregistré dans un cookie sur votre appareil, avec les pages ouvertes et la date. Il ne comprend ni votre nom, ni votre adresse e-mail, ni votre adresse IP. Les visiteurs de l'UE, de l'EEE, du Royaume-Uni et de Suisse ne sont comptés que s'ils l'acceptent.",
+      "collectSecurity": "<b>Sécurité.</b> Votre adresse IP sert à bloquer les tentatives répétées de connexion et d'inscription. Les compteurs utilisés pour cela ne sont conservés que brièvement. Votre pays approximatif, déduit de votre adresse IP, détermine la boutique et le jeu de couleurs affichés en premier. Il n'est pas conservé.",
+      "collectTryOn": "<b>Essayage virtuel.</b> Si vous essayez un bijou avec votre caméra, la vidéo est traitée sur votre propre appareil et ne nous est jamais envoyée. Pour cela, votre navigateur télécharge le logiciel de suivi du visage depuis Google et jsDelivr, qui voient votre adresse IP comme n'importe quel site que vous visitez.",
+      "use": "Comment nous les utilisons",
+      "useList": {
+        "orders": "Pour prendre vos commandes, les expédier et traiter les retours et remboursements.",
+        "account": "Pour gérer votre compte, vos points de fidélité et vos parrainages.",
+        "messages": "Pour répondre à vos messages et demandes.",
+        "emails": "Pour vous envoyer des e-mails concernant vos commandes et votre compte, et des offres comme une remise d'anniversaire.",
+        "security": "Pour assurer la sécurité du site et de votre compte et prévenir la fraude.",
+        "improve": "Pour comprendre quelles pièces et quelles pages sont visitées, afin d'améliorer la boutique.",
+        "records": "Pour tenir les registres exigés par les lois fiscales et comptables."
+      },
+      "noSelling": "Nous ne vendons pas vos informations, n'utilisons pas de cookies publicitaires et ne vous suivons pas sur d'autres sites.",
+      "grounds": "Si vous vous trouvez dans l'UE, l'EEE, au Royaume-Uni ou en Suisse, nos bases légales sont : l'exécution de notre contrat avec vous (commandes et compte), nos obligations légales (registres comptables), nos intérêts légitimes à exploiter une boutique sécurisée et à informer nos clients de nos offres (vous pouvez nous demander d'arrêter à tout moment), et votre consentement (mesure d'audience).",
+      "others": "Qui d'autre les traite",
+      "othersIntro": "Nous faisons appel à un petit nombre de prestataires, qui ne traitent vos informations que pour nous fournir leur service :",
+      "othersList": {
+        "vercel": "<b>Vercel</b> héberge le site et mesure la vitesse des pages sans cookies.",
+        "supabase": "<b>Supabase</b> stocke notre base de données et les fichiers téléversés.",
+        "resend": "<b>Resend</b> envoie nos e-mails.",
+        "google": "<b>Google</b>, uniquement si vous choisissez de vous connecter avec Google.",
+        "payhere": "<b>PayHere</b> traite les paiements par carte sur la boutique Sri Lanka.",
+        "couriers": "<b>Les transporteurs</b> reçoivent le nom, l'adresse et le téléphone de livraison pour livrer votre commande. <b>17TRACK</b> reçoit le numéro de suivi pour vous indiquer où elle se trouve."
+      },
+      "othersLaw": "Nous pouvons aussi communiquer des informations si la loi l'exige, ou pour protéger nos clients ou nous-mêmes contre la fraude.",
+      "stored": "Où elles sont stockées",
+      "storedBody": "Notre base de données est hébergée au Japon, et nos prestataires peuvent traiter des informations dans d'autres pays, dont les États-Unis. Lorsque des informations provenant de l'UE, de l'EEE, du Royaume-Uni ou de Suisse sont traitées en dehors de ces territoires, nous nous appuyons sur les garanties proposées par nos prestataires, comme les clauses contractuelles types de la Commission européenne.",
+      "cookies": "Cookies",
+      "cookiesIntro": "Un cookie est un petit fichier qu'un site enregistre dans votre navigateur. Ceux-ci sont nécessaires au fonctionnement du site et sont toujours actifs :",
+      "cookiesVisits": "Celui-ci sert uniquement à la mesure d'audience, et n'est déposé que si vous l'autorisez là où un consentement est requis :",
+      "cookiesChange": "Vous pouvez modifier votre choix à tout moment dans <settings></settings>. Ce lien figure aussi en bas de chaque page. Choisir « Uniquement les nécessaires » supprime le cookie de mesure d'audience.",
+      "cookieHead": {
+        "name": "Cookie",
+        "purpose": "Rôle",
+        "lasts": "Durée"
+      },
+      "cookieRows": {
+        "session": "Vous garde connecté.",
+        "store": "Mémorise si vous avez choisi la boutique internationale ou la boutique Sri Lanka.",
+        "theme": "Mémorise le mode clair ou sombre, si vous en avez choisi un.",
+        "locale": "Mémorise votre langue.",
+        "lite": "Mémorise si vous utilisez la version allégée.",
+        "consent": "Mémorise votre réponse à la question sur les cookies.",
+        "ref": "Crédite l'ami dont vous avez suivi le lien de parrainage.",
+        "salesRef": "Crédite le membre de notre équipe dont vous avez suivi le lien.",
+        "visitor": "Un code aléatoire servant à compter les visiteurs sans savoir qui ils sont."
+      },
+      "lasts": {
+        "hourRenewed": "1 heure, renouvelée pendant votre navigation",
+        "year": "1 an",
+        "sixMonths": "6 mois",
+        "thirtyDays": "30 jours",
+        "day": "1 jour"
+      },
+      "keep": "Combien de temps nous les conservons",
+      "keepBody": "Nous conservons les informations de votre compte tant qu'il est ouvert. Les commandes, et les données nécessaires à leur comptabilisation, sont conservées aussi longtemps que l'exigent les lois fiscales et comptables. Les messages restent rattachés à la commande ou à la demande concernée. La mesure d'audience ne vous identifie pas et est conservée pour comparer les visites dans le temps.",
+      "rights": "Vos choix et vos droits",
+      "rightsIntro": "Vous pouvez consulter et mettre à jour la plupart de vos informations dans <account>votre compte</account>. Vous pouvez aussi nous demander de :",
+      "rightsList": {
+        "copy": "vous envoyer une copie des informations personnelles que nous détenons sur vous ;",
+        "correct": "corriger toute information inexacte ;",
+        "delete": "supprimer vos informations, sauf celles que nous devons conserver légalement, comme les registres de commandes ;",
+        "object": "cesser de les utiliser pour une finalité à laquelle vous vous opposez, ou cesser de vous envoyer des e-mails d'offres."
+      },
+      "rightsHow": "Pour cela, utilisez notre <contact>page de contact</contact>. Nous répondrons dans un délai d'un mois. Si vous vous trouvez dans l'UE, l'EEE, au Royaume-Uni ou en Suisse, vous pouvez aussi introduire une réclamation auprès de votre autorité locale de protection des données.",
+      "children": "Enfants",
+      "childrenBody": "Nos boutiques ne s'adressent pas aux enfants de moins de 16 ans, et nous ne collectons pas sciemment leurs informations.",
+      "changes": "Modifications de cette politique",
+      "changesBody": "Nous mettrons à jour cette politique lorsque ce que nous collectons ou la façon dont nous l'utilisons changera, et modifierons la date indiquée en haut."
+    },
+    "terms": {
+      "title": "Conditions générales",
+      "intro": "Ces conditions s'appliquent à tout achat effectué sur Ratnavue, dans notre boutique internationale comme dans notre boutique Sri Lanka. En créant un compte ou en passant commande, vous les acceptez.",
+      "orders": "Commandes et paiement",
+      "ordersBody": "Passer commande constitue une offre d'achat au prix affiché lors du paiement. Une commande est confirmée dès réception du paiement : pour un paiement par carte, au moment de l'achat ; pour un virement bancaire, une fois que nous avons confirmé la réception des fonds.",
+      "unique": "Pièces uniques",
+      "uniqueBody": "Chaque pierre et la plupart des bijoux proposés sur Ratnavue sont des pièces naturelles et uniques, et non des modèles reproductibles. Une fois vendue, une pièce n'est pas réassortie. Les photos visent à représenter la pièce réelle aussi fidèlement que possible, mais les pierres naturelles peuvent présenter de légères variations selon l'éclairage.",
+      "shipping": "Livraison",
+      "shippingBody": "Nous expédions dans le monde entier par transporteur, avec suivi et assurance. Les frais de port sont calculés lors du paiement selon la destination et, pour certains articles, le poids ; un article sans tarif de livraison fixe peut porter la mention « Livraison sur devis », auquel cas nous vous contacterons directement pour l'organiser.",
+      "returns": "Retours et remboursements",
+      "returnsBody": "Les retours et remboursements ne sont pas garantis pour chaque vente, mais Ratnavue dispose d'une procédure pour les traiter. Si quelque chose ne va pas avec votre commande, vous pouvez lancer une demande de retour depuis <b>Mes commandes</b> une fois celle-ci marquée comme payée, en choisissant le motif qui décrit le mieux le problème. Notre équipe vous répondra dans le fil de messages de cette commande et, une fois une solution convenue, nous la finaliserons sous forme de remboursement intégral, de remboursement déduction faite des frais de port initiaux ou de remboursement partiel, selon la situation.",
+      "returnsSoon": "La plupart des articles étant des pièces naturelles et uniques, nous vous demandons de lancer toute demande de retour le plus tôt possible après la livraison.",
+      "auctions": "Enchères",
+      "auctionsBody": "Remporter une enchère crée une commande au montant de votre enchère gagnante, payable par virement bancaire dans les 24 heures suivant la clôture. Si le paiement n'est pas reçu dans ce délai, l'article est remis en vente et la commande est annulée.",
+      "rewards": "Programme de fidélité",
+      "rewardsBody": "Ratnavue peut, à sa discrétion, attribuer des points de fidélité sur les achats finalisés et modifier ou arrêter le programme à tout moment. Les points n'ont aucune valeur monétaire en dehors de leur utilisation pour un futur achat sur Ratnavue.",
+      "conduct": "Compte et comportement",
+      "conductBody": "Vous êtes responsable de la sécurité de vos identifiants et de l'exactitude des informations que vous nous fournissez, y compris votre adresse de livraison. Nous nous réservons le droit de refuser ou d'annuler une commande à notre discrétion, par exemple en cas de suspicion de fraude ou si la disponibilité affichée d'un article était erronée.",
+      "changes": "Modifications de ces conditions",
+      "changesBody": "Nous pouvons mettre à jour ces conditions de temps à autre en fonction de l'évolution de nos services. La version en vigueur au moment où vous passez commande est celle qui s'applique à cette commande.",
+      "contact": "Contact",
+      "contactBody": "Vos questions sur ces conditions, ou sur une commande en cours, peuvent être envoyées via les fils de messages de votre compte ou notre <contact>page de contact</contact>."
+    }
   }
 }

@@ -5318,5 +5318,112 @@
     "savePhoto": "Foto speichern",
     "save": "Speichern",
     "retake": "Neu aufnehmen"
+  },
+  "legal": {
+    "kicker": "Rechtliches",
+    "translationNote": "Diese Übersetzung dient Ihrer Bequemlichkeit. Bei Abweichungen gilt die englische Fassung.",
+    "privacy": {
+      "title": "Datenschutzerklärung",
+      "intro": "Diese Erklärung beschreibt, welche personenbezogenen Daten Ratnavue in unserem internationalen Shop und unserem Sri-Lanka-Shop erhebt, warum, wer sie außerdem verarbeitet und welche Wahlmöglichkeiten Sie haben. Zuletzt aktualisiert am {date}.",
+      "who": "Wer wir sind",
+      "whoBody": "Ratnavue verkauft Ceylon-Edelsteine und feinen Schmuck online. Wir sind für die hier beschriebenen personenbezogenen Daten verantwortlich. Zu allen Fragen dieser Erklärung erreichen Sie uns über unsere <contact>Kontaktseite</contact> oder die Nachrichtenverläufe in Ihrem Konto.",
+      "collect": "Was wir erheben",
+      "collectAccount": "<b>Ihr Konto.</b> Ihr Name, Ihre E-Mail-Adresse und, falls Sie diese angeben, Ihre Telefonnummer und Ihr Geburtsdatum (nur für ein Geburtstagsangebot verwendet). Ihr Passwort wird nie so gespeichert, wie Sie es eingeben, sondern nur in einer nicht umkehrbar verschlüsselten Form. Wenn Sie sich mit Google anmelden, teilt Google Ihren Namen, Ihre E-Mail-Adresse und Ihr Profilbild mit uns. Geschäftskonten enthalten zusätzlich den Firmennamen und die Registernummer.",
+      "collectOrders": "<b>Ihre Bestellungen.</b> Name, Telefonnummer und Lieferadresse, was Sie gekauft haben, der Preis und wie Sie bezahlt haben. Ihre Kartennummer sehen oder speichern wir nie: Kartenzahlungen im Sri-Lanka-Shop werden von PayHere auf deren eigenen sicheren Seiten abgewickelt.",
+      "collectSent": "<b>Was Sie uns senden.</b> Nachrichten an unser Team, Angebots- und Beschaffungsanfragen, von Ihnen verfasste Bewertungen sowie Ihr Warenkorb, Ihre Wunschliste und Ihre Prämienpunkte.",
+      "collectVisits": "<b>Besucherzählung.</b> Um zu sehen, welche Seiten und Stücke angesehen werden, zählen wir Besuche mithilfe eines zufälligen Codes, der in einem Cookie auf Ihrem Gerät gespeichert wird, zusammen mit den aufgerufenen Seiten und dem Datum. Er enthält weder Ihren Namen noch Ihre E-Mail- oder IP-Adresse. Besucher aus der EU, dem EWR, dem Vereinigten Königreich und der Schweiz werden nur mit ihrer Zustimmung gezählt.",
+      "collectSecurity": "<b>Sicherheit.</b> Ihre IP-Adresse wird verwendet, um wiederholte Anmelde- und Registrierungsversuche zu unterbinden. Die dafür genutzten Zähler werden nur kurz aufbewahrt. Ihr ungefähres Land, ermittelt aus Ihrer IP-Adresse, bestimmt, welcher Shop und welches Farbschema Ihnen zuerst angezeigt werden. Es wird nicht gespeichert.",
+      "collectTryOn": "<b>Virtuelle Anprobe.</b> Wenn Sie Schmuck mit Ihrer Kamera anprobieren, wird das Video auf Ihrem eigenen Gerät verarbeitet und nie an uns gesendet. Dazu lädt Ihr Browser die Gesichtserkennungssoftware von Google und jsDelivr herunter, die dabei Ihre IP-Adresse sehen – wie jede Website, die Sie besuchen.",
+      "use": "Wofür wir sie verwenden",
+      "useList": {
+        "orders": "Um Ihre Bestellungen anzunehmen, zu versenden und Rücksendungen sowie Erstattungen abzuwickeln.",
+        "account": "Um Ihr Konto, Ihre Prämienpunkte und Empfehlungen zu verwalten.",
+        "messages": "Um Ihre Nachrichten und Anfragen zu beantworten.",
+        "emails": "Um Ihnen E-Mails zu Ihren Bestellungen und Ihrem Konto sowie Angebote wie einen Geburtstagsrabatt zu senden.",
+        "security": "Um die Website und Ihr Konto zu schützen und Betrug zu verhindern.",
+        "improve": "Um zu verstehen, welche Stücke und Seiten besucht werden, damit wir den Shop verbessern können.",
+        "records": "Um die nach Steuer- und Buchhaltungsrecht vorgeschriebenen Aufzeichnungen zu führen."
+      },
+      "noSelling": "Wir verkaufen Ihre Daten nicht, verwenden keine Werbe-Cookies und verfolgen Sie nicht über andere Websites hinweg.",
+      "grounds": "Wenn Sie sich in der EU, dem EWR, dem Vereinigten Königreich oder der Schweiz befinden, sind unsere Rechtsgrundlagen: die Erfüllung unseres Vertrags mit Ihnen (Bestellungen und Ihr Konto), rechtliche Verpflichtungen (Buchhaltungsunterlagen), unser berechtigtes Interesse an einem sicheren Shop und daran, unsere Kunden über Angebote zu informieren (Sie können uns jederzeit bitten, damit aufzuhören), sowie Ihre Einwilligung (Besucherzählung).",
+      "others": "Wer sie außerdem verarbeitet",
+      "othersIntro": "Wir arbeiten mit wenigen Dienstleistern, die Ihre Daten nur verarbeiten, um ihre Leistung für uns zu erbringen:",
+      "othersList": {
+        "vercel": "<b>Vercel</b> hostet die Website und misst die Ladegeschwindigkeit ohne Cookies.",
+        "supabase": "<b>Supabase</b> speichert unsere Datenbank und hochgeladene Dateien.",
+        "resend": "<b>Resend</b> versendet unsere E-Mails.",
+        "google": "<b>Google</b>, nur wenn Sie sich mit Google anmelden.",
+        "payhere": "<b>PayHere</b> wickelt Kartenzahlungen im Sri-Lanka-Shop ab.",
+        "couriers": "<b>Kurierdienste</b> erhalten Namen, Adresse und Telefonnummer für die Lieferung Ihrer Bestellung. <b>17TRACK</b> erhält die Sendungsnummer, um Ihnen den Sendungsstatus anzuzeigen."
+      },
+      "othersLaw": "Wir können Daten außerdem weitergeben, wenn das Gesetz es verlangt oder um unsere Kunden oder uns selbst vor Betrug zu schützen.",
+      "stored": "Wo sie gespeichert werden",
+      "storedBody": "Unsere Datenbank wird in Japan gespeichert, und unsere Dienstleister können Daten in anderen Ländern verarbeiten, auch in den Vereinigten Staaten. Werden Daten aus der EU, dem EWR, dem Vereinigten Königreich oder der Schweiz außerhalb dieser Gebiete verarbeitet, stützen wir uns auf die von unseren Dienstleistern dafür angebotenen Garantien, etwa die Standardvertragsklauseln der Europäischen Kommission.",
+      "cookies": "Cookies",
+      "cookiesIntro": "Ein Cookie ist eine kleine Datei, die eine Website in Ihrem Browser speichert. Diese hier sind für das Funktionieren der Website erforderlich und immer aktiv:",
+      "cookiesVisits": "Dieses dient nur der Besucherzählung und wird nur gesetzt, wenn Sie es dort erlauben, wo eine Einwilligung erforderlich ist:",
+      "cookiesChange": "Sie können Ihre Entscheidung jederzeit unter <settings></settings> ändern. Dieser Link steht auch unten auf jeder Seite. Wenn Sie „Nur notwendige“ wählen, wird das Cookie zur Besucherzählung gelöscht.",
+      "cookieHead": {
+        "name": "Cookie",
+        "purpose": "Zweck",
+        "lasts": "Dauer"
+      },
+      "cookieRows": {
+        "session": "Hält Sie angemeldet.",
+        "store": "Merkt sich, ob Sie den internationalen oder den Sri-Lanka-Shop gewählt haben.",
+        "theme": "Merkt sich den hellen oder dunklen Modus, falls Sie einen gewählt haben.",
+        "locale": "Merkt sich Ihre Sprache.",
+        "lite": "Merkt sich, ob Sie die Lite-Version nutzen.",
+        "consent": "Merkt sich Ihre Antwort auf die Cookie-Frage.",
+        "ref": "Schreibt den Freund gut, dessen Empfehlungslink Sie gefolgt sind.",
+        "salesRef": "Schreibt das Teammitglied gut, dessen Link Sie gefolgt sind.",
+        "visitor": "Ein zufälliger Code, mit dem Besucher gezählt werden, ohne zu wissen, wer sie sind."
+      },
+      "lasts": {
+        "hourRenewed": "1 Stunde, verlängert während Sie surfen",
+        "year": "1 Jahr",
+        "sixMonths": "6 Monate",
+        "thirtyDays": "30 Tage",
+        "day": "1 Tag"
+      },
+      "keep": "Wie lange wir sie aufbewahren",
+      "keepBody": "Ihre Kontodaten bewahren wir auf, solange Ihr Konto besteht. Bestellungen und die für ihre Abrechnung nötigen Angaben werden so lange aufbewahrt, wie Steuer- und Buchhaltungsrecht es verlangen. Nachrichten bleiben bei der Bestellung oder Anfrage, zu der sie gehören. Die Besucherzählung identifiziert Sie nicht und wird aufbewahrt, um Besuche über die Zeit zu vergleichen.",
+      "rights": "Ihre Wahlmöglichkeiten und Rechte",
+      "rightsIntro": "Die meisten Ihrer Angaben können Sie in <account>Ihrem Konto</account> einsehen und ändern. Sie können uns außerdem bitten:",
+      "rightsList": {
+        "copy": "Ihnen eine Kopie der personenbezogenen Daten zu senden, die wir über Sie gespeichert haben;",
+        "correct": "alles Fehlerhafte zu berichtigen;",
+        "delete": "Ihre Daten zu löschen, abgesehen von dem, was wir gesetzlich aufbewahren müssen, etwa Bestellunterlagen;",
+        "object": "die Nutzung für einen Zweck einzustellen, dem Sie widersprechen, oder keine Angebots-E-Mails mehr zu senden."
+      },
+      "rightsHow": "Nutzen Sie dafür unsere <contact>Kontaktseite</contact>. Wir antworten innerhalb eines Monats. Wenn Sie sich in der EU, dem EWR, dem Vereinigten Königreich oder der Schweiz befinden, können Sie sich auch bei Ihrer örtlichen Datenschutzbehörde beschweren.",
+      "children": "Kinder",
+      "childrenBody": "Unsere Shops richten sich nicht an Kinder unter 16 Jahren, und wir erheben wissentlich keine Daten von ihnen.",
+      "changes": "Änderungen dieser Erklärung",
+      "changesBody": "Wir aktualisieren diese Erklärung, wenn sich ändert, was wir erheben oder wie wir es verwenden, und passen das Datum oben an."
+    },
+    "terms": {
+      "title": "Allgemeine Geschäftsbedingungen",
+      "intro": "Diese Bedingungen gelten für jeden Kauf über Ratnavue, sowohl in unserem internationalen als auch in unserem Sri-Lanka-Shop. Mit der Erstellung eines Kontos oder einer Bestellung stimmen Sie ihnen zu.",
+      "orders": "Bestellungen & Zahlung",
+      "ordersBody": "Eine Bestellung ist ein Angebot zum Kauf zu dem an der Kasse angezeigten Preis. Eine Bestellung ist bestätigt, sobald die Zahlung eingegangen ist – bei Kartenzahlung im Moment des Kaufs, bei Banküberweisung, sobald wir den Zahlungseingang bestätigt haben.",
+      "unique": "Unikate",
+      "uniqueBody": "Jeder Edelstein und die meisten Schmuckstücke auf Ratnavue sind natürliche Unikate – keine reproduzierbaren Designs. Ist ein Stück verkauft, wird es nicht nachbestellt. Die Fotos sollen das tatsächliche Stück so genau wie möglich zeigen, doch natürliche Steine können unter verschiedenem Licht leicht unterschiedlich wirken.",
+      "shipping": "Versand",
+      "shippingBody": "Wir versenden international mit nachverfolgbarem, versichertem Kurierdienst. Die Versandkosten werden an der Kasse nach Zielort und bei manchen Artikeln nach Gewicht berechnet – ein Artikel ohne festen Versandtarif kann mit „Versand auf Anfrage“ gekennzeichnet sein; in diesem Fall melden wir uns direkt bei Ihnen, um den Versand zu vereinbaren.",
+      "returns": "Rücksendungen & Erstattungen",
+      "returnsBody": "Rücksendungen und Erstattungen sind nicht bei jedem Verkauf garantiert – Ratnavue hat jedoch ein Verfahren dafür. Wenn mit Ihrer Bestellung etwas nicht stimmt, können Sie unter <b>Meine Bestellungen</b> eine Rücksendeanfrage stellen, sobald sie als bezahlt markiert ist, und den Grund wählen, der das Problem am besten beschreibt. Unser Team meldet sich im Nachrichtenverlauf dieser Bestellung, und sobald wir uns auf ein Ergebnis geeinigt haben, schließen wir es als vollständige Erstattung, als Erstattung abzüglich der ursprünglichen Versandkosten oder als Teilerstattung ab – je nachdem, was zur Situation passt.",
+      "returnsSoon": "Da die meisten Stücke natürliche Unikate sind, bitten wir darum, eine Rücksendeanfrage so bald wie möglich nach der Lieferung zu stellen.",
+      "auctions": "Auktionen",
+      "auctionsBody": "Der Gewinn einer Auktion erzeugt eine Bestellung über Ihr Höchstgebot, zahlbar per Banküberweisung innerhalb von 24 Stunden nach Auktionsende. Geht die Zahlung nicht innerhalb dieser Frist ein, wird der Artikel wieder zum Verkauf freigegeben und die Bestellung storniert.",
+      "rewards": "Prämienprogramm",
+      "rewardsBody": "Ratnavue kann nach eigenem Ermessen Prämienpunkte für abgeschlossene Käufe vergeben und das Prämienprogramm jederzeit ändern oder einstellen. Punkte haben außer bei der Einlösung für einen künftigen Ratnavue-Kauf keinen Geldwert.",
+      "conduct": "Konto & Verhalten",
+      "conductBody": "Sie sind dafür verantwortlich, Ihre Zugangsdaten sicher aufzubewahren und dass die Angaben, die Sie uns machen, einschließlich Ihrer Lieferadresse, korrekt sind. Wir behalten uns vor, eine Bestellung nach eigenem Ermessen abzulehnen oder zu stornieren – zum Beispiel bei Verdacht auf Betrug oder wenn die angegebene Verfügbarkeit eines Artikels fehlerhaft war.",
+      "changes": "Änderungen dieser Bedingungen",
+      "changesBody": "Wir können diese Bedingungen von Zeit zu Zeit aktualisieren, wenn sich unsere Leistungen ändern. Für eine Bestellung gilt die Fassung, die zum Zeitpunkt der Bestellung in Kraft ist.",
+      "contact": "Kontakt",
+      "contactBody": "Fragen zu diesen Bedingungen oder zu einer bestehenden Bestellung können Sie über die Nachrichtenverläufe in Ihrem Konto oder unsere <contact>Kontaktseite</contact> senden."
+    }
   }
 }

@@ -5318,5 +5318,112 @@
     "savePhoto": "Save photo",
     "save": "Save",
     "retake": "Retake"
+  },
+  "legal": {
+    "kicker": "Legal",
+    "translationNote": "",
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "This policy explains what personal information Ratnavue collects on our international and Sri Lanka stores, why, who else handles it, and the choices you have. Last updated {date}.",
+      "who": "Who We Are",
+      "whoBody": "Ratnavue sells Ceylon gemstones and fine jewelry online. We are responsible for the personal information described here. You can reach us about anything in this policy through our <contact>contact page</contact> or your account's message threads.",
+      "collect": "What We Collect",
+      "collectAccount": "<b>Your account.</b> Your name, email address and, if you give them, your phone number and date of birth (used only for a birthday offer). Your password is never stored as you type it, only as a one-way scrambled form. If you sign in with Google, Google shares your name, email address and profile picture with us. Business accounts also hold the business name and registration number.",
+      "collectOrders": "<b>Your orders.</b> The name, phone number and address you ship to, what you bought, the price and how you paid. We never see or store your card number: card payments on the Sri Lanka store are handled by PayHere on their own secure pages.",
+      "collectSent": "<b>What you send us.</b> Messages to our team, quote and gem-sourcing requests, reviews you write, and your cart, wishlist and rewards points.",
+      "collectVisits": "<b>Visitor counts.</b> To see which pages and pieces people look at, we count visits using a random code stored in a cookie on your device, together with the pages you open and the date. It doesn't include your name, email address or IP address. Visitors in the EU, EEA, UK and Switzerland are counted only if they agree.",
+      "collectSecurity": "<b>Security.</b> Your IP address is used to stop repeated sign-in and sign-up attempts. The counters that do this are kept only briefly. Your approximate country, worked out from your IP address, chooses which store and colour scheme to show you first. It isn't stored.",
+      "collectTryOn": "<b>Virtual try-on.</b> If you try jewelry on with your camera, the video is processed on your own device and never sent to us. To do that, your browser downloads the face-tracking software from Google and jsDelivr, which see your IP address the same way any website you visit does.",
+      "use": "How We Use It",
+      "useList": {
+        "orders": "To take your orders, ship them, and handle returns and refunds.",
+        "account": "To run your account, rewards points and referrals.",
+        "messages": "To answer your messages and requests.",
+        "emails": "To send you emails about your orders and your account, and offers such as a birthday discount.",
+        "security": "To keep the site and your account secure and prevent fraud.",
+        "improve": "To understand which pieces and pages people visit, so we can improve the store.",
+        "records": "To keep the records that tax and accounting laws require."
+      },
+      "noSelling": "We don't sell your information, and we don't use advertising cookies or follow you across other websites.",
+      "grounds": "If you are in the EU, EEA, UK or Switzerland, our legal grounds are: carrying out our contract with you (orders and your account), legal obligations (accounting records), our legitimate interests in running a secure store and in telling our customers about offers (you can ask us to stop at any time), and your consent (visitor counts).",
+      "others": "Who Else Handles It",
+      "othersIntro": "We use a small number of service providers, who handle your information only to provide their service to us:",
+      "othersList": {
+        "vercel": "<b>Vercel</b> hosts the website and measures page speed without cookies.",
+        "supabase": "<b>Supabase</b> stores our database and uploaded files.",
+        "resend": "<b>Resend</b> sends our emails.",
+        "google": "<b>Google</b>, only if you choose to sign in with Google.",
+        "payhere": "<b>PayHere</b> takes card payments on the Sri Lanka store.",
+        "couriers": "<b>Courier companies</b> get your shipping name, address and phone number to deliver your order. <b>17TRACK</b> gets the tracking number to show you where it is."
+      },
+      "othersLaw": "We may also share information if the law requires it, or to protect our customers or ourselves from fraud.",
+      "stored": "Where It Is Stored",
+      "storedBody": "Our database is stored in Japan, and our providers may handle information in other countries, including the United States. When information from the EU, EEA, UK or Switzerland is handled outside those places, we rely on the safeguards our providers offer for that, such as the European Commission's standard contractual clauses.",
+      "cookies": "Cookies",
+      "cookiesIntro": "A cookie is a small file a website stores in your browser. These are needed for the site to work, and are always on:",
+      "cookiesVisits": "This one is for visitor counts only, and is set only if you allow it where consent is required:",
+      "cookiesChange": "You can change your answer at any time in <settings></settings>. That link is also at the bottom of every page. Choosing “Only necessary” deletes the visitor-count cookie.",
+      "cookieHead": {
+        "name": "Cookie",
+        "purpose": "What it does",
+        "lasts": "Lasts"
+      },
+      "cookieRows": {
+        "session": "Keeps you signed in.",
+        "store": "Remembers whether you chose the international or the Sri Lanka store.",
+        "theme": "Remembers light or dark mode, if you picked one.",
+        "locale": "Remembers your language.",
+        "lite": "Remembers whether you use the lite version.",
+        "consent": "Remembers your answer to the cookie question.",
+        "ref": "Credits the friend whose referral link you followed.",
+        "salesRef": "Credits the member of our team whose link you followed.",
+        "visitor": "A random code used to count visitors without knowing who they are."
+      },
+      "lasts": {
+        "hourRenewed": "1 hour, renewed while you browse",
+        "year": "1 year",
+        "sixMonths": "6 months",
+        "thirtyDays": "30 days",
+        "day": "1 day"
+      },
+      "keep": "How Long We Keep It",
+      "keepBody": "We keep your account information while your account is open. Orders, and the details needed to account for them, are kept for as long as tax and accounting laws require. Messages stay with the order or request they belong to. Visitor counts don't identify you, and are kept to compare visits over time.",
+      "rights": "Your Choices and Rights",
+      "rightsIntro": "You can see and update most of your details in <account>your account</account>. You can also ask us to:",
+      "rightsList": {
+        "copy": "send you a copy of the personal information we hold about you;",
+        "correct": "correct anything that is wrong;",
+        "delete": "delete your information, apart from what we must keep by law, such as order records;",
+        "object": "stop using it for a purpose you object to, or stop sending offer emails."
+      },
+      "rightsHow": "To ask, use our <contact>contact page</contact>. We'll reply within one month. If you are in the EU, EEA, UK or Switzerland, you can also complain to your local data protection authority.",
+      "children": "Children",
+      "childrenBody": "Our stores are not meant for children under 16, and we don't knowingly collect their information.",
+      "changes": "Changes to This Policy",
+      "changesBody": "We'll update this policy when what we collect or how we use it changes, and change the date at the top."
+    },
+    "terms": {
+      "title": "Terms & Conditions",
+      "intro": "These terms apply to every purchase made through Ratnavue, on both our international and Sri Lanka stores. By creating an account or placing an order, you agree to them.",
+      "orders": "Orders & Payment",
+      "ordersBody": "Placing an order is an offer to buy at the price shown at checkout. An order is confirmed once payment is received — for a card payment, that's at the moment of purchase; for a bank transfer, once we've confirmed the funds have arrived.",
+      "unique": "One-of-a-Kind Items",
+      "uniqueBody": "Every gemstone and most jewelry pieces listed on Ratnavue are natural, one-of-a-kind items — not reproducible designs. Once an item sells, it will not be restocked. Photos are taken to represent the actual piece as closely as possible, but natural stones can show subtle variation under different lighting.",
+      "shipping": "Shipping",
+      "shippingBody": "We ship internationally with tracked, insured courier service. Shipping costs are calculated at checkout based on destination and, for some items, weight — an item without a fixed shipping rate may be marked “Quote Shipping,” in which case we'll follow up with you directly to arrange it.",
+      "returns": "Returns & Refunds",
+      "returnsBody": "Returns and refunds are not guaranteed on every sale — but Ratnavue does have a process to handle them. If something isn't right with your order, you can start a return request from <b>My Orders</b> once it's marked paid, choosing the reason that best describes the issue. Our team will follow up with you in that order's own message thread, and once we've agreed on an outcome, we'll finalize it as a full refund, a refund minus the original shipping cost, or a partial refund — whichever fits the situation.",
+      "returnsSoon": "Because most items are natural, one-of-a-kind pieces, we ask that any return request be started as soon as possible after delivery.",
+      "auctions": "Auctions",
+      "auctionsBody": "Winning an auction creates an order at your winning bid amount, payable by bank transfer within 24 hours of the auction closing. If payment isn't received within that window, the item is released back for sale and the order is cancelled.",
+      "rewards": "Rewards Program",
+      "rewardsBody": "Ratnavue may, at its discretion, award rewards points on completed purchases and change or discontinue the rewards program at any time. Points have no cash value outside of redemption on a future Ratnavue purchase.",
+      "conduct": "Account & Conduct",
+      "conductBody": "You're responsible for keeping your account credentials secure and for the accuracy of the information you provide us, including your shipping address. We reserve the right to refuse or cancel an order at our discretion — for example, if we suspect fraud or if an item's listed availability was in error.",
+      "changes": "Changes to These Terms",
+      "changesBody": "We may update these terms from time to time as our services change. The version in effect at the time you place an order is the one that applies to it.",
+      "contact": "Contact",
+      "contactBody": "Questions about these terms, or about an existing order, can be sent through your account's message threads or our <contact>contact page</contact>."
+    }
   }
 }

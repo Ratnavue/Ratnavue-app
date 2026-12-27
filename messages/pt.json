@@ -5318,5 +5318,112 @@
     "savePhoto": "Salvar foto",
     "save": "Salvar",
     "retake": "Tirar de novo"
+  },
+  "legal": {
+    "kicker": "Jurídico",
+    "translationNote": "Esta tradução é oferecida para sua conveniência. Em caso de divergência, prevalece a versão em inglês.",
+    "privacy": {
+      "title": "Política de privacidade",
+      "intro": "Esta política explica quais informações pessoais a Ratnavue coleta em nossas lojas internacional e do Sri Lanka, por quê, quem mais as trata e quais escolhas você tem. Última atualização: {date}.",
+      "who": "Quem somos",
+      "whoBody": "A Ratnavue vende gemas do Ceilão e joalheria fina on-line. Somos responsáveis pelas informações pessoais descritas aqui. Você pode falar conosco sobre qualquer ponto desta política pela nossa <contact>página de contato</contact> ou pelas conversas da sua conta.",
+      "collect": "O que coletamos",
+      "collectAccount": "<b>Sua conta.</b> Seu nome, seu e-mail e, se você informar, seu telefone e sua data de nascimento (usada apenas para uma oferta de aniversário). Sua senha nunca é armazenada como você a digita, apenas em uma forma embaralhada irreversível. Se você entrar com o Google, o Google compartilha conosco seu nome, seu e-mail e sua foto de perfil. Contas empresariais também guardam o nome da empresa e o número de registro.",
+      "collectOrders": "<b>Seus pedidos.</b> O nome, o telefone e o endereço de entrega, o que você comprou, o preço e como pagou. Nunca vemos nem armazenamos o número do seu cartão: os pagamentos com cartão na loja do Sri Lanka são processados pelo PayHere em suas próprias páginas seguras.",
+      "collectSent": "<b>O que você nos envia.</b> Mensagens para nossa equipe, pedidos de orçamento e de busca de gemas, avaliações que você escreve, e seu carrinho, sua lista de desejos e seus pontos de recompensa.",
+      "collectVisits": "<b>Contagem de visitantes.</b> Para saber quais páginas e peças são vistas, contamos as visitas usando um código aleatório guardado em um cookie no seu dispositivo, junto com as páginas que você abre e a data. Ele não inclui seu nome, seu e-mail nem seu endereço IP. Visitantes da UE, do EEE, do Reino Unido e da Suíça só são contados se concordarem.",
+      "collectSecurity": "<b>Segurança.</b> Seu endereço IP é usado para impedir tentativas repetidas de login e de cadastro. Os contadores que fazem isso são mantidos só por pouco tempo. Seu país aproximado, deduzido do seu endereço IP, define qual loja e qual esquema de cores você vê primeiro. Ele não é armazenado.",
+      "collectTryOn": "<b>Prova virtual.</b> Se você experimentar joias com a câmera, o vídeo é processado no seu próprio dispositivo e nunca é enviado para nós. Para isso, seu navegador baixa o software de rastreamento facial do Google e do jsDelivr, que veem seu endereço IP como qualquer site que você visita.",
+      "use": "Como as usamos",
+      "useList": {
+        "orders": "Para receber seus pedidos, enviá-los e tratar devoluções e reembolsos.",
+        "account": "Para gerenciar sua conta, seus pontos de recompensa e suas indicações.",
+        "messages": "Para responder às suas mensagens e solicitações.",
+        "emails": "Para enviar e-mails sobre seus pedidos e sua conta, e ofertas como um desconto de aniversário.",
+        "security": "Para manter o site e sua conta seguros e prevenir fraudes.",
+        "improve": "Para entender quais peças e páginas são visitadas, e assim melhorar a loja.",
+        "records": "Para manter os registros exigidos pelas leis fiscais e contábeis."
+      },
+      "noSelling": "Não vendemos suas informações, não usamos cookies de publicidade e não seguimos você em outros sites.",
+      "grounds": "Se você estiver na UE, no EEE, no Reino Unido ou na Suíça, nossas bases legais são: a execução do nosso contrato com você (pedidos e sua conta), obrigações legais (registros contábeis), nosso interesse legítimo em manter uma loja segura e em informar nossos clientes sobre ofertas (você pode nos pedir para parar a qualquer momento) e o seu consentimento (contagem de visitantes).",
+      "others": "Quem mais as trata",
+      "othersIntro": "Usamos um pequeno número de prestadores de serviço, que tratam suas informações apenas para nos prestar o serviço deles:",
+      "othersList": {
+        "vercel": "<b>Vercel</b> hospeda o site e mede a velocidade das páginas sem cookies.",
+        "supabase": "<b>Supabase</b> armazena nosso banco de dados e os arquivos enviados.",
+        "resend": "<b>Resend</b> envia nossos e-mails.",
+        "google": "<b>Google</b>, apenas se você escolher entrar com o Google.",
+        "payhere": "<b>PayHere</b> processa os pagamentos com cartão na loja do Sri Lanka.",
+        "couriers": "<b>Transportadoras</b> recebem o nome, o endereço e o telefone de entrega para entregar seu pedido. <b>17TRACK</b> recebe o código de rastreamento para mostrar onde ele está."
+      },
+      "othersLaw": "Também podemos compartilhar informações se a lei exigir, ou para proteger nossos clientes ou a nós mesmos contra fraudes.",
+      "stored": "Onde são armazenadas",
+      "storedBody": "Nosso banco de dados fica no Japão, e nossos prestadores podem tratar informações em outros países, incluindo os Estados Unidos. Quando informações da UE, do EEE, do Reino Unido ou da Suíça são tratadas fora desses lugares, contamos com as salvaguardas que nossos prestadores oferecem para isso, como as cláusulas contratuais-padrão da Comissão Europeia.",
+      "cookies": "Cookies",
+      "cookiesIntro": "Um cookie é um pequeno arquivo que um site guarda no seu navegador. Estes são necessários para o site funcionar e estão sempre ativos:",
+      "cookiesVisits": "Este serve apenas para a contagem de visitantes e só é definido se você permitir, onde o consentimento é exigido:",
+      "cookiesChange": "Você pode mudar sua resposta a qualquer momento em <settings></settings>. Esse link também fica no rodapé de todas as páginas. Escolher “Apenas necessários” apaga o cookie de contagem de visitantes.",
+      "cookieHead": {
+        "name": "Cookie",
+        "purpose": "Para que serve",
+        "lasts": "Duração"
+      },
+      "cookieRows": {
+        "session": "Mantém você conectado.",
+        "store": "Lembra se você escolheu a loja internacional ou a do Sri Lanka.",
+        "theme": "Lembra o modo claro ou escuro, se você escolheu um.",
+        "locale": "Lembra seu idioma.",
+        "lite": "Lembra se você usa a versão leve.",
+        "consent": "Lembra sua resposta à pergunta sobre cookies.",
+        "ref": "Credita o amigo cujo link de indicação você seguiu.",
+        "salesRef": "Credita o membro da nossa equipe cujo link você seguiu.",
+        "visitor": "Um código aleatório usado para contar visitantes sem saber quem são."
+      },
+      "lasts": {
+        "hourRenewed": "1 hora, renovada enquanto você navega",
+        "year": "1 ano",
+        "sixMonths": "6 meses",
+        "thirtyDays": "30 dias",
+        "day": "1 dia"
+      },
+      "keep": "Por quanto tempo as guardamos",
+      "keepBody": "Guardamos as informações da sua conta enquanto ela estiver aberta. Os pedidos, e os dados necessários para contabilizá-los, são guardados pelo tempo exigido pelas leis fiscais e contábeis. As mensagens ficam com o pedido ou a solicitação a que pertencem. A contagem de visitantes não identifica você e é guardada para comparar as visitas ao longo do tempo.",
+      "rights": "Suas escolhas e direitos",
+      "rightsIntro": "Você pode ver e atualizar a maioria dos seus dados em <account>sua conta</account>. Você também pode nos pedir para:",
+      "rightsList": {
+        "copy": "enviar uma cópia das informações pessoais que temos sobre você;",
+        "correct": "corrigir qualquer dado incorreto;",
+        "delete": "excluir suas informações, exceto o que somos obrigados por lei a manter, como os registros de pedidos;",
+        "object": "parar de usá-las para uma finalidade à qual você se opõe, ou parar de enviar e-mails de ofertas."
+      },
+      "rightsHow": "Para pedir, use nossa <contact>página de contato</contact>. Responderemos em até um mês. Se você estiver na UE, no EEE, no Reino Unido ou na Suíça, também pode apresentar uma reclamação à autoridade local de proteção de dados.",
+      "children": "Crianças",
+      "childrenBody": "Nossas lojas não se destinam a menores de 16 anos, e não coletamos conscientemente suas informações.",
+      "changes": "Alterações nesta política",
+      "changesBody": "Atualizaremos esta política quando o que coletamos ou a forma como usamos mudar, e alteraremos a data no topo."
+    },
+    "terms": {
+      "title": "Termos e condições",
+      "intro": "Estes termos se aplicam a todas as compras feitas na Ratnavue, tanto na loja internacional quanto na do Sri Lanka. Ao criar uma conta ou fazer um pedido, você concorda com eles.",
+      "orders": "Pedidos e pagamento",
+      "ordersBody": "Fazer um pedido é uma oferta de compra pelo preço mostrado no checkout. O pedido é confirmado quando o pagamento é recebido: no cartão, no momento da compra; na transferência bancária, quando confirmarmos a chegada dos fundos.",
+      "unique": "Peças únicas",
+      "uniqueBody": "Cada gema e a maioria das joias anunciadas na Ratnavue são peças naturais e únicas, não designs reproduzíveis. Depois que uma peça é vendida, ela não volta ao estoque. As fotos buscam representar a peça real com a maior fidelidade possível, mas pedras naturais podem apresentar leves variações sob iluminações diferentes.",
+      "shipping": "Envio",
+      "shippingBody": "Enviamos para todo o mundo com transportadora rastreada e segurada. O frete é calculado no checkout com base no destino e, para alguns itens, no peso; um item sem frete fixo pode aparecer como “Frete sob consulta”, caso em que entraremos em contato diretamente para combiná-lo.",
+      "returns": "Devoluções e reembolsos",
+      "returnsBody": "Devoluções e reembolsos não são garantidos em todas as vendas, mas a Ratnavue tem um processo para tratá-los. Se algo não estiver certo com seu pedido, você pode abrir uma solicitação de devolução em <b>Meus pedidos</b> assim que ele estiver marcado como pago, escolhendo o motivo que melhor descreve o problema. Nossa equipe responderá na conversa do próprio pedido e, quando chegarmos a um acordo, finalizaremos como reembolso integral, reembolso descontado o frete original ou reembolso parcial, conforme o caso.",
+      "returnsSoon": "Como a maioria dos itens são peças naturais e únicas, pedimos que qualquer solicitação de devolução seja aberta o quanto antes após a entrega.",
+      "auctions": "Leilões",
+      "auctionsBody": "Vencer um leilão gera um pedido no valor do seu lance vencedor, a ser pago por transferência bancária em até 24 horas após o encerramento do leilão. Se o pagamento não for recebido nesse prazo, o item volta à venda e o pedido é cancelado.",
+      "rewards": "Programa de recompensas",
+      "rewardsBody": "A Ratnavue pode, a seu critério, conceder pontos de recompensa em compras concluídas e alterar ou encerrar o programa de recompensas a qualquer momento. Os pontos não têm valor em dinheiro fora do resgate em uma futura compra na Ratnavue.",
+      "conduct": "Conta e conduta",
+      "conductBody": "Você é responsável por manter suas credenciais seguras e pela exatidão das informações que nos fornece, incluindo seu endereço de entrega. Reservamo-nos o direito de recusar ou cancelar um pedido a nosso critério, por exemplo, se suspeitarmos de fraude ou se a disponibilidade anunciada de um item estiver errada.",
+      "changes": "Alterações nestes termos",
+      "changesBody": "Podemos atualizar estes termos de tempos em tempos conforme nossos serviços mudarem. Vale para cada pedido a versão em vigor no momento em que ele é feito.",
+      "contact": "Contato",
+      "contactBody": "Dúvidas sobre estes termos, ou sobre um pedido existente, podem ser enviadas pelas conversas da sua conta ou pela nossa <contact>página de contato</contact>."
+    }
   }
 }
