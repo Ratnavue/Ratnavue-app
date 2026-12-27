@@ -1,9 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { summarizePromoterCommissions } from "@/lib/sales-referrals";
 import { SalesReferralManager, type PromoterSummary } from "@/components/admin/SalesReferralManager";
 import { SalesReferralPayoutQueue, type PayoutRequestRow } from "@/components/admin/SalesReferralPayoutQueue";
 
 export default async function AdminSalesReferralsPage() {
+  const t = await getTranslations("admin.salesReferrals");
   const appUrl = process.env.AUTH_URL ?? "http://localhost:3000";
 
   const [promoterRows, payoutRows] = await Promise.all([
@@ -53,11 +55,8 @@ export default async function AdminSalesReferralsPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-charcoal">Sales Referrals</h1>
-      <p className="mt-1 text-sm text-charcoal/60">
-        Designate existing admin/staff users as sales promoters — they earn 50% of the profit on any sale attributed
-        to their link within 24 hours of a click, cashable out 30 days after the sale.
-      </p>
+      <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+      <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
 
       <div className="mt-6">
         <SalesReferralPayoutQueue requests={payoutRequests} />

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { searchPromoterCandidates, createPromoter, togglePromoterActive } from "@/actions/sales-referrals";
 import { useAdminAction } from "@/lib/hooks/useAdminAction";
 import { Input } from "@/components/ui/Field";
@@ -24,6 +25,7 @@ export interface PromoterSummary {
 export function SalesReferralManager({ promoters }: { promoters: PromoterSummary[] }) {
   const router = useRouter();
   const { pending, error, run } = useAdminAction();
+  const t = useTranslations("admin.salesReferrals.manager");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Candidate[] | null>(null);
   const [searching, setSearching] = useState(false);
@@ -45,7 +47,7 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
         setResults(null);
         router.refresh();
       },
-      `${candidate.name ?? candidate.email} is now a sales referral promoter`,
+      t("designated", { name: candidate.name ?? candidate.email }),
     );
   }
 
@@ -56,27 +58,26 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-border-subtle bg-surface p-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Designate a Promoter</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("designateHeading")}</p>
         <p className="mt-1 text-sm text-charcoal/60">
-          Search for an existing user with admin portal access (full ADMIN, or STAFF with at least one area) to make
-          them a sales referral promoter.
+          {t("designateIntro")}
         </p>
         <div className="mt-3 flex gap-2">
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or email" className="max-w-sm" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchPlaceholder")} className="max-w-sm" />
           <Button type="button" variant="outline" size="sm" disabled={searching || query.trim().length < 2} onClick={handleSearch}>
-            {searching ? "Searching..." : "Search"}
+            {searching ? t("searching") : t("search")}
           </Button>
         </div>
         {results && (
           <ul className="mt-3 divide-y divide-border-subtle rounded-lg border border-border-subtle">
-            {results.length === 0 && <li className="px-3 py-2 text-sm text-charcoal/55">No matching admin/staff accounts found.</li>}
+            {results.length === 0 && <li className="px-3 py-2 text-sm text-charcoal/55">{t("noMatches")}</li>}
             {results.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <span className="text-sm text-charcoal">
                   {c.name ?? c.email} <span className="text-charcoal/50">({c.email}, {c.role})</span>
                 </span>
                 <Button type="button" size="sm" variant="gold" disabled={pending} onClick={() => handleDesignate(c)}>
-                  Make Promoter
+                  {t("makePromoter")}
                 </Button>
               </li>
             ))}
@@ -86,8 +87,8 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
       </div>
 
       <div className="rounded-xl border border-border-subtle bg-surface p-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Promoters</p>
-        {promoters.length === 0 && <p className="mt-2 text-sm text-charcoal/55">No promoters designated yet.</p>}
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("promoters")}</p>
+        {promoters.length === 0 && <p className="mt-2 text-sm text-charcoal/55">{t("noPromoters")}</p>}
         <ul className="mt-3 space-y-4">
           {promoters.map((p) => (
             <li key={p.id} className="rounded-lg border border-border-subtle p-4">
@@ -96,21 +97,21 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
                   <Link href={`/admin/sales-referrals/${p.id}`} className="text-sm font-medium text-charcoal underline hover:text-gold-deep">
                     {p.name ?? p.email}
                   </Link>
-                  <p className="text-xs text-charcoal/55">{p.email} · {p.salesCount} attributed sale{p.salesCount === 1 ? "" : "s"}</p>
+                  <p className="text-xs text-charcoal/55">{p.email} · {t("salesCount", { count: p.salesCount })}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {!p.active && <span className="rounded-full bg-charcoal/5 px-2 py-0.5 text-[11px] text-charcoal/50">Inactive</span>}
+                  {!p.active && <span className="rounded-full bg-charcoal/5 px-2 py-0.5 text-[11px] text-charcoal/50">{t("inactive")}</span>}
                   <Button type="button" size="sm" variant={p.active ? "outline" : "gold"} disabled={pending} onClick={() => handleToggle(p)}>
-                    {p.active ? "Deactivate" : "Reactivate"}
+                    {p.active ? t("deactivate") : t("reactivate")}
                   </Button>
                 </div>
               </div>
               <div className="mt-2"><CopyLinkButton value={p.link} /></div>
               {p.totals.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-4 text-xs text-charcoal/70">
-                  {p.totals.map((t) => (
-                    <span key={t.currency}>
-                      {t.currency}: {t.earned.toFixed(2)} earned · {t.pending.toFixed(2)} pending · {t.requested.toFixed(2)} requested · {t.paid.toFixed(2)} paid
+                  {p.totals.map((tot) => (
+                    <span key={tot.currency}>
+                      {t("totals", { currency: tot.currency, earned: tot.earned.toFixed(2), pending: tot.pending.toFixed(2), requested: tot.requested.toFixed(2), paid: tot.paid.toFixed(2) })}
                     </span>
                   ))}
                 </div>

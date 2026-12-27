@@ -4408,6 +4408,61 @@
         "a5": "A5 — 210 × 148 mm",
         "a4": "A4 — 297 × 210 mm"
       }
+    },
+    "salesReferrals": {
+      "title": "Referidos de venta",
+      "intro": "Designe usuarios administradores o del personal existentes como promotores de ventas: ganan el 50 % del beneficio de cada venta atribuida a su enlace dentro de las 24 horas posteriores a un clic, cobrable 30 días después de la venta.",
+      "status": {
+        "ELIGIBLE": "Disponible",
+        "PENDING": "Pendiente",
+        "REQUESTED": "Solicitado",
+        "PAID": "Pagado",
+        "DENIED": "Rechazado"
+      },
+      "queue": {
+        "heading": "Solicitudes de pago",
+        "none": "No hay solicitudes de pago pendientes.",
+        "requested": "<b>{name}</b> solicitó {amount} el {date}",
+        "reference": "Referencia de pago",
+        "referencePlaceholder": "p. ej., concepto de la transferencia",
+        "markPaid": "Marcar como pagado",
+        "deny": "Rechazar",
+        "denyConfirm": "¿Rechazar esta solicitud de pago? Sus comisiones volverán a estar disponibles para una solicitud futura.",
+        "markedPaid": "Pago marcado como pagado",
+        "denied": "Pago rechazado"
+      },
+      "manager": {
+        "designateHeading": "Designar un promotor",
+        "designateIntro": "Busque un usuario existente con acceso al portal de administración (ADMIN completo, o STAFF con al menos un área) para convertirlo en promotor de ventas.",
+        "searchPlaceholder": "Buscar por nombre o correo",
+        "search": "Buscar",
+        "searching": "Buscando...",
+        "noMatches": "No se encontraron cuentas de administración o personal que coincidan.",
+        "makePromoter": "Hacer promotor",
+        "designated": "{name} ahora es promotor de ventas",
+        "promoters": "Promotores",
+        "noPromoters": "Aún no hay promotores designados.",
+        "salesCount": "{count, plural, one {# venta atribuida} other {# ventas atribuidas}}",
+        "inactive": "Inactivo",
+        "deactivate": "Desactivar",
+        "reactivate": "Reactivar",
+        "totals": "{currency}: {earned} ganado · {pending} pendiente · {requested} solicitado · {paid} pagado"
+      },
+      "detail": {
+        "back": "Volver a Referidos de venta",
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "attributed": "Ventas atribuidas",
+        "noSales": "Aún no hay ventas atribuidas.",
+        "colOrder": "Pedido",
+        "colPaid": "Pagado",
+        "colOrderTotal": "Total del pedido",
+        "colCommission": "Comisión",
+        "colEligible": "Disponible",
+        "colStatus": "Estado",
+        "history": "Historial de pagos",
+        "noPayouts": "Aún no hay solicitudes de pago."
+      }
     }
   },
   "chat": {

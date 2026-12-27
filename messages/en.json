@@ -4408,6 +4408,61 @@
         "a5": "A5 — 210 × 148 mm",
         "a4": "A4 — 297 × 210 mm"
       }
+    },
+    "salesReferrals": {
+      "title": "Sales Referrals",
+      "intro": "Designate existing admin/staff users as sales promoters — they earn 50% of the profit on any sale attributed to their link within 24 hours of a click, cashable out 30 days after the sale.",
+      "status": {
+        "ELIGIBLE": "Eligible",
+        "PENDING": "Pending",
+        "REQUESTED": "Requested",
+        "PAID": "Paid",
+        "DENIED": "Denied"
+      },
+      "queue": {
+        "heading": "Payout Requests",
+        "none": "No pending payout requests.",
+        "requested": "<b>{name}</b> requested {amount} on {date}",
+        "reference": "Payment reference",
+        "referencePlaceholder": "e.g. bank transfer note",
+        "markPaid": "Mark Paid",
+        "deny": "Deny",
+        "denyConfirm": "Deny this payout request? Its commissions become eligible for a future request again.",
+        "markedPaid": "Payout marked paid",
+        "denied": "Payout denied"
+      },
+      "manager": {
+        "designateHeading": "Designate a Promoter",
+        "designateIntro": "Search for an existing user with admin portal access (full ADMIN, or STAFF with at least one area) to make them a sales referral promoter.",
+        "searchPlaceholder": "Search by name or email",
+        "search": "Search",
+        "searching": "Searching...",
+        "noMatches": "No matching admin/staff accounts found.",
+        "makePromoter": "Make Promoter",
+        "designated": "{name} is now a sales referral promoter",
+        "promoters": "Promoters",
+        "noPromoters": "No promoters designated yet.",
+        "salesCount": "{count, plural, one {# attributed sale} other {# attributed sales}}",
+        "inactive": "Inactive",
+        "deactivate": "Deactivate",
+        "reactivate": "Reactivate",
+        "totals": "{currency}: {earned} earned · {pending} pending · {requested} requested · {paid} paid"
+      },
+      "detail": {
+        "back": "Back to Sales Referrals",
+        "active": "Active",
+        "inactive": "Inactive",
+        "attributed": "Attributed Sales",
+        "noSales": "No attributed sales yet.",
+        "colOrder": "Order",
+        "colPaid": "Paid",
+        "colOrderTotal": "Order Total",
+        "colCommission": "Commission",
+        "colEligible": "Eligible",
+        "colStatus": "Status",
+        "history": "Payout History",
+        "noPayouts": "No payout requests yet."
+      }
     }
   },
   "chat": {

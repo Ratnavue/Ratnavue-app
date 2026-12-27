@@ -6,13 +6,16 @@ import de from "../../../messages/de.json";
 import { ThankYouCardDesigner } from "./ThankYouCardDesigner";
 import { DocumentDialog } from "./BusinessDocuments";
 import { DEFAULT_TEMPLATE } from "@/lib/thank-you-cards-shared";
+import { SalesReferralManager } from "./SalesReferralManager";
+import { SalesReferralPayoutQueue } from "./SalesReferralPayoutQueue";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/actions/thank-you-cards", () => ({ saveThankYouTemplate: vi.fn(), deleteThankYouTemplate: vi.fn(), setDefaultThankYouTemplate: vi.fn() }));
 vi.mock("@/actions/business-documents", () => ({ saveBusinessDocument: vi.fn(), deleteBusinessDocument: vi.fn() }));
+vi.mock("@/actions/sales-referrals", () => ({ searchPromoterCandidates: vi.fn(), createPromoter: vi.fn(), togglePromoterActive: vi.fn(), resolvePayoutRequest: vi.fn() }));
 vi.mock("@/lib/client-upload", () => ({ uploadPrivateFile: vi.fn() }));
 vi.mock("@/components/providers/ConfirmProvider", () => ({ useConfirm: () => vi.fn() }));
-vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn() }));
+vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn(), useOptionalToast: () => null }));
 
 const render = (ui: React.ReactElement) =>
   rtlRender(ui, { wrapper: ({ children }: { children: ReactNode }) => <NextIntlClientProvider locale="de" messages={de} timeZone="Asia/Colombo">{children}</NextIntlClientProvider> });
@@ -33,5 +36,25 @@ describe("admin pages in the admin's language", () => {
     fireEvent.click(screen.getByText("Dokument hinzufügen"));
     expect(screen.getByText("Alles darunter ist optional.")).toBeInTheDocument();
     expect(screen.getByLabelText("Ausgestellt von")).toBeInTheDocument();
+  });
+
+  it("shows sales-referral promoters and their totals in German", () => {
+    render(
+      <SalesReferralManager
+        promoters={[{ id: "p1", name: "Nimal", email: "n@example.com", active: false, link: "https://x/?ref=t", salesCount: 3, totals: [{ currency: "USD", earned: 120, pending: 30, requested: 40, paid: 50 }] }]}
+      />,
+    );
+    expect(screen.getByText("Vermittler ernennen")).toBeInTheDocument();
+    expect(screen.getByText(/3 zugeordnete Verkäufe/)).toBeInTheDocument();
+    expect(screen.getByText("USD: 120.00 verdient · 30.00 ausstehend · 40.00 angefordert · 50.00 bezahlt")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reaktivieren" })).toBeInTheDocument();
+  });
+
+  it("shows the payout queue in German", () => {
+    render(<SalesReferralPayoutQueue requests={[{ id: "r1", promoterName: "Nimal", currency: "USD", amount: 40, createdAt: "2026-12-20T00:00:00Z" }]} />);
+    expect(screen.getByText("Auszahlungsanfragen")).toBeInTheDocument();
+    expect(screen.getByText("Nimal")).toBeInTheDocument();
+    expect(screen.getByText(/hat am 20\.12\.2026 USD 40\.00 angefordert/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Als bezahlt markieren" })).toBeInTheDocument();
   });
 });

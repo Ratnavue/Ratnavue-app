@@ -4408,6 +4408,61 @@
         "a5": "A5 — 210 × 148 mm",
         "a4": "A4 — 297 × 210 mm"
       }
+    },
+    "salesReferrals": {
+      "title": "Verkaufsempfehlungen",
+      "intro": "Ernennen Sie bestehende Admin-/Mitarbeiterkonten zu Verkaufsvermittlern — sie erhalten 50 % des Gewinns aus jedem Verkauf, der innerhalb von 24 Stunden nach einem Klick ihrem Link zugeordnet wird, auszahlbar 30 Tage nach dem Verkauf.",
+      "status": {
+        "ELIGIBLE": "Auszahlbar",
+        "PENDING": "Ausstehend",
+        "REQUESTED": "Angefordert",
+        "PAID": "Bezahlt",
+        "DENIED": "Abgelehnt"
+      },
+      "queue": {
+        "heading": "Auszahlungsanfragen",
+        "none": "Keine offenen Auszahlungsanfragen.",
+        "requested": "<b>{name}</b> hat am {date} {amount} angefordert",
+        "reference": "Zahlungsreferenz",
+        "referencePlaceholder": "z. B. Verwendungszweck der Überweisung",
+        "markPaid": "Als bezahlt markieren",
+        "deny": "Ablehnen",
+        "denyConfirm": "Diese Auszahlungsanfrage ablehnen? Ihre Provisionen können dann erneut angefordert werden.",
+        "markedPaid": "Auszahlung als bezahlt markiert",
+        "denied": "Auszahlung abgelehnt"
+      },
+      "manager": {
+        "designateHeading": "Vermittler ernennen",
+        "designateIntro": "Suchen Sie ein bestehendes Konto mit Zugang zum Admin-Portal (volles ADMIN oder STAFF mit mindestens einem Bereich), um es zum Verkaufsvermittler zu machen.",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen",
+        "search": "Suchen",
+        "searching": "Suche läuft...",
+        "noMatches": "Keine passenden Admin-/Mitarbeiterkonten gefunden.",
+        "makePromoter": "Zum Vermittler machen",
+        "designated": "{name} ist jetzt Verkaufsvermittler",
+        "promoters": "Vermittler",
+        "noPromoters": "Noch keine Vermittler ernannt.",
+        "salesCount": "{count, plural, one {# zugeordneter Verkauf} other {# zugeordnete Verkäufe}}",
+        "inactive": "Inaktiv",
+        "deactivate": "Deaktivieren",
+        "reactivate": "Reaktivieren",
+        "totals": "{currency}: {earned} verdient · {pending} ausstehend · {requested} angefordert · {paid} bezahlt"
+      },
+      "detail": {
+        "back": "Zurück zu Verkaufsempfehlungen",
+        "active": "Aktiv",
+        "inactive": "Inaktiv",
+        "attributed": "Zugeordnete Verkäufe",
+        "noSales": "Noch keine zugeordneten Verkäufe.",
+        "colOrder": "Bestellung",
+        "colPaid": "Bezahlt",
+        "colOrderTotal": "Bestellsumme",
+        "colCommission": "Provision",
+        "colEligible": "Auszahlbar ab",
+        "colStatus": "Status",
+        "history": "Auszahlungsverlauf",
+        "noPayouts": "Noch keine Auszahlungsanfragen."
+      }
     }
   },
   "chat": {
