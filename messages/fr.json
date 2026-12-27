@@ -2175,7 +2175,8 @@
         "recording": "Enregistrement de la vente...",
         "submit": "Enregistrer la vente",
         "selectCustomer": "Recherchez et sélectionnez d'abord un client, ou choisissez client de passage.",
-        "addItem": "Ajoutez au moins un article."
+        "addItem": "Ajoutez au moins un article.",
+        "emailLanguageHint": "Le reçu et les mises à jour de commande envoyés à cet acheteur sont rédigés dans cette langue."
       },
       "card": {
         "backToOrder": "Retour à la commande {order}",

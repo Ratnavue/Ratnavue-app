@@ -64,6 +64,14 @@ describe("createManualSaleOrderAction", () => {
     expect(result).toEqual({ ok: true, redirectTo: "/admin/orders/order-1" });
   });
 
+  it("passes a walk-in buyer's email language through, and falls back to English for an unknown one", async () => {
+    const walkIn = { ...validCashFields, customerUserId: "", customerMode: "walk-in", buyerEmail: "walkin@example.com" };
+    await createManualSaleOrderAction(formData({ ...walkIn, buyerLocale: "ta" }));
+    expect(createManualSaleOrder).toHaveBeenLastCalledWith(expect.objectContaining({ walkIn: expect.objectContaining({ email: "walkin@example.com", locale: "ta" }) }));
+    await createManualSaleOrderAction(formData({ ...walkIn, buyerLocale: "xx" }));
+    expect(createManualSaleOrder).toHaveBeenLastCalledWith(expect.objectContaining({ walkIn: expect.objectContaining({ locale: "en" }) }));
+  });
+
   it("uploads the receipt and passes its URL through for a bank-transfer sale", async () => {
     vi.mocked(saveCertificateFile).mockResolvedValue({ url: "https://storage.example/receipt.pdf" });
     const fd = formData({ ...validCashFields, paymentMethod: "WIRE_TRANSFER", paymentReference: "REF-1" });

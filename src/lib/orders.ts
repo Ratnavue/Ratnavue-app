@@ -79,10 +79,10 @@ function orderLinkFor(order: { id: string; userId: string | null; market: string
   return order.userId ? `${base}${withMarket(`/account/orders/${order.id}`, order.market as Market)}` : `${base}${withMarket("/", order.market as Market)}`;
 }
 
-/** The language for an order's emails: the account's own, or English
- * for a walk-in sale (no account to remember one). */
-function orderTranslator(order: { userId: string | null }): Promise<EmailT> {
-  return order.userId ? emailTranslatorForUser(order.userId) : emailTranslator("en");
+/** The language for an order's emails: the account's own, or for a
+ * walk-in sale (no account) the one chosen when the sale was recorded. */
+function orderTranslator(order: { userId: string | null; buyerLocale?: string | null }): Promise<EmailT> {
+  return order.userId ? emailTranslatorForUser(order.userId) : emailTranslator(order.buyerLocale ?? "en");
 }
 
 /** An in-app notification to the order's account holder — none for a walk-in sale (no account). */
@@ -98,7 +98,7 @@ async function notifyOrderCustomer(
   // A walk-in sale has no account and no bell, but may have the buyer's
   // email: the update goes there instead.
   if (options.email === false) return;
-  const row = await prisma.order.findUnique({ where: { id: order.id }, select: { buyerEmail: true, market: true, userId: true } });
+  const row = await prisma.order.findUnique({ where: { id: order.id }, select: { buyerEmail: true, buyerLocale: true, market: true, userId: true } });
   if (!row?.buyerEmail) return;
   const t = await orderTranslator(row);
   const text = options.i18n ? t(`notify.${options.i18n.key}`, options.i18n.values) : message;
@@ -1034,7 +1034,7 @@ export async function createManualSaleOrder(input: {
   /** A registered customer — or leave it out for a walk-in sale (walkIn). */
   customerUserId?: string;
   /** A buyer without an account: every field optional. */
-  walkIn?: { name?: string; phone?: string; email?: string };
+  walkIn?: { name?: string; phone?: string; email?: string; locale?: string };
   market: Market;
   items: ManualSaleItemInput[];
   paymentMethod: "CASH" | "WIRE_TRANSFER";
@@ -1105,6 +1105,7 @@ export async function createManualSaleOrder(input: {
           orderNumber,
           userId: customer?.id ?? null,
           buyerEmail: customer ? null : input.walkIn?.email?.trim() || null,
+          buyerLocale: !customer && input.walkIn?.email?.trim() ? (input.walkIn.locale ?? null) : null,
           market: input.market,
           currency,
           subtotal,

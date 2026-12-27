@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { parseEmailLocale } from "@/lib/language-names";
 import { requireAdmin } from "@/lib/rbac";
 import { createManualSaleOrder } from "@/lib/orders";
 import { saveCertificateFile } from "@/lib/media";
@@ -109,7 +110,7 @@ export async function createManualSaleOrderAction(formData: FormData): Promise<A
   const walkIn = data.customerMode === "walk-in";
   const result = await createManualSaleOrder({
     customerUserId: walkIn ? undefined : data.customerUserId || undefined,
-    walkIn: walkIn ? { name: data.buyerName, phone: data.buyerPhone, email: data.buyerEmail } : undefined,
+    walkIn: walkIn ? { name: data.buyerName, phone: data.buyerPhone, email: data.buyerEmail, locale: parseEmailLocale(formData.get("buyerLocale")) } : undefined,
     amountPaid: data.amountPaid,
     recordedById: admin.id,
     market: data.market,

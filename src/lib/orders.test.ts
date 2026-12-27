@@ -10,12 +10,16 @@ import { registerTracking } from "@/lib/track17";
 
 vi.mock("@/lib/email", () => ({ sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com", SALES_EMAIL: "sales@ratnavue.com" }));
 vi.mock("@/lib/track17", () => ({ registerTracking: vi.fn() }));
-// Emails in English, without the admin's wording overrides from the database.
+// Emails from the shipped wording, without the admin's overrides from the
+// database: English for accounts, and English or German for walk-in buyers.
 vi.mock("@/lib/email-i18n", async () => {
   const { createTranslator } = await import("next-intl");
-  const messages = (await import("../../messages/en.json")).default;
-  const t = createTranslator({ locale: "en", messages, namespace: "emails" }) as unknown as (key: string, values?: Record<string, unknown>) => string;
-  return { emailTranslator: async () => t, emailTranslatorForUser: async () => t };
+  const all = { en: (await import("../../messages/en.json")).default, de: (await import("../../messages/de.json")).default };
+  const tFor = (locale?: string | null) => {
+    const lang = locale === "de" ? "de" : "en";
+    return createTranslator({ locale: lang, messages: all[lang], namespace: "emails" }) as unknown as (key: string, values?: Record<string, unknown>) => string;
+  };
+  return { emailTranslator: async (locale?: string | null) => tFor(locale), emailTranslatorForUser: async () => tFor("en") };
 });
 
 const baseOrder = {
@@ -99,6 +103,21 @@ describe("finalizePaidOrder", () => {
     expect(prismaMock.pointsTransaction.create).not.toHaveBeenCalled();
     expect(prismaMock.retailCart.findUnique).not.toHaveBeenCalled();
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com" }));
+  });
+
+  it("writes a walk-in buyer's receipt in the language chosen for them", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({
+      ...baseOrder, userId: null, user: null, buyerEmail: "walkin@example.com", buyerLocale: "de", paymentMethod: "CASH", manualPaymentReference: null,
+      items: [{ gemstoneId: "gem-1", jewelryId: null, label: "Blue Sapphire", quantity: 1, lineTotal: 100 }],
+    } as never);
+    vi.mocked(sendEmail).mockClear();
+    vi.mocked(sendEmail).mockResolvedValue({ ok: true } as never);
+
+    await finalizePaidOrder("order-1");
+
+    const de = (await import("../../messages/de.json")).default;
+    const subject = de.emails.orderConfirmation.subject.replace("{order}", baseOrder.orderNumber);
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com", subject }));
   });
 
   it("sends no email for a walk-in sale with no email address", async () => {
@@ -825,6 +844,20 @@ describe("order updates for a walk-in sale", () => {
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com", subject: "An update on your Ratnavue order" }));
     expect(prismaMock.notification.create).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ userId: null }) }));
   });
+
+  it("are written in the language chosen for the buyer", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, userId: null, user: null, status: "PENDING_PAYMENT", items: [] } as never);
+    prismaMock.order.findUnique.mockResolvedValue({ buyerEmail: "walkin@example.com", buyerLocale: "de", market: "lk", userId: null } as never);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
+    vi.mocked(sendEmail).mockClear();
+    vi.mocked(sendEmail).mockResolvedValue({ ok: true });
+
+    await cancelPendingOrder("order-1");
+
+    const de = (await import("../../messages/de.json")).default;
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com", subject: de.emails.subject.order }));
+    expect(vi.mocked(sendEmail).mock.calls[0][0].text).toContain(de.emails.notify.orderCancelled.replace("{order}", baseOrder.orderNumber));
+  });
 });
 
 describe("ensureOrderForQuote", () => {
@@ -1160,7 +1193,23 @@ describe("createManualSaleOrder", () => {
     expect(result).toEqual({ ok: true, orderId: "order-1" });
     expect(prismaMock.user.findUnique).not.toHaveBeenCalled();
     expect(prismaMock.order.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ userId: null, buyerEmail: null, shipName: "", shipPhone: "0771234567", currency: "LKR" }) }),
+      expect.objectContaining({ data: expect.objectContaining({ userId: null, buyerEmail: null, buyerLocale: null, shipName: "", shipPhone: "0771234567", currency: "LKR" }) }),
+    );
+  });
+
+  it("remembers the email language chosen for a walk-in buyer who gave an email", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "gem-1", name: "Blue Sapphire", market: "lk", stockStatus: "AVAILABLE" } as never);
+    prismaMock.gemstone.updateMany.mockResolvedValue({ count: 1 });
+
+    await createManualSaleOrder({
+      walkIn: { email: "walkin@example.com", locale: "si" },
+      market: "lk",
+      items: [{ gemstoneId: "gem-1", unitPrice: 50000 }],
+      paymentMethod: "CASH",
+    });
+
+    expect(prismaMock.order.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ buyerEmail: "walkin@example.com", buyerLocale: "si" }) }),
     );
   });
 

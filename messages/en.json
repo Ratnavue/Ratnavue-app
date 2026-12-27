@@ -2175,7 +2175,8 @@
         "recording": "Recording sale...",
         "submit": "Record Sale",
         "selectCustomer": "Look up and select a customer first, or choose walk-in.",
-        "addItem": "Add at least one item."
+        "addItem": "Add at least one item.",
+        "emailLanguageHint": "The receipt and order updates to this buyer are written in this language."
       },
       "card": {
         "backToOrder": "Back to order {order}",

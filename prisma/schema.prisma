@@ -2620,6 +2620,9 @@ model Order {
   // A walk-in buyer's email, if they gave one (receipt emails go here).
   // Unused for an order with a userId — the account's own email is used.
   buyerEmail String?
+  // The language for that walk-in buyer's emails (null = English). An
+  // order with a userId uses the account's own language instead.
+  buyerLocale String?
 
   items OrderItem[]
 

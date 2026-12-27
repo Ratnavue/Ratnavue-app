@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { EmailLanguageSelect } from "@/components/admin/EmailLanguageSelect";
 import { searchAvailableCatalogItems, findCustomerByEmail, createManualSaleOrderAction, type CatalogSearchResult } from "@/actions/manual-sale";
 import { Input, Label, Select, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -189,6 +190,11 @@ export function ManualSaleForm() {
               <Label htmlFor="ms-buyer-email">{t("email")}</Label>
               <Input id="ms-buyer-email" type="email" value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} placeholder={t("emailPlaceholder")} />
             </div>
+            {buyerEmail.trim() && (
+              <div className="sm:col-span-3 sm:max-w-xs">
+                <EmailLanguageSelect id="ms-buyer-locale" name="buyerLocale" hint={t("emailLanguageHint")} />
+              </div>
+            )}
             <p className="text-xs text-charcoal/55 sm:col-span-3">{t("walkInNote")}</p>
           </div>
         ) : (

@@ -2175,7 +2175,8 @@
         "recording": "Registrando venda...",
         "submit": "Registrar venda",
         "selectCustomer": "Primeiro busque e selecione um cliente, ou escolha avulso.",
-        "addItem": "Adicione pelo menos um item."
+        "addItem": "Adicione pelo menos um item.",
+        "emailLanguageHint": "O recibo e as atualizações do pedido para este comprador são escritos neste idioma."
       },
       "card": {
         "backToOrder": "Voltar ao pedido {order}",

@@ -2175,7 +2175,8 @@
         "recording": "Verkauf wird erfasst...",
         "submit": "Verkauf erfassen",
         "selectCustomer": "Suche zuerst einen Kunden und wähle ihn aus, oder wähle Laufkunde.",
-        "addItem": "Füge mindestens einen Artikel hinzu."
+        "addItem": "Füge mindestens einen Artikel hinzu.",
+        "emailLanguageHint": "Beleg und Bestellupdates an diesen Käufer werden in dieser Sprache verfasst."
       },
       "card": {
         "backToOrder": "Zurück zur Bestellung {order}",
