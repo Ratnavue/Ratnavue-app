@@ -23,12 +23,13 @@ export default async function AdminSalesReferralsPage() {
 
   const now = new Date();
   const promoters: PromoterSummary[] = promoterRows.map((p) => {
-    // The admin list shows "pending" as everything earned but not yet paid
-    // out: eligible, still in its 30-day hold, or on an open payout request.
+    // "pending" here is everything not yet on a payout request (eligible or
+    // still in its 30-day hold), so pending + requested + paid = earned.
     const totals = summarizePromoterCommissions(p.commissions, now).map((t) => ({
       currency: t.currency,
       earned: t.earned,
-      pending: t.eligible + t.pending + t.requested,
+      pending: t.eligible + t.pending,
+      requested: t.requested,
       paid: t.paid,
     }));
     return {

@@ -18,7 +18,7 @@ export interface PromoterSummary {
   active: boolean;
   link: string;
   salesCount: number;
-  totals: { currency: string; earned: number; pending: number; paid: number }[];
+  totals: { currency: string; earned: number; pending: number; requested: number; paid: number }[];
 }
 
 export function SalesReferralManager({ promoters }: { promoters: PromoterSummary[] }) {
@@ -110,7 +110,7 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
                 <div className="mt-2 flex flex-wrap gap-4 text-xs text-charcoal/70">
                   {p.totals.map((t) => (
                     <span key={t.currency}>
-                      {t.currency}: {t.earned.toFixed(2)} earned · {t.pending.toFixed(2)} pending · {t.paid.toFixed(2)} paid
+                      {t.currency}: {t.earned.toFixed(2)} earned · {t.pending.toFixed(2)} pending · {t.requested.toFixed(2)} requested · {t.paid.toFixed(2)} paid
                     </span>
                   ))}
                 </div>
