@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { X, Download, Loader2, RotateCcw } from "lucide-react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -49,11 +50,12 @@ const PENDANT_NODE_NAME = "pendant";
 type Status = "starting" | "denied" | "unsupported" | "loading-model" | "ready" | "error";
 
 export function ArTryOnOverlay({ modelUrl, pieceName, onClose }: { modelUrl: string; pieceName: string; onClose: () => void }) {
+  const t = useTranslations("arTryOn");
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<Status>("starting");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<"modelError" | "trackerError" | "cameraError" | null>(null);
   const [tracking, setTracking] = useState(false);
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
 
@@ -145,7 +147,7 @@ export function ArTryOnOverlay({ modelUrl, pieceName, onClose }: { modelUrl: str
         pendantAuthoredSize = loaded.pendantAuthoredSize;
       } catch {
         if (!cancelled) {
-          setErrorMessage("Could not load this piece's 3D model.");
+          setErrorMessage("modelError");
           setStatus("error");
         }
         return;
@@ -166,7 +168,7 @@ export function ArTryOnOverlay({ modelUrl, pieceName, onClose }: { modelUrl: str
         });
       } catch {
         if (!cancelled) {
-          setErrorMessage("Couldn't start the camera tracker on this device.");
+          setErrorMessage("trackerError");
           setStatus("error");
         }
         return;
@@ -181,7 +183,7 @@ export function ArTryOnOverlay({ modelUrl, pieceName, onClose }: { modelUrl: str
         });
       } catch {
         if (!cancelled) {
-          setErrorMessage("Couldn't start the camera tracker on this device.");
+          setErrorMessage("trackerError");
           setStatus("error");
         }
         return;
@@ -361,7 +363,7 @@ export function ArTryOnOverlay({ modelUrl, pieceName, onClose }: { modelUrl: str
 
     start().catch(() => {
       if (!cancelled) {
-        setErrorMessage("Something went wrong starting the camera.");
+        setErrorMessage("cameraError");
         setStatus("error");
       }
     });
@@ -483,36 +485,36 @@ export function ArTryOnOverlay({ modelUrl, pieceName, onClose }: { modelUrl: str
 
         <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-gradient-to-b from-black/60 to-transparent p-4">
           <p className="truncate text-sm font-medium text-white">{pieceName}</p>
-          <button type="button" onClick={onClose} className="rounded-full bg-black/40 p-2 text-white" title="Close">
+          <button type="button" onClick={onClose} className="rounded-full bg-black/40 p-2 text-white" title={t("close")}>
             <X size={20} />
           </button>
         </div>
 
         {status === "ready" && !tracking && (
           <p className="absolute left-1/2 top-1/2 w-64 -translate-x-1/2 -translate-y-1/2 text-center text-sm text-white/90">
-            Make sure your face and shoulders are fully in frame and well-lit.
+            {t("frameTip")}
           </p>
         )}
 
-        {(status === "starting" || status === "loading-model") && <OverlayMessage icon={<Loader2 className="animate-spin" size={28} />} message="Starting the camera..." />}
+        {(status === "starting" || status === "loading-model") && <OverlayMessage icon={<Loader2 className="animate-spin" size={28} />} message={t("starting")} />}
         {status === "denied" && (
           <OverlayMessage
-            message="Camera access was blocked. Allow camera access for this site in your browser settings, then try again."
-            action={{ label: "Close", onClick: onClose }}
+            message={t("denied")}
+            action={{ label: t("close"), onClick: onClose }}
           />
         )}
         {status === "unsupported" && (
-          <OverlayMessage message="Your browser doesn't support live camera try-on. Try this on a recent version of Chrome or Safari on your phone." action={{ label: "Close", onClick: onClose }} />
+          <OverlayMessage message={t("unsupported")} action={{ label: t("close"), onClick: onClose }} />
         )}
-        {status === "error" && <OverlayMessage message={errorMessage ?? "Something went wrong."} action={{ label: "Close", onClick: onClose }} />}
+        {status === "error" && <OverlayMessage message={t(errorMessage ?? "genericError")} action={{ label: t("close"), onClick: onClose }} />}
 
         {status === "ready" && (
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-4 bg-gradient-to-t from-black/60 to-transparent p-6">
-            <button type="button" onClick={handleCapture} className="flex flex-col items-center gap-1 text-white" title="Save a photo">
+            <button type="button" onClick={handleCapture} className="flex flex-col items-center gap-1 text-white" title={t("savePhotoTitle")}>
               <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white">
                 <Download size={20} />
               </span>
-              <span className="text-xs">Save photo</span>
+              <span className="text-xs">{t("savePhoto")}</span>
             </button>
           </div>
         )}
@@ -523,10 +525,10 @@ export function ArTryOnOverlay({ modelUrl, pieceName, onClose }: { modelUrl: str
             <img src={capturedUrl} alt="" className="max-h-[70vh] max-w-full rounded-lg [transform:scaleX(-1)]" />
             <div className="flex gap-3">
               <a href={capturedUrl} download={`${pieceName}-try-on.png`} className="flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-sm font-medium text-night">
-                <Download size={15} /> Save
+                <Download size={15} /> {t("save")}
               </a>
               <button type="button" onClick={() => setCapturedUrl(null)} className="flex items-center gap-1.5 rounded-full border border-white/40 px-4 py-2 text-sm text-white">
-                <RotateCcw size={15} /> Retake
+                <RotateCcw size={15} /> {t("retake")}
               </button>
             </div>
           </div>

@@ -3,6 +3,7 @@
 import { Eye, EyeOff, ChevronUp, ChevronDown, Circle, Minus, Link2, GripVertical, Type, Repeat, RepeatOff } from "lucide-react";
 import type { Shape, ShapeType } from "@/lib/design-studio/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 const TYPE_ICON: Record<ShapeType, typeof Circle> = {
   band: Circle,
@@ -13,19 +14,10 @@ const TYPE_ICON: Record<ShapeType, typeof Circle> = {
   text: Type,
 };
 
-const TYPE_LABEL: Record<ShapeType, string> = {
-  band: "Band",
-  stone: "Stone",
-  prong: "Prong",
-  line: "Line",
-  chain: "Chain",
-  text: "Text",
-};
-
-function layerLabel(shape: Shape): string {
-  if (shape.type === "text") return shape.text || "Text";
-  if (shape.type === "stone" && shape.gem) return `Stone (${shape.gem.cutSlug.replace(/-/g, " ")})`;
-  return TYPE_LABEL[shape.type];
+function layerLabel(shape: Shape, t: ReturnType<typeof useTranslations<"studio">>): string {
+  if (shape.type === "text") return shape.text || t("shapes.text");
+  if (shape.type === "stone" && shape.gem) return t("stoneWithCut", { cut: shape.gem.cutSlug.replace(/-/g, " ") });
+  return t(`shapes.${shape.type}`);
 }
 
 interface LayersPanelProps {
@@ -52,13 +44,14 @@ interface LayersPanelProps {
 export function LayersPanel({ shapes, selectedIds, onSelect, onToggleHidden, onMoveForward, onMoveBackward, symmetryActive, onToggleSymmetryExclude }: LayersPanelProps) {
   // Reversed so the list reads top-to-bottom as front-to-back, matching
   // how the shapes actually paint (later in the array = on top).
+  const t = useTranslations("studio");
   const rows = [...shapes].map((shape, index) => ({ shape, index })).reverse();
 
   return (
     <div className="rounded-xl border border-border-subtle bg-surface p-2">
-      <p className="px-1.5 pb-1.5 text-[10px] uppercase tracking-wide text-charcoal/50">Layers — top is in front</p>
+      <p className="px-1.5 pb-1.5 text-[10px] uppercase tracking-wide text-charcoal/50">{t("layers")}</p>
       {rows.length === 0 ? (
-        <p className="px-1.5 py-2 text-xs text-charcoal/40">No shapes yet.</p>
+        <p className="px-1.5 py-2 text-xs text-charcoal/40">{t("noShapes")}</p>
       ) : (
         <ul className="space-y-0.5">
           {rows.map(({ shape, index }) => {
@@ -80,10 +73,10 @@ export function LayersPanel({ shapes, selectedIds, onSelect, onToggleHidden, onM
                   )}
                 >
                   <Icon size={13} className="shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">{layerLabel(shape)}</span>
+                  <span className="min-w-0 flex-1 truncate">{layerLabel(shape, t)}</span>
                   <button
                     type="button"
-                    title={shape.hidden ? "Show" : "Hide"}
+                    title={shape.hidden ? t("show") : t("hide")}
                     onClick={(e) => {
                       e.stopPropagation();
                       onToggleHidden(shape.id);
@@ -95,7 +88,7 @@ export function LayersPanel({ shapes, selectedIds, onSelect, onToggleHidden, onM
                   {symmetryActive && (
                     <button
                       type="button"
-                      title={shape.excludeFromSymmetry ? "Excluded from live symmetry — click to mirror it too" : "Mirrored by live symmetry — click to exclude it"}
+                      title={shape.excludeFromSymmetry ? t("excludedTitle") : t("mirroredTitle")}
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleSymmetryExclude(shape.id);
@@ -107,7 +100,7 @@ export function LayersPanel({ shapes, selectedIds, onSelect, onToggleHidden, onM
                   )}
                   <button
                     type="button"
-                    title="Move one layer forward"
+                    title={t("forwardTitle")}
                     disabled={index === shapes.length - 1}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -119,7 +112,7 @@ export function LayersPanel({ shapes, selectedIds, onSelect, onToggleHidden, onM
                   </button>
                   <button
                     type="button"
-                    title="Move one layer back"
+                    title={t("backTitle")}
                     disabled={index === 0}
                     onClick={(e) => {
                       e.stopPropagation();

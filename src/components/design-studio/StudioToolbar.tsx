@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Circle, Minus, Link2, GripVertical, Type, Copy, ClipboardPaste, RotateCw, Trash2, Plus, X, Save, Gem as GemIcon, Info, Undo2, Redo2, BringToFront, SendToBack, Crosshair, Box } from "lucide-react";
 import type { Shape, ShapeType } from "@/lib/design-studio/types";
 import { TEMPLATE_CATEGORY_LABELS, templatesByCategory, type TemplateCategory } from "@/lib/design-studio/templates";
@@ -11,16 +12,16 @@ import { METAL_KEYS, METALS, type MetalKey } from "@/lib/design-studio/metals";
 import { Select } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
 
-const SHAPE_BUTTONS: { type: ShapeType; label: string; icon: typeof Circle; title: string }[] = [
-  { type: "band", label: "Band", icon: Circle, title: "Add a band (the ring/bangle outline) — drag its edge to resize" },
-  { type: "prong", label: "Prong", icon: GripVertical, title: "Add a prong (a small post that holds a stone in place)" },
-  { type: "line", label: "Line", icon: Minus, title: "Add a straight bar or wire" },
-  { type: "chain", label: "Chain", icon: Link2, title: "Add a chain (a dashed link bar)" },
-  { type: "text", label: "Text", icon: Type, title: "Add a text label — click it, then edit the label below" },
-];
+const SHAPE_BUTTONS = [
+  { type: "band", icon: Circle },
+  { type: "prong", icon: GripVertical },
+  { type: "line", icon: Minus },
+  { type: "chain", icon: Link2 },
+  { type: "text", icon: Type },
+] as const satisfies readonly { type: Exclude<ShapeType, "stone">; icon: typeof Circle }[];
 
 const SYMMETRY_OPTIONS = [
-  { value: null, label: "Off" },
+  { value: null, label: "" },
   { value: 4, label: "4×" },
   { value: 6, label: "6×" },
   { value: 8, label: "8×" },
@@ -116,6 +117,7 @@ export function StudioToolbar({
   canRedo,
   onOpenPreview3D,
 }: StudioToolbarProps) {
+  const t = useTranslations("studio");
   const [repeatCount, setRepeatCount] = useState(8);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [gemOpen, setGemOpen] = useState(false);
@@ -126,14 +128,8 @@ export function StudioToolbar({
       {hintOpen && (
         <div className="flex items-start gap-2 rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-xs text-charcoal/75">
           <Info size={14} className="mt-0.5 shrink-0 text-gold-deep" />
-          <p className="flex-1">
-            Drag a shape to move it, or select it and use the arrow keys to nudge it precisely (hold Shift for 10 at
-            a time). Drag the gold corner handle to resize or the blue handle above it to rotate. Hold Shift and
-            scroll over the canvas to zoom (a plain scroll just scrolls the page). Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z
-            redoes. Hover any button below for what it does — select a shape first for Copy, Delete, Metal and Gem
-            color to apply to it instead of just setting the default for new ones.
-          </p>
-          <button type="button" onClick={() => setHintOpen(false)} className="shrink-0 text-charcoal/40 hover:text-charcoal" title="Dismiss">
+          <p className="flex-1">{t("hint")}</p>
+          <button type="button" onClick={() => setHintOpen(false)} className="shrink-0 text-charcoal/40 hover:text-charcoal" title={t("dismiss")}>
             <X size={14} />
           </button>
         </div>
@@ -141,38 +137,38 @@ export function StudioToolbar({
 
       <div className="flex flex-wrap items-start gap-4 rounded-xl border border-border-subtle bg-surface p-3">
         <div className="flex flex-wrap gap-1.5">
-          <ToolButton title="Undo (Ctrl/Cmd+Z)" onClick={onUndo} disabled={!canUndo}>
+          <ToolButton title={t("undoTitle")} onClick={onUndo} disabled={!canUndo}>
             <Undo2 size={16} />
-            Undo
+            {t("undo")}
           </ToolButton>
-          <ToolButton title="Redo (Ctrl/Cmd+Shift+Z)" onClick={onRedo} disabled={!canRedo}>
+          <ToolButton title={t("redoTitle")} onClick={onRedo} disabled={!canRedo}>
             <Redo2 size={16} />
-            Redo
+            {t("redo")}
           </ToolButton>
         </div>
 
         <div className="h-10 w-px bg-border-subtle max-sm:hidden" />
 
         <div className="flex flex-wrap gap-1.5">
-          {SHAPE_BUTTONS.map(({ type, label, icon: Icon, title }) => (
-            <ToolButton key={type} title={title} onClick={() => onAddShape(type)}>
+          {SHAPE_BUTTONS.map(({ type, icon: Icon }) => (
+            <ToolButton key={type} title={t(`shapeTitles.${type}`)} onClick={() => onAddShape(type)}>
               <Icon size={16} />
-              {label}
+              {t(`shapes.${type}`)}
             </ToolButton>
           ))}
 
           <div className="relative">
             <ToolButton
-              title={gemApplicable ? "Change the selected gem's cut and color" : "Insert a realistic gemstone — pick a cut and color"}
+              title={gemApplicable ? t("gemRestyleTitle") : t("gemInsertTitle")}
               onClick={() => setGemOpen((v) => !v)}
             >
               <GemIcon size={16} />
-              Gem
+              {t("gem")}
             </ToolButton>
             {gemOpen && (
               <div className="absolute left-0 top-full z-20 mt-1 w-64 rounded-lg border border-border-subtle bg-surface p-3 shadow-lg">
                 <label className="block text-[10px] uppercase tracking-wide text-charcoal/50" htmlFor="gem-cut">
-                  Cut
+                  {t("cut")}
                 </label>
                 <Select
                   id="gem-cut"
@@ -188,7 +184,7 @@ export function StudioToolbar({
                 </Select>
 
                 <label className="mt-2 block text-[10px] uppercase tracking-wide text-charcoal/50" htmlFor="gem-carat">
-                  Carat
+                  {t("carat")}
                 </label>
                 <input
                   id="gem-carat"
@@ -202,7 +198,7 @@ export function StudioToolbar({
                 />
 
                 <p className="mb-1.5 mt-2.5 text-[10px] uppercase tracking-wide text-charcoal/50">
-                  Color — click to {gemApplicable ? "restyle the selected gem" : "insert"}
+                  {t("gemColor", { applies: gemApplicable ? "yes" : "no" })}
                 </p>
                 <div className="grid grid-cols-6 gap-1.5">
                   {GEM_COLOR_PRESETS.map((preset) => {
@@ -231,14 +227,14 @@ export function StudioToolbar({
 
         <div>
           <p className="mb-1 text-[10px] uppercase tracking-wide text-charcoal/50">
-            Metal — click to {metalApplicable ? "restyle the selected shape" : "set the default for new ones"}
+            {t("metal", { applies: metalApplicable ? "yes" : "no" })}
           </p>
           <div className="flex gap-1.5">
             {METAL_KEYS.map((key) => (
               <button
                 key={key}
                 type="button"
-                title={METALS[key].label}
+                title={t(`metals.${key}`)}
                 onClick={() => onPickMetal(key)}
                 className={cn("h-6 w-6 rounded-full border transition-transform hover:scale-110", metalKey === key ? "border-charcoal ring-1 ring-charcoal" : "border-border-subtle")}
                 style={{ background: `linear-gradient(135deg, ${METALS[key].light}, ${METALS[key].base} 55%, ${METALS[key].dark})` }}
@@ -250,26 +246,26 @@ export function StudioToolbar({
         <div className="h-10 w-px bg-border-subtle max-sm:hidden" />
 
         <div className="relative">
-          <ToolButton title="Start from a template" onClick={() => setTemplateOpen((v) => !v)}>
+          <ToolButton title={t("templateTitle")} onClick={() => setTemplateOpen((v) => !v)}>
             <Plus size={16} />
-            Template
+            {t("template")}
           </ToolButton>
           {templateOpen && (
             <div className="absolute left-0 top-full z-20 mt-1 w-56 rounded-lg border border-border-subtle bg-surface p-2 shadow-lg">
               {(Object.keys(TEMPLATE_CATEGORY_LABELS) as TemplateCategory[]).map((category) => (
                 <div key={category} className="mb-2 last:mb-0">
-                  <p className="px-1 text-[10px] uppercase tracking-wide text-charcoal/50">{TEMPLATE_CATEGORY_LABELS[category]}</p>
-                  {templatesByCategory(category).map((t) => (
+                  <p className="px-1 text-[10px] uppercase tracking-wide text-charcoal/50">{t(`templateCategories.${category}`)}</p>
+                  {templatesByCategory(category).map((tpl) => (
                     <button
-                      key={t.id}
+                      key={tpl.id}
                       type="button"
                       onClick={() => {
-                        onApplyTemplate(t.build());
+                        onApplyTemplate(tpl.build());
                         setTemplateOpen(false);
                       }}
                       className="block w-full rounded px-2 py-1.5 text-left text-xs text-charcoal/80 hover:bg-ivory-soft"
                     >
-                      {t.label}
+                      {t.has(`templates.${tpl.id}`) ? t(`templates.${tpl.id}`) : tpl.label}
                     </button>
                   ))}
                 </div>
@@ -281,25 +277,25 @@ export function StudioToolbar({
         <div className="h-10 w-px bg-border-subtle max-sm:hidden" />
 
         <div className="flex flex-wrap gap-1.5">
-          <ToolButton title="Copy the selected shape(s) — switch pane and Paste to duplicate them there" onClick={onCopy} disabled={selectionCount === 0}>
+          <ToolButton title={t("copyTitle")} onClick={onCopy} disabled={selectionCount === 0}>
             <Copy size={16} />
-            Copy
+            {t("copy")}
           </ToolButton>
-          <ToolButton title="Paste the copied shape(s) into this pane" onClick={onPaste} disabled={!canPaste}>
+          <ToolButton title={t("pasteTitle")} onClick={onPaste} disabled={!canPaste}>
             <ClipboardPaste size={16} />
-            Paste
+            {t("paste")}
           </ToolButton>
-          <ToolButton title="Delete the selected shape(s) (or press Delete/Backspace)" onClick={onDelete} disabled={selectionCount === 0}>
+          <ToolButton title={t("deleteTitle")} onClick={onDelete} disabled={selectionCount === 0}>
             <Trash2 size={16} />
-            Delete
+            {t("delete")}
           </ToolButton>
-          <ToolButton title="Bring the selected shape(s) in front of everything else in this pane" onClick={onBringToFront} disabled={selectionCount === 0}>
+          <ToolButton title={t("toFrontTitle")} onClick={onBringToFront} disabled={selectionCount === 0}>
             <BringToFront size={16} />
-            To front
+            {t("toFront")}
           </ToolButton>
-          <ToolButton title="Send the selected shape(s) behind everything else in this pane" onClick={onSendToBack} disabled={selectionCount === 0}>
+          <ToolButton title={t("toBackTitle")} onClick={onSendToBack} disabled={selectionCount === 0}>
             <SendToBack size={16} />
-            To back
+            {t("toBack")}
           </ToolButton>
         </div>
 
@@ -308,7 +304,7 @@ export function StudioToolbar({
         <div className="flex items-end gap-1.5">
           <div className="flex flex-col gap-1">
             <label htmlFor="repeat-count" className="px-1 text-[10px] uppercase tracking-wide text-charcoal/50">
-              Repeat ×
+              {t("repeat")}
             </label>
             <input
               id="repeat-count"
@@ -321,20 +317,20 @@ export function StudioToolbar({
             />
           </div>
           <ToolButton
-            title="Select one or more shapes, then repeat them evenly around a circle — a one-time copy, good for a localized pattern"
+            title={t("aroundCircleTitle")}
             onClick={() => onRadialRepeat(repeatCount)}
             disabled={selectionCount === 0}
           >
             <RotateCw size={16} />
-            Around circle
+            {t("aroundCircle")}
           </ToolButton>
         </div>
 
         <div className="h-10 w-px bg-border-subtle max-sm:hidden" />
 
         <div>
-          <p className="mb-1 text-[10px] uppercase tracking-wide text-charcoal/50" title="Design one slice of this pane and every other slice mirrors it live as you edit — for a symmetric bangle or eternity band">
-            Live symmetry
+          <p className="mb-1 text-[10px] uppercase tracking-wide text-charcoal/50" title={t("liveSymmetryTitle")}>
+            {t("liveSymmetry")}
           </p>
           <div className="flex gap-1">
             {SYMMETRY_OPTIONS.map((opt) => (
@@ -342,40 +338,40 @@ export function StudioToolbar({
                 key={opt.label}
                 type="button"
                 onClick={() => onSetSymmetry(opt.value)}
-                title={opt.value ? `Mirror this pane's shapes live, ${opt.value} ways around its center` : "Turn off live symmetry for this pane"}
+                title={opt.value ? t("symmetryOnTitle", { n: opt.value }) : t("symmetryOffTitle")}
                 className={cn(
                   "rounded-md border px-2 py-1.5 text-[11px]",
                   (symmetry ?? null) === opt.value ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70 hover:border-charcoal/40",
                 )}
               >
-                {opt.label}
+                {opt.value ? opt.label : t("symmetryOff")}
               </button>
             ))}
           </div>
         </div>
 
         <div>
-          <p className="mb-1 text-[10px] uppercase tracking-wide text-charcoal/50" title="Pick exactly where live symmetry (and 'Around circle') pivots around, instead of the band's center or the pane's middle">
-            Symmetry center
+          <p className="mb-1 text-[10px] uppercase tracking-wide text-charcoal/50" title={t("symmetryCenterTitle")}>
+            {t("symmetryCenter")}
           </p>
           <div className="flex gap-1.5">
             <button
               type="button"
               onClick={onToggleSetCenterTool}
-              title={settingCenter ? "Click anywhere on the canvas to place the center" : "Click, then click a point on the canvas to set a custom symmetry center"}
+              title={settingCenter ? t("placingCenterTitle") : t("setCenterTitle")}
               className={cn(
                 "flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px]",
                 settingCenter ? "border-charcoal bg-night text-cream" : "border-border-subtle text-charcoal/70 hover:border-charcoal/40",
               )}
             >
               <Crosshair size={13} />
-              {settingCenter ? "Click the canvas..." : "Set center"}
+              {settingCenter ? t("clickCanvas") : t("setCenter")}
             </button>
             {hasSymmetryCenter && (
               <button
                 type="button"
                 onClick={onClearSymmetryCenter}
-                title="Clear the custom center — symmetry goes back to the band's center or the pane's middle"
+                title={t("clearCenterTitle")}
                 className="rounded-md border border-border-subtle px-2 py-1.5 text-[11px] text-charcoal/70 hover:border-charcoal/40"
               >
                 <X size={13} />
@@ -387,21 +383,21 @@ export function StudioToolbar({
         <div className="h-10 w-px bg-border-subtle max-sm:hidden" />
 
         <div className="flex flex-wrap gap-1.5">
-          <ToolButton title="Add another view (front/side/detail) — up to 4" onClick={onAddPane} disabled={paneCount >= 4}>
+          <ToolButton title={t("addPaneTitle")} onClick={onAddPane} disabled={paneCount >= 4}>
             <Plus size={16} />
-            Add pane
+            {t("addPane")}
           </ToolButton>
-          <ToolButton title="Remove the current pane" onClick={onRemovePane} disabled={paneCount <= 1}>
+          <ToolButton title={t("removePaneTitle")} onClick={onRemovePane} disabled={paneCount <= 1}>
             <X size={16} />
-            Remove pane
+            {t("removePane")}
           </ToolButton>
         </div>
 
         <div className="h-10 w-px bg-border-subtle max-sm:hidden" />
 
-        <ToolButton title="See a stylized 3D impression of this view's shapes — not a manufacturing-accurate model" onClick={onOpenPreview3D}>
+        <ToolButton title={t("preview3DTitle")} onClick={onOpenPreview3D}>
           <Box size={16} />
-          3D Preview
+          {t("preview3D")}
         </ToolButton>
 
         <div className="ml-auto flex items-center gap-2">
@@ -409,14 +405,14 @@ export function StudioToolbar({
             type="button"
             onClick={onSave}
             disabled={saving}
-            title="Save this design (also happens automatically a couple of seconds after you stop editing)"
+            title={t("saveTitle")}
             className={cn(
               "flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60",
               "bg-night-soft text-cream hover:bg-night",
             )}
           >
             <Save size={14} />
-            {saving ? "Saving..." : "Save"}
+            {saving ? t("saving") : t("save")}
           </button>
         </div>
       </div>

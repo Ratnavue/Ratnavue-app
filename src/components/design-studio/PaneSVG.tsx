@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ZoomIn, ZoomOut, Maximize } from "lucide-react";
 import type { Pane, Shape } from "@/lib/design-studio/types";
 import { PANE_SIZE } from "@/lib/design-studio/types";
@@ -49,6 +50,7 @@ interface PaneSVGProps {
  * Deliberately simple (no bezier paths, no snapping) — a schematic sketch
  * tool, not a full vector editor. */
 export function PaneSVG({ pane, active, selectedIds, onActivate, onSelect, onMoveShapes, onResizeShape, onRotateShape, onDragStart, onDragEnd, settingCenter, onPickSymmetryCenter }: PaneSVGProps) {
+  const t = useTranslations("studio");
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<{ mode: DragMode; startX: number; startY: number } | null>(null);
   const panRef = useRef<{ startRawX: number; startRawY: number; startTx: number; startTy: number; moved: boolean } | null>(null);
@@ -298,17 +300,17 @@ export function PaneSVG({ pane, active, selectedIds, onActivate, onSelect, onMov
 
       <span className="pointer-events-none absolute left-2 top-1.5 text-[10px] uppercase tracking-wide text-charcoal/40">
         {pane.label}
-        {symmetry ? ` · ${symmetry}-way symmetry` : ""}
+        {symmetry ? t("symmetryWays", { n: symmetry }) : ""}
       </span>
 
       <div className="absolute bottom-1.5 right-1.5 flex gap-1 rounded-md border border-border-subtle bg-surface/90 p-0.5 shadow-sm backdrop-blur-sm">
-        <ZoomButton title="Zoom out (or hold Shift and scroll)" onClick={() => zoomAt(PANE_SIZE / 2, PANE_SIZE / 2, 1 / 1.25)}>
+        <ZoomButton title={t("zoomOut")} onClick={() => zoomAt(PANE_SIZE / 2, PANE_SIZE / 2, 1 / 1.25)}>
           <ZoomOut size={13} />
         </ZoomButton>
-        <ZoomButton title="Reset zoom" onClick={() => setView(DEFAULT_VIEW)}>
+        <ZoomButton title={t("zoomReset")} onClick={() => setView(DEFAULT_VIEW)}>
           <Maximize size={12} />
         </ZoomButton>
-        <ZoomButton title="Zoom in (or hold Shift and scroll)" onClick={() => zoomAt(PANE_SIZE / 2, PANE_SIZE / 2, 1.25)}>
+        <ZoomButton title={t("zoomIn")} onClick={() => zoomAt(PANE_SIZE / 2, PANE_SIZE / 2, 1.25)}>
           <ZoomIn size={13} />
         </ZoomButton>
       </div>

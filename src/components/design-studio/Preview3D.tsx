@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Info } from "lucide-react";
@@ -19,6 +20,7 @@ import { Modal } from "@/components/ui/Modal";
  * manufacturing-accurate reconstruction.
  */
 export function Preview3D({ open, onClose, shapes }: { open: boolean; onClose: () => void; shapes: Shape[] }) {
+  const t = useTranslations("studio");
   const containerRef = useRef<HTMLDivElement>(null);
   const [empty, setEmpty] = useState(false);
 
@@ -98,13 +100,10 @@ export function Preview3D({ open, onClose, shapes }: { open: boolean; onClose: (
   }, [open, shapes]);
 
   return (
-    <Modal open={open} onClose={onClose} title="3D Impression" className="max-w-3xl">
+    <Modal open={open} onClose={onClose} title={t("impression")} className="max-w-3xl">
       <div className="mb-3 flex items-start gap-2 rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-xs text-charcoal/75">
         <Info size={14} className="mt-0.5 shrink-0 text-gold-deep" />
-        <p>
-          A stylized 3D impression of this sketch, not a manufacturing-accurate model — every band is shown as a plain
-          band and every stone as a generic faceted shape regardless of its real cut. Drag to orbit, scroll to zoom.
-        </p>
+        <p>{t("impressionNote")}</p>
       </div>
       {/* containerRef stays empty as far as React is concerned — the
           effect below appends the Three.js canvas to it imperatively, so
@@ -115,7 +114,7 @@ export function Preview3D({ open, onClose, shapes }: { open: boolean; onClose: (
         <div ref={containerRef} className="h-full w-full" />
         {empty && (
           <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-charcoal/50">
-            Nothing to show yet — add a band, stone, prong, line or chain to this view first.
+            {t("impressionEmpty")}
           </p>
         )}
       </div>

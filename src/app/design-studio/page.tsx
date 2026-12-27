@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PAGE_SEO } from "@/lib/seo-copy";
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getPageVisibility } from "@/lib/page-visibility";
@@ -26,6 +27,7 @@ export default async function CustomerDesignStudioPage({ searchParams }: PagePro
   if (visibility !== "LIVE") notFound();
 
   const session = await auth();
+  const [t, tCrumb] = await Promise.all([getTranslations("studio"), getTranslations("breadcrumb")]);
 
   // Resumes a sketch from "Continue a sketch" on /account/custom-designs
   // (see actions/design-studio.ts's listMyInProgressDesigns) — an
@@ -44,15 +46,11 @@ export default async function CustomerDesignStudioPage({ searchParams }: PagePro
 
   return (
     <div className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Design Studio" }]} />
+      <Breadcrumbs items={[{ label: tCrumb("home"), href: "/" }, { label: t("kicker") }]} />
       <div className="mb-10 max-w-2xl">
-        <p className="text-xs uppercase tracking-widest text-gold-deep">Design Studio</p>
-        <h1 className="mt-2 font-serif text-4xl text-charcoal">Sketch your own piece</h1>
-        <p className="mt-3 text-charcoal/65">
-          Lay out a ring, earring, pendant or bracelet idea on the canvas below — add stones and a band, split the
-          view to sketch from another angle, and repeat a pattern evenly around a band. When you&apos;re happy with
-          it, submit it and our design team will follow up with next steps.
-        </p>
+        <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+        <h1 className="mt-2 font-serif text-4xl text-charcoal">{t("title")}</h1>
+        <p className="mt-3 text-charcoal/65">{t("intro")}</p>
       </div>
 
       {/* key forces a remount when resuming a different sketch via

@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { Camera } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 
 // A browser-capability check, not a true external subscription — but
@@ -34,6 +35,7 @@ const ArTryOnOverlay = dynamic(() => import("./ArTryOnOverlay").then((m) => m.Ar
  * a button that just fails when tapped. Renders nothing at all when the
  * piece has no `arModelUrl` (see JewelryPiece.arModelUrl's own comment). */
 export function ArTryOnButton({ modelUrl, pieceName }: { modelUrl: string | null; pieceName: string }) {
+  const t = useTranslations("arTryOn");
   const supported = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [open, setOpen] = useState(false);
 
@@ -42,7 +44,7 @@ export function ArTryOnButton({ modelUrl, pieceName }: { modelUrl: string | null
   return (
     <>
       <Button type="button" variant="outline" size="sm" className="mt-3 lg:hidden" onClick={() => setOpen(true)}>
-        <Camera size={15} /> Try it on
+        <Camera size={15} /> {t("button")}
       </Button>
       {open && <ArTryOnOverlay modelUrl={modelUrl} pieceName={pieceName} onClose={() => setOpen(false)} />}
     </>

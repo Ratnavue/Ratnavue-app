@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { CircleCheck } from "lucide-react";
 import { StudioCanvas } from "./StudioCanvas";
@@ -48,6 +49,8 @@ const AUTOSAVE_DELAY_MS = 2000;
 
 export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: DesignStudioProps) {
   const router = useRouter();
+  const t = useTranslations("studio");
+  const locale = useLocale();
   // Not component state — nothing renders off it directly, and doSave needs
   // to read whichever value is current at the moment it actually runs
   // (not whatever was in scope when it was scheduled), which a useState
@@ -322,7 +325,7 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
   function handleAddPane() {
     if (studio.panes.length >= MAX_PANES) return;
     commitHistory(studio);
-    const pane = newPane(`View ${studio.panes.length + 1}`);
+    const pane = newPane(t("view", { n: studio.panes.length + 1 }));
     setStudio((prev) => ({ panes: [...prev.panes, pane], activePaneId: pane.id }));
     setSelectedIds([]);
   }
@@ -487,7 +490,7 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
           // A failed thumbnail export shouldn't block saving the sketch
           // data itself, but a caller relying on the thumbnail (customer
           // submit) needs to know it didn't happen.
-          setSaveError(err instanceof Error ? err.message : "Could not export the sketch.");
+          setSaveError(err instanceof Error ? err.message : t("errors.export"));
           thumbnailOk = false;
         }
       }
@@ -511,18 +514,18 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
   async function handleSubmit() {
     setSubmitError(null);
     if (!isAuthenticated) {
-      setSubmitError("Please sign in to submit a custom design request.");
+      setSubmitError(t("errors.signIn"));
       return;
     }
     setSubmitting(true);
     try {
       const saved = await doSave(true);
       if (!saved) {
-        setSubmitError(saveError ?? "Could not save the sketch.");
+        setSubmitError(saveError ?? t("errors.save"));
         return;
       }
       if (!saved.thumbnailOk) {
-        setSubmitError("Could not create a preview image of your sketch — please try again.");
+        setSubmitError(t("errors.preview"));
         return;
       }
       const result = await submitDesignStudioRequest(saved.id, description);
@@ -541,8 +544,8 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
       <div className="flex items-start gap-3 rounded-2xl border border-border-subtle bg-surface p-6">
         <CircleCheck className="mt-0.5 shrink-0 text-emerald-700" size={20} />
         <div>
-          <p className="text-sm font-medium text-charcoal">Request sent</p>
-          <p className="mt-1 text-sm text-charcoal/70">Our design team will review your sketch and reach out by email with next steps.</p>
+          <p className="text-sm font-medium text-charcoal">{t("sent")}</p>
+          <p className="mt-1 text-sm text-charcoal/70">{t("sentBody")}</p>
         </div>
       </div>
     );
@@ -553,11 +556,11 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
       {mode === "admin" && (
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
-            <Label htmlFor="design-name">Design name</Label>
+            <Label htmlFor="design-name">{t("designName")}</Label>
             <Input id="design-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
           </div>
           <p className="shrink-0 pt-5 text-xs text-charcoal/50">
-            {saving ? "Saving..." : lastSavedAt ? `Saved ${lastSavedAt.toLocaleTimeString()}` : "Not saved yet"}
+            {saving ? t("saving") : lastSavedAt ? t("savedAt", { time: lastSavedAt.toLocaleTimeString(locale) }) : t("notSaved")}
           </p>
         </div>
       )}
@@ -635,7 +638,7 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
 
       {mode === "admin" && myDesigns !== null && myDesigns.length > 0 && (
         <div>
-          <p className="mb-2 text-xs uppercase tracking-wide text-charcoal/50">My designs</p>
+          <p className="mb-2 text-xs uppercase tracking-wide text-charcoal/50">{t("myDesigns")}</p>
           <div className="flex flex-wrap gap-3">
             {myDesigns.map((d) => (
               <button
@@ -650,7 +653,7 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
                     // eslint-disable-next-line @next/next/no-img-element -- small admin-only thumbnail list, not worth Next/Image overhead here
                     <img src={d.thumbnailUrl} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <span className="text-[10px] text-charcoal/30">No preview</span>
+                    <span className="text-[10px] text-charcoal/30">{t("noPreview")}</span>
                   )}
                 </span>
                 <span className="mt-1 block truncate text-xs text-charcoal/70">{d.name}</span>
@@ -662,7 +665,7 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
 
       {mode === "customer" && (
         <div className="rounded-xl border border-border-subtle bg-surface p-5">
-          <Label htmlFor="design-description">Describe what you&apos;re going for</Label>
+          <Label htmlFor="design-description">{t("describe")}</Label>
           <Textarea
             id="design-description"
             value={description}
@@ -670,19 +673,22 @@ export function DesignStudio({ mode, initialDesign, isAuthenticated = true }: De
             minLength={10}
             maxLength={2000}
             rows={4}
-            placeholder="A signet ring with a dark garnet centre stone, engraved initials, oxidized silver band..."
+            placeholder={t("describePlaceholder")}
           />
           <FieldError>{submitError ?? undefined}</FieldError>
           {!isAuthenticated ? (
             <p className="mt-3 text-sm text-charcoal/70">
-              <a href="/account/login" className="text-gold-deep underline">
-                Sign in
-              </a>{" "}
-              to submit this sketch as a custom design request.
+              {t.rich("signInToSubmit", {
+                link: (chunks) => (
+                  <a href="/account/login" className="text-gold-deep underline">
+                    {chunks}
+                  </a>
+                ),
+              })}
             </p>
           ) : (
             <Button type="button" variant="gold" size="lg" className="mt-3" disabled={submitting} onClick={handleSubmit}>
-              {submitting ? "Sending..." : "Submit Custom Request"}
+              {submitting ? t("sending") : t("submit")}
             </Button>
           )}
         </div>
