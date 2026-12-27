@@ -4433,7 +4433,7 @@
       },
       "manager": {
         "designateHeading": "Désigner un promoteur",
-        "designateIntro": "Recherchez un utilisateur existant ayant accès au portail d’administration (ADMIN complet, ou STAFF avec au moins un domaine) pour en faire un promoteur de vente.",
+        "designateIntro": "Recherchez un utilisateur existant ayant accès au portail d’administration (Admin, ou Équipe avec au moins un domaine) pour en faire un promoteur de vente.",
         "searchPlaceholder": "Rechercher par nom ou e-mail",
         "search": "Rechercher",
         "searching": "Recherche...",

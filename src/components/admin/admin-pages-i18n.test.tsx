@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { ReactNode } from "react";
 import { render as rtlRender, screen, fireEvent } from "@testing-library/react";
+import { searchPromoterCandidates } from "@/actions/sales-referrals";
 import { NextIntlClientProvider } from "next-intl";
 import de from "../../../messages/de.json";
 import { ThankYouCardDesigner } from "./ThankYouCardDesigner";
@@ -48,6 +49,18 @@ describe("admin pages in the admin's language", () => {
     expect(screen.getByText(/3 zugeordnete Verkäufe/)).toBeInTheDocument();
     expect(screen.getByText("USD: 120.00 verdient · 30.00 ausstehend · 40.00 angefordert · 50.00 bezahlt")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reaktivieren" })).toBeInTheDocument();
+  });
+
+  it("labels promoter candidates with their role in German", async () => {
+    vi.mocked(searchPromoterCandidates).mockResolvedValue([
+      { id: "u1", name: "Kamala", email: "k@example.com", role: "ADMIN" },
+      { id: "u2", name: "Sunil", email: "s@example.com", role: "STAFF" },
+    ]);
+    render(<SalesReferralManager promoters={[]} />);
+    fireEvent.change(screen.getByPlaceholderText("Nach Name oder E-Mail suchen"), { target: { value: "ka" } });
+    fireEvent.click(screen.getByRole("button", { name: "Suchen" }));
+    expect(await screen.findByText("(k@example.com, Admin)")).toBeInTheDocument();
+    expect(screen.getByText("(s@example.com, Mitarbeiter)")).toBeInTheDocument();
   });
 
   it("shows the payout queue in German", () => {

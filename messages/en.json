@@ -4433,7 +4433,7 @@
       },
       "manager": {
         "designateHeading": "Designate a Promoter",
-        "designateIntro": "Search for an existing user with admin portal access (full ADMIN, or STAFF with at least one area) to make them a sales referral promoter.",
+        "designateIntro": "Search for an existing user with admin portal access (an Admin, or Staff with at least one area) to make them a sales referral promoter.",
         "searchPlaceholder": "Search by name or email",
         "search": "Search",
         "searching": "Searching...",

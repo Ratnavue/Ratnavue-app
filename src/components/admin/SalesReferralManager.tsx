@@ -26,6 +26,8 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
   const router = useRouter();
   const { pending, error, run } = useAdminAction();
   const t = useTranslations("admin.salesReferrals.manager");
+  const tSidebar = useTranslations("admin.sidebar");
+  const roleLabel = (role: string) => (role === "ADMIN" ? tSidebar("roleAdmin") : role === "STAFF" ? tSidebar("roleStaff") : role);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Candidate[] | null>(null);
   const [searching, setSearching] = useState(false);
@@ -74,7 +76,7 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
             {results.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <span className="text-sm text-charcoal">
-                  {c.name ?? c.email} <span className="text-charcoal/50">({c.email}, {c.role})</span>
+                  {c.name ?? c.email} <span className="text-charcoal/50">({c.email}, {roleLabel(c.role)})</span>
                 </span>
                 <Button type="button" size="sm" variant="gold" disabled={pending} onClick={() => handleDesignate(c)}>
                   {t("makePromoter")}

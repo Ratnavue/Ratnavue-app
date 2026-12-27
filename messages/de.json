@@ -4433,7 +4433,7 @@
       },
       "manager": {
         "designateHeading": "Vermittler ernennen",
-        "designateIntro": "Suchen Sie ein bestehendes Konto mit Zugang zum Admin-Portal (volles ADMIN oder STAFF mit mindestens einem Bereich), um es zum Verkaufsvermittler zu machen.",
+        "designateIntro": "Suchen Sie ein bestehendes Konto mit Zugang zum Admin-Portal (Admin oder Mitarbeiter mit mindestens einem Bereich), um es zum Verkaufsvermittler zu machen.",
         "searchPlaceholder": "Nach Name oder E-Mail suchen",
         "search": "Suchen",
         "searching": "Suche läuft...",

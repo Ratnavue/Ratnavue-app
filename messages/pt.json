@@ -4433,7 +4433,7 @@
       },
       "manager": {
         "designateHeading": "Designar um promotor",
-        "designateIntro": "Pesquise um usuário existente com acesso ao portal de administração (ADMIN completo, ou STAFF com pelo menos uma área) para torná-lo promotor de vendas.",
+        "designateIntro": "Pesquise um usuário existente com acesso ao portal de administração (Administrador, ou Equipe com pelo menos uma área) para torná-lo promotor de vendas.",
         "searchPlaceholder": "Pesquisar por nome ou e-mail",
         "search": "Pesquisar",
         "searching": "Pesquisando...",
