@@ -214,7 +214,7 @@ describe("summarizePromoterCommissions", () => {
   const now = new Date("2026-12-27T12:00:00Z");
   const past = new Date("2026-12-01T00:00:00Z");
   const future = new Date("2027-01-15T00:00:00Z");
-  const row = (amount: number, opts: { currency?: string; eligibleAt?: Date; payout?: "REQUESTED" | "PAID" | "DENIED" } = {}) => ({
+  const row = (amount: number, opts: { currency?: string; eligibleAt?: Date; payout?: "REQUESTED" | "PAID" } = {}) => ({
     currency: opts.currency ?? "USD",
     commissionAmount: amount,
     eligibleAt: opts.eligibleAt ?? past,
@@ -230,22 +230,21 @@ describe("summarizePromoterCommissions", () => {
     expect(usd.pending).toBe(0);
   });
 
-  it("does not count requested or denied payouts as paid", () => {
-    const [usd] = summarizePromoterCommissions([row(10, { payout: "REQUESTED" }), row(7, { payout: "DENIED" }), row(3, { payout: "PAID" })], now);
-    expect(usd.paid).toBe(3);
-    expect(usd.earned).toBe(20);
+  it("counts an open payout request as requested, not paid", () => {
+    const [usd] = summarizePromoterCommissions([row(10, { payout: "REQUESTED" }), row(3, { payout: "PAID" })], now);
+    expect(usd).toEqual({ currency: "USD", earned: 13, eligible: 0, pending: 0, requested: 10, paid: 3 });
   });
 
   it("splits unrequested commissions into eligible and pending", () => {
     const [usd] = summarizePromoterCommissions([row(4), row(6, { eligibleAt: future })], now);
-    expect(usd).toEqual({ currency: "USD", earned: 10, eligible: 4, pending: 6, paid: 0 });
+    expect(usd).toEqual({ currency: "USD", earned: 10, eligible: 4, pending: 6, requested: 0, paid: 0 });
   });
 
   it("keeps a separate total per currency", () => {
     const totals = summarizePromoterCommissions([row(10, { payout: "PAID" }), row(2000, { currency: "LKR", payout: "PAID" }), row(5)], now);
     expect(totals).toEqual([
-      { currency: "USD", earned: 15, eligible: 5, pending: 0, paid: 10 },
-      { currency: "LKR", earned: 2000, eligible: 0, pending: 0, paid: 2000 },
+      { currency: "USD", earned: 15, eligible: 5, pending: 0, requested: 0, paid: 10 },
+      { currency: "LKR", earned: 2000, eligible: 0, pending: 0, requested: 0, paid: 2000 },
     ]);
   });
 });

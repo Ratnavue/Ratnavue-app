@@ -119,13 +119,17 @@ export interface PromoterCurrencyTotals {
   earned: number;
   eligible: number;
   pending: number;
+  /** On a payout request that has not been resolved yet. */
+  requested: number;
   paid: number;
 }
 
 /**
- * Per-currency totals for the promoter's own sales-referral page.
- * Unrequested commissions are eligible (past eligibleAt) or pending;
- * requested ones count as paid only once the payout request is PAID.
+ * Per-currency commission totals, shared by the promoter's own page and
+ * the admin promoter list. Unrequested commissions are eligible (past
+ * eligibleAt) or pending; requested ones are "requested" until the payout
+ * request is PAID. A DENIED request releases its commissions
+ * (payoutRequestId goes back to null), so they count as unrequested again.
  */
 export function summarizePromoterCommissions(
   commissions: { currency: string; commissionAmount: number; eligibleAt: Date; payoutRequestId: string | null; payoutRequest: { status: string } | null }[],
@@ -133,13 +137,15 @@ export function summarizePromoterCommissions(
 ): PromoterCurrencyTotals[] {
   const byCurrency = new Map<string, PromoterCurrencyTotals>();
   for (const c of commissions) {
-    const bucket = byCurrency.get(c.currency) ?? { currency: c.currency, earned: 0, eligible: 0, pending: 0, paid: 0 };
+    const bucket = byCurrency.get(c.currency) ?? { currency: c.currency, earned: 0, eligible: 0, pending: 0, requested: 0, paid: 0 };
     bucket.earned += c.commissionAmount;
     if (c.payoutRequestId == null) {
       if (c.eligibleAt <= now) bucket.eligible += c.commissionAmount;
       else bucket.pending += c.commissionAmount;
     } else if (c.payoutRequest?.status === "PAID") {
       bucket.paid += c.commissionAmount;
+    } else {
+      bucket.requested += c.commissionAmount;
     }
     byCurrency.set(c.currency, bucket);
   }

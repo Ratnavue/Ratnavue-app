@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { summarizePromoterCommissions } from "@/lib/sales-referrals";
 import { SalesReferralManager, type PromoterSummary } from "@/components/admin/SalesReferralManager";
 import { SalesReferralPayoutQueue, type PayoutRequestRow } from "@/components/admin/SalesReferralPayoutQueue";
 
@@ -9,7 +10,7 @@ export default async function AdminSalesReferralsPage() {
     prisma.salesReferralPromoter.findMany({
       include: {
         user: { select: { name: true, email: true } },
-        commissions: { select: { currency: true, commissionAmount: true, payoutRequest: { select: { status: true } } } },
+        commissions: { select: { currency: true, commissionAmount: true, eligibleAt: true, payoutRequestId: true, payoutRequest: { select: { status: true } } } },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -20,15 +21,16 @@ export default async function AdminSalesReferralsPage() {
     }),
   ]);
 
+  const now = new Date();
   const promoters: PromoterSummary[] = promoterRows.map((p) => {
-    const totalsByCurrency = new Map<string, { currency: string; earned: number; pending: number; paid: number }>();
-    for (const c of p.commissions) {
-      const bucket = totalsByCurrency.get(c.currency) ?? { currency: c.currency, earned: 0, pending: 0, paid: 0 };
-      bucket.earned += c.commissionAmount;
-      if (c.payoutRequest?.status === "PAID") bucket.paid += c.commissionAmount;
-      else bucket.pending += c.commissionAmount;
-      totalsByCurrency.set(c.currency, bucket);
-    }
+    // The admin list shows "pending" as everything earned but not yet paid
+    // out: eligible, still in its 30-day hold, or on an open payout request.
+    const totals = summarizePromoterCommissions(p.commissions, now).map((t) => ({
+      currency: t.currency,
+      earned: t.earned,
+      pending: t.eligible + t.pending + t.requested,
+      paid: t.paid,
+    }));
     return {
       id: p.id,
       name: p.user.name,
@@ -36,7 +38,7 @@ export default async function AdminSalesReferralsPage() {
       active: p.active,
       link: `${appUrl}/?ref=${p.token}`,
       salesCount: p.commissions.length,
-      totals: [...totalsByCurrency.values()],
+      totals,
     };
   });
 
