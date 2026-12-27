@@ -4774,7 +4774,7 @@
       "title": "Parrainage commercial",
       "intro": "Partagez votre lien partout — il s'ajoute à n'importe quelle page et vous attribue tout ce qu'une personne achète dans les 24 heures suivant son clic. Vous gagnez 50 % du bénéfice de cette commande (après coûts, TVA et frais de traitement), encaissable une fois la vente vieille de 30 jours.",
       "deactivated": "Votre accès de promoteur est actuellement désactivé par un administrateur.",
-      "totals": "{earned} gagnés au total, {pending} de moins de 30 jours, {paid} déjà versés",
+      "totals": "{earned} gagnés au total, {pending} de moins de 30 jours, {requested} en attente de versement, {paid} déjà versés",
       "nothingEligible": "Rien n'est encore éligible au versement.",
       "attributed": "Ventes attribuées",
       "none": "Pas encore de vente attribuée.",

@@ -4774,7 +4774,7 @@
       "title": "Verkaufsempfehlung",
       "intro": "Teilen Sie Ihren Link überall — er lässt sich an jede Seite anhängen und schreibt Ihnen alles zu, was jemand innerhalb von 24 Stunden nach dem Klick kauft. Sie erhalten 50 % des Gewinns dieser Bestellung (nach Kosten, MwSt. und Bearbeitung), auszahlbar, sobald ein Verkauf 30 Tage alt ist.",
       "deactivated": "Ihr Promoter-Zugang wurde derzeit von einem Administrator deaktiviert.",
-      "totals": "{earned} insgesamt verdient, {pending} noch keine 30 Tage alt, {paid} bereits ausgezahlt",
+      "totals": "{earned} insgesamt verdient, {pending} noch keine 30 Tage alt, {requested} wartet auf Auszahlung, {paid} bereits ausgezahlt",
       "nothingEligible": "Noch nichts zur Auszahlung berechtigt.",
       "attributed": "Zugeordnete Verkäufe",
       "none": "Noch keine zugeordneten Verkäufe.",

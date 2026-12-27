@@ -4774,7 +4774,7 @@
       "title": "Indicação de vendas",
       "intro": "Compartilhe seu link em qualquer lugar — ele funciona em qualquer página e atribui a você tudo o que alguém comprar em até 24 horas após clicar. Você ganha 50% do lucro desse pedido (após custo, impostos e manuseio), resgatável quando a venda completar 30 dias.",
       "deactivated": "Seu acesso de promotor está desativado por um administrador.",
-      "totals": "{earned} ganhos no total, {pending} com menos de 30 dias, {paid} já pagos",
+      "totals": "{earned} ganhos no total, {pending} com menos de 30 dias, {requested} aguardando pagamento, {paid} já pagos",
       "nothingEligible": "Nada disponível para saque ainda.",
       "attributed": "Vendas atribuídas",
       "none": "Ainda sem vendas atribuídas.",

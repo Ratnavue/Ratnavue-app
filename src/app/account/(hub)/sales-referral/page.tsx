@@ -54,7 +54,7 @@ export default async function SalesReferralPage() {
           {totals.map((tot) => (
             <div key={tot.currency} className="rounded-xl border border-border-subtle bg-surface p-4">
               <p className="text-sm text-charcoal">
-                <span className="font-medium">{tot.currency}</span> — {t("totals", { earned: tot.earned.toFixed(2), pending: tot.pending.toFixed(2), paid: tot.paid.toFixed(2) })}
+                <span className="font-medium">{tot.currency}</span> — {t("totals", { earned: tot.earned.toFixed(2), pending: tot.pending.toFixed(2), requested: tot.requested.toFixed(2), paid: tot.paid.toFixed(2) })}
               </p>
               <div className="mt-3">
                 {tot.eligible > 0 ? (

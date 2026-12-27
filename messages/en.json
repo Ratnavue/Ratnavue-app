@@ -4774,7 +4774,7 @@
       "title": "Sales Referral",
       "intro": "Share your link anywhere — it attaches to any page and attributes whatever someone buys within 24 hours of clicking it to you. You earn 50% of that order's profit (after cost, VAT, and handling), cashable out once a sale is 30 days old.",
       "deactivated": "Your promoter access is currently deactivated by an admin.",
-      "totals": "{earned} earned total, {pending} not yet 30 days old, {paid} already paid out",
+      "totals": "{earned} earned total, {pending} not yet 30 days old, {requested} awaiting payout, {paid} already paid out",
       "nothingEligible": "Nothing eligible for payout yet.",
       "attributed": "Attributed Sales",
       "none": "No attributed sales yet.",

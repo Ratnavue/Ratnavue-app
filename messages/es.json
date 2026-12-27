@@ -4774,7 +4774,7 @@
       "title": "Referidos de ventas",
       "intro": "Comparta su enlace en cualquier lugar — se añade a cualquier página y le atribuye a usted todo lo que alguien compre en las 24 horas siguientes a hacer clic. Gana el 50 % del beneficio de ese pedido (tras costes, IVA y gestión), cobrable cuando la venta tiene 30 días.",
       "deactivated": "Un administrador ha desactivado su acceso de promotor.",
-      "totals": "{earned} ganado en total, {pending} con menos de 30 días, {paid} ya pagado",
+      "totals": "{earned} ganado en total, {pending} con menos de 30 días, {requested} pendiente de pago, {paid} ya pagado",
       "nothingEligible": "Aún no hay nada disponible para cobrar.",
       "attributed": "Ventas atribuidas",
       "none": "Aún no hay ventas atribuidas.",
