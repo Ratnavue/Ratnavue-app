@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -39,6 +40,7 @@ const ConfirmContext = createContext<ConfirmFn | null>(null);
  * its enclosing handler async.
  */
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const t = useUiText();
   const [pending, setPending] = useState<PendingConfirm | null>(null);
   // Guards against the dialog closing (Escape, backdrop click) resolving
   // twice if a button click's resolve already ran.
@@ -61,14 +63,14 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      <Modal open={!!pending} onClose={() => settle(false)} title={pending?.title ?? "Are you sure?"}>
+      <Modal open={!!pending} onClose={() => settle(false)} title={pending?.title ?? t("areYouSure")}>
         <p className="text-sm text-charcoal/80">{pending?.message}</p>
         <div className="mt-5 flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={() => settle(false)}>
-            {pending?.cancelLabel ?? "Cancel"}
+            {pending?.cancelLabel ?? t("cancel")}
           </Button>
           <Button type="button" variant={pending?.danger ? "destructive" : "gold"} onClick={() => settle(true)}>
-            {pending?.confirmLabel ?? "Confirm"}
+            {pending?.confirmLabel ?? t("confirm")}
           </Button>
         </div>
       </Modal>

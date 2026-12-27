@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { useUiText } from "@/components/ui/useUiText";
 
 /**
  * Generic popup dialog for admin "add item" forms — portaled to
@@ -23,6 +24,7 @@ export function Modal({
   children: React.ReactNode;
   className?: string;
 }) {
+  const ui = useUiText();
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
@@ -56,7 +58,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={ui("close")}
             className="rounded-full p-1.5 text-charcoal/65 transition-colors hover:bg-charcoal/5 hover:text-charcoal"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">

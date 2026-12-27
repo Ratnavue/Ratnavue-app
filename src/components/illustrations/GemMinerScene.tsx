@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 // A small hand-drawn scene for the site's error pages (not-found,
 // unauthorized): a miner mid-swing at a gem cluster set in the rock face.
 // Plain SVG + CSS animation (see globals.css's animate-miner-swing /
@@ -7,8 +8,9 @@
 // gem) rather than a stock illustration style, to sit naturally next to
 // the rest of the brand rather than reading as a generic 404 clip-art.
 export function GemMinerScene({ className }: { className?: string }) {
+  const t = useTranslations("ui");
   return (
-    <svg viewBox="0 0 480 320" className={className} role="img" aria-label="An illustration of a gem miner swinging a pickaxe at a cluster of gems embedded in a rock face">
+    <svg viewBox="0 0 480 320" className={className} role="img" aria-label={t("minerScene")}>
       {/* Ground */}
       <line x1="16" y1="286" x2="464" y2="286" className="stroke-charcoal/15" strokeWidth="1.5" />
 

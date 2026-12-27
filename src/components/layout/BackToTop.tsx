@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
@@ -11,6 +12,7 @@ import { ArrowUp } from "lucide-react";
  * both are visible" isn't a safe enough rule on its own).
  */
 export function BackToTop() {
+  const t = useUiText();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function BackToTop() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      aria-label="Back to top"
+      aria-label={t("backToTop")}
       className="fixed bottom-6 left-6 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-border-subtle bg-surface text-charcoal shadow-md transition-transform hover:scale-105 md:bottom-8 md:left-8"
     >
       <ArrowUp size={18} />

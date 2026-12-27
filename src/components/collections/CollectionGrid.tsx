@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { SubcultureDef } from "@/lib/subculture-collections";
 import type { CollectionCardData } from "@/lib/subculture-items";
 import { CollectionProductCard } from "@/components/collections/CollectionProductCard";
@@ -43,6 +44,7 @@ function matchesSection(item: CollectionCardData, hints: string[]): boolean {
  * sections (Vampire's Blood Red/Midnight/Twilight, Witchy's
  * Moon/Shadow/Mystic/Ember), each independently filtered. */
 export function CollectionGrid({ items, theme }: { items: CollectionCardData[]; theme: SubcultureDef }) {
+  const t = useTranslations("collections");
   const [gemstone, setGemstone] = useState("");
   const [type, setType] = useState<"" | "gemstone" | "jewelry">("");
   const currency = useCurrency();
@@ -80,51 +82,51 @@ export function CollectionGrid({ items, theme }: { items: CollectionCardData[]; 
           cohesive toolbar instead of four loosely related buttons. */}
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <Select
-          aria-label="Gemstone"
+          aria-label={t("gemstone")}
           value={gemstone}
           onChange={(e) => setGemstone(e.target.value)}
           className={controlClass}
           listClassName={darkListClass}
           optionClassName={darkOptionClass}
         >
-          <option className={optionClass} value="">All Gemstones</option>
+          <option className={optionClass} value="">{t("allGems")}</option>
           {gemstoneOptions.map((g) => (
             <option key={g} className={optionClass} value={g}>{g}</option>
           ))}
         </Select>
         <Select
-          aria-label="Piece type"
+          aria-label={t("pieceType")}
           value={type}
           onChange={(e) => setType(e.target.value as typeof type)}
           className={controlClass}
           listClassName={darkListClass}
           optionClassName={darkOptionClass}
         >
-          <option className={optionClass} value="">All Types</option>
-          <option className={optionClass} value="gemstone">Loose Gemstones</option>
-          <option className={optionClass} value="jewelry">Jewelry</option>
+          <option className={optionClass} value="">{t("allTypes")}</option>
+          <option className={optionClass} value="gemstone">{t("loose")}</option>
+          <option className={optionClass} value="jewelry">{t("jewelry")}</option>
         </Select>
         <Select
-          aria-label="Price"
+          aria-label={t("price")}
           value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value)}
           className={controlClass}
           listClassName={darkListClass}
           optionClassName={darkOptionClass}
         >
-          <option className={optionClass} value="">Any Price</option>
+          <option className={optionClass} value="">{t("anyPrice")}</option>
           {PRICE_CEILINGS[currency].map((ceiling) => (
-            <option key={ceiling} className={optionClass} value={ceiling}>Up to {formatPrice(ceiling, currency)}</option>
+            <option key={ceiling} className={optionClass} value={ceiling}>{t("upTo", { price: formatPrice(ceiling, currency) })}</option>
           ))}
         </Select>
         <label className={cn(controlClass, "flex cursor-pointer items-center gap-2")}>
           <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="accent-current" />
-          In Stock Only
+          {t("inStock")}
         </label>
       </div>
 
       {filtered.length === 0 && (
-        <p className={cn("mt-12 text-center text-sm opacity-60", theme.bodyClass)}>No pieces match those filters right now.</p>
+        <p className={cn("mt-12 text-center text-sm opacity-60", theme.bodyClass)}>{t("noMatch")}</p>
       )}
 
       {groups.map(({ section, items: groupItems }) => {

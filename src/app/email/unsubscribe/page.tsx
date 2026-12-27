@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { verifyUnsubscribeToken } from "@/lib/email-unsubscribe";
-import { LIST_LABELS } from "@/lib/email-preferences";
 import { UnsubscribeButton } from "@/components/account/UnsubscribeButton";
 import Link from "@/components/ui/MarketLink";
 
-export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("emailPages");
+  return { title: t("unsubscribeMeta"), robots: { index: false, follow: false } };
+}
 
 // Where the "Unsubscribe" link in a cart reminder or new-arrivals email
 // lands. Asks before changing anything (a link scanner opening the URL
@@ -16,24 +19,25 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/emai
   const l = one(sp.l);
   const t = one(sp.t);
   const valid = verifyUnsubscribeToken(u, l, t);
+  const tr = await getTranslations("emailPages");
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-5 py-28 text-center">
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Email preferences</p>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{tr("prefsKicker")}</p>
       {valid ? (
         <>
-          <h1 className="mt-3 font-serif text-3xl text-charcoal">Unsubscribe from {LIST_LABELS[l as keyof typeof LIST_LABELS]}?</h1>
-          <p className="mt-3 text-sm text-charcoal/65">You&apos;ll still get emails about your orders, requests and account.</p>
+          <h1 className="mt-3 font-serif text-3xl text-charcoal">{tr("unsubscribeTitle", { list: tr.has(`lists.${l}`) ? tr(`lists.${l}`) : l })}</h1>
+          <p className="mt-3 text-sm text-charcoal/65">{tr("stillGet")}</p>
           <UnsubscribeButton u={u} l={l} t={t} />
         </>
       ) : (
         <>
-          <h1 className="mt-3 font-serif text-3xl text-charcoal">This link isn&apos;t valid</h1>
-          <p className="mt-3 text-sm text-charcoal/65">It may have been cut off. You can change which emails you get from your account.</p>
+          <h1 className="mt-3 font-serif text-3xl text-charcoal">{tr("invalidTitle")}</h1>
+          <p className="mt-3 text-sm text-charcoal/65">{tr("invalidUnsubscribe")}</p>
         </>
       )}
       <Link href="/account/email-preferences" className="mt-6 text-sm text-gold-deep underline-offset-4 hover:underline">
-        Manage all email preferences
+        {tr("manage")}
       </Link>
     </div>
   );

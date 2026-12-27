@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import Link from "@/components/ui/MarketLink";
 import { placeBid } from "@/actions/auctions";
@@ -23,13 +24,14 @@ export function BidForm({
   const [error, setError] = useState<string | null>(null);
   const [placed, setPlaced] = useState(false);
   const [pending, startTransition] = useBusyTransition();
+  const t = useTranslations("auctions.bid");
 
   if (!isSignedIn) {
     return (
       <div className="rounded-xl border border-border-subtle bg-surface p-5 text-center">
-        <p className="text-sm text-charcoal/70">Sign in to place a bid.</p>
+        <p className="text-sm text-charcoal/70">{t("signInPrompt")}</p>
         <Link href="/account/login" className="mt-3 inline-block text-sm text-gold-deep underline">
-          Sign in
+          {t("signIn")}
         </Link>
       </div>
     );
@@ -51,7 +53,7 @@ export function BidForm({
 
   return (
     <div className="rounded-xl border border-border-subtle bg-surface p-5">
-      <Label htmlFor="bidAmount">Your Bid (USD)</Label>
+      <Label htmlFor="bidAmount">{t("yourBid")}</Label>
       <div className="flex items-end gap-3">
         <Input
           id="bidAmount"
@@ -63,12 +65,12 @@ export function BidForm({
           className="max-w-40"
         />
         <Button type="button" variant="gold" size="sm" disabled={pending} onClick={handleBid}>
-          {pending ? "Placing..." : "Place Bid"}
+          {pending ? t("placing") : t("place")}
         </Button>
       </div>
-      <FieldHint>Minimum bid right now: {formatPrice(minimumBid)}.</FieldHint>
+      <FieldHint>{t("minimum", { amount: formatPrice(minimumBid) })}</FieldHint>
       <FieldError>{error ?? undefined}</FieldError>
-      {placed && <p className="mt-2 text-sm text-green-700">Bid placed — you&apos;re the current high bidder.</p>}
+      {placed && <p className="mt-2 text-sm text-green-700">{t("placed")}</p>}
     </div>
   );
 }

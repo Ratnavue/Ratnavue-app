@@ -1,5 +1,6 @@
 import Link from "@/components/ui/MarketLink";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 /**
  * Shared page-number nav for any list view — public catalog pages and admin
@@ -25,6 +26,7 @@ export function Pagination({
    * of both controls fighting over the same `?page=`. */
   paramName?: string;
 }) {
+  const t = useTranslations("ui");
   if (totalPages <= 1) return null;
 
   function hrefForPage(page: number) {
@@ -56,7 +58,7 @@ export function Pagination({
     <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-1.5">
       <Link
         href={hrefForPage(Math.max(1, currentPage - 1))}
-        aria-label="Previous page"
+        aria-label={t("previousPage")}
         aria-disabled={currentPage === 1}
         className={cn(
           linkBase,
@@ -85,7 +87,7 @@ export function Pagination({
 
       <Link
         href={hrefForPage(Math.min(totalPages, currentPage + 1))}
-        aria-label="Next page"
+        aria-label={t("nextPage")}
         aria-disabled={currentPage === totalPages}
         className={cn(
           linkBase,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Info, XCircle, X } from "lucide-react";
 import { TOAST_EVENT, type ToastInput } from "@/lib/admin-toast";
@@ -35,6 +36,7 @@ const WITH_ACTION_MS = 8000;
  * as a window event, so there is only ever one stack of toasts on screen.
  */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const t = useUiText();
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
 
@@ -89,7 +91,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 {item.action.label}
               </button>
             )}
-            <button type="button" aria-label="Dismiss" onClick={() => dismiss(item.id)} className="ml-1 shrink-0 text-current/50 hover:text-current">
+            <button type="button" aria-label={t("dismiss")} onClick={() => dismiss(item.id)} className="ml-1 shrink-0 text-current/50 hover:text-current">
               <X size={14} />
             </button>
           </div>

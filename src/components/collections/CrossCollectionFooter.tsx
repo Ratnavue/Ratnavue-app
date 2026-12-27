@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 
 export interface CrossCollectionLink {
@@ -14,6 +15,7 @@ export interface CrossCollectionLink {
  * Live and have items on this storefront, per the brief's cross-discovery
  * rule. The caller leaves out the current collection. */
 export function CrossCollectionFooter({ blurb, collections }: { blurb: string; collections: CrossCollectionLink[] }) {
+  const t = useTranslations("collections");
   if (collections.length === 0) return null;
 
   return (
@@ -29,7 +31,7 @@ export function CrossCollectionFooter({ blurb, collections }: { blurb: string; c
             >
               {c.emoji && <span className="text-2xl">{c.emoji}</span>}
               <p className="mt-2 font-serif text-lg text-white/90">{c.shortLabel}</p>
-              <p className="mt-2 text-xs text-white/50 transition-colors group-hover:text-white/70">Enter the collection →</p>
+              <p className="mt-2 text-xs text-white/50 transition-colors group-hover:text-white/70">{t("enter")}</p>
             </Link>
           ))}
         </div>

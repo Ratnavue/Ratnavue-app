@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Gem, Play, ZoomIn, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ interface MediaItem {
 // Allen/Angara's 40x diamond inspection view does for theirs. Video already
 // has native playback controls, so only stills get the zoom affordance.
 export function MediaGallery({ media, fallbackLabel }: { media: MediaItem[]; fallbackLabel: string }) {
+  const t = useTranslations("productExtras");
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
@@ -91,7 +93,7 @@ export function MediaGallery({ media, fallbackLabel }: { media: MediaItem[]; fal
               key={item.id}
               type="button"
               onClick={() => setActiveIndex(i)}
-              aria-label={`Show ${item.type === "VIDEO" ? "video" : "photo"} ${i + 1} of ${media.length}`}
+              aria-label={t("showMedia", { kind: item.type === "VIDEO" ? "video" : "photo", n: i + 1, total: media.length })}
               aria-current={i === activeIndex ? "true" : undefined}
               className={cn(
                 "relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2",
@@ -136,6 +138,7 @@ export function MediaGallery({ media, fallbackLabel }: { media: MediaItem[]; fal
 }
 
 function ImageLightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
+  const tUi = useTranslations("ui");
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -154,7 +157,7 @@ function ImageLightbox({ src, alt, onClose }: { src: string; alt: string; onClos
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={tUi("close")}
         // z-10: the image box below is full-screen in portrait (max-w-4xl
         // only narrows it in landscape), so without this it sits on top of
         // the button and swallows the tap. Offsets respect the phone's

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "@/components/ui/MarketLink";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ import { useBusyTransition } from "@/lib/hooks/useBusy";
 
 export function CompleteTheLookPanel({ bundle, currency, isAuthenticated }: { bundle: BundleDisplay; currency: "USD" | "LKR"; isAuthenticated: boolean }) {
   const router = useRouter();
+  const t = useTranslations("productExtras");
   const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
@@ -35,7 +37,7 @@ export function CompleteTheLookPanel({ bundle, currency, isAuthenticated }: { bu
 
   return (
     <div className="mt-8 rounded-xl border border-gold/40 bg-gold/5 p-5">
-      <p className="text-xs uppercase tracking-wide text-gold-deep">Complete the Look</p>
+      <p className="text-xs uppercase tracking-wide text-gold-deep">{t("completeTheLook")}</p>
       <p className="mt-1 font-serif text-lg text-charcoal">{bundle.name}</p>
 
       <div className="mt-3 flex flex-wrap gap-3">
@@ -56,19 +58,19 @@ export function CompleteTheLookPanel({ bundle, currency, isAuthenticated }: { bu
       <div className="mt-3 flex flex-wrap items-baseline gap-2 text-sm">
         <span className="text-charcoal/65 line-through">{formatPrice(individualTotal, currency)}</span>
         <span className="font-serif text-lg text-gold-deep">{formatPrice(bundle.price, currency)}</span>
-        {savings > 0 && <span className="text-xs text-charcoal/60">Save {formatPrice(savings, currency)}</span>}
+        {savings > 0 && <span className="text-xs text-charcoal/60">{t("save", { amount: formatPrice(savings, currency) })}</span>}
       </div>
 
       {isAuthenticated ? (
         added ? (
-          <p className="mt-3 text-sm text-green-700">Added to your cart.</p>
+          <p className="mt-3 text-sm text-green-700">{t("addedToCart")}</p>
         ) : (
           <Button type="button" variant="gold" className="mt-3" onClick={handleAdd} disabled={pending}>
-            {pending ? "Adding..." : "Add All to Cart"}
+            {pending ? t("adding") : t("addAll")}
           </Button>
         )
       ) : (
-        <p className="mt-3 text-sm text-charcoal/65">Sign in to add this set to your cart.</p>
+        <p className="mt-3 text-sm text-charcoal/65">{t("signInForSet")}</p>
       )}
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
     </div>

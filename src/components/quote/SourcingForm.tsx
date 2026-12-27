@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { CircleCheck } from "lucide-react";
 import { submitSourcingRequest } from "@/actions/quotes";
 import type { ActionResult } from "@/actions/auth";
@@ -16,15 +17,16 @@ export function SourcingForm() {
     initialState
   );
   useBusy(pending);
+  const t = useTranslations("sourcingForm");
 
   if (state.ok) {
     return (
       <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
         <CircleCheck className="mt-0.5 shrink-0 text-emerald-700" size={20} />
         <div>
-          <p className="text-sm font-medium text-emerald-900">Sourcing request submitted</p>
+          <p className="text-sm font-medium text-emerald-900">{t("done")}</p>
           <p className="mt-1 text-sm text-emerald-800/80">
-            Our sourcing team will reach out by email once we&apos;ve found a match.
+            {t("doneBody")}
           </p>
         </div>
       </div>
@@ -34,35 +36,35 @@ export function SourcingForm() {
   return (
     <form action={formAction} className="space-y-6">
       <div>
-        <Label htmlFor="mineralDescription">What are you looking for?</Label>
-        <Input id="mineralDescription" name="mineralDescription" required placeholder="E.g. Ceylon blue sapphire" />
+        <Label htmlFor="mineralDescription">{t("what")}</Label>
+        <Input id="mineralDescription" name="mineralDescription" required placeholder={t("whatPlaceholder")} />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-3">
         <div>
-          <Label htmlFor="approxSize">Approximate size</Label>
-          <Input id="approxSize" name="approxSize" placeholder="E.g. 2-3 ct" />
+          <Label htmlFor="approxSize">{t("size")}</Label>
+          <Input id="approxSize" name="approxSize" placeholder={t("sizePlaceholder")} />
         </div>
         <div>
-          <Label htmlFor="approxCut">Approximate cut</Label>
-          <Input id="approxCut" name="approxCut" placeholder="E.g. Oval" />
+          <Label htmlFor="approxCut">{t("cut")}</Label>
+          <Input id="approxCut" name="approxCut" placeholder={t("cutPlaceholder")} />
         </div>
         <div>
-          <Label htmlFor="approxColor">Approximate colour</Label>
-          <Input id="approxColor" name="approxColor" placeholder="E.g. Cornflower blue" />
+          <Label htmlFor="approxColor">{t("colour")}</Label>
+          <Input id="approxColor" name="approxColor" placeholder={t("colourPlaceholder")} />
         </div>
       </div>
 
       <div>
-        <Label htmlFor="notes">Additional notes</Label>
-        <Textarea id="notes" name="notes" placeholder="Anything else that helps us source the right stone..." />
-        <FieldHint>Please don&apos;t include a specific offer price — we&apos;ll quote you once we&apos;ve sourced a match.</FieldHint>
+        <Label htmlFor="notes">{t("notes")}</Label>
+        <Textarea id="notes" name="notes" placeholder={t("notesPlaceholder")} />
+        <FieldHint>{t("noPrice")}</FieldHint>
       </div>
 
       {state.error && <p className="text-sm text-red-700">{state.error}</p>}
 
       <Button type="submit" variant="gold" size="lg" disabled={pending}>
-        {pending ? "Submitting..." : "Submit Sourcing Request"}
+        {pending ? t("submitting") : t("submit")}
       </Button>
     </form>
   );

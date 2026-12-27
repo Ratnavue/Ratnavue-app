@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import {
   Children, isValidElement, useEffect, useId, useMemo, useRef, useState,
   type ChangeEvent, type KeyboardEvent, type ReactElement, type ReactNode, type SelectHTMLAttributes,
@@ -71,6 +72,7 @@ export function Select({
    * for a narrow box (the phone field shows "LK +94", its list the full names). */
   closedLabel?: string;
 }) {
+  const ui = useUiText();
   const options = useMemo(() => flattenOptions(children), [children]);
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(() => (defaultValue != null ? String(defaultValue) : ""));
@@ -290,7 +292,7 @@ export function Select({
           onMouseDown={(e) => e.preventDefault()}
           className={cn("absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border-subtle bg-surface py-1 shadow-lg", listClassName)}
         >
-          {listItems.length > 0 ? listItems : <li className="px-3 py-2 text-sm text-charcoal/55">No matches</li>}
+          {listItems.length > 0 ? listItems : <li className="px-3 py-2 text-sm text-charcoal/55">{ui("noMatches")}</li>}
         </ul>
       )}
 

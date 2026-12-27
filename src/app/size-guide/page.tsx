@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { PAGE_SEO } from "@/lib/seo-copy";
 import { pageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -11,12 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const NECKLACE_LENGTHS: { name: string; inches: string; fallsAt: string }[] = [
-  { name: "Choker", inches: "14–16\"", fallsAt: "Base of the neck" },
-  { name: "Princess", inches: "17–19\"", fallsAt: "Collarbone" },
-  { name: "Matinee", inches: "20–24\"", fallsAt: "Top of the bust" },
-  { name: "Opera", inches: "28–36\"", fallsAt: "Below the bust" },
-  { name: "Rope", inches: "36\"+", fallsAt: "Waist or lower" },
+// name: a key under sizeGuide.necklace (its "…At" twin says where it falls).
+const NECKLACE_LENGTHS: { name: string; inches: string }[] = [
+  { name: "choker", inches: "14–16\"" },
+  { name: "princess", inches: "17–19\"" },
+  { name: "matinee", inches: "20–24\"" },
+  { name: "opera", inches: "28–36\"" },
+  { name: "rope", inches: "36\"+" },
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -28,28 +30,20 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-export default function SizeGuidePage() {
+export default async function SizeGuidePage() {
+  const [t, tCrumb] = await Promise.all([getTranslations("sizeGuide"), getTranslations("breadcrumb")]);
   return (
     <div className="mx-auto max-w-3xl px-5 pb-16 pt-10 sm:px-8">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Size Guide" }]} />
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Reference</p>
-      <h1 className="mt-2 font-serif text-4xl text-charcoal">Size Guide</h1>
+      <Breadcrumbs items={[{ label: tCrumb("home"), href: "/" }, { label: t("crumb") }]} />
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+      <h1 className="mt-2 font-serif text-4xl text-charcoal">{t("title")}</h1>
       <p className="mt-4 text-sm text-charcoal/60">
-        A guide to ring sizing and jewelry lengths, for both our international and Sri Lanka stores.
+        {t("intro")}
       </p>
 
-      <Section id="rings" title="Ring Sizes">
-        <p>
-          If you already have a ring that fits the intended finger well, the most reliable way to size it is to take
-          it to any local jeweler and ask them to measure the inner diameter — free almost everywhere, and more
-          accurate than a printable chart.
-        </p>
-        <p>
-          Without one on hand: wrap a strip of paper or string snugly around the base of the finger, mark where it
-          overlaps, measure that length in millimeters, and compare it to the circumference column below. To use a ring
-          that already fits, measure straight across its inside, edge to edge, and compare that to the diameter
-          column.
-        </p>
+      <Section id="rings" title={t("rings")}>
+        <p>{t("ringsP1")}</p>
+        <p>{t("ringsP2")}</p>
         <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
@@ -57,8 +51,8 @@ export default function SizeGuidePage() {
                 <th className="px-4 py-2 font-medium">US</th>
                 <th className="px-4 py-2 font-medium">UK</th>
                 <th className="px-4 py-2 font-medium">EU</th>
-                <th className="px-4 py-2 font-medium">Inside diameter (mm)</th>
-                <th className="px-4 py-2 font-medium">Circumference (mm)</th>
+                <th className="px-4 py-2 font-medium">{t("diameter")}</th>
+                <th className="px-4 py-2 font-medium">{t("circumference")}</th>
               </tr>
             </thead>
             <tbody>
@@ -75,29 +69,27 @@ export default function SizeGuidePage() {
           </table>
         </div>
         <p className="text-xs text-charcoal/60">
-          A piece listed with a specific ring size is made to that size only — check the product page&apos;s own
-          Ring Size spec before ordering. Get in touch through the item&apos;s message thread if you need a different
-          size and resizing is possible for that piece.
+          {t("ringsNote")}
         </p>
       </Section>
 
-      <Section id="necklaces" title="Necklace &amp; Pendant Lengths">
-        <p>Where a length typically falls varies by neckline and build — use this as a starting point, not a rule.</p>
+      <Section id="necklaces" title={t("necklaces")}>
+        <p>{t("necklacesP")}</p>
         <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-ivory-soft text-xs uppercase tracking-wide text-charcoal/65">
-                <th className="px-4 py-2 font-medium">Style</th>
-                <th className="px-4 py-2 font-medium">Length</th>
-                <th className="px-4 py-2 font-medium">Typically Falls At</th>
+                <th className="px-4 py-2 font-medium">{t("style")}</th>
+                <th className="px-4 py-2 font-medium">{t("length")}</th>
+                <th className="px-4 py-2 font-medium">{t("fallsAt")}</th>
               </tr>
             </thead>
             <tbody>
               {NECKLACE_LENGTHS.map((row) => (
                 <tr key={row.name} className="border-b border-border-subtle last:border-0">
-                  <td className="px-4 py-2 text-charcoal">{row.name}</td>
+                  <td className="px-4 py-2 text-charcoal">{t(`necklace.${row.name}`)}</td>
                   <td className="px-4 py-2 text-charcoal">{row.inches}</td>
-                  <td className="px-4 py-2 text-charcoal">{row.fallsAt}</td>
+                  <td className="px-4 py-2 text-charcoal">{t(`necklace.${row.name}At`)}</td>
                 </tr>
               ))}
             </tbody>
@@ -105,12 +97,8 @@ export default function SizeGuidePage() {
         </div>
       </Section>
 
-      <Section id="bracelets" title="Bracelet Sizing">
-        <p>
-          Wrap a soft measuring tape (or a string, then measure the string) around the wrist just below the wrist
-          bone. Add ½&quot; (about 13 mm) for a comfortable fit, or ¼&quot; (about 6 mm) for a snugger one, then
-          compare to the bracelet&apos;s own listed length on its product page.
-        </p>
+      <Section id="bracelets" title={t("bracelets")}>
+        <p>{t("braceletsP")}</p>
       </Section>
     </div>
   );

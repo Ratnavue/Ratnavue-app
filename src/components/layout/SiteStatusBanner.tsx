@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { X, MessageSquarePlus } from "lucide-react";
 import Link from "@/components/ui/MarketLink";
 import { submitSiteFeedback } from "@/actions/site-banner";
@@ -53,6 +54,7 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
       // Private browsing / blocked storage — nothing to restore.
     }
   }, []);
+  const t = useTranslations("siteBanner");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackText, setFeedbackText] = useState("");
   const [email, setEmail] = useState("");
@@ -111,7 +113,7 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
       {!feedbackOpen &&
         (ghost ? (
           <span className="inline-flex items-center gap-1 text-xs font-medium">
-            <MessageSquarePlus size={13} /> Share feedback
+            <MessageSquarePlus size={13} /> {t("share")}
           </span>
         ) : (
           <button
@@ -119,7 +121,7 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
             onClick={() => setFeedbackOpen(true)}
             className="inline-flex items-center gap-1 text-xs font-medium text-gold underline-offset-4 hover:underline"
           >
-            <MessageSquarePlus size={13} /> Share feedback
+            <MessageSquarePlus size={13} /> {t("share")}
           </button>
         ))}
     </div>
@@ -158,7 +160,7 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
             required
             maxLength={2000}
             rows={2}
-            placeholder="What would make this better for you?"
+            placeholder={t("placeholder")}
             className="w-full rounded-md border border-cream/30 bg-night px-3 py-1.5 text-sm text-cream placeholder:text-cream/50 focus:border-gold focus:outline-none"
           />
           <div className="flex flex-wrap items-center gap-2">
@@ -167,20 +169,20 @@ export function SiteStatusBanner({ message, greeting }: { message: string | null
               name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your email (optional)"
+              placeholder={t("email")}
               className="min-w-0 flex-1 rounded-md border border-cream/30 bg-night px-3 py-1.5 text-sm text-cream placeholder:text-cream/50 focus:border-gold focus:outline-none"
             />
             <button type="submit" disabled={pending} className="shrink-0 rounded-full bg-gold px-4 py-1.5 text-xs font-medium text-night hover:bg-gold/90 disabled:opacity-60">
-              {pending ? "Sending..." : "Send"}
+              {pending ? t("sending") : t("send")}
             </button>
           </div>
           {error && <p className="text-xs text-red-300">{error}</p>}
         </form>
       )}
 
-      {sent && <p className="mt-2 text-center text-xs text-gold">Thanks for the feedback — we read every one of these.</p>}
+      {sent && <p className="mt-2 text-center text-xs text-gold">{t("thanks")}</p>}
 
-      <button type="button" onClick={dismiss} aria-label="Dismiss" className="absolute right-3 top-2.5 text-cream/70 hover:text-cream">
+      <button type="button" onClick={dismiss} aria-label={t("dismiss")} className="absolute right-3 top-2.5 text-cream/70 hover:text-cream">
         <X size={16} />
       </button>
       </div>

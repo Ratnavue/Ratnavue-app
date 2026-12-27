@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
  * not just the arrows themselves).
  */
 export function CardSlider({ children, className }: { children: React.ReactNode; className?: string }) {
+  const t = useUiText();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -61,7 +63,7 @@ export function CardSlider({ children, className }: { children: React.ReactNode;
         <button
           type="button"
           onClick={() => scrollByDirection(-1)}
-          aria-label="Scroll to previous items"
+          aria-label={t("scrollPrev")}
           className="absolute left-0 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border-subtle bg-surface p-2.5 text-charcoal shadow-md transition-transform hover:scale-105 sm:flex"
         >
           <ChevronLeft size={18} />
@@ -71,7 +73,7 @@ export function CardSlider({ children, className }: { children: React.ReactNode;
         <button
           type="button"
           onClick={() => scrollByDirection(1)}
-          aria-label="Scroll to next items"
+          aria-label={t("scrollNext")}
           className="absolute right-0 top-1/2 hidden translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border-subtle bg-surface p-2.5 text-charcoal shadow-md transition-transform hover:scale-105 sm:flex"
         >
           <ChevronRight size={18} />

@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReviewSummary } from "@/lib/reviews";
 
 function StarRow({ rating, size = 14 }: { rating: number; size?: number }) {
@@ -15,11 +16,12 @@ function StarRow({ rating, size = 14 }: { rating: number; size?: number }) {
  * when there's at least one approved review, omitted entirely otherwise
  * rather than showing a hollow "0 reviews" line. */
 export function RatingSummaryLine({ summary }: { summary: ReviewSummary }) {
+  const t = useTranslations("productExtras");
   if (summary.count === 0 || summary.average == null) return null;
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-charcoal/70">
       <StarRow rating={Math.round(summary.average)} />
-      {summary.average.toFixed(1)} ({summary.count} review{summary.count === 1 ? "" : "s"})
+      {summary.average.toFixed(1)} {t("reviewCount", { n: summary.count })}
     </span>
   );
 }
@@ -27,11 +29,13 @@ export function RatingSummaryLine({ summary }: { summary: ReviewSummary }) {
 /** The full written-reviews list — a separate section further down the
  * product page, only rendered when there's at least one approved review. */
 export function ReviewsSection({ summary }: { summary: ReviewSummary }) {
+  const t = useTranslations("productExtras");
+  const locale = useLocale();
   if (summary.count === 0) return null;
   return (
     <section className="mt-8 rounded-xl border border-border-subtle bg-surface p-5">
       <div className="flex items-center gap-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Reviews</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("reviews")}</p>
         <RatingSummaryLine summary={summary} />
       </div>
       <div className="mt-4 divide-y divide-border-subtle">
@@ -39,10 +43,10 @@ export function ReviewsSection({ summary }: { summary: ReviewSummary }) {
           <div key={review.id} className="py-3 first:pt-0 last:pb-0">
             <div className="flex items-center justify-between gap-3">
               <StarRow rating={review.rating} />
-              <span className="text-xs text-charcoal/65">{review.createdAt.toLocaleDateString()}</span>
+              <span className="text-xs text-charcoal/65">{review.createdAt.toLocaleDateString(locale)}</span>
             </div>
             {review.body && <p className="whitespace-pre-line mt-1.5 text-sm leading-relaxed text-charcoal/80">{review.body}</p>}
-            <p className="mt-1.5 text-xs text-charcoal/65">{review.reviewerName} · Verified Purchase</p>
+            <p className="mt-1.5 text-xs text-charcoal/65">{review.reviewerName} · {t("verified")}</p>
           </div>
         ))}
       </div>

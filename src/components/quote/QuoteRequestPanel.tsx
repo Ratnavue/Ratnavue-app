@@ -24,6 +24,7 @@ interface QuoteRequestPanelProps {
 
 export function QuoteRequestPanel({ isAuthenticated, gemstoneId, jewelryId, configuredSpec, productLabel, bare = false }: QuoteRequestPanelProps) {
   const tq = useTranslations("quote");
+  const tp = useTranslations("quotePanel");
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -48,13 +49,15 @@ export function QuoteRequestPanel({ isAuthenticated, gemstoneId, jewelryId, conf
       <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
         <CircleCheck className="mt-0.5 shrink-0 text-emerald-700" size={20} />
         <div>
-          <p className="text-sm font-medium text-emerald-900">Quote request submitted</p>
+          <p className="text-sm font-medium text-emerald-900">{tp("done")}</p>
           <p className="mt-1 text-sm text-emerald-800/80">
-            Our gemologists will review it and follow up by email. You can track its status from{" "}
-            <Link href="/account/quotes" className="underline">
-              your account
-            </Link>
-            .
+            {tp.rich("doneBody", {
+              link: (chunks) => (
+                <Link href="/account/quotes" className="underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
       </div>
@@ -64,18 +67,18 @@ export function QuoteRequestPanel({ isAuthenticated, gemstoneId, jewelryId, conf
   if (!open) {
     return (
       <Button variant="gold" size="lg" className={bare ? "w-full" : undefined} onClick={() => setOpen(true)}>
-        Request a Quote
+        {tp("open")}
       </Button>
     );
   }
 
   return (
     <div className="rounded-xl border border-border-subtle bg-surface p-5">
-      <p className="font-serif text-lg text-charcoal">Request a Quote</p>
-      <p className="mt-1 text-xs text-charcoal/65">for {productLabel}</p>
+      <p className="font-serif text-lg text-charcoal">{tp("open")}</p>
+      <p className="mt-1 text-xs text-charcoal/65">{tp("forProduct", { product: productLabel })}</p>
 
       <div className="mt-4 flex items-center gap-3">
-        <Label htmlFor="quantity" className="mb-0 shrink-0">Quantity</Label>
+        <Label htmlFor="quantity" className="mb-0 shrink-0">{tp("quantity")}</Label>
         <Input
           id="quantity"
           type="number"
@@ -88,16 +91,16 @@ export function QuoteRequestPanel({ isAuthenticated, gemstoneId, jewelryId, conf
       </div>
 
       <div className="mt-4">
-        <Label htmlFor="note">Notes for our gemologist (optional)</Label>
+        <Label htmlFor="note">{tp("notes")}</Label>
         <Textarea
           id="note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="E.g. intended setting, timeline, or questions about the stone..."
+          placeholder={tp("notesPlaceholder")}
         />
         <p className="mt-1.5 flex items-start gap-1.5 text-xs text-charcoal/65">
           <AlertTriangle size={13} className="mt-0.5 shrink-0 text-gold-deep" />
-          Please don&apos;t include a specific offer price here — we&apos;ll send you a quote based on the piece.
+          {tp("noPrice")}
         </p>
       </div>
 
@@ -119,10 +122,10 @@ export function QuoteRequestPanel({ isAuthenticated, gemstoneId, jewelryId, conf
             });
           }}
         >
-          {pending ? "Submitting..." : "Submit Request"}
+          {pending ? tp("submitting") : tp("submit")}
         </Button>
         <Button variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
-          Cancel
+          {tp("cancel")}
         </Button>
       </div>
     </div>

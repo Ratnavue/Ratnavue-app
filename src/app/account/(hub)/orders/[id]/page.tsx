@@ -21,7 +21,10 @@ import { getReviewableItems } from "@/lib/reviews";
 import { ReviewForm } from "@/components/account/ReviewForm";
 import { safeHref } from "@/lib/safe-url";
 
-export const metadata: Metadata = { title: "Order Details" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("orderExtras");
+  return { title: t("metaTitle") };
+}
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING_PAYMENT: "bg-amber-50 text-amber-800 border-amber-200",
@@ -33,20 +36,6 @@ const STATUS_STYLES: Record<string, string> = {
   PAYMENT_REVERSED: "bg-red-50 text-red-700 border-red-200",
 };
 
-const METHOD_LABELS: Record<string, string> = {
-  PAYHERE_CARD: "Card (PayHere)",
-  WIRE_TRANSFER: "Bank transfer",
-  COD: "Cash on delivery",
-  CASH: "Cash",
-};
-
-const REFUND_REASON_LABELS: Record<string, string> = {
-  DAMAGED: "Item arrived damaged",
-  NOT_AS_DESCRIBED: "Not as described",
-  CHANGED_MIND: "Changed my mind",
-  WRONG_ITEM: "Wrong item received",
-  OTHER: "Other",
-};
 
 // The full record of one order: every item, the complete price breakdown
 // (not just the total OrderCard shows), payment info, and the shipping
@@ -74,6 +63,7 @@ export default async function AccountOrderDetailPage({ params }: PageProps<"/acc
     }),
     getTranslations("orders"),
   ]);
+  const [tx, tRefund] = await Promise.all([getTranslations("orderExtras"), getTranslations("account.refund.reasons")]);
   // Same "not found" whether the id is wrong or belongs to someone else —
   // never confirms a guessed id exists but isn't theirs — as every other
   // owned-resource detail page here (quotes, sourcing).
@@ -152,12 +142,12 @@ export default async function AccountOrderDetailPage({ params }: PageProps<"/acc
 
       {isGemDigEligible(order) && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/40 bg-gold/10 p-4">
-          <p className="text-sm text-charcoal">You&apos;ve earned a chance to dig for a bonus gem on this order.</p>
+          <p className="text-sm text-charcoal">{tx("digPrompt")}</p>
           <NextLink
             href={`/account/orders/${order.id}/dig`}
             className="inline-flex items-center rounded-full border border-gold bg-surface px-4 py-1.5 text-sm font-medium text-charcoal transition-colors hover:bg-gold/25"
           >
-            Dig for a gem
+            {tx("dig")}
           </NextLink>
         </div>
       )}
@@ -290,19 +280,27 @@ export default async function AccountOrderDetailPage({ params }: PageProps<"/acc
 
           {(order.refundRequest || isRefundEligible(order)) && (
             <section className="rounded-xl border border-border-subtle bg-surface p-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Refund / Return</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{tx("refund")}</p>
               {order.refundRequest ? (
                 <div className="mt-2 space-y-1 text-sm">
                   <p className="text-charcoal/75">
-                    Reason: <span className="text-charcoal">{REFUND_REASON_LABELS[order.refundRequest.reason] ?? order.refundRequest.reason}</span>
+                    {tx.rich("reason", {
+                      reason: tRefund.has(order.refundRequest.reason) ? tRefund(order.refundRequest.reason) : order.refundRequest.reason,
+                      b: (chunks) => <span className="text-charcoal">{chunks}</span>,
+                    })}
                   </p>
                   <p className="text-charcoal/75">
-                    Status:{" "}
-                    <span className="text-charcoal">
-                      {order.refundRequest.status === "REQUESTED" && "Submitted — we'll follow up in the messages below."}
-                      {order.refundRequest.status === "REFUNDED" && order.refundRequest.refundAmount != null && `Approved — ${formatPrice(order.refundRequest.refundAmount, currency)} refunded.`}
-                      {order.refundRequest.status === "DENIED" && "Not approved — see the messages below for details."}
-                    </span>
+                    {tx.rich("status", {
+                      status:
+                        order.refundRequest.status === "REQUESTED"
+                          ? tx("requested")
+                          : order.refundRequest.status === "REFUNDED" && order.refundRequest.refundAmount != null
+                            ? tx("refunded", { amount: formatPrice(order.refundRequest.refundAmount, currency) })
+                            : order.refundRequest.status === "DENIED"
+                              ? tx("denied")
+                              : "",
+                      b: (chunks) => <span className="text-charcoal">{chunks}</span>,
+                    })}
                   </p>
                 </div>
               ) : (
@@ -338,7 +336,7 @@ export default async function AccountOrderDetailPage({ params }: PageProps<"/acc
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-charcoal/60">{t("detail.method")}</dt>
-                <dd className="text-charcoal">{METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod}</dd>
+                <dd className="text-charcoal">{tx.has(`methods.${order.paymentMethod}`) ? tx(`methods.${order.paymentMethod}`) : order.paymentMethod}</dd>
               </div>
               {order.gatewayPaymentId && (
                 <div className="flex justify-between gap-3">

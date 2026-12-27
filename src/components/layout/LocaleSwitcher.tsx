@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Globe, ChevronDown } from "lucide-react";
@@ -35,6 +36,7 @@ export function LocaleSwitcher({
   /** Admin-added languages beyond the 7 built in — see SiteChrome's own comment. */
   customLocales: CustomLocale[];
 }) {
+  const ui = useUiText();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useBusyTransition();
   const ref = useRef<HTMLDivElement>(null);
@@ -70,7 +72,7 @@ export function LocaleSwitcher({
         type="button"
         onClick={() => setOpen((v) => !v)}
         disabled={pending}
-        aria-label="Change language"
+        aria-label={ui("changeLanguage")}
         className={cn(
           "flex items-center gap-1.5 text-sm transition-colors duration-300 disabled:opacity-50",
           transparent ? "text-cream/85 hover:text-cream" : "text-charcoal/80 hover:text-charcoal",

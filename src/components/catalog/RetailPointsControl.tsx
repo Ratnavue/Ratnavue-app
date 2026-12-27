@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { applyRetailPoints, removeRetailPoints } from "@/actions/retail-cart";
 import { Input, FieldError } from "@/components/ui/Field";
@@ -13,6 +14,9 @@ import { useBusyTransition } from "@/lib/hooks/useBusy";
 // a number.
 export function RetailPointsControl({ balance, staged }: { balance: number; staged: number }) {
   const router = useRouter();
+  const t = useTranslations("productExtras");
+  const tCart = useTranslations("cart");
+  const locale = useLocale();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useBusyTransition();
@@ -48,10 +52,10 @@ export function RetailPointsControl({ balance, staged }: { balance: number; stag
     return (
       <div className="flex items-center justify-between gap-3 text-sm">
         <p className="text-charcoal/70">
-          Redeeming <span className="font-medium text-charcoal">{staged.toLocaleString()}</span> rewards points
+          {t.rich("redeeming", { n: staged.toLocaleString(locale), b: (chunks) => <span className="font-medium text-charcoal">{chunks}</span> })}
         </p>
         <button type="button" onClick={handleRemove} disabled={pending} className="text-xs text-charcoal/65 underline hover:text-charcoal disabled:opacity-50">
-          {pending ? "Removing..." : "Remove"}
+          {pending ? tCart("removing") : tCart("remove")}
         </button>
       </div>
     );
@@ -60,16 +64,16 @@ export function RetailPointsControl({ balance, staged }: { balance: number; stag
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm text-charcoal/70">You have {balance.toLocaleString()} rewards points.</p>
+        <p className="text-sm text-charcoal/70">{t("havePoints", { n: balance.toLocaleString(locale) })}</p>
         <Input
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Points to use"
+          placeholder={t("pointsPlaceholder")}
           inputMode="numeric"
           className="max-w-[140px]"
         />
         <Button type="button" variant="outline" size="sm" disabled={pending || !value.trim()} onClick={handleApply}>
-          {pending ? "Applying..." : "Apply"}
+          {pending ? tCart("applying") : tCart("apply")}
         </Button>
       </div>
       <FieldError>{error ?? undefined}</FieldError>

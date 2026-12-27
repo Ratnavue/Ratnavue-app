@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import { useRouter } from "next/navigation";
 import { Loader2, CheckCircle2, XCircle, HelpCircle } from "lucide-react";
@@ -24,6 +25,7 @@ export function ReturnStatus({ orderRecordId, initial }: { orderRecordId: string
   const [result, setResult] = useState(initial);
   const [pollsRemaining, setPollsRemaining] = useState(MAX_POLLS);
   const redirectedRef = useRef(false);
+  const t = useTranslations("checkoutReturn");
 
   useEffect(() => {
     if (!result || result.status !== "PENDING_PAYMENT" || pollsRemaining <= 0) return;
@@ -47,17 +49,17 @@ export function ReturnStatus({ orderRecordId, initial }: { orderRecordId: string
 
   if (!result) {
     return (
-      <StatusShell icon={<HelpCircle size={40} className="text-charcoal/65" />} title="Order Not Found" animated={false}>
-        <p className="mt-4 text-charcoal/70">We couldn&apos;t find that order.</p>
+      <StatusShell icon={<HelpCircle size={40} className="text-charcoal/65" />} title={t("notFound")} animated={false}>
+        <p className="mt-4 text-charcoal/70">{t("notFoundBody")}</p>
       </StatusShell>
     );
   }
 
   if (result.status === "PAID") {
     return (
-      <StatusShell icon={<CheckCircle2 size={40} className="text-emerald-600" />} title="Payment Received" animated={false}>
+      <StatusShell icon={<CheckCircle2 size={40} className="text-emerald-600" />} title={t("received")} animated={false}>
         <p className="mt-4 text-charcoal/70">
-          Order <span className="font-mono">{result.orderNumber}</span> is confirmed. Taking you to your orders...
+          {t.rich("receivedBody", { number: result.orderNumber, mono: (chunks) => <span className="font-mono">{chunks}</span> })}
         </p>
       </StatusShell>
     );
@@ -65,21 +67,20 @@ export function ReturnStatus({ orderRecordId, initial }: { orderRecordId: string
 
   if (result.status === "PAYMENT_FAILED") {
     return (
-      <StatusShell icon={<XCircle size={40} className="text-red-600" />} title="Payment Failed" animated={false}>
+      <StatusShell icon={<XCircle size={40} className="text-red-600" />} title={t("failed")} animated={false}>
         <p className="mt-4 text-charcoal/70">
-          Order <span className="font-mono">{result.orderNumber}</span> couldn&apos;t be charged. No further action was
-          taken — your items are still in your cart.
+          {t.rich("failedBody", { number: result.orderNumber, mono: (chunks) => <span className="font-mono">{chunks}</span> })}
         </p>
-        <LinkButton href="/account/retail-cart" variant="primary" className="mt-8">Back to Cart</LinkButton>
+        <LinkButton href="/account/retail-cart" variant="primary" className="mt-8">{t("backToCart")}</LinkButton>
       </StatusShell>
     );
   }
 
   if (result.status === "CANCELLED") {
     return (
-      <StatusShell icon={<XCircle size={40} className="text-charcoal/65" />} title="Payment Cancelled" animated={false}>
-        <p className="mt-4 text-charcoal/70">No charge was made. Your cart is still here whenever you&apos;re ready.</p>
-        <LinkButton href="/account/retail-cart" variant="primary" className="mt-8">Back to Cart</LinkButton>
+      <StatusShell icon={<XCircle size={40} className="text-charcoal/65" />} title={t("cancelled")} animated={false}>
+        <p className="mt-4 text-charcoal/70">{t("cancelledBody")}</p>
+        <LinkButton href="/account/retail-cart" variant="primary" className="mt-8">{t("backToCart")}</LinkButton>
       </StatusShell>
     );
   }
@@ -87,33 +88,33 @@ export function ReturnStatus({ orderRecordId, initial }: { orderRecordId: string
   // PENDING_PAYMENT — still animated/waiting.
   if (pollsRemaining <= 0) {
     return (
-      <StatusShell icon={<HelpCircle size={40} className="text-charcoal/65" />} title="Still Confirming" animated={false}>
+      <StatusShell icon={<HelpCircle size={40} className="text-charcoal/65" />} title={t("slow")} animated={false}>
         <p className="mt-4 text-charcoal/70">
-          This is taking longer than usual. Order <span className="font-mono">{result.orderNumber}</span> will update
-          automatically once PayHere confirms it — check your orders in a few minutes.
+          {t.rich("slowBody", { number: result.orderNumber, mono: (chunks) => <span className="font-mono">{chunks}</span> })}
         </p>
-        <LinkButton href={`/account/orders/${orderRecordId}`} variant="primary" className="mt-8">View Order</LinkButton>
+        <LinkButton href={`/account/orders/${orderRecordId}`} variant="primary" className="mt-8">{t("viewOrder")}</LinkButton>
       </StatusShell>
     );
   }
 
   return (
-    <StatusShell icon={<Loader2 size={40} className="animate-spin text-gold-deep" />} title="Confirming Your Payment" animated>
+    <StatusShell icon={<Loader2 size={40} className="animate-spin text-gold-deep" />} title={t("confirming")} animated>
       <p className="mt-4 text-charcoal/70">
-        Order <span className="font-mono">{result.orderNumber}</span> — this usually only takes a few seconds.
+        {t.rich("confirmingBody", { number: result.orderNumber, mono: (chunks) => <span className="font-mono">{chunks}</span> })}
       </p>
     </StatusShell>
   );
 }
 
 function StatusShell({ icon, title, animated, children }: { icon: React.ReactNode; title: string; animated: boolean; children: React.ReactNode }) {
+  const t = useTranslations("checkoutReturn");
   return (
     <div className="mx-auto max-w-lg px-5 py-24 text-center sm:px-8">
       <div className={animated ? "inline-flex animate-pulse" : "inline-flex"}>{icon}</div>
       <h1 className="mt-4 font-serif text-4xl text-charcoal">{title}</h1>
       {children}
       <p className="mt-8 text-sm text-charcoal/65">
-        <Link href="/gems" className="underline hover:text-charcoal">Continue Shopping</Link>
+        <Link href="/gems" className="underline hover:text-charcoal">{t("continueShopping")}</Link>
       </p>
     </div>
   );

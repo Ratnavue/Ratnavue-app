@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/lib/seo-copy";
 import { notFound } from "next/navigation";
@@ -23,18 +24,19 @@ export default async function AuctionListPage() {
   // Same "reads as though the route doesn't exist" behavior as
   // /promotions when Hidden — see that page for the reasoning.
   if (visibility === "HIDDEN") notFound();
+  const [t, tCrumb] = await Promise.all([getTranslations("auctions"), getTranslations("breadcrumb")]);
 
   if (visibility === "COMING_SOON") {
     return (
       <div className="flex min-h-[70dvh] flex-col items-center justify-center px-5 text-center">
         <Gavel size={40} strokeWidth={1} className="text-gold-deep" />
-        <p className="mt-4 text-xs uppercase tracking-[0.35em] text-charcoal/65">Coming Soon</p>
-        <h1 className="mt-3 font-serif text-4xl text-charcoal">Live Auctions</h1>
+        <p className="mt-4 text-xs uppercase tracking-[0.35em] text-charcoal/65">{t("comingSoon")}</p>
+        <h1 className="mt-3 font-serif text-4xl text-charcoal">{t("title")}</h1>
         <p className="mt-4 max-w-md text-charcoal/60">
-          A rotating selection of exceptional pieces, sold to the highest bidder. Check back soon.
+          {t("comingSoonBody")}
         </p>
         <Link href="/" className="mt-8 text-sm text-charcoal/60 underline underline-offset-4 hover:text-charcoal">
-          Back to Ratnavue
+          {t("back")}
         </Link>
       </div>
     );
@@ -58,18 +60,17 @@ export default async function AuctionListPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Auctions" }]} />
+      <Breadcrumbs items={[{ label: tCrumb("home"), href: "/" }, { label: tCrumb("auctions") }]} />
       <Reveal y={16}>
-        <p className="text-xs uppercase tracking-[0.35em] text-charcoal/65">Live Auctions</p>
-        <h1 className="mt-3 font-serif text-4xl text-charcoal sm:text-5xl">Bid on Exceptional Pieces</h1>
+        <p className="text-xs uppercase tracking-[0.35em] text-charcoal/65">{t("title")}</p>
+        <h1 className="mt-3 font-serif text-4xl text-charcoal sm:text-5xl">{t("heading")}</h1>
         <p className="mt-4 max-w-2xl text-charcoal/60">
-          Highest bid wins, subject to a reserve. Sign in to place a bid — the winner is confirmed by our team once
-          bidding closes, then billed the same way as any other order, by wire transfer.
+          {t("intro")}
         </p>
       </Reveal>
 
       {withState.length === 0 ? (
-        <p className="mt-12 text-charcoal/65">No auctions are running right now — check back soon.</p>
+        <p className="mt-12 text-charcoal/65">{t("none")}</p>
       ) : (
         <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {withState.map(({ auction, state }, i) => {

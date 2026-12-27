@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { SubcultureDef } from "@/lib/subculture-collections";
 import type { SubcultureContent } from "@/lib/subculture-content";
 import type { CollectionCardData } from "@/lib/subculture-items";
@@ -42,6 +43,7 @@ export function AlternativeCollectionPage({
    * Shows an alternative "sketch it yourself" link under this same form. */
   designStudioEnabled: boolean;
 }) {
+  const t = useTranslations("collections");
   const hasHero = Boolean(content.heroImage);
 
   return (
@@ -113,7 +115,7 @@ export function AlternativeCollectionPage({
             what's actually assigned (see CollectionGrid). */}
         {theme.preferredGemstones.length > 0 && (
         <Reveal delay={0.1} className="mt-14">
-          <p className={cn("text-xs uppercase tracking-[0.3em] opacity-60", theme.bodyClass)}>Gemstones We Love For This Look</p>
+          <p className={cn("text-xs uppercase tracking-[0.3em] opacity-60", theme.bodyClass)}>{t("gemsWeLove")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {theme.preferredGemstones.map((g) => (
               <span key={g} className={cn("rounded-full border px-3.5 py-1.5 text-xs", theme.cardBorderClass, theme.bodyClass)}>
@@ -158,11 +160,10 @@ export function AlternativeCollectionPage({
       {/* ---------- Custom design submission ---------- */}
       <section className="relative mx-auto max-w-2xl px-5 pb-20 sm:px-8 sm:pb-28">
         <Reveal>
-          <p className={cn("text-xs uppercase tracking-[0.35em]", theme.kickerClass)}>Bespoke</p>
-          <h2 className={cn("mt-4 font-serif text-3xl leading-tight sm:text-4xl", theme.headingClass)}>Commission a Custom Piece</h2>
+          <p className={cn("text-xs uppercase tracking-[0.35em]", theme.kickerClass)}>{t("bespoke")}</p>
+          <h2 className={cn("mt-4 font-serif text-3xl leading-tight sm:text-4xl", theme.headingClass)}>{t("commission")}</h2>
           <p className={cn("mt-4 leading-relaxed", theme.bodyClass)}>
-            Have something specific in mind for this look? Describe it — attach reference images if you have them —
-            and our design team will follow up with a quote.
+            {t("commissionBody")}
           </p>
         </Reveal>
         <Reveal delay={0.1} className="mt-8">
@@ -170,13 +171,13 @@ export function AlternativeCollectionPage({
             <CustomJewelryRequestForm theme={theme} collectionLabel={theme.label} />
           ) : (
             <div className={cn("rounded-2xl border p-6", theme.cardBorderClass)}>
-              <p className={theme.bodyClass}>Sign in to submit a custom design request.</p>
+              <p className={theme.bodyClass}>{t("signInPrompt")}</p>
               <LinkButton
                 href={`/account/login?callbackUrl=%2Fcollections%2F${encodeURIComponent(content.urlSlug)}`}
                 variant={theme.buttonVariant}
                 className="mt-4"
               >
-                Sign in
+                {t("signIn")}
               </LinkButton>
             </div>
           )}
@@ -184,7 +185,7 @@ export function AlternativeCollectionPage({
         {designStudioEnabled && (
           <Reveal delay={0.15} className="mt-4">
             <a href="/design-studio" className={cn("text-sm underline decoration-current/40 underline-offset-4 hover:decoration-current", theme.bodyClass)}>
-              Or sketch it yourself in the Design Studio →
+              {t("sketch")}
             </a>
           </Reveal>
         )}

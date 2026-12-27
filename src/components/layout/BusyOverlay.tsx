@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { AdminLoaderMark } from "@/components/admin/AdminPageLoader";
@@ -15,6 +16,7 @@ import { useBusy } from "@/lib/hooks/useBusy";
  * one to the other without looking like two loaders.
  */
 export function BusyOverlay() {
+  const t = useUiText();
   const busy = useSyncExternalStore(subscribeBusy, isBusy, () => false);
   const label = useSyncExternalStore(subscribeBusy, busyLabel, () => null);
   const isAdmin = useAppPathname().startsWith("/admin");
@@ -49,7 +51,7 @@ export function BusyOverlay() {
     // Above dialogs (z-50), below toasts (z-200).
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={t("loading")}
       data-busy-overlay
       data-theme={isAdmin ? "light" : undefined}
       className={`animate-busy-in fixed inset-0 z-[150] flex cursor-wait flex-col items-center justify-center bg-ivory/75 text-charcoal backdrop-blur-[2px] print:hidden ${isAdmin ? "" : "pb-16 pt-28"}`}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Search, Gem } from "lucide-react";
@@ -43,6 +44,7 @@ export function HeaderSearch({ transparent }: { transparent: boolean }) {
   const requestIdRef = useRef(0);
   const router = useRouter();
   const market = useMarket();
+  const t = useTranslations("search");
 
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 50);
@@ -96,37 +98,37 @@ export function HeaderSearch({ transparent }: { transparent: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Search"
+        aria-label={t("open")}
         className={cn("transition-colors duration-300", transparent ? "text-cream/85 hover:text-cream" : "text-charcoal/80 hover:text-charcoal")}
       >
         <Search size={19} />
       </button>
 
-      <Modal open={open} onClose={close} title="Search" className="max-w-lg">
+      <Modal open={open} onClose={close} title={t("open")} className="max-w-lg">
         <form onSubmit={submit} className="flex items-center gap-2 border-b border-border-subtle pb-3">
           <Search size={16} className="shrink-0 text-charcoal/65" />
           <input
             ref={inputRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Search gems, jewelry..."
+            placeholder={t("placeholder")}
             className="w-full bg-transparent text-sm text-charcoal outline-none placeholder:text-charcoal/65"
           />
         </form>
 
         <div className="mt-3 max-h-96 overflow-y-auto">
-          {!hasQuery && <p className="px-1 py-6 text-center text-sm text-charcoal/65">Try a mineral, a piece type, or a style — &ldquo;sapphire,&rdquo; &ldquo;ring,&rdquo; &ldquo;pear cut.&rdquo;</p>}
+          {!hasQuery && <p className="px-1 py-6 text-center text-sm text-charcoal/65">{t("hint")}</p>}
 
-          {hasQuery && loading && <p className="px-1 py-6 text-center text-sm text-charcoal/65">Searching...</p>}
+          {hasQuery && loading && <p className="px-1 py-6 text-center text-sm text-charcoal/65">{t("searching")}</p>}
 
           {hasQuery && !loading && !hasResults && (
-            <p className="px-1 py-6 text-center text-sm text-charcoal/65">No matches for &ldquo;{trimmedValue}&rdquo; yet.</p>
+            <p className="px-1 py-6 text-center text-sm text-charcoal/65">{t("noMatches", { q: trimmedValue })}</p>
           )}
 
           {hasQuery && hasResults && (
             <div className="space-y-4">
-              {suggestions.gems.length > 0 && <SuggestionGroup title="Gemstones" items={suggestions.gems} basePath="gems" market={market} onSelect={close} />}
-              {suggestions.jewelry.length > 0 && <SuggestionGroup title="Jewelry" items={suggestions.jewelry} basePath="jewelry" market={market} onSelect={close} />}
+              {suggestions.gems.length > 0 && <SuggestionGroup title={t("gems")} items={suggestions.gems} basePath="gems" market={market} onSelect={close} />}
+              {suggestions.jewelry.length > 0 && <SuggestionGroup title={t("jewelry")} items={suggestions.jewelry} basePath="jewelry" market={market} onSelect={close} />}
             </div>
           )}
         </div>
@@ -137,7 +139,7 @@ export function HeaderSearch({ transparent }: { transparent: boolean }) {
             onClick={() => submit()}
             className="mt-3 w-full rounded-lg border border-border-subtle py-2 text-center text-sm text-gold-deep transition-colors hover:border-gold-deep hover:bg-gold/5"
           >
-            View all results for &ldquo;{trimmedValue}&rdquo; →
+            {t("viewAll", { q: trimmedValue })}
           </button>
         )}
       </Modal>

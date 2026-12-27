@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/components/ui/useUiText";
 import { useEffect, useSyncExternalStore } from "react";
 import { Play, X } from "lucide-react";
 import { EffectField } from "@/components/seasonal/EffectField";
@@ -31,6 +32,7 @@ const FADE_SECONDS = 2;
  * keep going or stop after a while, as the look says, and a visitor can stop
  * or restart them. */
 export function SiteEffects({ look, path }: { look: SiteLook; path: string }) {
+  const ui = useUiText();
   // Null on the server, so they're added in the browser.
   const stoppedId = useSyncExternalStore(subscribe, () => stopped, () => null);
   const playing = stoppedId !== null && stoppedId !== look.id;
@@ -57,7 +59,7 @@ export function SiteEffects({ look, path }: { look: SiteLook; path: string }) {
         onClick={() => setStopped(playing ? look.id : "")}
         className="fixed bottom-6 left-20 z-30 inline-flex h-10 items-center gap-1.5 rounded-full border border-border-subtle bg-surface/90 px-3 text-xs text-charcoal/75 shadow-sm hover:text-charcoal md:bottom-8 md:left-[5.5rem]"
       >
-        {playing ? <X size={13} aria-hidden /> : <Play size={13} aria-hidden />} {playing ? "Stop effects" : "Play effects"}
+        {playing ? <X size={13} aria-hidden /> : <Play size={13} aria-hidden />} {playing ? ui("stopEffects") : ui("playEffects")}
       </button>
     </div>
   );

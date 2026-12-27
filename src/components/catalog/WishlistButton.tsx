@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
@@ -21,6 +22,7 @@ interface WishlistButtonProps {
 // own <a>, so every handler stops propagation/prevents default — otherwise
 // a click here would also navigate the card away before the toggle lands.
 export function WishlistButton({ gemstoneId, jewelryId, initialSaved, isAuthenticated, className }: WishlistButtonProps) {
+  const t = useTranslations("productExtras");
   const [saved, setSaved] = useState(initialSaved);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -45,7 +47,7 @@ export function WishlistButton({ gemstoneId, jewelryId, initialSaved, isAuthenti
           router.push(withMarket("/account/login", market));
         }}
         className={baseClass}
-        aria-label="Sign in to save to your wishlist"
+        aria-label={t("wishlistSignIn")}
       >
         <Heart size={16} />
       </button>
@@ -73,7 +75,7 @@ export function WishlistButton({ gemstoneId, jewelryId, initialSaved, isAuthenti
         });
       }}
       className={baseClass}
-      aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+      aria-label={saved ? t("wishlistRemove") : t("wishlistSave")}
       aria-pressed={saved}
     >
       <Heart key={saved ? "saved" : "unsaved"} size={16} className={saved ? "animate-heart-pop fill-red-500 text-red-500" : ""} />

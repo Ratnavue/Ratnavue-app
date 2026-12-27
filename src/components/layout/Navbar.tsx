@@ -107,6 +107,7 @@ export function Navbar({
   customLocales: CustomLocale[];
 }) {
   const t = useTranslations("nav");
+  const tSearch = useTranslations("search");
   const tMarket = useTranslations("market");
   const market = useMarket();
   const pathname = useAppPathname();
@@ -353,7 +354,7 @@ export function Navbar({
             <Search size={16} className="shrink-0 text-charcoal/65" />
             <input
               name="q"
-              placeholder="Search gems, jewelry..."
+              placeholder={tSearch("placeholder")}
               className="w-full bg-transparent text-sm text-charcoal outline-none placeholder:text-charcoal/65"
             />
           </form>

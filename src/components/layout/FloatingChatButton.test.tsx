@@ -1,8 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render as rtlRender, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FloatingChatButton } from "./FloatingChatButton";
 import { pollMyConversations, pollChatMessages, getHasOpenCartForRequest } from "@/actions/chat";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../messages/en.json";
+
+const render = (ui: React.ReactElement) =>
+  rtlRender(ui, { wrapper: ({ children }) => <NextIntlClientProvider locale="en" messages={messages}>{children}</NextIntlClientProvider> });
 
 vi.mock("@/actions/chat", () => ({
   pollMyConversations: vi.fn(),
