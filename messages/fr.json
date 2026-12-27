@@ -4222,6 +4222,23 @@
         "tax": "Taxes",
         "total": "Total"
       }
+    },
+    "supplierFinder": {
+      "title": "Trouver un fournisseur",
+      "intro": "Saisissez ce qu’il vous faut : vos fournisseurs sont classés au fil de la saisie, selon ce qu’ils proposent, le stock qu’ils vous ont vendu et le sort de leurs offres aux acheteurs. Envoyez à chacun une demande prête en un geste.",
+      "need": "De quoi avez-vous besoin ?",
+      "needPlaceholder": "Ex. : saphir bleu non chauffé",
+      "heat": "Chauffe",
+      "heatAny": "Peu importe",
+      "unheated": "Non chauffé",
+      "heated": "Chauffé",
+      "amount": "Quantité (facultatif)",
+      "unit": "Unité",
+      "ct": "ct",
+      "pcs": "pcs",
+      "shape": "Forme (facultatif)",
+      "shapePlaceholder": "Ex. : ovale",
+      "start": "Commencez à saisir une pierre pour voir qui pourrait la fournir."
     }
   },
   "chat": {

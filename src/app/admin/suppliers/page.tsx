@@ -10,12 +10,14 @@ import { SupplierDialog } from "@/components/admin/ledger/SupplierForms";
 import { CARD_FIRST, CARD_TABLE, CARD_TBODY, CARD_TD, CARD_THEAD, CARD_TR } from "@/components/admin/responsive-table";
 import { dealBalance, moneyByCurrency } from "@/lib/payments-shared";
 import { ContactLinks } from "@/components/admin/ContactLinks";
+import { SupplierFinder } from "@/components/admin/SupplierFinder";
+import { loadSupplierMatchData } from "@/lib/supplier-match-data";
 
 export default async function SuppliersPage({ searchParams }: PageProps<"/admin/suppliers">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const tag = typeof sp.tag === "string" ? sp.tag.trim() : "";
-  const [all, known, tTags] = await Promise.all([
+  const [all, known, tTags, match] = await Promise.all([
     prisma.supplier.findMany({
       where: tag ? { specialties: { has: tag } } : {},
       orderBy: { name: "asc" },
@@ -23,6 +25,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
     }),
     getKnownSpecialties(),
     getTranslations("admin.supplierTags"),
+    loadSupplierMatchData(true),
   ]);
   const t = await getTranslations("admin.ledger.suppliers");
   // Searched here rather than in the query: part of a speciality tag matches too.
@@ -45,7 +48,8 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
         </div>
         <SupplierDialog knownSpecialties={known.map((k) => k.tag)} />
       </div>
-      <div className="mt-4"><AdminSearchBox placeholder={t("search")} /></div>
+      <SupplierFinder suppliers={match.suppliers} contacts={match.contacts} known={known.map((k) => k.tag)} />
+      <div className="mt-6"><AdminSearchBox placeholder={t("search")} /></div>
       {known.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
           <span className="mr-1 text-charcoal/60">{tTags("filter")}</span>

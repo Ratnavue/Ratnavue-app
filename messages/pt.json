@@ -4222,6 +4222,23 @@
         "tax": "Imposto",
         "total": "Total"
       }
+    },
+    "supplierFinder": {
+      "title": "Encontrar fornecedor",
+      "intro": "Escreva o que precisa e os seus fornecedores são ordenados enquanto escreve: pelo que vendem, pelo stock que lhe venderam e por como correram as suas ofertas a compradores. Envie a cada um um pedido pronto com um toque.",
+      "need": "De que precisa?",
+      "needPlaceholder": "Ex.: safira azul não aquecida",
+      "heat": "Aquecimento",
+      "heatAny": "Qualquer",
+      "unheated": "Não aquecida",
+      "heated": "Aquecida",
+      "amount": "Quantidade (opcional)",
+      "unit": "Unidade",
+      "ct": "ct",
+      "pcs": "pçs",
+      "shape": "Forma (opcional)",
+      "shapePlaceholder": "Ex.: oval",
+      "start": "Comece a escrever uma pedra para ver quem a pode fornecer."
     }
   },
   "chat": {

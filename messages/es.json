@@ -4222,6 +4222,23 @@
         "tax": "Impuestos",
         "total": "Total"
       }
+    },
+    "supplierFinder": {
+      "title": "Buscar proveedor",
+      "intro": "Escribe lo que necesitas y tus proveedores se ordenan mientras escribes: por lo que venden, el stock que te han vendido y cómo les fue con sus ofertas a compradores. Envía a cada uno una consulta lista con un toque.",
+      "need": "¿Qué necesitas?",
+      "needPlaceholder": "Ej.: zafiro azul sin calentar",
+      "heat": "Tratamiento térmico",
+      "heatAny": "Cualquiera",
+      "unheated": "Sin calentar",
+      "heated": "Calentado",
+      "amount": "Cantidad (opcional)",
+      "unit": "Unidad",
+      "ct": "ct",
+      "pcs": "uds.",
+      "shape": "Forma (opcional)",
+      "shapePlaceholder": "Ej.: oval",
+      "start": "Empieza a escribir una piedra para ver quién podría suministrarla."
     }
   },
   "chat": {

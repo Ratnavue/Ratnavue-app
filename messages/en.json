@@ -4222,6 +4222,23 @@
         "tax": "Tax",
         "total": "Total"
       }
+    },
+    "supplierFinder": {
+      "title": "Find a supplier",
+      "intro": "Type what you need and your suppliers are ranked as you type: by what they deal in, the stock they've sold you and how their offers to buyers went. Send each a ready enquiry in one tap.",
+      "need": "What do you need?",
+      "needPlaceholder": "E.g. Unheated blue sapphire",
+      "heat": "Heat",
+      "heatAny": "Any",
+      "unheated": "Unheated",
+      "heated": "Heated",
+      "amount": "Amount (optional)",
+      "unit": "Unit",
+      "ct": "ct",
+      "pcs": "pcs",
+      "shape": "Shape (optional)",
+      "shapePlaceholder": "E.g. Oval",
+      "start": "Start typing a stone to see who could supply it."
     }
   },
   "chat": {

@@ -17,7 +17,7 @@ const STRENGTH_STYLE = { 3: "bg-emerald-50 text-emerald-800 border-emerald-200",
  * item, the reasons, and a ready enquiry to send them by WhatsApp or email
  * or to copy.
  */
-export function SupplierMatches({ tabs, linkSuppliers }: { tabs: MatchTab[]; linkSuppliers: boolean }) {
+export function SupplierMatches({ tabs, linkSuppliers, embedded = false }: { tabs: MatchTab[]; linkSuppliers: boolean; /** Inside another panel (the supplier finder): no frame or heading of its own. */ embedded?: boolean }) {
   const t = useTranslations("externalBuyers.match");
   const locale = useLocale();
   const toast = useToast();
@@ -51,8 +51,8 @@ export function SupplierMatches({ tabs, linkSuppliers }: { tabs: MatchTab[]; lin
   }
 
   return (
-    <section className="mt-8 rounded-xl border border-border-subtle bg-surface p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className={embedded ? "" : "mt-8 rounded-xl border border-border-subtle bg-surface p-5"}>
+      <div className={cn("flex flex-wrap items-start justify-between gap-3", embedded && "hidden")}>
         <div>
           <h2 className="flex items-center gap-2 font-serif text-xl text-charcoal">
             <Sparkles size={18} aria-hidden className="text-gold-deep" /> {t("title")}
