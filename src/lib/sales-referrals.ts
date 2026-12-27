@@ -114,6 +114,38 @@ export async function setPromoterActive(promoterId: string, active: boolean): Pr
 
 // ---------- Payout requests ----------
 
+export interface PromoterCurrencyTotals {
+  currency: string;
+  earned: number;
+  eligible: number;
+  pending: number;
+  paid: number;
+}
+
+/**
+ * Per-currency totals for the promoter's own sales-referral page.
+ * Unrequested commissions are eligible (past eligibleAt) or pending;
+ * requested ones count as paid only once the payout request is PAID.
+ */
+export function summarizePromoterCommissions(
+  commissions: { currency: string; commissionAmount: number; eligibleAt: Date; payoutRequestId: string | null; payoutRequest: { status: string } | null }[],
+  now: Date,
+): PromoterCurrencyTotals[] {
+  const byCurrency = new Map<string, PromoterCurrencyTotals>();
+  for (const c of commissions) {
+    const bucket = byCurrency.get(c.currency) ?? { currency: c.currency, earned: 0, eligible: 0, pending: 0, paid: 0 };
+    bucket.earned += c.commissionAmount;
+    if (c.payoutRequestId == null) {
+      if (c.eligibleAt <= now) bucket.eligible += c.commissionAmount;
+      else bucket.pending += c.commissionAmount;
+    } else if (c.payoutRequest?.status === "PAID") {
+      bucket.paid += c.commissionAmount;
+    }
+    byCurrency.set(c.currency, bucket);
+  }
+  return [...byCurrency.values()];
+}
+
 export interface EligibleCommissionsSummary {
   currency: string;
   amount: number;

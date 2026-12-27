@@ -10,6 +10,7 @@ import {
   getEligibleUnpaidCommissions,
   requestSalesReferralPayout,
   resolveSalesReferralPayout,
+  summarizePromoterCommissions,
 } from "@/lib/sales-referrals";
 
 describe("computeSalesReferralCommission", () => {
@@ -206,5 +207,45 @@ describe("resolveSalesReferralPayout", () => {
     prismaMock.salesReferralCommission.updateMany.mockResolvedValue({ count: 2 } as never);
     await resolveSalesReferralPayout("payout-1", "DENIED", { adminNotes: "Fraud suspected" });
     expect(prismaMock.salesReferralCommission.updateMany).toHaveBeenCalledWith({ where: { payoutRequestId: "payout-1" }, data: { payoutRequestId: null } });
+  });
+});
+
+describe("summarizePromoterCommissions", () => {
+  const now = new Date("2026-12-27T12:00:00Z");
+  const past = new Date("2026-12-01T00:00:00Z");
+  const future = new Date("2027-01-15T00:00:00Z");
+  const row = (amount: number, opts: { currency?: string; eligibleAt?: Date; payout?: "REQUESTED" | "PAID" | "DENIED" } = {}) => ({
+    currency: opts.currency ?? "USD",
+    commissionAmount: amount,
+    eligibleAt: opts.eligibleAt ?? past,
+    payoutRequestId: opts.payout ? "pr1" : null,
+    payoutRequest: opts.payout ? { status: opts.payout } : null,
+  });
+
+  it("counts commissions whose payout request is PAID as paid out", () => {
+    const [usd] = summarizePromoterCommissions([row(10, { payout: "PAID" }), row(5.5, { payout: "PAID" })], now);
+    expect(usd.paid).toBeCloseTo(15.5);
+    expect(usd.earned).toBeCloseTo(15.5);
+    expect(usd.eligible).toBe(0);
+    expect(usd.pending).toBe(0);
+  });
+
+  it("does not count requested or denied payouts as paid", () => {
+    const [usd] = summarizePromoterCommissions([row(10, { payout: "REQUESTED" }), row(7, { payout: "DENIED" }), row(3, { payout: "PAID" })], now);
+    expect(usd.paid).toBe(3);
+    expect(usd.earned).toBe(20);
+  });
+
+  it("splits unrequested commissions into eligible and pending", () => {
+    const [usd] = summarizePromoterCommissions([row(4), row(6, { eligibleAt: future })], now);
+    expect(usd).toEqual({ currency: "USD", earned: 10, eligible: 4, pending: 6, paid: 0 });
+  });
+
+  it("keeps a separate total per currency", () => {
+    const totals = summarizePromoterCommissions([row(10, { payout: "PAID" }), row(2000, { currency: "LKR", payout: "PAID" }), row(5)], now);
+    expect(totals).toEqual([
+      { currency: "USD", earned: 15, eligible: 5, pending: 0, paid: 10 },
+      { currency: "LKR", earned: 2000, eligible: 0, pending: 0, paid: 2000 },
+    ]);
   });
 });

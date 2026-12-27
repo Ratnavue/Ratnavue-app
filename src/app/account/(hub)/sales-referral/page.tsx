@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { summarizePromoterCommissions } from "@/lib/sales-referrals";
 import { CopyLinkButton } from "@/components/account/CopyLinkButton";
 import { RequestPayoutButton } from "@/components/account/RequestPayoutButton";
 
@@ -33,19 +34,7 @@ export default async function SalesReferralPage() {
   const link = `${appUrl}/?ref=${promoter.token}`;
   const now = new Date();
 
-  const totalsByCurrency = new Map<string, { currency: string; earned: number; eligible: number; pending: number; paid: number }>();
-  for (const c of promoter.commissions) {
-    const bucket = totalsByCurrency.get(c.currency) ?? { currency: c.currency, earned: 0, eligible: 0, pending: 0, paid: 0 };
-    bucket.earned += c.commissionAmount;
-    if (c.payoutRequestId == null) {
-      if (c.eligibleAt <= now) bucket.eligible += c.commissionAmount;
-      else bucket.pending += c.commissionAmount;
-    } else if (c.payoutRequest?.status === "PAID") {
-      bucket.paid += c.commissionAmount;
-    }
-    totalsByCurrency.set(c.currency, bucket);
-  }
-  const totals = [...totalsByCurrency.values()];
+  const totals = summarizePromoterCommissions(promoter.commissions, now);
 
   return (
     <div>
