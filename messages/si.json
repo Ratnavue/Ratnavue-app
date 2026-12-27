@@ -3179,7 +3179,9 @@
         "aria": "{month}: in {in}, out {out}, net {net}",
         "in": "In {value}",
         "out": "Out {value}",
-        "net": "Net {value}"
+        "net": "Net {value}",
+        "open": "මෙම මාසය බැලීමට ක්ලික් කරන්න",
+        "clickHint": "මාසයක විකිණීම්, වියදම් සහ මුදල් ගිය තැන් බැලීමට එම මාසය ක්ලික් කරන්න."
       },
       "overview": {
         "title": "Performance & Ledger",

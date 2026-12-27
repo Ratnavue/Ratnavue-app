@@ -3179,7 +3179,9 @@
         "aria": "{month}: in {in}, out {out}, net {net}",
         "in": "In {value}",
         "out": "Out {value}",
-        "net": "Net {value}"
+        "net": "Net {value}",
+        "open": "Click to see this month",
+        "clickHint": "Click a month to see its sales, expenses and where the money went."
       },
       "overview": {
         "title": "Performance & Ledger",
