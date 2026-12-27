@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { marketFilterFor } from "@/lib/rbac";
@@ -7,12 +8,7 @@ import { ReviewModerationRow } from "@/components/admin/ReviewModerationRow";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
 
-const TABS: { value: ReviewStatus | "ALL"; label: string }[] = [
-  { value: "PENDING", label: "Pending" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "REJECTED", label: "Rejected" },
-  { value: "ALL", label: "All" },
-];
+const TABS: { value: ReviewStatus | "ALL" }[] = [{ value: "PENDING" }, { value: "APPROVED" }, { value: "REJECTED" }, { value: "ALL" }];
 
 const STATUS_STYLES: Record<ReviewStatus, string> = {
   PENDING: "bg-amber-50 text-amber-800 border-amber-200",
@@ -52,30 +48,28 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
     prisma.review.count({ where }),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const [t, locale] = await Promise.all([getTranslations("admin.reviews"), getLocale()]);
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-charcoal">Reviews</h1>
-      <p className="mt-1 text-sm text-charcoal/60">
-        Every review is from a verified purchase — nothing here is ever fabricated. Approve or reject before it can
-        show on the item&apos;s own product page.
-      </p>
+      <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+      <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
 
       <div className="mt-6 flex flex-wrap gap-x-2 border-b border-border-subtle">
-        {TABS.map((t) => (
+        {TABS.map((tab) => (
           <Link
-            key={t.value}
-            href={`/admin/reviews?status=${t.value}`}
-            className={`border-b-2 px-3 py-2 text-sm ${status === t.value ? "border-gold text-charcoal" : "border-transparent text-charcoal/60 hover:text-charcoal"}`}
+            key={tab.value}
+            href={`/admin/reviews?status=${tab.value}`}
+            className={`border-b-2 px-3 py-2 text-sm ${status === tab.value ? "border-gold text-charcoal" : "border-transparent text-charcoal/60 hover:text-charcoal"}`}
           >
-            {t.label}
+            {t(`tabs.${tab.value}`)}
           </Link>
         ))}
       </div>
 
       <div className="mt-6 space-y-4">
         {reviews.length === 0 ? (
-          <p className="text-sm text-charcoal/60">Nothing here.</p>
+          <p className="text-sm text-charcoal/60">{t("nothing")}</p>
         ) : (
           reviews.map((review) => {
             const item = review.gemstone ?? review.jewelry;
@@ -86,24 +80,28 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-charcoal">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
-                      <Badge className={STATUS_STYLES[review.status]}>{review.status}</Badge>
+                      <Badge className={STATUS_STYLES[review.status]}>{t(`tabs.${review.status}`)}</Badge>
                     </div>
                     <p className="mt-1 text-xs text-charcoal/60">
-                      {review.user.name ?? review.user.email} on{" "}
-                      {href ? (
-                        <a href={href} target="_blank" rel="noopener noreferrer" className="underline hover:text-charcoal">
-                          {item?.name}
-                        </a>
-                      ) : (
-                        item?.name ?? "a deleted item"
-                      )}{" "}
-                      · {review.createdAt.toLocaleDateString()}
+                      {t.rich("byOn", {
+                        who: review.user.name ?? review.user.email,
+                        name: item?.name ?? t("deletedItem"),
+                        date: review.createdAt.toLocaleDateString(locale),
+                        item: (chunks) =>
+                          href ? (
+                            <a href={href} target="_blank" rel="noopener noreferrer" className="underline hover:text-charcoal">
+                              {chunks}
+                            </a>
+                          ) : (
+                            chunks
+                          ),
+                      })}
                     </p>
                   </div>
                   {review.status === "PENDING" && <ReviewModerationRow id={review.id} />}
                 </div>
                 {review.body && <p className="mt-3 text-sm text-charcoal/80">{review.body}</p>}
-                {review.adminNotes && <p className="mt-2 text-xs text-charcoal/50">Admin note: {review.adminNotes}</p>}
+                {review.adminNotes && <p className="mt-2 text-xs text-charcoal/50">{t("adminNote", { note: review.adminNotes })}</p>}
               </div>
             );
           })

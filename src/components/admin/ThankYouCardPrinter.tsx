@@ -11,9 +11,7 @@ import {
   CARD_THEMES,
   CARD_TIME_ZONE,
   CARD_WIDTH_MM,
-  PAPER_SIZES,
   PAPER_SIZE_KEYS,
-  PLACEHOLDER_HELP,
   formatSeason,
   pickTemplate,
   type PaperSize,
@@ -61,6 +59,7 @@ export function ThankYouCardPrinter({
   cardDateKind: "order" | "today";
 }) {
   const t = useTranslations("admin.orders.card");
+  const tCards = useTranslations("admin.cards");
   const locale = useLocale();
   const n = (v: number) => v.toLocaleString(locale);
   const picked = pickTemplate(templates, defaultId, new Date(cardDate));
@@ -195,7 +194,7 @@ export function ThankYouCardPrinter({
           <div>
             <Label htmlFor="card-paper">{t("paper")}</Label>
             <Select id="card-paper" value={paper} onChange={(e) => setPaper(e.target.value as PaperSize)}>
-              {PAPER_SIZE_KEYS.map((k) => <option key={k} value={k}>{PAPER_SIZES[k].label}</option>)}
+              {PAPER_SIZE_KEYS.map((k) => <option key={k} value={k}>{tCards(`paper.${k}`)}</option>)}
             </Select>
           </div>
 
@@ -253,7 +252,7 @@ export function ThankYouCardPrinter({
           <div>
             <Label htmlFor="card-message">{t("message")}</Label>
             <Textarea id="card-message" value={template.message} onChange={(e) => setMessage(e.target.value)} maxLength={500} className="min-h-32" />
-            <p className="mt-1 text-xs text-charcoal/50">{t("messageHint", { help: PLACEHOLDER_HELP })}</p>
+            <p className="mt-1 text-xs text-charcoal/50">{t("messageHint", { help: tCards("placeholderHelp", { name: "{name}", piece: "{piece}", business: "{business}" }) })}</p>
           </div>
           <div>
             <Label htmlFor="card-signoff">{t("signOff")}</Label>

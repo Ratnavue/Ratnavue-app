@@ -35,11 +35,11 @@ const SOON_DAYS = 60;
 
 /** Where a document stands against its expiry date (the last day it's valid).
  * Null when it has none. `today` is YYYY-MM-DD. */
-export function expiryStatus(expiresOn: Date | null, today: string): { state: "expired" | "soon" | "ok"; label: string } | null {
+export function expiryStatus(expiresOn: Date | null, today: string): { state: "expired" | "soon" | "ok"; label: string; /** Days left, negative once expired. */ days: number } | null {
   if (!expiresOn) return null;
   const days = Math.round((expiresOn.getTime() - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
-  if (days < 0) return { state: "expired", label: "Expired" };
-  if (days === 0) return { state: "soon", label: "Expires today" };
-  if (days <= SOON_DAYS) return { state: "soon", label: days === 1 ? "Expires tomorrow" : `Expires in ${days} days` };
-  return { state: "ok", label: "Valid" };
+  if (days < 0) return { state: "expired", label: "Expired", days };
+  if (days === 0) return { state: "soon", label: "Expires today", days };
+  if (days <= SOON_DAYS) return { state: "soon", label: days === 1 ? "Expires tomorrow" : `Expires in ${days} days`, days };
+  return { state: "ok", label: "Valid", days };
 }

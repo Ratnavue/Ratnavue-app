@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { ThankYouCardDesigner } from "@/components/admin/ThankYouCardDesigner";
 import { getCardBusiness, getThankYouTemplates } from "@/lib/thank-you-cards";
@@ -13,14 +14,12 @@ export default async function ThankYouCardsPage() {
       select: { name: true, media: { where: { type: "IMAGE" }, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
     }),
   ]);
+  const t = await getTranslations("admin.cards");
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-charcoal">Thank-you cards</h1>
-      <p className="mt-1 max-w-2xl text-sm text-charcoal/60">
-        Design the cards you print for customers. Print one from any order (its page has a Thank-you card button) or
-        from a jewelry piece&apos;s page. The default template is the one picked first.
-      </p>
+      <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+      <p className="mt-1 max-w-2xl text-sm text-charcoal/60">{t("intro")}</p>
       <div className="mt-8">
         <ThankYouCardDesigner
           templates={templates}
