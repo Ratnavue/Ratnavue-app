@@ -4462,6 +4462,11 @@
         "colStatus": "Statut",
         "history": "Historique des versements",
         "noPayouts": "Aucune demande de versement pour l’instant."
+      },
+      "errors": {
+        "userNotFound": "Utilisateur introuvable.",
+        "noAdminAccess": "Cet utilisateur n’a pas accès au portail d’administration.",
+        "alreadyPromoter": "Cet utilisateur est déjà promoteur de vente."
       }
     }
   },
@@ -4835,7 +4840,11 @@
       "none": "Pas encore de vente attribuée.",
       "request": "Demander un versement ({amount})",
       "requesting": "Demande en cours...",
-      "requested": "Versement demandé — {amount}"
+      "requested": "Versement demandé — {amount}",
+      "errors": {
+        "notPromoter": "Vous n’êtes pas promoteur de vente.",
+        "nothingEligible": "Rien n’est encore disponible pour un versement."
+      }
     },
     "password": {
       "title": "Changer le mot de passe",

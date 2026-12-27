@@ -4462,6 +4462,11 @@
         "colStatus": "Status",
         "history": "Auszahlungsverlauf",
         "noPayouts": "Noch keine Auszahlungsanfragen."
+      },
+      "errors": {
+        "userNotFound": "Benutzer nicht gefunden.",
+        "noAdminAccess": "Dieser Benutzer hat keinen Zugang zum Admin-Portal.",
+        "alreadyPromoter": "Dieser Benutzer ist bereits Verkaufsvermittler."
       }
     }
   },
@@ -4835,7 +4840,11 @@
       "none": "Noch keine zugeordneten Verkäufe.",
       "request": "Auszahlung anfordern ({amount})",
       "requesting": "Wird angefordert...",
-      "requested": "Auszahlung angefordert — {amount}"
+      "requested": "Auszahlung angefordert — {amount}",
+      "errors": {
+        "notPromoter": "Sie sind kein Verkaufsvermittler.",
+        "nothingEligible": "Noch ist nichts zur Auszahlung bereit."
+      }
     },
     "password": {
       "title": "Passwort ändern",

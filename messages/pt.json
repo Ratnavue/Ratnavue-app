@@ -4462,6 +4462,11 @@
         "colStatus": "Status",
         "history": "Histórico de pagamentos",
         "noPayouts": "Nenhum pedido de pagamento ainda."
+      },
+      "errors": {
+        "userNotFound": "Usuário não encontrado.",
+        "noAdminAccess": "Este usuário não tem acesso ao portal de administração.",
+        "alreadyPromoter": "Este usuário já é promotor de vendas."
       }
     }
   },
@@ -4835,7 +4840,11 @@
       "none": "Ainda sem vendas atribuídas.",
       "request": "Solicitar pagamento ({amount})",
       "requesting": "Solicitando...",
-      "requested": "Pagamento solicitado — {amount}"
+      "requested": "Pagamento solicitado — {amount}",
+      "errors": {
+        "notPromoter": "Você não é promotor de vendas.",
+        "nothingEligible": "Ainda não há nada disponível para pagamento."
+      }
     },
     "password": {
       "title": "Alterar senha",

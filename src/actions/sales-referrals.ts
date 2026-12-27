@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireUser } from "@/lib/rbac";
 import {
@@ -38,13 +39,15 @@ export async function searchPromoterCandidates(query: string): Promise<{ id: str
 
 export async function createPromoter(userId: string): Promise<ActionResult> {
   await requireAdmin();
+  const t = await getTranslations("admin.salesReferrals.errors");
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, staffPermissions: true } });
-  if (!user) return { ok: false, error: "User not found." };
+  if (!user) return { ok: false, error: t("userNotFound") };
   const hasAdminAccess = user.role === "ADMIN" || (user.role === "STAFF" && user.staffPermissions.length > 0);
-  if (!hasAdminAccess) return { ok: false, error: "This user has no admin portal access." };
+  if (!hasAdminAccess) return { ok: false, error: t("noAdminAccess") };
 
+  // designatePromoter's only failure is the user already being a promoter.
   const result = await designatePromoter(userId);
-  if (!result.ok) return result;
+  if (!result.ok) return { ok: false, error: t("alreadyPromoter") };
   revalidatePath("/admin/sales-referrals");
   return { ok: true };
 }
@@ -76,11 +79,13 @@ export async function resolvePayoutRequest(payoutId: string, resolution: "PAID" 
 // follows.
 export async function requestOwnPayout(currency: string): Promise<ActionResult> {
   const user = await requireUser();
+  const t = await getTranslations("account.salesReferral.errors");
   const promoter = await prisma.salesReferralPromoter.findUnique({ where: { userId: user.id }, select: { id: true, active: true } });
-  if (!promoter) return { ok: false, error: "You're not a sales referral promoter." };
+  if (!promoter) return { ok: false, error: t("notPromoter") };
 
+  // requestSalesReferralPayout's only failure is having nothing eligible yet.
   const result = await requestSalesReferralPayout(promoter.id, currency);
-  if (!result.ok) return result;
+  if (!result.ok) return { ok: false, error: t("nothingEligible") };
   revalidatePath("/account/sales-referral");
   return { ok: true };
 }

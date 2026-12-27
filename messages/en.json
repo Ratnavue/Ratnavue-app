@@ -4462,6 +4462,11 @@
         "colStatus": "Status",
         "history": "Payout History",
         "noPayouts": "No payout requests yet."
+      },
+      "errors": {
+        "userNotFound": "User not found.",
+        "noAdminAccess": "This user has no admin portal access.",
+        "alreadyPromoter": "This user is already a sales referral promoter."
       }
     }
   },
@@ -4835,7 +4840,11 @@
       "none": "No attributed sales yet.",
       "request": "Request Payout ({amount})",
       "requesting": "Requesting...",
-      "requested": "Payout requested — {amount}"
+      "requested": "Payout requested — {amount}",
+      "errors": {
+        "notPromoter": "You're not a sales referral promoter.",
+        "nothingEligible": "Nothing is eligible for payout yet."
+      }
     },
     "password": {
       "title": "Change Password",
