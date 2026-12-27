@@ -50,13 +50,10 @@ const PAYMENT_STATUS_STYLES: Record<string, string> = {
   PAID: "bg-emerald-50 text-emerald-800 border-emerald-200",
 };
 
-const PAYMENT_STATUS_LABELS: Record<string, string> = {
-  AWAITING_PAYMENT: "Awaiting Payment",
-  PAID: "Paid",
-};
-
+/** A wholesale cart's payment status, in the reader's language (account.cart.paymentStatus). */
 export function PaymentStatusBadge({ status }: { status: string }) {
-  return <Badge className={PAYMENT_STATUS_STYLES[status] ?? ""}>{PAYMENT_STATUS_LABELS[status] ?? status}</Badge>;
+  const t = useTranslations("account.cart.paymentStatus");
+  return <Badge className={PAYMENT_STATUS_STYLES[status] ?? ""}>{t.has(status) ? t(status) : status}</Badge>;
 }
 
 const AUCTION_STATE_STYLES: Record<AuctionDisplayState, string> = {

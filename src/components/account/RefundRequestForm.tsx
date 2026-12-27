@@ -1,19 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { requestRefundAction } from "@/actions/refunds";
 import { Select, Textarea, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { useBusyState } from "@/lib/hooks/useBusy";
 
-const REASONS = [
-  { value: "DAMAGED", label: "Item arrived damaged" },
-  { value: "NOT_AS_DESCRIBED", label: "Not as described" },
-  { value: "CHANGED_MIND", label: "Changed my mind" },
-  { value: "WRONG_ITEM", label: "Wrong item received" },
-  { value: "OTHER", label: "Other" },
-];
+const REASONS = ["DAMAGED", "NOT_AS_DESCRIBED", "CHANGED_MIND", "WRONG_ITEM", "OTHER"] as const;
 
 /** Starts a refund/return on a paid order — see lib/refunds.ts. The actual
  * conversation about it happens in this order's own message thread below;
@@ -23,6 +18,7 @@ export function RefundRequestForm({ orderId }: { orderId: string }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useBusyState(false);
+  const t = useTranslations("account");
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -35,7 +31,7 @@ export function RefundRequestForm({ orderId }: { orderId: string }) {
       }
       router.refresh();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("genericError"));
     } finally {
       setPending(false);
     }
@@ -44,7 +40,7 @@ export function RefundRequestForm({ orderId }: { orderId: string }) {
   if (!open) {
     return (
       <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-        Start a Refund
+        {t("refund.start")}
       </Button>
     );
   }
@@ -52,22 +48,22 @@ export function RefundRequestForm({ orderId }: { orderId: string }) {
   return (
     <form action={handleSubmit} className="space-y-3">
       <div>
-        <Label htmlFor="reason">Reason</Label>
+        <Label htmlFor="reason">{t("refund.reason")}</Label>
         <Select id="reason" name="reason" defaultValue="DAMAGED">
-          {REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          {REASONS.map((r) => <option key={r} value={r}>{t(`refund.reasons.${r}`)}</option>)}
         </Select>
       </div>
       <div>
-        <Label htmlFor="reasonNotes">Tell us more (optional)</Label>
-        <Textarea id="reasonNotes" name="reasonNotes" placeholder="Any details that will help us sort this out quickly" />
+        <Label htmlFor="reasonNotes">{t("refund.more")}</Label>
+        <Textarea id="reasonNotes" name="reasonNotes" placeholder={t("refund.placeholder")} />
       </div>
       <FieldError>{error ?? undefined}</FieldError>
       <div className="flex gap-2">
         <Button type="submit" variant="gold" size="sm" disabled={pending}>
-          {pending ? "Submitting..." : "Submit Request"}
+          {pending ? t("refund.submitting") : t("refund.submit")}
         </Button>
         <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => setOpen(false)}>
-          Cancel
+          {t("cancel")}
         </Button>
       </div>
     </form>

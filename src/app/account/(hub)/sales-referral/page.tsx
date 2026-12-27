@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { CopyLinkButton } from "@/components/account/CopyLinkButton";
 import { RequestPayoutButton } from "@/components/account/RequestPayoutButton";
 
-export const metadata: Metadata = { title: "Sales Referral" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.salesReferral");
+  return { title: t("title") };
+}
 
 export default async function SalesReferralPage() {
   const session = await auth();
@@ -24,6 +28,7 @@ export default async function SalesReferralPage() {
   // showSalesReferral), but a direct visit otherwise has nothing to show.
   if (!promoter) notFound();
 
+  const [t, tAccount, locale] = await Promise.all([getTranslations("account.salesReferral"), getTranslations("account.rewards"), getLocale()]);
   const appUrl = process.env.AUTH_URL ?? "http://localhost:3000";
   const link = `${appUrl}/?ref=${promoter.token}`;
   const now = new Date();
@@ -42,31 +47,29 @@ export default async function SalesReferralPage() {
 
   return (
     <div>
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Rewards</p>
-      <h1 className="mt-2 font-serif text-3xl text-charcoal">Sales Referral</h1>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{tAccount("kicker")}</p>
+      <h1 className="mt-2 font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-2 text-sm text-charcoal/70">
-        Share your link anywhere — it attaches to any page and attributes whatever someone buys within 24 hours of
-        clicking it to you. You earn 50% of that order&apos;s profit (after cost, VAT, and handling), cashable out
-        once a sale is 30 days old.
+        {t("intro")}
       </p>
 
       <div className="mt-6">
         <CopyLinkButton value={link} />
-        {!promoter.active && <p className="mt-2 text-sm text-red-700">Your promoter access is currently deactivated by an admin.</p>}
+        {!promoter.active && <p className="mt-2 text-sm text-red-700">{t("deactivated")}</p>}
       </div>
 
       {totals.length > 0 && (
         <div className="mt-6 space-y-3">
-          {totals.map((t) => (
-            <div key={t.currency} className="rounded-xl border border-border-subtle bg-surface p-4">
+          {totals.map((tot) => (
+            <div key={tot.currency} className="rounded-xl border border-border-subtle bg-surface p-4">
               <p className="text-sm text-charcoal">
-                <span className="font-medium">{t.currency}</span> — {t.earned.toFixed(2)} earned total, {t.pending.toFixed(2)} not yet 30 days old, {t.paid.toFixed(2)} already paid out
+                <span className="font-medium">{tot.currency}</span> — {t("totals", { earned: tot.earned.toFixed(2), pending: tot.pending.toFixed(2), paid: tot.paid.toFixed(2) })}
               </p>
               <div className="mt-3">
-                {t.eligible > 0 ? (
-                  <RequestPayoutButton currency={t.currency} amount={t.eligible} />
+                {tot.eligible > 0 ? (
+                  <RequestPayoutButton currency={tot.currency} amount={tot.eligible} />
                 ) : (
-                  <p className="text-xs text-charcoal/55">Nothing eligible for payout yet.</p>
+                  <p className="text-xs text-charcoal/55">{t("nothingEligible")}</p>
                 )}
               </div>
             </div>
@@ -75,14 +78,14 @@ export default async function SalesReferralPage() {
       )}
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Attributed Sales</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("attributed")}</p>
         {promoter.commissions.length === 0 ? (
-          <p className="mt-2 text-sm text-charcoal/55">No attributed sales yet.</p>
+          <p className="mt-2 text-sm text-charcoal/55">{t("none")}</p>
         ) : (
           <ul className="mt-3 space-y-2 text-sm text-charcoal/75">
             {promoter.commissions.map((c) => (
               <li key={c.id}>
-                {c.order.orderNumber} — {c.order.paidAt ? new Date(c.order.paidAt).toLocaleDateString() : "—"} — <span className="font-medium text-charcoal">{c.currency} {c.commissionAmount.toFixed(2)}</span>
+                {c.order.orderNumber} — {c.order.paidAt ? new Date(c.order.paidAt).toLocaleDateString(locale) : "—"} — <span className="font-medium text-charcoal">{c.currency} {c.commissionAmount.toFixed(2)}</span>
               </li>
             ))}
           </ul>

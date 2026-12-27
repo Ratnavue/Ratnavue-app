@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { changePassword } from "@/actions/account";
 import { Input, Label, FieldError } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -10,6 +11,7 @@ export function ChangePasswordForm() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useBusyState(false);
+  const t = useTranslations("auth");
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -23,7 +25,7 @@ export function ChangePasswordForm() {
       }
       setSaved(true);
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("genericError"));
     } finally {
       setPending(false);
     }
@@ -32,17 +34,17 @@ export function ChangePasswordForm() {
   return (
     <form action={handleSubmit} className="max-w-sm space-y-4">
       <div>
-        <Label htmlFor="currentPassword">Current password</Label>
+        <Label htmlFor="currentPassword">{t("changePassword.current")}</Label>
         <Input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required />
       </div>
       <div>
-        <Label htmlFor="newPassword">New password</Label>
+        <Label htmlFor="newPassword">{t("changePassword.new")}</Label>
         <Input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength={8} required />
       </div>
       <FieldError>{error ?? undefined}</FieldError>
-      {saved && !error && <p className="text-sm text-green-700">Password changed. Any other devices signed in to your account have been signed out.</p>}
+      {saved && !error && <p className="text-sm text-green-700">{t("changePassword.saved")}</p>}
       <Button type="submit" variant="gold" disabled={pending}>
-        {pending ? "Saving..." : "Change Password"}
+        {pending ? t("changePassword.saving") : t("changePassword.submit")}
       </Button>
     </form>
   );

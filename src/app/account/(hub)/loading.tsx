@@ -1,9 +1,12 @@
 // Shown inside the account area's content column while a page in it loads, so
 // the sidebar stays put instead of the whole screen being replaced by the
 // site-wide loader on every click between account pages.
-export default function AccountLoading() {
+import { getTranslations } from "next-intl/server";
+
+export default async function AccountLoading() {
+  const t = await getTranslations("account");
   return (
-    <div role="status" aria-live="polite" aria-label="Loading" className="animate-pulse">
+    <div role="status" aria-live="polite" aria-label={t("loading")} className="animate-pulse">
       <div className="h-3 w-40 rounded bg-ivory-soft" />
       <div className="mt-6 h-8 w-64 rounded bg-ivory-soft" />
       <div className="mt-8 space-y-4">
@@ -15,7 +18,7 @@ export default function AccountLoading() {
           </div>
         ))}
       </div>
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t("loading")}</span>
     </div>
   );
 }

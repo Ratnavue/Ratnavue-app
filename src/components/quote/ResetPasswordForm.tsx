@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import { resetPassword } from "@/actions/password-reset";
 import type { ActionResult } from "@/actions/auth";
@@ -16,16 +17,17 @@ export function ResetPasswordForm({ token }: { token: string }) {
     initialState,
   );
   useBusy(pending);
+  const t = useTranslations("auth.reset");
 
   if (state.ok) {
     return (
       <div className="space-y-4">
         <div className="rounded-xl border border-border-subtle bg-surface p-5 text-sm text-charcoal/80">
-          Your password has been reset.
+          {t("done")}
         </div>
         <Link href="/account/login" className="block">
           <Button type="button" variant="primary" size="lg" className="w-full">
-            Sign In
+            {t("signIn")}
           </Button>
         </Link>
       </div>
@@ -36,12 +38,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form action={formAction} className="space-y-5">
       <input type="hidden" name="token" value={token} />
       <div>
-        <Label htmlFor="password">New Password</Label>
+        <Label htmlFor="password">{t("newPassword")}</Label>
         <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
       </div>
       <FieldError>{state.error || undefined}</FieldError>
       <Button type="submit" variant="primary" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Resetting..." : "Reset Password"}
+        {pending ? t("resetting") : t("submit")}
       </Button>
     </form>
   );

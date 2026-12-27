@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Copy, Check } from "lucide-react";
 
 /** A read-only link field with a one-click copy button — used for the
@@ -8,6 +9,7 @@ import { Copy, Check } from "lucide-react";
  * to be pasted elsewhere rather than clicked from here. */
 export function CopyLinkButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
+  const t = useTranslations("account.copy");
 
   async function handleCopy() {
     try {
@@ -29,7 +31,7 @@ export function CopyLinkButton({ value }: { value: string }) {
         className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs text-gold-deep transition-colors hover:bg-gold/10"
       >
         {copied ? <Check size={14} /> : <Copy size={14} />}
-        {copied ? "Copied" : "Copy"}
+        {copied ? t("copied") : t("copy")}
       </button>
     </div>
   );

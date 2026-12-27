@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { submitOrderShippingDetailsAction } from "@/actions/orders";
 import { Input, Label, FieldError } from "@/components/ui/Field";
@@ -15,6 +16,7 @@ export function OrderShippingDetailsForm({ orderId }: { orderId: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useBusyState(false);
+  const t = useTranslations("account");
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -27,7 +29,7 @@ export function OrderShippingDetailsForm({ orderId }: { orderId: string }) {
       }
       router.refresh();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("genericError"));
     } finally {
       setPending(false);
     }
@@ -36,39 +38,39 @@ export function OrderShippingDetailsForm({ orderId }: { orderId: string }) {
   return (
     <form action={handleSubmit} className="space-y-4">
       <p className="text-sm text-charcoal/70">
-        This order doesn&apos;t have a shipping address yet — add yours below to continue.
+        {t("shipping.intro")}
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="firstName">First name</Label>
+          <Label htmlFor="firstName">{t("shipping.firstName")}</Label>
           <Input id="firstName" name="firstName" required />
         </div>
         <div>
-          <Label htmlFor="lastName">Last name</Label>
+          <Label htmlFor="lastName">{t("shipping.lastName")}</Label>
           <Input id="lastName" name="lastName" required />
         </div>
       </div>
       <div>
-        <Label htmlFor="phone">Phone</Label>
+        <Label htmlFor="phone">{t("shipping.phone")}</Label>
         <Input id="phone" name="phone" required />
       </div>
       <div>
-        <Label htmlFor="address">Address</Label>
+        <Label htmlFor="address">{t("shipping.address")}</Label>
         <Input id="address" name="address" required />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="city">City</Label>
+          <Label htmlFor="city">{t("shipping.city")}</Label>
           <Input id="city" name="city" required />
         </div>
         <div>
-          <Label htmlFor="country">Country</Label>
+          <Label htmlFor="country">{t("shipping.country")}</Label>
           <Input id="country" name="country" required />
         </div>
       </div>
       <FieldError>{error ?? undefined}</FieldError>
       <Button type="submit" variant="gold" disabled={pending}>
-        {pending ? "Saving..." : "Save shipping details"}
+        {pending ? t("shipping.saving") : t("shipping.save")}
       </Button>
     </form>
   );

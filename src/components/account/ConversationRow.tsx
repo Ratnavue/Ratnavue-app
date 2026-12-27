@@ -1,19 +1,23 @@
+import { useLocale, useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import { Headset, PenTool, Search, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatWhen, type ConversationKind, type ConversationRowData } from "@/lib/account-hub";
 
-const KIND_META: Record<ConversationKind, { label: string; icon: typeof Headset }> = {
-  support: { label: "Support", icon: Headset },
-  quote: { label: "Quote", icon: FileText },
-  design: { label: "Custom design", icon: PenTool },
-  sourcing: { label: "Sourcing", icon: Search },
+const KIND_ICONS: Record<ConversationKind, typeof Headset> = {
+  support: Headset,
+  quote: FileText,
+  design: PenTool,
+  sourcing: Search,
 };
 
 /** One line of the conversation list — used on the messages page and, trimmed
  * down, in the overview's "Messages" panel. */
 export function ConversationRow({ item, active }: { item: ConversationRowData; active?: boolean }) {
-  const { label, icon: Icon } = KIND_META[item.kind];
+  const t = useTranslations("account.conversation");
+  const locale = useLocale();
+  const Icon = KIND_ICONS[item.kind];
+  const label = t(item.kind);
   return (
     <Link
       href={item.href}
@@ -30,10 +34,10 @@ export function ConversationRow({ item, active }: { item: ConversationRowData; a
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className={cn("truncate text-sm text-charcoal", item.unread > 0 ? "font-semibold" : "font-medium")}>{item.title}</span>
-          {item.when && <span className="shrink-0 text-[11px] text-charcoal/65">{formatWhen(item.when)}</span>}
+          {item.when && <span className="shrink-0 text-[11px] text-charcoal/65">{formatWhen(item.when, locale)}</span>}
         </span>
         <span className="mt-0.5 flex items-center justify-between gap-2">
-          <span className="truncate text-xs text-charcoal/60">{item.preview ?? `${label} · no messages yet`}</span>
+          <span className="truncate text-xs text-charcoal/60">{item.preview ?? t("noMessages", { kind: label })}</span>
           {item.unread > 0 && (
             <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-medium text-night">
               {item.unread > 9 ? "9+" : item.unread}

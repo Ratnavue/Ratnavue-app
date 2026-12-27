@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { joinBusinessTeam } from "@/actions/business-invite";
 import { Button, LinkButton } from "@/components/ui/Button";
 
-export const metadata: Metadata = { title: "Join a Business Team", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.business.join");
+  return { title: t("metaTitle"), robots: { index: false } };
+}
 
 // A team owner's invite link. Signed-out visitors are sent to sign in by
 // proxy.ts and come back here. Nothing happens until the customer presses
@@ -21,32 +25,33 @@ export default async function JoinBusinessPage({ params }: PageProps<"/account/b
   ]);
   if (!business) notFound();
 
+  const t = await getTranslations("account.business");
   const alreadyMember = me?.businessAccountId === business.id;
   const onAnotherTeam = !!me?.businessAccountId && !alreadyMember;
 
   return (
     <div className="mx-auto max-w-md px-5 pb-20 pt-10 sm:px-8">
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Business</p>
-      <h1 className="mt-2 font-serif text-4xl text-charcoal">Join {business.name}?</h1>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+      <h1 className="mt-2 font-serif text-4xl text-charcoal">{t("join.title", { name: business.name })}</h1>
       {alreadyMember ? (
         <>
-          <p className="mt-3 text-sm text-charcoal/65">You&apos;re already on this team.</p>
-          <div className="mt-8"><LinkButton href="/account/business">Go to the business account</LinkButton></div>
+          <p className="mt-3 text-sm text-charcoal/65">{t("join.already")}</p>
+          <div className="mt-8"><LinkButton href="/account/business">{t("join.goToBusiness")}</LinkButton></div>
         </>
       ) : onAnotherTeam ? (
         <>
-          <p className="mt-3 text-sm text-charcoal/65">You&apos;re already on another business team, so you can&apos;t join this one.</p>
-          <div className="mt-8"><LinkButton href="/account">Back to my account</LinkButton></div>
+          <p className="mt-3 text-sm text-charcoal/65">{t("join.otherTeam")}</p>
+          <div className="mt-8"><LinkButton href="/account">{t("join.back")}</LinkButton></div>
         </>
       ) : (
         <>
           <p className="mt-3 text-sm text-charcoal/65">
-            The team&apos;s owner will see your name and email address, and every order you place from now on. Only join a team you know.
+            {t("join.warning")}
           </p>
           <form action={joinBusinessTeam} className="mt-8 flex flex-wrap gap-3">
             <input type="hidden" name="businessId" value={business.id} />
-            <Button type="submit">Join the team</Button>
-            <LinkButton href="/account" variant="outline">No thanks</LinkButton>
+            <Button type="submit">{t("join.join")}</Button>
+            <LinkButton href="/account" variant="outline">{t("join.noThanks")}</LinkButton>
           </form>
         </>
       )}

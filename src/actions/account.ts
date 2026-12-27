@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { authErrors } from "@/lib/auth-messages";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -21,23 +22,24 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
   const session = await auth();
   if (!session?.user) return { ok: false, error: "Sign in required." };
 
+  const e = await authErrors();
   const parsed = changePasswordSchema.safeParse({
     currentPassword: String(formData.get("currentPassword") ?? ""),
     newPassword: String(formData.get("newPassword") ?? ""),
   });
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the details you entered." };
+  if (!parsed.success) return { ok: false, error: e.issue(parsed.error.issues[0]?.message, "invalidInput") };
   const { currentPassword, newPassword } = parsed.data;
 
   // Guessing the current password from a hijacked session is slowed down.
   const limit = await checkRateLimit(`change-password:${session.user.id}`, { limit: 5, windowSeconds: 15 * 60 });
-  if (!limit.allowed) return { ok: false, error: "Too many attempts. Try again in 15 minutes." };
+  if (!limit.allowed) return { ok: false, error: e.t("tooManyPasswordTries") };
 
   const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { passwordHash: true } });
   // No passwordHash: a Google-only account has nothing to change here.
-  if (!user?.passwordHash) return { ok: false, error: "This account doesn't have a password to change." };
+  if (!user?.passwordHash) return { ok: false, error: e.t("noPassword") };
 
   const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-  if (!valid) return { ok: false, error: "Current password is incorrect." };
+  if (!valid) return { ok: false, error: e.t("currentWrong") };
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
   // Signs out every other device (sessionVersion, lib/auth.ts); this one
@@ -58,11 +60,12 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
  * it off. */
 export async function setTwoFactorEmail(enabled: boolean, password: string): Promise<ActionResult> {
   const user = await requireUser();
+  const e = await authErrors();
   const limit = await checkRateLimit(`two-factor:${user.id}`, { limit: 5, windowSeconds: 15 * 60 });
-  if (!limit.allowed) return { ok: false, error: "Too many attempts. Try again in 15 minutes." };
+  if (!limit.allowed) return { ok: false, error: e.t("tooManyPasswordTries") };
   const account = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
-  if (!account?.passwordHash) return { ok: false, error: "Your account signs in with Google, which has its own two-step sign-in." };
-  if (!(await bcrypt.compare(password, account.passwordHash))) return { ok: false, error: "That password isn't right." };
+  if (!account?.passwordHash) return { ok: false, error: e.t("googleTwoStep") };
+  if (!(await bcrypt.compare(password, account.passwordHash))) return { ok: false, error: e.t("passwordWrong") };
   await prisma.user.update({ where: { id: user.id }, data: { twoFactorEmail: enabled } });
   revalidatePath("/account/change-password");
   return { ok: true };

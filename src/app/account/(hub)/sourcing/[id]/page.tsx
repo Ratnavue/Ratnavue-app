@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { pollChatMessages } from "@/actions/chat";
@@ -26,12 +27,14 @@ export default async function AccountSourcingDetailPage({ params }: PageProps<"/
     markNotificationsReadForRequest("sourcing", id, session.user.id),
   ]);
 
+  const [t, locale] = await Promise.all([getTranslations("account"), getLocale()]);
+
   return (
     <div className="w-full">
-      <BackLink href="/account/sourcing" label="Back to My Sourcing Requests" />
+      <BackLink href="/account/sourcing" label={t("sourcing.back")} />
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-gold-deep">Sourcing Request</p>
+          <p className="text-xs uppercase tracking-widest text-gold-deep">{t("sourcing.kicker")}</p>
           <h1 className="mt-2 font-serif text-3xl text-charcoal">{request.mineralDescription}</h1>
         </div>
         <QuoteStatusBadge status={request.status} />
@@ -39,23 +42,23 @@ export default async function AccountSourcingDetailPage({ params }: PageProps<"/
 
       <div className="mt-8 space-y-6">
         <div className="rounded-xl border border-border-subtle bg-surface p-5">
-          <p className="text-xs uppercase tracking-wide text-charcoal/65">Details</p>
-          <p className="mt-1 text-sm text-charcoal/60">Submitted {request.createdAt.toLocaleDateString()}</p>
+          <p className="text-xs uppercase tracking-wide text-charcoal/65">{t("details")}</p>
+          <p className="mt-1 text-sm text-charcoal/60">{t("submitted", { date: request.createdAt.toLocaleDateString(locale) })}</p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-charcoal/65">
-            {request.approxSize && <span>Size: {request.approxSize}</span>}
-            {request.approxCut && <span>Cut: {request.approxCut}</span>}
-            {request.approxColor && <span>Colour: {request.approxColor}</span>}
+            {request.approxSize && <span>{t("size", { value: request.approxSize })}</span>}
+            {request.approxCut && <span>{t("cut", { value: request.approxCut })}</span>}
+            {request.approxColor && <span>{t("colour", { value: request.approxColor })}</span>}
           </div>
           {request.quotedPrice != null && (
             <div className="mt-3 flex items-baseline justify-between border-t border-border-subtle pt-3">
               <p className="font-serif text-xl text-charcoal">{formatPrice(request.quotedPrice)}</p>
-              {request.quoteValidUntil && <p className="text-xs text-charcoal/65">Valid until {request.quoteValidUntil.toLocaleDateString()}</p>}
+              {request.quoteValidUntil && <p className="text-xs text-charcoal/65">{t("validUntil", { date: request.quoteValidUntil.toLocaleDateString(locale) })}</p>}
             </div>
           )}
           {request.notes && <p className="mt-3 text-sm text-charcoal/70">&ldquo;{request.notes}&rdquo;</p>}
           {request.adminNotes && (
             <div className="mt-3 rounded-lg bg-ivory-soft p-3 text-sm text-charcoal/75">
-              <p className="text-xs uppercase tracking-wide text-charcoal/65">From Ratnavue</p>
+              <p className="text-xs uppercase tracking-wide text-charcoal/65">{t("fromUs")}</p>
               <p className="mt-1 whitespace-pre-line">{request.adminNotes}</p>
             </div>
           )}

@@ -6,12 +6,15 @@
 // then switched to the hub's skeleton: two different loading screens for a
 // single click. This renders the same skeleton shape as the hub layout, so
 // the hand-off to the real sidebar + (hub)/loading.tsx is seamless.
-export default function AccountAreaLoading() {
+import { getTranslations } from "next-intl/server";
+
+export default async function AccountAreaLoading() {
+  const t = await getTranslations("account");
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading"
+      aria-label={t("loading")}
       className="mx-auto max-w-6xl animate-pulse px-4 py-8 sm:px-6 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 lg:py-12"
     >
       <div className="hidden space-y-3 rounded-2xl border border-border-subtle bg-surface p-5 lg:block">
@@ -34,7 +37,7 @@ export default function AccountAreaLoading() {
           ))}
         </div>
       </div>
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t("loading")}</span>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
 import { Pickaxe, Gem, Sparkles } from "lucide-react";
 import { playGemDigAction } from "@/actions/gem-dig";
@@ -8,11 +9,7 @@ import { Button } from "@/components/ui/Button";
 
 type Phase = "ready" | "digging" | "revealed" | "error";
 
-const PUNCHLINES = [
-  "Somewhere in here is a little something extra.",
-  "One good swing could turn up a surprise.",
-  "Ratnavue's own gemologists dug for years for less.",
-];
+const PUNCHLINES = ["punchline1", "punchline2", "punchline3"] as const;
 
 // Four strike points along the swing (see the pickaxe's own rotate
 // keyframes below) — a small dust burst fires at each one, staggered to
@@ -20,6 +17,8 @@ const PUNCHLINES = [
 const DUST_DELAYS = [0.32, 0.68, 1.02];
 
 export function DigForGemAnimation({ orderId, min, max }: { orderId: string; min: number; max: number }) {
+  const t = useTranslations("account.dig");
+  const locale = useLocale();
   const [phase, setPhase] = useState<Phase>("ready");
   const [points, setPoints] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -134,16 +133,16 @@ export function DigForGemAnimation({ orderId, min, max }: { orderId: string; min
       <div className="mt-6 min-h-[4.5rem]">
         {phase === "ready" && (
           <>
-            <p className="font-serif text-xl text-charcoal">Dig for a bonus gem</p>
-            <p className="mt-2 text-sm text-charcoal/65">{punchline}</p>
+            <p className="font-serif text-xl text-charcoal">{t("title")}</p>
+            <p className="mt-2 text-sm text-charcoal/65">{t(punchline)}</p>
             <p className="mt-1 text-xs text-charcoal/65">
               {isRange
-                ? <>You&apos;ll turn up somewhere between {min.toLocaleString()} and {max.toLocaleString()} points.</>
-                : <>You&apos;ll turn up {min.toLocaleString()} point{min === 1 ? "" : "s"}.</>}
+                ? t("range", { min: min.toLocaleString(locale), max: max.toLocaleString(locale) })
+                : t("single", { count: min })}
             </p>
           </>
         )}
-        {phase === "digging" && <p className="font-serif text-xl text-charcoal">Digging...</p>}
+        {phase === "digging" && <p className="font-serif text-xl text-charcoal">{t("digging")}</p>}
         {phase === "revealed" && points != null && (
           <>
             <motion.p
@@ -152,10 +151,10 @@ export function DigForGemAnimation({ orderId, min, max }: { orderId: string; min
               transition={{ type: "spring", stiffness: 260, damping: 12, delay: 0.2 }}
               className="font-serif text-2xl text-gold-deep"
             >
-              +{points.toLocaleString()} points
+              {t("points", { count: points })}
             </motion.p>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-2 text-sm text-charcoal/65">
-              Added to your rewards balance.
+              {t("added")}
             </motion.p>
           </>
         )}
@@ -164,7 +163,7 @@ export function DigForGemAnimation({ orderId, min, max }: { orderId: string; min
 
       {phase === "ready" && (
         <Button type="button" variant="gold" size="lg" className="mt-4" onClick={handleDig}>
-          Good luck
+          {t("go")}
         </Button>
       )}
 
@@ -175,7 +174,7 @@ export function DigForGemAnimation({ orderId, min, max }: { orderId: string; min
           transition={{ delay: 0.7 }}
           className="mt-6 max-w-sm text-xs text-charcoal/65"
         >
-          This is a one-time bonus for this order. Ratnavue may change or remove the rewards program at any time.
+          {t("isOneTime")}
         </motion.p>
       )}
     </motion.div>

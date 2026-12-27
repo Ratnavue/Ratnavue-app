@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import Image from "next/image";
 import { Video, Gem } from "lucide-react";
@@ -30,6 +31,7 @@ export function CartItemThumbnail({
   seedKey: string;
   href: string | null;
 }) {
+  const t = useTranslations("account.cart");
   const primary = media[0];
   const extraCount = media.length - 1;
 
@@ -68,7 +70,7 @@ export function CartItemThumbnail({
 
   if (href) {
     return (
-      <Link href={href} className="shrink-0 transition-opacity hover:opacity-80" title="View full gallery">
+      <Link href={href} className="shrink-0 transition-opacity hover:opacity-80" title={t("gallery")}>
         {content}
       </Link>
     );

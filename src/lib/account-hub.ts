@@ -16,14 +16,57 @@ export const DESIGN_QUOTE_WHERE: Prisma.QuoteRequestWhereInput = {
 };
 export const CATALOG_QUOTE_WHERE: Prisma.QuoteRequestWhereInput = { NOT: DESIGN_QUOTE_WHERE };
 
-export function designLabel(quote: { productType: string | null; configuredSpec: unknown }): string {
-  const spec = quote.configuredSpec as ConfiguredSpec | null;
-  if (spec) return `Configured ${spec.mineralName}${spec.cutName ? ` (${spec.cutName})` : ""}`;
-  return "Custom Design";
+/** The words the account hub builds labels from, in the reader's language
+ * (account.design / account.conversation) — English by default. */
+export interface HubWords {
+  configured: (mineral: string, cut?: string | null) => string;
+  custom: string;
+  item: string;
+  kindConfigured: string;
+  kindCustom: string;
+  supportTitle: string;
 }
 
-export function designKind(quote: { configuredSpec: unknown }): "Configured gem" | "Custom piece" {
-  return quote.configuredSpec ? "Configured gem" : "Custom piece";
+const ENGLISH_WORDS: HubWords = {
+  configured: (mineral, cut) => `Configured ${mineral}${cut ? ` (${cut})` : ""}`,
+  custom: "Custom Design",
+  item: "Item",
+  kindConfigured: "Configured gem",
+  kindCustom: "Custom piece",
+  supportTitle: "Ratnavue Support",
+};
+
+/** HubWords from a translator scoped to the "account" namespace. */
+export function hubWords(t: (key: string, values?: Record<string, string>) => string): HubWords {
+  return {
+    configured: (mineral, cut) => (cut ? t("design.configuredCut", { mineral, cut }) : t("design.configured", { mineral })),
+    custom: t("design.custom"),
+    item: t("design.item"),
+    kindConfigured: t("design.kindConfigured"),
+    kindCustom: t("design.kindCustom"),
+    supportTitle: t("conversation.supportTitle"),
+  };
+}
+
+export function designLabel(quote: { productType: string | null; configuredSpec: unknown }, words: HubWords = ENGLISH_WORDS): string {
+  const spec = quote.configuredSpec as ConfiguredSpec | null;
+  if (spec) return words.configured(spec.mineralName, spec.cutName);
+  return words.custom;
+}
+
+/** A quote request's label: its catalog item's name, else its design label. */
+export function quoteLabel(
+  quote: { productType: string | null; configuredSpec: unknown; gemstone?: { name: string } | null; jewelry?: { name: string } | null },
+  words: HubWords = ENGLISH_WORDS,
+): string {
+  if (quote.gemstone?.name) return quote.gemstone.name;
+  if (quote.jewelry?.name) return quote.jewelry.name;
+  if (quote.configuredSpec || quote.productType === "CUSTOM") return designLabel(quote, words);
+  return words.item;
+}
+
+export function designKind(quote: { configuredSpec: unknown }, words: HubWords = ENGLISH_WORDS): string {
+  return quote.configuredSpec ? words.kindConfigured : words.kindCustom;
 }
 
 export interface HubCounts {
@@ -83,12 +126,12 @@ export interface ConversationRowData {
 /** The conversation list: "Ratnavue Support" is always first (a customer can
  * start it any time), then every quote / design / sourcing thread that has
  * messages, newest first. */
-export function buildConversationRows(conversations: CustomerConversation[], general: GeneralThreadInfo): ConversationRowData[] {
+export function buildConversationRows(conversations: CustomerConversation[], general: GeneralThreadInfo, words: HubWords = ENGLISH_WORDS): ConversationRowData[] {
   return [
     {
       key: "general",
       href: "/account/messages?type=general",
-      title: "Ratnavue Support",
+      title: words.supportTitle,
       kind: "support" as const,
       preview: general.lastMessagePreview,
       when: general.lastMessageAt,
@@ -108,10 +151,10 @@ export function buildConversationRows(conversations: CustomerConversation[], gen
 
 /** "3:42 PM" for today, "Sep 21" for anything older — the compact timestamp a
  * conversation list wants. */
-export function formatWhen(date: Date): string {
+export function formatWhen(date: Date, locale?: string): string {
   const now = new Date();
   const sameDay = date.toDateString() === now.toDateString();
   return sameDay
-    ? date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
-    : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+    ? date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
+    : date.toLocaleDateString(locale, { month: "short", day: "numeric", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 }

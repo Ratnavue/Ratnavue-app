@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import PlainLink from "next/link";
 import { useAppPathname } from "@/components/providers/MarketProvider";
@@ -10,20 +11,20 @@ import { cn } from "@/lib/utils";
 import { FormBusy } from "@/components/layout/BusyOverlay";
 
 // Shared with Navbar's mobile menu (its account section mirrors this same
-// list) so the two can't drift apart.
+// list) so the two can't drift apart. label is a key under account.nav.
 export const ACCOUNT_MENU_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/account", label: "My Account" },
-  { href: "/account/orders", label: "My Orders" },
-  { href: "/account/messages", label: "Messages" },
-  { href: "/account/retail-cart", label: "My Cart" },
-  { href: "/account/wishlist", label: "My Wishlist" },
-  { href: "/account/sourcing", label: "Sourcing Requests" },
-  { href: "/account/custom-designs", label: "Custom Designs" },
-  { href: "/account/quotes", label: "Quote Requests" },
-  { href: "/account/email-preferences", label: "Email Preferences" },
-  { href: "/account/change-password", label: "Change Password" },
-];
+  { href: "/", label: "home" },
+  { href: "/account", label: "myAccount" },
+  { href: "/account/orders", label: "orders" },
+  { href: "/account/messages", label: "messages" },
+  { href: "/account/retail-cart", label: "myCart" },
+  { href: "/account/wishlist", label: "myWishlist" },
+  { href: "/account/sourcing", label: "sourcing" },
+  { href: "/account/custom-designs", label: "designs" },
+  { href: "/account/quotes", label: "quotes" },
+  { href: "/account/email-preferences", label: "emailPrefs" },
+  { href: "/account/change-password", label: "changePassword" },
+] as const;
 
 export function AccountMenu({
   user,
@@ -45,6 +46,7 @@ export function AccountMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = useAppPathname();
+  const t = useTranslations("account.nav");
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +62,7 @@ export function AccountMenu({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={compact || nameFrom2xl ? (user.name?.split(" ")[0] ?? "Account") : undefined}
+        aria-label={compact || nameFrom2xl ? (user.name?.split(" ")[0] ?? t("label")) : undefined}
         className={cn(
           "flex items-center gap-2 whitespace-nowrap text-sm transition-colors duration-300",
           transparent ? "text-cream/85 hover:text-cream" : "text-charcoal/80 hover:text-charcoal",
@@ -69,7 +71,7 @@ export function AccountMenu({
         <User size={compact ? 21 : 16} />
         {!compact && (
           <>
-            <span className={cn("max-w-[8rem] truncate", nameFrom2xl && "hidden 2xl:inline")}>{user.name?.split(" ")[0] ?? "Account"}</span>
+            <span className={cn("max-w-[8rem] truncate", nameFrom2xl && "hidden 2xl:inline")}>{user.name?.split(" ")[0] ?? t("label")}</span>
             <ChevronDown size={14} className={cn("transition-transform", open && "rotate-180")} />
           </>
         )}
@@ -91,7 +93,7 @@ export function AccountMenu({
                   aria-current="page"
                   className="block cursor-default bg-ivory-soft px-4 py-2 text-sm font-medium text-charcoal"
                 >
-                  {link.label}
+                  {t(link.label)}
                 </span>
               );
             }
@@ -102,7 +104,7 @@ export function AccountMenu({
                 onClick={() => setOpen(false)}
                 className="block px-4 py-2 text-sm text-charcoal/80 hover:bg-ivory-soft hover:text-charcoal"
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             );
           })}
@@ -114,13 +116,13 @@ export function AccountMenu({
               onClick={() => setOpen(false)}
               className="mt-1 block border-t border-border-subtle px-4 py-2 pt-3 text-sm font-medium text-charcoal hover:bg-ivory-soft"
             >
-              Admin Portal
+              {t("adminPortal")}
             </PlainLink>
           )}
           <form action={signOutAction} className="border-t border-border-subtle mt-1 pt-1">
             <FormBusy />
             <button type="submit" className="block w-full px-4 py-2 text-left text-sm text-charcoal/60 hover:bg-ivory-soft hover:text-charcoal">
-              Sign Out
+              {t("signOut")}
             </button>
           </form>
         </div>

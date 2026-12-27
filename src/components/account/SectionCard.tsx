@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function SectionCard({
   title,
   href,
-  hrefLabel = "View all",
+  hrefLabel,
   children,
   className,
 }: {
@@ -23,7 +23,7 @@ export function SectionCard({
         <h2 className="font-serif text-xl text-charcoal">{title}</h2>
         {href && (
           <Link href={href} className="text-xs text-gold-deep underline-offset-4 hover:underline">
-            {hrefLabel} →
+            {hrefLabel ?? "View all"} →
           </Link>
         )}
       </div>

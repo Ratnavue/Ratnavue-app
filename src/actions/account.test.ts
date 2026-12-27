@@ -4,6 +4,15 @@ import { prismaMock } from "@/test/prisma-mock";
 import { changePassword } from "@/actions/account";
 import { auth } from "@/lib/auth";
 
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl");
+  const messages = (await import("../../messages/en.json")).default;
+  return {
+    getTranslations: async (namespace: string) => createTranslator({ locale: "en", messages, namespace: namespace as never }),
+    getLocale: async () => "en",
+    getRequestConfig: (f: unknown) => f,
+  };
+});
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 const { rateLimitMock, grantCarryMock } = vi.hoisted(() => ({ rateLimitMock: vi.fn(), grantCarryMock: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: rateLimitMock }));

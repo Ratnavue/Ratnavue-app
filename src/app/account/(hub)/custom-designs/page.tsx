@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "@/components/ui/MarketLink";
 import { MessageCircle, PenTool } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getUnreadCountsFor } from "@/lib/chat";
-import { DESIGN_QUOTE_WHERE, designKind, designLabel } from "@/lib/account-hub";
+import { DESIGN_QUOTE_WHERE, designKind, designLabel, hubWords } from "@/lib/account-hub";
 import { listMyInProgressDesigns } from "@/actions/design-studio";
 import { DiscardDesignButton } from "@/components/account/DiscardDesignButton";
 import { QuoteStatusBadge } from "@/components/ui/Badge";
@@ -13,7 +14,10 @@ import { LinkButton } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 import type { ConfiguredSpec } from "@/lib/validation/quote";
 
-export const metadata: Metadata = { title: "Custom Designs" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.designs");
+  return { title: t("title") };
+}
 
 // Everything a customer has designed themselves: a gem configured in the
 // "Design Your Gem" configurator, or a free-form custom jewelry piece commissioned
@@ -30,24 +34,26 @@ export default async function AccountCustomDesignsPage() {
     }),
     listMyInProgressDesigns(),
   ]);
+  const [t, locale] = await Promise.all([getTranslations("account"), getLocale()]);
+  const words = hubWords(t);
   const unreadCounts = await getUnreadCountsFor(designs.map((d) => ({ requestType: "quote" as const, requestId: d.id })), "CUSTOMER");
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-gold-deep">Account</p>
-          <h1 className="mt-2 font-serif text-3xl text-charcoal sm:text-4xl">Custom Designs</h1>
-          <p className="mt-1 text-sm text-charcoal/60">Gems you&apos;ve configured and custom pieces you&apos;ve commissioned.</p>
+          <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+          <h1 className="mt-2 font-serif text-3xl text-charcoal sm:text-4xl">{t("designs.title")}</h1>
+          <p className="mt-1 text-sm text-charcoal/60">{t("designs.intro")}</p>
         </div>
         <LinkButton href="/configurator" variant="gold" size="sm">
-          <PenTool size={14} /> Design a gem
+          <PenTool size={14} /> {t("designs.designGem")}
         </LinkButton>
       </div>
 
       {sketches.length > 0 && (
         <div className="mt-6">
-          <p className="mb-2 text-xs uppercase tracking-wide text-charcoal/50">Continue a sketch</p>
+          <p className="mb-2 text-xs uppercase tracking-wide text-charcoal/50">{t("designs.continueSketch")}</p>
           <div className="flex flex-wrap gap-3">
             {sketches.map((s) => (
               <div key={s.id} className="w-32 rounded-lg border border-border-subtle bg-surface p-1.5">
@@ -63,7 +69,7 @@ export default async function AccountCustomDesignsPage() {
                 <div className="mt-1 flex items-start justify-between gap-1">
                   <Link href={`/design-studio?design=${s.id}`} className="min-w-0 flex-1">
                     <span className="block truncate text-xs text-charcoal/70">{s.name}</span>
-                    <span className="block text-[10px] text-charcoal/45">{s.updatedAt.toLocaleDateString()}</span>
+                    <span className="block text-[10px] text-charcoal/45">{s.updatedAt.toLocaleDateString(locale)}</span>
                   </Link>
                   <DiscardDesignButton designId={s.id} designName={s.name} />
                 </div>
@@ -76,11 +82,11 @@ export default async function AccountCustomDesignsPage() {
       {designs.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed border-border-subtle bg-surface px-6 py-12 text-center">
           <PenTool size={30} strokeWidth={1.2} className="mx-auto text-charcoal/30" />
-          <p className="mt-3 font-serif text-xl text-charcoal">No custom designs yet</p>
+          <p className="mt-3 font-serif text-xl text-charcoal">{t("designs.emptyTitle")}</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-charcoal/60">
-            Choose a mineral, cut, colour and clarity in the configurator and request a private quote — it will show up here.
+            {t("designs.emptyBody")}
           </p>
-          <LinkButton href="/configurator" variant="primary" size="sm" className="mt-5">Open the configurator</LinkButton>
+          <LinkButton href="/configurator" variant="primary" size="sm" className="mt-5">{t("designs.openConfigurator")}</LinkButton>
         </div>
       ) : (
         <div className="mt-6 space-y-4">
@@ -107,9 +113,9 @@ export default async function AccountCustomDesignsPage() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block truncate font-serif text-lg text-charcoal">{designLabel(d)}</span>
+                      <span className="block truncate font-serif text-lg text-charcoal">{designLabel(d, words)}</span>
                       <span className="mt-0.5 block text-xs text-charcoal/60">
-                        {designKind(d)} · Submitted {d.createdAt.toLocaleDateString()}
+                        {designKind(d, words)} · {t("submitted", { date: d.createdAt.toLocaleDateString(locale) })}
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
@@ -124,14 +130,14 @@ export default async function AccountCustomDesignsPage() {
                   {spec && (
                     <span className="mt-2 block text-sm text-charcoal/65">
                       {spec.caratWeight} ct · {spec.clarityName}
-                      {d.quantity > 1 ? ` · Qty ${d.quantity}` : ""}
+                      {d.quantity > 1 ? ` · ${t("qty", { count: d.quantity })}` : ""}
                     </span>
                   )}
                   {d.note && <span className="mt-2 line-clamp-2 block whitespace-pre-line text-sm text-charcoal/70">&ldquo;{d.note}&rdquo;</span>}
                   {d.quotedPrice != null && (
                     <span className="mt-3 flex items-baseline justify-between border-t border-border-subtle pt-3">
                       <span className="font-serif text-xl text-charcoal">{formatPrice(d.quotedPrice)}</span>
-                      {d.quoteValidUntil && <span className="text-xs text-charcoal/60">Valid until {d.quoteValidUntil.toLocaleDateString()}</span>}
+                      {d.quoteValidUntil && <span className="text-xs text-charcoal/60">{t("validUntil", { date: d.quoteValidUntil.toLocaleDateString(locale) })}</span>}
                     </span>
                   )}
                 </span>

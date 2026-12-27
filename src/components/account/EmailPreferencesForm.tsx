@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { updateEmailPreferences } from "@/actions/email-preferences";
 import type { NewArrivalsFrequency } from "@/lib/marketing-emails-shared";
@@ -27,6 +28,7 @@ function Check({ checked, onChange, title, body }: { checked: boolean; onChange:
 export function EmailPreferencesForm({ initial }: { initial: Preferences }) {
   const [prefs, setPrefs] = useState(initial);
   const [pending, startTransition] = useTransition();
+  const t = useTranslations("account.emailPrefs");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const set = (patch: Partial<Preferences>) => {
     setPrefs((p) => ({ ...p, ...patch }));
@@ -37,26 +39,26 @@ export function EmailPreferencesForm({ initial }: { initial: Preferences }) {
   function save() {
     startTransition(async () => {
       const res = await updateEmailPreferences(prefs);
-      setMessage(res.ok ? { ok: true, text: "Saved." } : { ok: false, text: res.error });
+      setMessage(res.ok ? { ok: true, text: t("saved") } : { ok: false, text: res.error });
     });
   }
 
   return (
     <div className="max-w-xl space-y-8">
       <section>
-        <h2 className="font-serif text-xl text-charcoal">New arrivals</h2>
-        <p className="mt-1 text-sm text-charcoal/60">An email with pieces listed since the last one. Nothing is sent when there&apos;s nothing new.</p>
+        <h2 className="font-serif text-xl text-charcoal">{t("arrivals")}</h2>
+        <p className="mt-1 text-sm text-charcoal/60">{t("arrivalsBody")}</p>
         <div className="mt-4 space-y-3">
-          <Check checked={prefs.newArrivalsGems} onChange={(v) => set({ newArrivalsGems: v })} title="New gemstones" body="Loose stones as they're listed." />
-          <Check checked={prefs.newArrivalsJewelry} onChange={(v) => set({ newArrivalsJewelry: v })} title="New jewelry" body="Rings, pendants, earrings and more." />
+          <Check checked={prefs.newArrivalsGems} onChange={(v) => set({ newArrivalsGems: v })} title={t("gems")} body={t("gemsBody")} />
+          <Check checked={prefs.newArrivalsJewelry} onChange={(v) => set({ newArrivalsJewelry: v })} title={t("jewelry")} body={t("jewelryBody")} />
         </div>
         <fieldset className={`mt-4 ${arrivalsOn ? "" : "opacity-50"}`} disabled={!arrivalsOn}>
-          <legend className="text-sm font-medium text-charcoal">How often</legend>
+          <legend className="text-sm font-medium text-charcoal">{t("howOften")}</legend>
           <div className="mt-2 flex gap-2">
             {(["daily", "weekly"] as const).map((f) => (
               <label key={f} className={`cursor-pointer rounded-full px-4 py-1.5 text-sm ring-1 transition-colors ${prefs.frequency === f ? "bg-gold/15 text-gold-deep ring-gold/40" : "text-charcoal/70 ring-border-subtle hover:ring-gold/30"}`}>
                 <input type="radio" name="frequency" value={f} checked={prefs.frequency === f} onChange={() => set({ frequency: f })} className="sr-only" />
-                {f === "daily" ? "Daily" : "Weekly"}
+                {f === "daily" ? t("daily") : t("weekly")}
               </label>
             ))}
           </div>
@@ -64,15 +66,15 @@ export function EmailPreferencesForm({ initial }: { initial: Preferences }) {
       </section>
 
       <section>
-        <h2 className="font-serif text-xl text-charcoal">Reminders</h2>
+        <h2 className="font-serif text-xl text-charcoal">{t("reminders")}</h2>
         <div className="mt-4">
-          <Check checked={prefs.cartReminders} onChange={(v) => set({ cartReminders: v })} title="Cart reminders" body="One email a day after you leave something in your cart." />
+          <Check checked={prefs.cartReminders} onChange={(v) => set({ cartReminders: v })} title={t("cart")} body={t("cartBody")} />
         </div>
       </section>
 
       <div className="flex items-center gap-4">
         <Button type="button" variant="gold" onClick={save} disabled={pending}>
-          {pending ? "Saving…" : "Save preferences"}
+          {pending ? t("saving") : t("save")}
         </Button>
         {message && (
           <p role="status" className={`text-sm ${message.ok ? "text-gold-deep" : "text-red-600"}`}>

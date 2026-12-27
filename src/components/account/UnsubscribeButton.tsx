@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { unsubscribeByLink } from "@/actions/email-preferences";
 
-export function UnsubscribeButton({ u, l, t }: { u: string; l: string; t: string }) {
+export function UnsubscribeButton({ u, l, t: token }: { u: string; l: string; t: string }) {
+  const t = useTranslations("account.unsubscribe");
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -12,10 +14,10 @@ export function UnsubscribeButton({ u, l, t }: { u: string; l: string; t: string
     const data = new FormData();
     data.set("u", u);
     data.set("l", l);
-    data.set("t", t);
+    data.set("t", token);
     startTransition(async () => {
       const res = await unsubscribeByLink(data);
-      setResult(res.ok ? { ok: true, text: "Done. You won't get these emails any more." } : { ok: false, text: res.error });
+      setResult(res.ok ? { ok: true, text: t("done") } : { ok: false, text: res.error });
     });
   }
 
@@ -23,7 +25,7 @@ export function UnsubscribeButton({ u, l, t }: { u: string; l: string; t: string
   return (
     <div className="mt-6">
       <Button type="button" variant="gold" onClick={unsubscribe} disabled={pending}>
-        {pending ? "Unsubscribing…" : "Unsubscribe"}
+        {pending ? t("unsubscribing") : t("submit")}
       </Button>
       {result && <p role="alert" className="mt-3 text-sm text-red-600">{result.text}</p>}
     </div>

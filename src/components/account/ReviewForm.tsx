@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Star } from "lucide-react";
 import { submitReviewAction } from "@/actions/reviews";
@@ -21,11 +22,12 @@ export function ReviewForm({ gemstoneId, jewelryId, itemName }: { gemstoneId?: s
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useBusyState(false);
   const [submitted, setSubmitted] = useState(false);
+  const t = useTranslations("account");
 
   async function handleSubmit(formData: FormData) {
     setError(null);
     if (rating < 1) {
-      setError("Please choose a star rating.");
+      setError(t("review.ratingRequired"));
       return;
     }
     formData.set("rating", String(rating));
@@ -43,12 +45,12 @@ export function ReviewForm({ gemstoneId, jewelryId, itemName }: { gemstoneId?: s
     }
   }
 
-  if (submitted) return <p className="text-xs text-green-700">Thanks — your review is awaiting approval.</p>;
+  if (submitted) return <p className="text-xs text-green-700">{t("review.thanks")}</p>;
 
   if (!open) {
     return (
       <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-        Leave a Review
+        {t("review.leave")}
       </Button>
     );
   }
@@ -58,7 +60,7 @@ export function ReviewForm({ gemstoneId, jewelryId, itemName }: { gemstoneId?: s
   return (
     <form action={handleSubmit} className="mt-2 space-y-3 rounded-lg border border-border-subtle bg-ivory-soft p-3">
       <div>
-        <Label>Your rating for {itemName}</Label>
+        <Label>{t("review.ratingFor", { item: itemName })}</Label>
         <div className="mt-1 flex gap-1">
           {[1, 2, 3, 4, 5].map((star) => (
             <button
@@ -67,7 +69,7 @@ export function ReviewForm({ gemstoneId, jewelryId, itemName }: { gemstoneId?: s
               onClick={() => setRating(star)}
               onMouseEnter={() => setHoverRating(star)}
               onMouseLeave={() => setHoverRating(0)}
-              aria-label={`${star} star${star === 1 ? "" : "s"}`}
+              aria-label={t("review.stars", { count: star })}
             >
               <Star size={20} className={(hoverRating || rating) >= star ? "fill-gold text-gold-deep" : "text-charcoal/25"} />
             </button>
@@ -75,16 +77,16 @@ export function ReviewForm({ gemstoneId, jewelryId, itemName }: { gemstoneId?: s
         </div>
       </div>
       <div>
-        <Label htmlFor={fieldId}>Your review (optional)</Label>
-        <Textarea id={fieldId} name="body" placeholder="What stood out about this piece?" />
+        <Label htmlFor={fieldId}>{t("review.body")}</Label>
+        <Textarea id={fieldId} name="body" placeholder={t("review.placeholder")} />
       </div>
       <FieldError>{error ?? undefined}</FieldError>
       <div className="flex gap-2">
         <Button type="submit" variant="gold" size="sm" disabled={pending}>
-          {pending ? "Submitting..." : "Submit Review"}
+          {pending ? t("review.submitting") : t("review.submit")}
         </Button>
         <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => setOpen(false)}>
-          Cancel
+          {t("cancel")}
         </Button>
       </div>
     </form>

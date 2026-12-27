@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/MarketLink";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -9,7 +10,10 @@ import { JewelryResults } from "@/components/catalog/JewelryResults";
 import { LinkButton } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 
-export const metadata: Metadata = { title: "My Wishlist" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.wishlist");
+  return { title: t("title") };
+}
 
 // Same page size as /gems and /jewelry (see lib/catalog.ts's own
 // GEMS_PAGE_SIZE/JEWELRY_PAGE_SIZE) — no reason for a saved list to paginate
@@ -56,23 +60,24 @@ export default async function WishlistPage({ searchParams }: PageProps<"/account
   const gemTotalPages = Math.max(1, Math.ceil(gemTotal / PAGE_SIZE));
   const jewelryTotalPages = Math.max(1, Math.ceil(jewelryTotal / PAGE_SIZE));
 
+  const t = await getTranslations("account");
   const wishlistedIds = new Set([...gems.map((g) => g.id), ...pieces.map((p) => p.id)]);
 
   return (
     <div className="w-full">
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Account</p>
-      <h1 className="mt-2 font-serif text-4xl text-charcoal">My Wishlist</h1>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+      <h1 className="mt-2 font-serif text-4xl text-charcoal">{t("wishlist.title")}</h1>
 
       {gemTotal === 0 && jewelryTotal === 0 ? (
         <div className="mt-10 rounded-xl border border-border-subtle bg-surface p-8 text-center">
-          <p className="text-charcoal/60">Nothing saved yet — tap the heart on any gemstone or piece to keep it here.</p>
-          <LinkButton href="/gems" variant="primary" className="mt-4">Browse Gemstones</LinkButton>
+          <p className="text-charcoal/60">{t("wishlist.empty")}</p>
+          <LinkButton href="/gems" variant="primary" className="mt-4">{t("wishlist.browse")}</LinkButton>
         </div>
       ) : (
         <div className="mt-8 space-y-16">
           {gemTotal > 0 && (
             <section>
-              <h2 className="mb-6 font-serif text-2xl text-charcoal">Gemstones</h2>
+              <h2 className="mb-6 font-serif text-2xl text-charcoal">{t("wishlist.gems")}</h2>
               <GemResults
                 gems={gems.map((gem) => ({ ...gem, promoPrice: promotions.gemstonePrices.get(gem.id) ?? null }))}
                 wishlistedIds={wishlistedIds}
@@ -83,7 +88,7 @@ export default async function WishlistPage({ searchParams }: PageProps<"/account
           )}
           {jewelryTotal > 0 && (
             <section>
-              <h2 className="mb-6 font-serif text-2xl text-charcoal">Jewelry</h2>
+              <h2 className="mb-6 font-serif text-2xl text-charcoal">{t("wishlist.jewelry")}</h2>
               <JewelryResults
                 pieces={pieces.map((piece) => ({ ...piece, promoPrice: promotions.jewelryPrices.get(piece.id) ?? null }))}
                 wishlistedIds={wishlistedIds}
@@ -96,7 +101,7 @@ export default async function WishlistPage({ searchParams }: PageProps<"/account
       )}
 
       <p className="mt-8 text-center text-sm text-charcoal/65">
-        <Link href="/account" className="underline hover:text-charcoal">Back to My Account</Link>
+        <Link href="/account" className="underline hover:text-charcoal">{t("wishlist.back")}</Link>
       </p>
     </div>
   );

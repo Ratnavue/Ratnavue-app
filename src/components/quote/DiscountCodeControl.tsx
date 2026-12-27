@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { applyDiscountCode, removeDiscountCode } from "@/actions/discount-codes";
 import { Input, FieldError } from "@/components/ui/Field";
@@ -16,6 +17,7 @@ export function DiscountCodeControl({ appliedCode }: { appliedCode: string | nul
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useBusyTransition();
+  const t = useTranslations("cart");
 
   function handleApply() {
     setError(null);
@@ -46,10 +48,10 @@ export function DiscountCodeControl({ appliedCode }: { appliedCode: string | nul
     return (
       <div className="flex items-center justify-between gap-3 text-sm">
         <p className="text-charcoal/70">
-          Code <span className="font-mono font-medium text-charcoal">{appliedCode}</span> applied
+          {t.rich("codeApplied", { code: appliedCode, mono: (chunks) => <span className="font-mono font-medium text-charcoal">{chunks}</span> })}
         </p>
         <button type="button" onClick={handleRemove} disabled={pending} className="text-xs text-charcoal/65 underline hover:text-charcoal disabled:opacity-50">
-          {pending ? "Removing..." : "Remove"}
+          {pending ? t("removing") : t("remove")}
         </button>
       </div>
     );
@@ -61,11 +63,11 @@ export function DiscountCodeControl({ appliedCode }: { appliedCode: string | nul
         <Input
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Discount code"
+          placeholder={t("discountCode")}
           className="max-w-[180px] font-mono uppercase"
         />
         <Button type="button" variant="outline" size="sm" disabled={pending || !value.trim()} onClick={handleApply}>
-          {pending ? "Applying..." : "Apply"}
+          {pending ? t("applying") : t("apply")}
         </Button>
       </div>
       <FieldError>{error ?? undefined}</FieldError>

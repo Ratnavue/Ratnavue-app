@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { submitCart } from "@/actions/cart";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -13,9 +14,10 @@ export function SubmitCartButton() {
   const [pending, startTransition] = useBusyTransition();
   const [error, setError] = useState<string | null>(null);
   const confirm = useConfirm();
+  const t = useTranslations("account");
 
   async function handleSubmit() {
-    if (!(await confirm("Submit this cart? Ratnavue will review it and follow up with wire transfer details."))) return;
+    if (!(await confirm(t("cart.submitConfirm")))) return;
     setError(null);
     startTransition(async () => {
       try {
@@ -26,7 +28,7 @@ export function SubmitCartButton() {
         }
         router.refresh();
       } catch {
-        setError("Something went wrong. Please try again.");
+        setError(t("genericError"));
       }
     });
   }
@@ -34,7 +36,7 @@ export function SubmitCartButton() {
   return (
     <div>
       <Button type="button" variant="gold" size="lg" disabled={pending} onClick={handleSubmit}>
-        {pending ? "Submitting..." : "Submit Cart"}
+        {pending ? t("cart.submitting") : t("cart.submit")}
       </Button>
       <FieldError>{error ?? undefined}</FieldError>
     </div>

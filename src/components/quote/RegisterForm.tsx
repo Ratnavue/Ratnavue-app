@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import { registerCustomer, authenticateWithCredentials } from "@/actions/auth";
 import type { ActionResult } from "@/actions/auth";
@@ -22,6 +23,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
     return authenticateWithCredentials(formData);
   }, initialState);
   useBusy(pending);
+  const t = useTranslations("auth");
 
   return (
     <div className="space-y-6">
@@ -29,7 +31,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
         <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
         <div>
-          <Label>Account Type</Label>
+          <Label>{t("register.accountType")}</Label>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
             {(["RETAIL", "WHOLESALE"] as const).map((type) => (
               <button
@@ -41,52 +43,51 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
                   customerType === type ? "border-gold bg-gold/10 text-charcoal" : "border-border-subtle text-charcoal/60 hover:border-charcoal/30",
                 )}
               >
-                {type === "RETAIL" ? "Retail Customer" : "Wholesale Buyer"}
+                {type === "RETAIL" ? t("register.retail") : t("register.wholesale")}
               </button>
             ))}
           </div>
           <input type="hidden" name="customerType" value={customerType} />
           {customerType === "WHOLESALE" && (
             <p className="mt-1.5 text-xs text-charcoal/65">
-              Wholesale accounts are reviewed by our team before approval — you can browse, request quotes, and buy
-              retail in the meantime.
+              {t("register.wholesaleNote")}
             </p>
           )}
         </div>
 
         <div>
-          <Label htmlFor="name">Full Name</Label>
+          <Label htmlFor="name">{t("register.fullName")}</Label>
           <Input id="name" name="name" required autoComplete="name" />
         </div>
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("email")}</Label>
           <Input id="email" name="email" type="email" required autoComplete="email" />
         </div>
         <div>
-          <Label htmlFor="phone">Phone (optional)</Label>
+          <Label htmlFor="phone">{t("register.phone")}</Label>
           <Input id="phone" name="phone" autoComplete="tel" />
         </div>
         <div>
-          <Label htmlFor="dateOfBirth">Date of Birth (optional)</Label>
+          <Label htmlFor="dateOfBirth">{t("register.dob")}</Label>
           <Input id="dateOfBirth" name="dateOfBirth" type="date" autoComplete="bday" />
-          <p className="mt-1 text-xs text-charcoal/65">Unlocks a birthday discount during your birth month.</p>
+          <p className="mt-1 text-xs text-charcoal/65">{t("register.dobHint")}</p>
         </div>
 
         {customerType === "WHOLESALE" && (
           <>
             <div>
-              <Label htmlFor="businessName">Business Name</Label>
+              <Label htmlFor="businessName">{t("register.businessName")}</Label>
               <Input id="businessName" name="businessName" required autoComplete="organization" />
             </div>
             <div>
-              <Label htmlFor="businessRegNo">Business Registration Number</Label>
+              <Label htmlFor="businessRegNo">{t("register.businessRegNo")}</Label>
               <Input id="businessRegNo" name="businessRegNo" required />
             </div>
           </>
         )}
 
         <div>
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("password")}</Label>
           <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
         </div>
 
@@ -101,24 +102,30 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
             className="mt-0.5 accent-gold"
           />
           <span>
-            I agree to the{" "}
-            <Link href="/terms" target="_blank" className="text-gold-deep underline hover:text-charcoal">
-              Terms &amp; Conditions
-            </Link>
+            {t.rich("register.agree", {
+              link: (chunks) => (
+                <Link href="/terms" target="_blank" className="text-gold-deep underline hover:text-charcoal">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </span>
         </label>
 
         {!state.ok && state.error && <p className="text-sm text-red-700">{state.error}</p>}
         <Button type="submit" variant="primary" size="lg" className="w-full" disabled={pending || !agreedToTerms}>
-          {pending ? "Creating account..." : "Create Account"}
+          {pending ? t("register.creating") : t("register.submit")}
         </Button>
       </form>
 
       <p className="text-center text-sm text-charcoal/60">
-        Already have an account?{" "}
-        <Link href="/account/login" className="underline hover:text-charcoal">
-          Sign in
-        </Link>
+        {t.rich("register.haveAccount", {
+          link: (chunks) => (
+            <Link href="/account/login" className="underline hover:text-charcoal">
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </div>
   );

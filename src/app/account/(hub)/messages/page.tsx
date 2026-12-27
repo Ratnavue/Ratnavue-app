@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/MarketLink";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { auth } from "@/lib/auth";
@@ -6,13 +7,16 @@ import { prisma } from "@/lib/prisma";
 import { pollChatMessages } from "@/actions/chat";
 import { getChatContext, getConversationsForCustomer, getGeneralThreadInfo, type ChatRequestType } from "@/lib/chat";
 import { markNotificationsReadForRequest } from "@/lib/notifications";
-import { buildConversationRows, designLabel } from "@/lib/account-hub";
+import { buildConversationRows, designLabel, hubWords } from "@/lib/account-hub";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { ConversationRow } from "@/components/account/ConversationRow";
 import { RefreshOnSelect } from "@/components/account/RefreshOnSelect";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Messages" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.messages");
+  return { title: t("title") };
+}
 
 const TYPES: ChatRequestType[] = ["general", "quote", "sourcing"];
 
@@ -26,8 +30,10 @@ export default async function AccountMessagesPage({ searchParams }: PageProps<"/
   const userId = session.user.id;
 
   const sp = await searchParams;
+  const t = await getTranslations("account");
+  const words = hubWords(t);
   const [conversations, general] = await Promise.all([getConversationsForCustomer(userId), getGeneralThreadInfo(userId)]);
-  const rows = buildConversationRows(conversations, general);
+  const rows = buildConversationRows(conversations, general, words);
 
   // Which conversation is open. The support thread is keyed by the customer's
   // own id; for a request thread the id must belong to this customer (the same
@@ -41,10 +47,10 @@ export default async function AccountMessagesPage({ searchParams }: PageProps<"/
   let selected: { type: ChatRequestType; id: string; title: string; requestHref: string | null } | null = null;
   if (type && selectedKey) {
     const known = rows.find((r) => r.key === selectedKey);
-    let title = known?.title ?? "Conversation";
+    let title = known?.title ?? t("conversation.fallback");
     if (!known && type === "quote") {
       const quote = await prisma.quoteRequest.findUnique({ where: { id: requestId }, include: { gemstone: { select: { name: true } }, jewelry: { select: { name: true } } } });
-      if (quote) title = quote.gemstone?.name ?? quote.jewelry?.name ?? designLabel(quote);
+      if (quote) title = quote.gemstone?.name ?? quote.jewelry?.name ?? designLabel(quote, words);
     } else if (!known && type === "sourcing") {
       const request = await prisma.sourcingRequest.findUnique({ where: { id: requestId }, select: { mineralDescription: true } });
       if (request) title = request.mineralDescription;
@@ -67,9 +73,9 @@ export default async function AccountMessagesPage({ searchParams }: PageProps<"/
 
   return (
     <div>
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Account</p>
-      <h1 className="mt-2 font-serif text-3xl text-charcoal sm:text-4xl">Messages</h1>
-      <p className="mt-1 text-sm text-charcoal/60">Your conversations with Ratnavue — about a quote, a sourcing request, a custom design, or anything else.</p>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+      <h1 className="mt-2 font-serif text-3xl text-charcoal sm:text-4xl">{t("messages.title")}</h1>
+      <p className="mt-1 text-sm text-charcoal/60">{t("messages.intro")}</p>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <div className={cn("self-start overflow-hidden rounded-xl border border-border-subtle bg-surface", selected && "hidden lg:block")}>
@@ -85,13 +91,13 @@ export default async function AccountMessagesPage({ searchParams }: PageProps<"/
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <Link href="/account/messages" className="mb-1 inline-flex items-center gap-1 text-xs text-charcoal/60 hover:text-charcoal lg:hidden">
-                    <ArrowLeft size={12} /> All messages
+                    <ArrowLeft size={12} /> {t("messages.all")}
                   </Link>
                   <h2 className="truncate font-serif text-2xl text-charcoal">{selected.title}</h2>
                 </div>
                 {selected.requestHref && (
                   <Link href={selected.requestHref} className="text-xs text-gold-deep underline-offset-4 hover:underline">
-                    View request →
+                    {t("messages.viewRequest")}
                   </Link>
                 )}
               </div>
@@ -107,12 +113,12 @@ export default async function AccountMessagesPage({ searchParams }: PageProps<"/
           ) : (
             <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle bg-surface px-6 py-12 text-center">
               <MessageCircle size={32} strokeWidth={1.2} className="text-charcoal/30" />
-              <p className="mt-3 font-serif text-xl text-charcoal">Select a conversation</p>
+              <p className="mt-3 font-serif text-xl text-charcoal">{t("messages.selectTitle")}</p>
               <p className="mt-1 max-w-xs text-sm text-charcoal/60">
-                Pick one from the list, or start with Ratnavue Support — we reply to questions about anything here.
+                {t("messages.selectBody")}
               </p>
               <Link href="/account/messages?type=general" className="mt-4 rounded-full border border-gold bg-gold/10 px-4 py-1.5 text-xs font-medium text-charcoal hover:bg-gold/25">
-                Chat with support
+                {t("messages.chatSupport")}
               </Link>
             </div>
           )}

@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { pollChatMessages } from "@/actions/chat";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { markNotificationsReadForRequest } from "@/lib/notifications";
 
-export const metadata: Metadata = { title: "Chat with Support" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.support");
+  return { title: t("title") };
+}
 
 // The general "chat with support" thread — see ChatThread.generalUserId.
 // Unlike /account/quotes/[id] and /account/sourcing/[id], there's no
@@ -23,12 +27,14 @@ export default async function AccountSupportPage() {
     markNotificationsReadForRequest("general", session.user.id, session.user.id),
   ]);
 
+  const t = await getTranslations("account.support");
+
   return (
     <div className="w-full">
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Support</p>
-      <h1 className="mt-2 font-serif text-3xl text-charcoal">Chat with Support</h1>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+      <h1 className="mt-2 font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-2 text-sm text-charcoal/60">
-        Have a question that isn&apos;t tied to a specific quote or sourcing request? Ask us here.
+        {t("intro")}
       </p>
 
       <div className="mt-8">

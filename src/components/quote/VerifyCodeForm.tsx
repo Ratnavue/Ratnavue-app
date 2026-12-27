@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { resendEmailCode, submitEmailCode, type ActionResult } from "@/actions/auth";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
@@ -13,6 +14,7 @@ export function VerifyCodeForm({ callbackUrl }: { callbackUrl: string }) {
   const [resending, startResend] = useTransition();
   const [resent, setResent] = useState<ActionResult | null>(null);
   useBusy(pending);
+  const t = useTranslations("auth.verify");
 
   function resend() {
     setResent(null);
@@ -24,7 +26,7 @@ export function VerifyCodeForm({ callbackUrl }: { callbackUrl: string }) {
       <form action={formAction} className="space-y-5">
         <input type="hidden" name="callbackUrl" value={callbackUrl} />
         <div>
-          <Label htmlFor="code">6-digit code</Label>
+          <Label htmlFor="code">{t("code")}</Label>
           <Input
             id="code"
             name="code"
@@ -39,16 +41,18 @@ export function VerifyCodeForm({ callbackUrl }: { callbackUrl: string }) {
         </div>
         {!state.ok && state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
         <Button type="submit" variant="primary" size="lg" className="w-full" disabled={pending}>
-          {pending ? "Checking..." : "Continue"}
+          {pending ? t("checking") : t("submit")}
         </Button>
       </form>
       <div className="text-center text-sm text-charcoal/65">
-        Didn&apos;t get it? Check your spam folder, or{" "}
-        <button type="button" onClick={resend} disabled={resending} className="font-medium text-gold-deep underline-offset-4 hover:underline disabled:opacity-60">
-          {resending ? "sending…" : "send a new code"}
-        </button>
-        .
-        {resent && <p role="status" className={`mt-2 ${resent.ok ? "text-gold-deep" : "text-red-700"}`}>{resent.ok ? "A new code is on its way." : resent.error}</p>}
+        {t.rich("didntGet", {
+          resend: (chunks) => (
+            <button type="button" onClick={resend} disabled={resending} className="font-medium text-gold-deep underline-offset-4 hover:underline disabled:opacity-60">
+              {resending ? t("resending") : chunks}
+            </button>
+          ),
+        })}
+        {resent && <p role="status" className={`mt-2 ${resent.ok ? "text-gold-deep" : "text-red-700"}`}>{resent.ok ? t("resent") : resent.error}</p>}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { authErrors } from "@/lib/auth-messages";
 import { prisma } from "@/lib/prisma";
 import { getMarket, withMarket } from "@/lib/market";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -19,8 +20,9 @@ import type { ActionResult } from "./auth";
  * regardless (see ForgotPasswordForm), not something read off the result.
  */
 export async function requestPasswordReset(formData: FormData): Promise<ActionResult> {
+  const e = await authErrors();
   const parsed = requestPasswordResetSchema.safeParse({ email: formData.get("email") });
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a valid email address." };
+  if (!parsed.success) return { ok: false, error: e.issue(parsed.error.issues[0]?.message, "validEmail") };
   const email = parsed.data.email.toLowerCase();
 
   // Two independent limits, same shape as authenticateWithCredentials':
@@ -34,7 +36,7 @@ export async function requestPasswordReset(formData: FormData): Promise<ActionRe
     checkRateLimit(`reset-request-ip:${ip}`, { limit: 10, windowSeconds: 60 * 60 }),
   ]);
   if (!emailLimit.allowed || !ipLimit.allowed) {
-    return { ok: false, error: "Too many attempts — please wait a while and try again." };
+    return { ok: false, error: e.t("tooManyResets") };
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
@@ -63,19 +65,20 @@ export async function requestPasswordReset(formData: FormData): Promise<ActionRe
 }
 
 export async function resetPassword(formData: FormData): Promise<ActionResult> {
+  const e = await authErrors();
   const parsed = resetPasswordSchema.safeParse({ token: formData.get("token"), password: formData.get("password") });
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid request." };
+  if (!parsed.success) return { ok: false, error: e.issue(parsed.error.issues[0]?.message, "invalidRequest") };
 
   const ip = await getClientIp();
   const limit = await checkRateLimit(`reset-confirm-ip:${ip}`, { limit: 10, windowSeconds: 60 * 60 });
-  if (!limit.allowed) return { ok: false, error: "Too many attempts — please wait a while and try again." };
+  if (!limit.allowed) return { ok: false, error: e.t("tooManyResets") };
 
   const verified = await verifyPasswordResetToken(parsed.data.token);
-  if (!verified) return { ok: false, error: "This reset link is invalid or has expired — please request a new one." };
+  if (!verified) return { ok: false, error: e.t("resetInvalid") };
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
   const consumed = await consumePasswordResetToken(verified.id, verified.userId, passwordHash);
-  if (!consumed) return { ok: false, error: "This reset link has already been used — please request a new one." };
+  if (!consumed) return { ok: false, error: e.t("resetUsed") };
 
   return { ok: true };
 }

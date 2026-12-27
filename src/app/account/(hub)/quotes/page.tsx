@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "@/components/ui/MarketLink";
 import { MessageCircle } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getUnreadCountsFor } from "@/lib/chat";
-import { CATALOG_QUOTE_WHERE } from "@/lib/account-hub";
+import { CATALOG_QUOTE_WHERE, hubWords, quoteLabel } from "@/lib/account-hub";
 import { QuoteStatusBadge } from "@/components/ui/Badge";
 import { formatPrice } from "@/lib/utils";
-import type { ConfiguredSpec } from "@/lib/validation/quote";
 
-export const metadata: Metadata = { title: "My Quote Requests" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.quotes");
+  return { title: t("title") };
+}
 
 export default async function AccountQuotesPage() {
   const session = await auth();
@@ -22,27 +25,26 @@ export default async function AccountQuotesPage() {
     orderBy: { createdAt: "desc" },
     include: { gemstone: true, jewelry: true },
   });
+  const [t, locale] = await Promise.all([getTranslations("account"), getLocale()]);
+  const words = hubWords(t);
   const unreadCounts = await getUnreadCountsFor(quotes.map((q) => ({ requestType: "quote" as const, requestId: q.id })), "CUSTOMER");
 
   return (
     <div className="w-full">
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Account</p>
-      <h1 className="mt-2 font-serif text-4xl text-charcoal">My Quote Requests</h1>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
+      <h1 className="mt-2 font-serif text-4xl text-charcoal">{t("quotes.title")}</h1>
 
       {quotes.length === 0 ? (
         <p className="mt-10 text-charcoal/60">
-          No quote requests yet. Browse our{" "}
-          <Link href="/gems" className="underline">gemstones</Link> or{" "}
-          <Link href="/jewelry" className="underline">jewelry</Link> to request one.
+          {t.rich("quotes.empty", {
+            gems: (chunks) => <Link href="/gems" className="underline">{chunks}</Link>,
+            jewelry: (chunks) => <Link href="/jewelry" className="underline">{chunks}</Link>,
+          })}
         </p>
       ) : (
         <div className="mt-8 space-y-4">
           {quotes.map((q, i) => {
-            const spec = q.configuredSpec as ConfiguredSpec | null;
-            const label =
-              q.gemstone?.name ??
-              q.jewelry?.name ??
-              (spec ? `Configured ${spec.mineralName} (${spec.cutName})` : q.productType === "CUSTOM" ? "Custom Design" : "Item");
+            const label = quoteLabel(q, words);
             const unread = unreadCounts[i];
             return (
               <Link
@@ -54,7 +56,7 @@ export default async function AccountQuotesPage() {
                   <div>
                     <p className="font-serif text-lg text-charcoal">{label}</p>
                     <p className="mt-1 text-xs text-charcoal/65">
-                      Submitted {q.createdAt.toLocaleDateString()} · Qty {q.quantity}
+                      {t("submitted", { date: q.createdAt.toLocaleDateString(locale) })} · {t("qty", { count: q.quantity })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -70,14 +72,14 @@ export default async function AccountQuotesPage() {
                   <div className="mt-3 flex items-baseline justify-between border-t border-border-subtle pt-3">
                     <p className="font-serif text-xl text-charcoal">{formatPrice(q.quotedPrice)}</p>
                     {q.quoteValidUntil && (
-                      <p className="text-xs text-charcoal/65">Valid until {q.quoteValidUntil.toLocaleDateString()}</p>
+                      <p className="text-xs text-charcoal/65">{t("validUntil", { date: q.quoteValidUntil.toLocaleDateString(locale) })}</p>
                     )}
                   </div>
                 )}
                 {q.note && <p className="mt-3 whitespace-pre-line text-sm text-charcoal/70">&ldquo;{q.note}&rdquo;</p>}
                 {q.adminNotes && (
                   <div className="mt-3 rounded-lg bg-ivory-soft p-3 text-sm text-charcoal/75">
-                    <p className="text-xs uppercase tracking-wide text-charcoal/65">From Ratnavue</p>
+                    <p className="text-xs uppercase tracking-wide text-charcoal/65">{t("fromUs")}</p>
                     <p className="mt-1 whitespace-pre-line">{q.adminNotes}</p>
                   </div>
                 )}

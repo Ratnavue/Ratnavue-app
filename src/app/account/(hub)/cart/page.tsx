@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "@/components/ui/MarketLink";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +12,10 @@ import { DiscountCodeControl } from "@/components/quote/DiscountCodeControl";
 import { CartItemThumbnail } from "@/components/quote/CartItemThumbnail";
 import { formatPrice } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "My Cart" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account.cart");
+  return { title: t("title") };
+}
 
 export default async function AccountCartPage() {
   const session = await auth();
@@ -29,27 +33,28 @@ export default async function AccountCartPage() {
     getPageContent("cart", DEFAULT_CART_CONTENT),
   ]);
 
+  const [t, locale] = await Promise.all([getTranslations("account.cart"), getLocale()]);
+  const tAccount = await getTranslations("account");
   const openTotal = openCart ? cartTotal(openCart.items, openCart.discountAmount) : 0;
   const anyAwaitingPayment = submittedCarts.some((c) => c.paymentStatus === "AWAITING_PAYMENT");
 
   return (
     <div className="w-full">
-      <p className="text-xs uppercase tracking-widest text-gold-deep">Account</p>
-      <h1 className="mt-2 font-serif text-4xl text-charcoal">My Cart</h1>
+      <p className="text-xs uppercase tracking-widest text-gold-deep">{tAccount("kicker")}</p>
+      <h1 className="mt-2 font-serif text-4xl text-charcoal">{t("title")}</h1>
       <p className="mt-2 text-sm text-charcoal/60">
-        Accepted quotes and sourcing requests land here automatically. Review the total, then submit when you&apos;re
-        ready — payment is handled by wire transfer, confirmed with you directly.
+        {t("intro")}
       </p>
 
       {/* ---------- Open cart ---------- */}
       <div className="mt-8">
-        <h2 className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Ready to Submit</h2>
+        <h2 className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("ready")}</h2>
         {!openCart || openCart.items.length === 0 ? (
           <p className="mt-3 rounded-xl border border-border-subtle bg-surface p-5 text-sm text-charcoal/60">
-            Nothing here yet. Once we accept one of your{" "}
-            <Link href="/account/quotes" className="underline">quote requests</Link> or{" "}
-            <Link href="/account/sourcing" className="underline">sourcing requests</Link>, it&apos;ll appear here with
-            its price.
+            {t.rich("empty", {
+              quotes: (chunks) => <Link href="/account/quotes" className="underline">{chunks}</Link>,
+              sourcing: (chunks) => <Link href="/account/sourcing" className="underline">{chunks}</Link>,
+            })}
           </p>
         ) : (
           <div className="mt-3 rounded-xl border border-border-subtle bg-surface p-5">
@@ -68,13 +73,13 @@ export default async function AccountCartPage() {
               })}
               {openCart.discountAmount != null && (
                 <div className="flex items-center justify-between gap-4 py-3">
-                  <p className="text-charcoal/70">Discount ({openCart.discountCode?.code})</p>
+                  <p className="text-charcoal/70">{t("discount", { code: openCart.discountCode?.code ?? "" })}</p>
                   <p className="whitespace-nowrap font-serif text-charcoal/70">−{formatPrice(openCart.discountAmount)}</p>
                 </div>
               )}
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-gold/30 pt-3">
-              <p className="text-sm uppercase tracking-wide text-charcoal/60">Total</p>
+              <p className="text-sm uppercase tracking-wide text-charcoal/60">{t("total")}</p>
               <p className="font-serif text-2xl text-gold-deep">{formatPrice(openTotal)}</p>
             </div>
             <div className="mt-4 border-t border-border-subtle pt-4">
@@ -90,7 +95,7 @@ export default async function AccountCartPage() {
       {/* ---------- Wire transfer instructions, once anything's awaiting payment ---------- */}
       {anyAwaitingPayment && (
         <div className="mt-8 rounded-xl border border-gold/30 bg-gold/5 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Payment by Wire Transfer</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("wire")}</p>
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-charcoal/80">
             {cartContent.wireTransferInstructions}
           </p>
@@ -100,7 +105,7 @@ export default async function AccountCartPage() {
       {/* ---------- Submitted history ---------- */}
       {submittedCarts.length > 0 && (
         <div className="mt-10">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-charcoal/65">Submitted</h2>
+          <h2 className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("submittedTitle")}</h2>
           <div className="mt-3 space-y-4">
             {submittedCarts.map((cart) => {
               const total = cartTotal(cart.items, cart.discountAmount);
@@ -110,8 +115,7 @@ export default async function AccountCartPage() {
                     <div>
                       <p className="font-serif text-lg text-charcoal">{formatPrice(total)}</p>
                       <p className="mt-1 text-xs text-charcoal/65">
-                        Submitted {cart.submittedAt?.toLocaleDateString()} · {cart.items.length} item
-                        {cart.items.length === 1 ? "" : "s"}
+                        {t("submittedLine", { date: cart.submittedAt?.toLocaleDateString(locale) ?? "", count: cart.items.length })}
                       </p>
                     </div>
                     <PaymentStatusBadge status={cart.paymentStatus} />
@@ -131,13 +135,13 @@ export default async function AccountCartPage() {
                     })}
                     {cart.discountAmount != null && (
                       <li className="flex items-center justify-between gap-4">
-                        <span>Discount ({cart.discountCode?.code})</span>
+                        <span>{t("discount", { code: cart.discountCode?.code ?? "" })}</span>
                         <span className="whitespace-nowrap">−{formatPrice(cart.discountAmount)}</span>
                       </li>
                     )}
                   </ul>
                   {cart.invoice && (
-                    <p className="mt-3 text-xs text-charcoal/65">Invoice {cart.invoice.invoiceNumber} issued.</p>
+                    <p className="mt-3 text-xs text-charcoal/65">{t("invoice", { number: cart.invoice.invoiceNumber })}</p>
                   )}
                 </div>
               );

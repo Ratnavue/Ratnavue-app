@@ -14,6 +14,7 @@ import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { clearPendingSignin, readPendingSignin, startEmailCode } from "@/lib/email-codes";
 import { requestLocale } from "@/lib/email-i18n";
+import { authErrors } from "@/lib/auth-messages";
 
 // redirectTo: where the calling form should navigate next. Create actions
 // return it instead of calling redirect(): redirect() works by throwing, and
@@ -25,9 +26,10 @@ export async function registerCustomer(formData: FormData): Promise<ActionResult
   // Bulk fake-account creation is otherwise cheap (bcrypt's ~100ms cost is
   // the only friction) — a per-IP cap, not per-email, since the point is
   // slowing down a scripted flood, not any one address in particular.
+  const e = await authErrors();
   const ip = await getClientIp();
   const ipLimit = await checkRateLimit(`register:${ip}`, { limit: 5, windowSeconds: 60 * 60 });
-  if (!ipLimit.allowed) return { ok: false, error: "Too many accounts created recently — please try again later." };
+  if (!ipLimit.allowed) return { ok: false, error: e.t("tooManyAccounts") };
 
   const raw = {
     name: formData.get("name"),
@@ -43,14 +45,14 @@ export async function registerCustomer(formData: FormData): Promise<ActionResult
 
   const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: e.issue(parsed.error.issues[0]?.message, "invalidInput") };
   }
 
   const { name, email, password, phone, customerType, businessName, businessRegNo, dateOfBirth } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
-    return { ok: false, error: "An account with this email already exists. Try signing in instead." };
+    return { ok: false, error: e.t("emailTaken") };
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
@@ -97,6 +99,7 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   // a botnet spread across many IPs) and one source spraying guesses
   // across many accounts (IP-keyed catches this even against a fresh
   // email each time). Checked before touching NextAuth at all.
+  const e = await authErrors();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const ip = await getClientIp();
   const [emailLimit, ipLimit] = await Promise.all([
@@ -104,7 +107,7 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
     checkRateLimit(`login-ip:${ip}`, { limit: 20, windowSeconds: 15 * 60 }),
   ]);
   if (!emailLimit.allowed || !ipLimit.allowed) {
-    return { ok: false, error: "Too many sign-in attempts — please wait a few minutes and try again." };
+    return { ok: false, error: e.t("tooManySignIns") };
   }
 
   // callbackUrl always comes from a URL query param (see login/register
@@ -130,12 +133,12 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
       codeRequired = true;
     } else if (error instanceof AuthError) {
       if ((error as { code?: string }).code === "account_disabled") {
-        return { ok: false, error: "This account has been disabled. Please contact support." };
+        return { ok: false, error: e.t("disabled") };
       }
       if ((error as { code?: string }).code === "rate_limited") {
-        return { ok: false, error: "Too many sign-in attempts — please wait a few minutes and try again." };
+        return { ok: false, error: e.t("tooManySignIns") };
       }
-      return { ok: false, error: "Incorrect email or password." };
+      return { ok: false, error: e.t("wrongPassword") };
     } else {
       throw error;
     }
@@ -145,9 +148,9 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   // to verify a new address, or for two-step sign-in (lib/email-codes.ts).
   if (codeRequired) {
     const user = await prisma.user.findUnique({ where: { email }, select: { id: true, email: true, emailVerified: true } });
-    if (!user) return { ok: false, error: "Incorrect email or password." };
+    if (!user) return { ok: false, error: e.t("wrongPassword") };
     const sendLimit = await checkRateLimit(`email-code-send:${user.id}`, { limit: 6, windowSeconds: 60 * 60 });
-    if (!sendLimit.allowed) return { ok: false, error: "Too many codes sent — please wait a while and try again." };
+    if (!sendLimit.allowed) return { ok: false, error: e.t("tooManyCodes") };
     await startEmailCode(user, user.emailVerified ? "login" : "verify");
     redirect(withMarket(`/account/verify-code?callbackUrl=${encodeURIComponent(callbackUrl)}`, await getMarket()));
   }
@@ -155,12 +158,13 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   redirect(callbackUrl);
 }
 
+// NextAuth error code → auth.errors key.
 const CODE_ERRORS: Record<string, string> = {
-  code_wrong: "That code isn't right. Check the email and try again.",
-  code_expired: "That code has expired. Send a new one below.",
-  code_locked: "Too many wrong tries. Send a new code below.",
-  rate_limited: "Too many attempts — please wait a few minutes and try again.",
-  account_disabled: "This account has been disabled. Please contact support.",
+  code_wrong: "codeWrong",
+  code_expired: "codeExpired",
+  code_locked: "codeLocked",
+  rate_limited: "tooManyCodeTries",
+  account_disabled: "disabled",
 };
 
 /** The code page's form (/account/verify-code): finishes signing in. */
@@ -171,7 +175,8 @@ export async function submitEmailCode(formData: FormData): Promise<ActionResult>
   } catch (error) {
     if (error instanceof AuthError) {
       const code = (error as { code?: string }).code ?? "";
-      return { ok: false, error: CODE_ERRORS[code] ?? "That code isn't right. Check the email and try again." };
+      const e = await authErrors();
+      return { ok: false, error: e.t(CODE_ERRORS[code] ?? "codeWrong") };
     }
     throw error;
   }
@@ -181,12 +186,13 @@ export async function submitEmailCode(formData: FormData): Promise<ActionResult>
 
 /** "Send a new code" on the code page. */
 export async function resendEmailCode(): Promise<ActionResult> {
+  const e = await authErrors();
   const pending = await readPendingSignin();
-  if (!pending) return { ok: false, error: "This sign-in has timed out. Please sign in again." };
+  if (!pending) return { ok: false, error: e.t("timedOut") };
   const limit = await checkRateLimit(`email-code-send:${pending.userId}`, { limit: 6, windowSeconds: 60 * 60 });
-  if (!limit.allowed) return { ok: false, error: "Too many codes sent — please wait a while and try again." };
+  if (!limit.allowed) return { ok: false, error: e.t("tooManyCodes") };
   const user = await prisma.user.findUnique({ where: { id: pending.userId }, select: { id: true, email: true } });
-  if (!user) return { ok: false, error: "This sign-in has timed out. Please sign in again." };
+  if (!user) return { ok: false, error: e.t("timedOut") };
   await startEmailCode(user, pending.purpose);
   return { ok: true };
 }
