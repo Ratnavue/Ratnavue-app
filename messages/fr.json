@@ -4503,7 +4503,8 @@
         "rateSaved": "Part du bénéfice enregistrée",
         "rateHint": "Sa part du bénéfice de chaque vente. S’applique aux ventes payées à partir de maintenant.",
         "itemsOut": "{count, plural, one {# article sorti} other {# articles sortis}}",
-        "overdueLists": "{count, plural, one {# liste en retard} other {# listes en retard}}"
+        "overdueLists": "{count, plural, one {# liste en retard} other {# listes en retard}}",
+        "visits": "{recent, plural, one {# visite du lien} other {# visites du lien}} en 30 jours ({total} au total)"
       },
       "detail": {
         "back": "Retour aux parrainages de vente",

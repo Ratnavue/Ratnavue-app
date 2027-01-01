@@ -4503,7 +4503,8 @@
         "rateSaved": "Gewinnanteil gespeichert",
         "rateHint": "Sein Anteil am Gewinn jedes Verkaufs. Gilt für Verkäufe, die ab jetzt bezahlt werden.",
         "itemsOut": "{count, plural, one {# Artikel ausgegeben} other {# Artikel ausgegeben}}",
-        "overdueLists": "{count, plural, one {# Liste überfällig} other {# Listen überfällig}}"
+        "overdueLists": "{count, plural, one {# Liste überfällig} other {# Listen überfällig}}",
+        "visits": "{recent, plural, one {# Link-Aufruf} other {# Link-Aufrufe}} in 30 Tagen ({total} insgesamt)"
       },
       "detail": {
         "back": "Zurück zu Verkaufsempfehlungen",

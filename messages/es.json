@@ -4503,7 +4503,8 @@
         "rateSaved": "Parte del beneficio guardada",
         "rateHint": "Su parte del beneficio de cada venta. Se aplica a las ventas pagadas a partir de ahora.",
         "itemsOut": "{count, plural, one {# artículo fuera} other {# artículos fuera}}",
-        "overdueLists": "{count, plural, one {# lista vencida} other {# listas vencidas}}"
+        "overdueLists": "{count, plural, one {# lista vencida} other {# listas vencidas}}",
+        "visits": "{recent, plural, one {# visita al enlace} other {# visitas al enlace}} en 30 días ({total} en total)"
       },
       "detail": {
         "back": "Volver a Referidos de venta",

@@ -4503,7 +4503,8 @@
         "rateSaved": "Parte do lucro salva",
         "rateHint": "A parte dele no lucro de cada venda. Vale para vendas pagas a partir de agora.",
         "itemsOut": "{count, plural, one {# artigo fora} other {# artigos fora}}",
-        "overdueLists": "{count, plural, one {# lista em atraso} other {# listas em atraso}}"
+        "overdueLists": "{count, plural, one {# lista em atraso} other {# listas em atraso}}",
+        "visits": "{recent, plural, one {# visita ao link} other {# visitas ao link}} em 30 dias ({total} no total)"
       },
       "detail": {
         "back": "Voltar para Indicações de venda",

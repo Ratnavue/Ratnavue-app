@@ -4503,7 +4503,8 @@
         "rateSaved": "Profit share saved",
         "rateHint": "Their share of each sale's profit. Applies to sales paid from now on.",
         "itemsOut": "{count, plural, one {# item out} other {# items out}}",
-        "overdueLists": "{count, plural, one {# list overdue} other {# lists overdue}}"
+        "overdueLists": "{count, plural, one {# list overdue} other {# lists overdue}}",
+        "visits": "{recent, plural, one {# link visit} other {# link visits}} in 30 days ({total} in all)"
       },
       "detail": {
         "back": "Back to Sales Referrals",

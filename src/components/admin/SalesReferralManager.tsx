@@ -19,6 +19,8 @@ export interface PromoterSummary {
   active: boolean;
   link: string;
   salesCount: number;
+  /** Visits to their link: the last 30 days, and since counting began (lib/referral-visits.ts). */
+  visits: { recent: number; total: number };
   /** Their share of each sale's profit, in percent. */
   commissionRate: number;
   totals: { currency: string; earned: number; pending: number; requested: number; paid: number }[];
@@ -105,7 +107,9 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
                   <Link href={`/admin/sales-referrals/${p.id}`} className="text-sm font-medium text-charcoal underline hover:text-gold-deep">
                     {p.name ?? p.email}
                   </Link>
-                  <p className="text-xs text-charcoal/55">{p.email} · {t("salesCount", { count: p.salesCount })}</p>
+                  <p className="text-xs text-charcoal/55">
+                    {p.email} · {t("salesCount", { count: p.salesCount })} · {t("visits", { recent: p.visits.recent, total: p.visits.total })}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   {p.itemsOut.some((m) => m.overdue) && (

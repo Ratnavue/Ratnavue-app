@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { summarizePromoterCommissions } from "@/lib/sales-referrals";
+import { visitDay } from "@/lib/visits-shared";
 import { SalesReferralManager, type PromoterSummary } from "@/components/admin/SalesReferralManager";
 import { SalesReferralPayoutQueue, type PayoutRequestRow } from "@/components/admin/SalesReferralPayoutQueue";
 
@@ -9,7 +10,11 @@ export default async function AdminSalesReferralsPage() {
   const t = await getTranslations("admin.salesReferrals");
   const appUrl = process.env.AUTH_URL ?? "http://localhost:3000";
 
-  const [promoterRows, payoutRows] = await Promise.all([
+  const now = new Date();
+  // Visits to each promoter's link (lib/referral-visits.ts): the last 30
+  // Sri Lanka days, today included, and since counting began.
+  const last30 = visitDay(new Date(now.getTime() - 29 * 24 * 3600 * 1000));
+  const [promoterRows, payoutRows, visitsAll, visitsRecent] = await Promise.all([
     prisma.salesReferralPromoter.findMany({
       include: {
         user: { select: { name: true, email: true } },
@@ -28,9 +33,13 @@ export default async function AdminSalesReferralsPage() {
       include: { promoter: { include: { user: { select: { name: true, email: true } } } } },
       orderBy: { createdAt: "asc" },
     }),
+    prisma.salesReferralVisitDay.groupBy({ by: ["promoterId"], _sum: { visits: true } }),
+    prisma.salesReferralVisitDay.groupBy({ by: ["promoterId"], where: { day: { gte: last30 } }, _sum: { visits: true } }),
   ]);
+  const visitTotals = (rows: typeof visitsAll) => new Map(rows.map((r) => [r.promoterId, r._sum.visits ?? 0]));
+  const allVisits = visitTotals(visitsAll);
+  const recentVisits = visitTotals(visitsRecent);
 
-  const now = new Date();
   const promoters: PromoterSummary[] = promoterRows.map((p) => {
     // "pending" here is everything not yet on a payout request (eligible or
     // still in its 30-day hold), so pending + requested + paid = earned.
@@ -48,6 +57,7 @@ export default async function AdminSalesReferralsPage() {
       active: p.active,
       link: `${appUrl}/?ref=${p.token}`,
       salesCount: p.commissions.length,
+      visits: { recent: recentVisits.get(p.id) ?? 0, total: allVisits.get(p.id) ?? 0 },
       commissionRate: p.commissionRate,
       totals,
       itemsOut: p.memos.map((m) => ({
