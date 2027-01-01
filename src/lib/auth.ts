@@ -8,6 +8,7 @@ import bcrypt from "bcryptjs";
 import type { User as DbUser } from "@prisma/client";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { emailInUse, findUserByLoginEmail } from "@/lib/login-email";
 import { linkManualCustomersToAccount } from "@/lib/manual-customers";
 import authConfig from "@/lib/auth.config";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
@@ -84,7 +85,8 @@ providers.push(
         ]);
         if (!emailLimit.allowed || !ipLimit.allowed) throw new TooManyAttemptsError();
 
-        const user = await prisma.user.findUnique({ where: { email } });
+        // The main address or the confirmed second one (lib/login-email.ts).
+        const user = await findUserByLoginEmail(email);
         if (!user?.passwordHash) return null;
 
         const valid = await bcrypt.compare(password, user.passwordHash);
@@ -153,6 +155,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ user, account }) {
       if (account?.provider !== "google" || !user.email) return true;
       const existing = await prisma.user.findUnique({ where: { email: user.email }, select: { disabledAt: true, disabledUntil: true } });
+      // A Google address that's another account's second address would
+      // otherwise open a new account under it: that one signs in with its
+      // password or an emailed code instead.
+      if (!existing && (await emailInUse(user.email))) return false;
       return !isUserDisabled(existing);
     },
     // Overrides auth.config.ts's jwt callback. Prisma is only available

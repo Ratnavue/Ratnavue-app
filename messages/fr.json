@@ -5103,7 +5103,7 @@
     },
     "secondEmail": {
       "title": "Deuxième adresse e-mail",
-      "body": "Recevez aussi à une deuxième adresse une copie des mises à jour de vos commandes, de vos notifications et des e-mails choisis ci-dessous. Les codes de connexion et les réinitialisations de mot de passe ne vont qu’à votre adresse principale.",
+      "body": "Recevez aussi à une seconde adresse des copies des suivis de commande, des notifications et des e-mails choisis ci-dessous. Vous pouvez aussi vous connecter avec elle : avec votre mot de passe, un code envoyé par e-mail ou une réinitialisation de mot de passe envoyée à cette adresse.",
       "label": "Deuxième e-mail",
       "send": "Envoyer le code de confirmation",
       "sending": "Envoi…",
@@ -5120,7 +5120,8 @@
       "confirmed": "Deuxième adresse confirmée.",
       "removed": "Deuxième adresse supprimée.",
       "sameAsMain": "C’est déjà votre adresse e-mail principale.",
-      "noPending": "Saisissez à nouveau l’adresse pour recevoir un nouveau code."
+      "noPending": "Saisissez à nouveau l’adresse pour recevoir un nouveau code.",
+      "inUse": "Cette adresse est déjà utilisée par un autre compte."
     }
   },
   "ui": {

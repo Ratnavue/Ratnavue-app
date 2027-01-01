@@ -120,6 +120,12 @@ describe("second email address", () => {
     expect(sendEmailCode).not.toHaveBeenCalled();
   });
 
+  it("refuses an address another account already uses", async () => {
+    prismaMock.user.count.mockResolvedValue(1);
+    expect(await startSecondaryEmail(formData({ email: "taken@example.com" }))).toEqual({ ok: false, error: "That address is already used by another account." });
+    expect(sendEmailCode).not.toHaveBeenCalled();
+  });
+
   it("makes the pending address the second address once its code is right", async () => {
     prismaMock.user.findUnique.mockResolvedValue({ ...account, pendingSecondaryEmail: "jane.work@example.com" } as never);
     vi.mocked(checkEmailCode).mockResolvedValue("ok");

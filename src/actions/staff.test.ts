@@ -23,7 +23,8 @@ beforeEach(() => {
 
 describe("createStaffAccount", () => {
   it("refuses an email that's already registered", async () => {
-    prismaMock.user.findUnique.mockResolvedValue({ id: "existing-user" } as never);
+    // Taken as another account's main or second address (lib/login-email.ts).
+    prismaMock.user.count.mockResolvedValue(1);
     const result = await createStaffAccount(formData(validFields));
     expect(result).toEqual({ ok: false, error: "An account with this email already exists." });
     expect(prismaMock.user.create).not.toHaveBeenCalled();

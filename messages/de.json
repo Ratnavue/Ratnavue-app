@@ -5103,7 +5103,7 @@
     },
     "secondEmail": {
       "title": "Zweite E-Mail-Adresse",
-      "body": "Erhalten Sie Kopien Ihrer Bestellupdates, Benachrichtigungen und der unten gewählten E-Mails auch an eine zweite Adresse. Anmeldecodes und Passwort-Zurücksetzungen gehen nur an Ihre Hauptadresse.",
+      "body": "Erhalten Sie Kopien Ihrer Bestellaktualisierungen, Benachrichtigungen und der unten gewählten E-Mails auch an eine zweite Adresse. Sie können sich auch damit anmelden: mit Ihrem Passwort, einem per E-Mail gesendeten Code oder einer dorthin gesendeten Passwortzurücksetzung.",
       "label": "Zweite E-Mail-Adresse",
       "send": "Bestätigungscode senden",
       "sending": "Wird gesendet…",
@@ -5120,7 +5120,8 @@
       "confirmed": "Zweite Adresse bestätigt.",
       "removed": "Zweite Adresse entfernt.",
       "sameAsMain": "Das ist bereits Ihre Haupt-E-Mail-Adresse.",
-      "noPending": "Geben Sie die Adresse erneut ein, um einen neuen Code zu erhalten."
+      "noPending": "Geben Sie die Adresse erneut ein, um einen neuen Code zu erhalten.",
+      "inUse": "Diese Adresse wird bereits von einem anderen Konto verwendet."
     }
   },
   "ui": {

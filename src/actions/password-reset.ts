@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { authErrors } from "@/lib/auth-messages";
-import { prisma } from "@/lib/prisma";
+import { findUserByLoginEmail } from "@/lib/login-email";
 import { getMarket, withMarket } from "@/lib/market";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { createPasswordResetToken, verifyPasswordResetToken, consumePasswordResetToken, RESET_TOKEN_TTL_MINUTES } from "@/lib/password-reset";
@@ -39,7 +39,8 @@ export async function requestPasswordReset(formData: FormData): Promise<ActionRe
     return { ok: false, error: e.t("tooManyResets") };
   }
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  // The main address or the confirmed second one: the link goes to the one typed.
+  const user = await findUserByLoginEmail(email);
   if (user) {
     const { rawToken } = await createPasswordResetToken(user.id);
     const market = await getMarket();
@@ -50,14 +51,14 @@ export async function requestPasswordReset(formData: FormData): Promise<ActionRe
       await emailTranslator((await requestLocale()) ?? user.locale),
     );
 
-    const result = await sendEmail({ to: user.email, subject, html, text, replyTo: SUPPORT_EMAIL });
+    const result = await sendEmail({ to: email, subject, html, text, replyTo: SUPPORT_EMAIL });
     if (!result.ok) {
       // Best-effort, like every other email send in this app — but a
       // reset request has nothing else to fall back on, so at minimum log
       // the link server-side. Doubles as a local-dev convenience (no
       // RESEND_API_KEY configured yet) and a clear signal in prod logs
       // that email delivery needs attention.
-      console.warn(`Password reset email not sent for ${user.email}: ${result.error}. Reset URL: ${resetUrl}`);
+      console.warn(`Password reset email not sent for ${email}: ${result.error}. Reset URL: ${resetUrl}`);
     }
   }
 

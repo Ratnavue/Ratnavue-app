@@ -5,6 +5,7 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { emailInUse, findUserByLoginEmail } from "@/lib/login-email";
 import { linkManualCustomersToAccount } from "@/lib/manual-customers";
 import { signIn, signOut } from "@/lib/auth";
 import { registerSchema } from "@/lib/validation/auth";
@@ -51,8 +52,8 @@ export async function registerCustomer(formData: FormData): Promise<ActionResult
 
   const { name, email, password, phone, customerType, businessName, businessRegNo, dateOfBirth } = parsed.data;
 
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
+  // Taken as another account's main or second address alike.
+  if (await emailInUse(email)) {
     return { ok: false, error: e.t("emailTaken") };
   }
 
@@ -148,11 +149,13 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   // The password was right, but the account needs the emailed code first:
   // to verify a new address, or for two-step sign-in (lib/email-codes.ts).
   if (codeRequired) {
-    const user = await prisma.user.findUnique({ where: { email }, select: { id: true, email: true, emailVerified: true } });
+    const user = await findUserByLoginEmail(email);
     if (!user) return { ok: false, error: e.t("wrongPassword") };
     const sendLimit = await checkRateLimit(`email-code-send:${user.id}`, { limit: 6, windowSeconds: 60 * 60 });
     if (!sendLimit.allowed) return { ok: false, error: e.t("tooManyCodes") };
-    await startEmailCode(user, user.emailVerified ? "login" : "verify");
+    // A two-step code goes to the address they signed in with; verifying
+    // the main address needs its own code, at the main address.
+    await startEmailCode(user.emailVerified ? { id: user.id, email } : user, user.emailVerified ? "login" : "verify");
     redirect(withMarket(`/account/verify-code?callbackUrl=${encodeURIComponent(callbackUrl)}`, await getMarket()));
   }
 
@@ -179,10 +182,11 @@ export async function requestSignInCode(formData: FormData): Promise<ActionResul
 
   const market = await getMarket();
   const callbackUrl = withMarket(safeCallbackPath(formData.get("callbackUrl")), market);
-  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, email: true, twoFactorEmail: true, disabledAt: true, disabledUntil: true } });
+  // The main address or the confirmed second one; the code goes to the one typed.
+  const user = await findUserByLoginEmail(email);
   const sendLimit = user ? await checkRateLimit(`email-code-send:${user.id}`, { limit: 6, windowSeconds: 60 * 60 }) : null;
   if (user && !user.twoFactorEmail && !isUserDisabled(user) && sendLimit?.allowed) {
-    await startEmailCode(user, "signin");
+    await startEmailCode({ id: user.id, email }, "signin");
   } else {
     await startDecoySignin();
   }

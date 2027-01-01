@@ -5103,7 +5103,7 @@
     },
     "secondEmail": {
       "title": "Second email address",
-      "body": "Get copies of your order updates, notifications and the emails you choose below at a second address too. Sign-in codes and password resets only go to your main address.",
+      "body": "Get copies of your order updates, notifications and the emails you choose below at a second address too. You can also sign in with it: with your password, an emailed code or a password reset sent to it.",
       "label": "Second email",
       "send": "Send confirmation code",
       "sending": "Sending…",
@@ -5120,7 +5120,8 @@
       "confirmed": "Second address confirmed.",
       "removed": "Second address removed.",
       "sameAsMain": "That's already your main email address.",
-      "noPending": "Enter the address again to get a new code."
+      "noPending": "Enter the address again to get a new code.",
+      "inUse": "That address is already used by another account."
     }
   },
   "ui": {

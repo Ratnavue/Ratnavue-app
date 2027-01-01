@@ -5,6 +5,7 @@ import { authErrors } from "@/lib/auth-messages";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { emailInUse } from "@/lib/login-email";
 import { changePasswordSchema } from "@/lib/validation/auth";
 import { requireUser } from "@/lib/rbac";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -90,6 +91,8 @@ export async function startSecondaryEmail(formData: FormData): Promise<ActionRes
   const account = await prisma.user.findUnique({ where: { id: user.id }, select: { email: true } });
   if (!account) return { ok: false, error: e.t("invalidRequest") };
   if (account.email.toLowerCase() === email) return { ok: false, error: t("sameAsMain") };
+  // It will sign in too (lib/login-email.ts), so it can't be another account's address.
+  if (await emailInUse(email, user.id)) return { ok: false, error: t("inUse") };
   const limit = await checkRateLimit(`second-email-code:${user.id}`, { limit: 5, windowSeconds: 60 * 60 });
   if (!limit.allowed) return { ok: false, error: e.t("tooManyCodes") };
 
@@ -114,11 +117,25 @@ export async function confirmSecondaryEmail(formData: FormData): Promise<ActionR
   if (!limit.allowed) return { ok: false, error: e.t("tooManyCodeTries") };
   const result = await checkEmailCode(user.id, "secondary", String(formData.get("code") ?? ""));
   if (result !== "ok") return { ok: false, error: e.t(SECOND_CODE_ERRORS[result]) };
+  // Taken by another account since the code was sent?
+  if (await emailInUse(account.pendingSecondaryEmail, user.id)) {
+    const t = await getTranslations("account.secondEmail");
+    return { ok: false, error: t("inUse") };
+  }
   // Conditional: the pending address can't have changed since the code was checked.
-  await prisma.user.updateMany({
-    where: { id: user.id, pendingSecondaryEmail: account.pendingSecondaryEmail },
-    data: { secondaryEmail: account.pendingSecondaryEmail, pendingSecondaryEmail: null },
-  });
+  try {
+    await prisma.user.updateMany({
+      where: { id: user.id, pendingSecondaryEmail: account.pendingSecondaryEmail },
+      data: { secondaryEmail: account.pendingSecondaryEmail, pendingSecondaryEmail: null },
+    });
+  } catch (error) {
+    // Another account claimed it at the same moment (secondaryEmail is unique).
+    if ((error as { code?: string }).code === "P2002") {
+      const t = await getTranslations("account.secondEmail");
+      return { ok: false, error: t("inUse") };
+    }
+    throw error;
+  }
   revalidatePath(SECOND_EMAIL_PATH);
   return { ok: true };
 }

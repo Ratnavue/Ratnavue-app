@@ -163,6 +163,27 @@ describe("authenticateWithCredentials code step", () => {
   });
 });
 
+describe("signing in with the second address", () => {
+  const form = (email: string) => {
+    const fd = new FormData();
+    fd.set("email", email);
+    fd.set("callbackUrl", "/account/orders");
+    return fd;
+  };
+
+  it("emails the sign-in code to the second address that was typed", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
+    // No account has it as its main address; one has it as its second.
+    prismaMock.user.findUnique.mockImplementation(((args: { where: { email?: string; secondaryEmail?: string } }) =>
+      Promise.resolve(args.where.secondaryEmail === "jane.work@example.com" ? { id: "user-1", email: "jane@example.com", twoFactorEmail: false, disabledAt: null, disabledUntil: null } : null)) as never);
+    vi.mocked(startEmailCode).mockClear();
+
+    await requestSignInCode(form("Jane.Work@example.com"));
+
+    expect(startEmailCode).toHaveBeenCalledWith({ id: "user-1", email: "jane.work@example.com" }, "signin");
+  });
+});
+
 describe("requestSignInCode", () => {
   const form = (email: string) => {
     const fd = new FormData();

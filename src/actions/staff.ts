@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { emailInUse } from "@/lib/login-email";
 import { requireAdmin } from "@/lib/rbac";
 import { parseStaffPermissions, STAFF_AREA_LABELS } from "@/lib/staff-permissions";
 import { createStaffAccountSchema } from "@/lib/validation/auth";
@@ -40,8 +41,7 @@ export async function createStaffAccount(formData: FormData): Promise<ActionResu
   const { name, email, temporaryPassword, marketScope, permissions } = parsed.data;
   const locale = parseEmailLocale(formData.get("locale"));
 
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return { ok: false, error: "An account with this email already exists." };
+  if (await emailInUse(email)) return { ok: false, error: "An account with this email already exists." };
 
   const passwordHash = await bcrypt.hash(temporaryPassword, 12);
   const user = await prisma.user.create({

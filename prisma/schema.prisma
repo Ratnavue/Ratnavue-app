@@ -57,10 +57,12 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   // A second address that gets copies of account emails (orders,
-  // notifications, marketing), never sign-in codes or password resets.
-  // Set only once confirmed with a code sent to it; pendingSecondaryEmail
-  // holds the address while that code is outstanding.
-  secondaryEmail        String?
+  // notifications, marketing), and signs in like the main one: password,
+  // emailed code or password reset, the code or link going to the address
+  // typed (lib/login-email.ts). Set only once confirmed with a code sent to
+  // it; pendingSecondaryEmail holds the address while that code is
+  // outstanding. Never another account's main or second address.
+  secondaryEmail        String?   @unique
   pendingSecondaryEmail String?
   image         String?
   passwordHash  String?

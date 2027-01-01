@@ -80,6 +80,20 @@ describe("requestPasswordReset", () => {
   });
 });
 
+describe("requestPasswordReset with the second address", () => {
+  it("sends the reset link to the second address that was typed", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 2 });
+    prismaMock.user.findUnique.mockImplementation(((args: { where: { email?: string; secondaryEmail?: string } }) =>
+      Promise.resolve(args.where.secondaryEmail === "jane.work@example.com" ? { id: "user-1", email: "jane@example.com" } : null)) as never);
+    prismaMock.passwordResetToken.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.passwordResetToken.create.mockResolvedValue({} as never);
+    vi.mocked(sendEmail).mockResolvedValue({ ok: true });
+
+    expect(await requestPasswordReset(formData({ email: "jane.work@example.com" }))).toEqual({ ok: true });
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "jane.work@example.com" }));
+  });
+});
+
 describe("resetPassword", () => {
   it("rejects a password under 8 characters", async () => {
     const result = await resetPassword(formData({ token: "abc", password: "short" }));

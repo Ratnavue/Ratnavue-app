@@ -5103,7 +5103,7 @@
     },
     "secondEmail": {
       "title": "Segundo correo electrónico",
-      "body": "Reciba también en una segunda dirección copias de las novedades de sus pedidos, sus notificaciones y los correos que elija abajo. Los códigos de inicio de sesión y el restablecimiento de contraseña solo van a su dirección principal.",
+      "body": "Reciba también en una segunda dirección copias de las novedades de sus pedidos, las notificaciones y los correos que elija abajo. También puede iniciar sesión con ella: con su contraseña, un código enviado por correo o un restablecimiento de contraseña enviado a ella.",
       "label": "Segundo correo",
       "send": "Enviar código de confirmación",
       "sending": "Enviando…",
@@ -5120,7 +5120,8 @@
       "confirmed": "Segunda dirección confirmada.",
       "removed": "Segunda dirección eliminada.",
       "sameAsMain": "Esa ya es su dirección de correo principal.",
-      "noPending": "Introduzca la dirección de nuevo para recibir un código nuevo."
+      "noPending": "Introduzca la dirección de nuevo para recibir un código nuevo.",
+      "inUse": "Esa dirección ya la usa otra cuenta."
     }
   },
   "ui": {
