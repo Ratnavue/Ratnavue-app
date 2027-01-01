@@ -15,6 +15,7 @@ import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { clearPendingSignin, DECOY_PREFIX, readPendingSignin, startDecoySignin, startEmailCode } from "@/lib/email-codes";
 import { isUserDisabled } from "@/lib/user-status";
+import { clearTotpPending, readTotpPending, startTotpSignin } from "@/lib/authenticator";
 import { requestLocale } from "@/lib/email-i18n";
 import { authErrors } from "@/lib/auth-messages";
 
@@ -124,6 +125,7 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   const callbackUrl = withMarket(safeCallbackPath(formData.get("callbackUrl")), await getMarket());
 
   let codeRequired = false;
+  let totpRequired = false;
   try {
     await signIn("credentials", {
       email: formData.get("email"),
@@ -133,6 +135,8 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   } catch (error) {
     if (error instanceof AuthError && (error as { code?: string }).code === "code_required") {
       codeRequired = true;
+    } else if (error instanceof AuthError && (error as { code?: string }).code === "totp_required") {
+      totpRequired = true;
     } else if (error instanceof AuthError) {
       if ((error as { code?: string }).code === "account_disabled") {
         return { ok: false, error: e.t("disabled") };
@@ -144,6 +148,14 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
     } else {
       throw error;
     }
+  }
+
+  // The password was right, and the authenticator app's code comes next (lib/authenticator.ts).
+  if (totpRequired) {
+    const user = await findUserByLoginEmail(email);
+    if (!user) return { ok: false, error: e.t("wrongPassword") };
+    await startTotpSignin(user.id);
+    redirect(withMarket(`/account/authenticator-code?callbackUrl=${encodeURIComponent(callbackUrl)}`, await getMarket()));
   }
 
   // The password was right, but the account needs the emailed code first:
@@ -185,7 +197,8 @@ export async function requestSignInCode(formData: FormData): Promise<ActionResul
   // The main address or the confirmed second one; the code goes to the one typed.
   const user = await findUserByLoginEmail(email);
   const sendLimit = user ? await checkRateLimit(`email-code-send:${user.id}`, { limit: 6, windowSeconds: 60 * 60 }) : null;
-  if (user && !user.twoFactorEmail && !isUserDisabled(user) && sendLimit?.allowed) {
+  // Never for an account with two-step sign-in or an authenticator app on: those asked for their password too.
+  if (user && !user.twoFactorEmail && !user.totpEnabledAt && !isUserDisabled(user) && sendLimit?.allowed) {
     await startEmailCode({ id: user.id, email }, "signin");
   } else {
     await startDecoySignin();
@@ -216,6 +229,27 @@ export async function submitEmailCode(formData: FormData): Promise<ActionResult>
     throw error;
   }
   await clearPendingSignin();
+  redirect(callbackUrl);
+}
+
+/** The authenticator step's form (/account/authenticator-code): finishes signing in. */
+export async function submitAuthenticatorCode(formData: FormData): Promise<ActionResult> {
+  const callbackUrl = withMarket(safeCallbackPath(formData.get("callbackUrl")), await getMarket());
+  const e = await authErrors();
+  if (!(await readTotpPending())) return { ok: false, error: e.t("timedOut") };
+  try {
+    await signIn("authenticator", { code: String(formData.get("code") ?? ""), redirect: false });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      const code = (error as { code?: string }).code ?? "";
+      if (code === "code_expired") return { ok: false, error: e.t("timedOut") };
+      if (code === "rate_limited") return { ok: false, error: e.t("tooManyCodeTries") };
+      if (code === "account_disabled") return { ok: false, error: e.t("disabled") };
+      return { ok: false, error: e.t("authenticatorWrong") };
+    }
+    throw error;
+  }
+  await clearTotpPending();
   redirect(callbackUrl);
 }
 

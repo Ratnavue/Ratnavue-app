@@ -363,3 +363,21 @@ export function payoutPaidEmail(input: { amount: string; reference?: string | nu
   const text = [t("payout.heading"), "", t("payout.body", { amount: input.amount }), input.reference ? t("payout.reference", { ref: input.reference }) : "", "", t("payout.after")].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
   return { subject, html, text };
 }
+
+/** To the account: sign-in with an authenticator app was turned on or off
+ * (actions/authenticator.ts), by them or by the shop. A security notice:
+ * someone else doing it shows up here. */
+export function authenticatorChangedEmail(input: { on: boolean; byShop?: boolean; securityUrl: string }, t: EmailT): EmailContent {
+  const state = input.on ? "on" : "off";
+  const subject = t(`authenticator.${state}.subject`);
+  const heading = t(`authenticator.${state}.heading`);
+  const body = input.byShop ? t("authenticator.off.byShop") : t(`authenticator.${state}.body`);
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(heading)}</h1>
+    <p style="margin:0 0 16px;">${escapeHtml(body)}</p>
+    ${button(input.securityUrl, t("authenticator.open"))}
+    ${muted(escapeHtml(t("authenticator.notYou")))}
+  `);
+  const text = `${heading}\n\n${body}\n\n${t("authenticator.open")}: ${input.securityUrl}\n\n${t("authenticator.notYou")}`;
+  return { subject, html, text };
+}

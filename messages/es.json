@@ -1094,6 +1094,21 @@
       "body": "Le hemos enviado {amount}, su parte de las ventas que se le atribuyen.",
       "reference": "Referencia del pago: {ref}",
       "after": "Puede ver todas sus ventas y pagos en su página de referidos de ventas."
+    },
+    "authenticator": {
+      "open": "Abrir la configuración de seguridad",
+      "notYou": "Si no fue usted, cambie su contraseña ahora y contáctenos.",
+      "on": {
+        "subject": "Inicio de sesión con app de autenticación activado",
+        "heading": "App de autenticación activada",
+        "body": "Iniciar sesión en su cuenta de Ratnavue ahora requiere un código de su app de autenticación después de la contraseña."
+      },
+      "off": {
+        "subject": "Inicio de sesión con app de autenticación desactivado",
+        "heading": "App de autenticación desactivada",
+        "body": "Su cuenta de Ratnavue ya no pide un código de una app de autenticación al iniciar sesión.",
+        "byShop": "A petición suya, hemos desactivado el inicio de sesión con app de autenticación en su cuenta de Ratnavue. Puede volver a configurarlo desde su configuración de seguridad."
+      }
     }
   },
   "notifications": {
@@ -1933,7 +1948,9 @@
       "expenseAlreadyInParts": "Este gasto ya se está pagando a plazos. Registra un pago en su lugar.",
       "moreThanExpense": "Eso es más que el gasto.",
       "expenseCurrencyLocked": "Ya hay pagos registrados en su moneda, así que no puede cambiar.",
-      "expenseBelowPaid": "Ya se pagó {amount}, así que el importe no puede ser menor."
+      "expenseBelowPaid": "Ya se pagó {amount}, así que el importe no puede ser menor.",
+      "authenticatorOwn": "Desactive su propio autenticador desde la página de seguridad de su cuenta.",
+      "authenticatorNone": "Esta cuenta no tiene una app de autenticación configurada."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pago pendiente",
@@ -3119,6 +3136,11 @@
         "orders": "Pedidos",
         "created": "Creada",
         "empty": "Aún no hay cuentas de empresa."
+      },
+      "authenticator": {
+        "on": "Autenticador activo",
+        "turnOff": "Desactivar autenticador",
+        "confirm": "¿Desactivar la app de autenticación de {name}? Iniciará sesión solo con su contraseña hasta que la vuelva a configurar, y recibirá un correo al respecto."
       }
     },
     "menu": {
@@ -4823,7 +4845,21 @@
       "noPassword": "Esta cuenta no tiene una contraseña que cambiar.",
       "currentWrong": "La contraseña actual es incorrecta.",
       "googleTwoStep": "Su cuenta inicia sesión con Google, que tiene su propio inicio de sesión en dos pasos.",
-      "passwordWrong": "Esa contraseña no es correcta."
+      "passwordWrong": "Esa contraseña no es correcta.",
+      "authenticatorWrong": "Ese código no es correcto. Revise la hora de la app y pruebe el código más reciente.",
+      "authenticatorAlreadyOn": "Esta cuenta ya tiene una app de autenticación configurada."
+    },
+    "authenticator": {
+      "title": "Introduzca su código",
+      "intro": "Abra su app de autenticación e introduzca el código de 6 dígitos de Ratnavue.",
+      "codeLabel": "Código de 6 dígitos",
+      "backupLabel": "Código de respaldo",
+      "submit": "Iniciar sesión",
+      "checking": "Comprobando…",
+      "useBackup": "Usar un código de respaldo",
+      "useApp": "Usar el código de la app",
+      "lost": "¿Perdió su teléfono y sus códigos de respaldo? Contáctenos y le ayudaremos a entrar.",
+      "useGoogle": "Esta cuenta inicia sesión con una app de autenticación, que el inicio de sesión con Google no puede pedir. Inicie sesión con su correo y contraseña."
     }
   },
   "account": {
@@ -5232,6 +5268,32 @@
       "sameAsMain": "Esa ya es su dirección de correo principal.",
       "noPending": "Introduzca la dirección de nuevo para recibir un código nuevo.",
       "inUse": "Esa dirección ya la usa otra cuenta."
+    },
+    "authenticator": {
+      "title": "App de autenticación",
+      "body": "Después de su contraseña, introduzca el código de 6 dígitos de una app como Google Authenticator, Microsoft Authenticator o 1Password. Funciona sin cobertura ni correo.",
+      "bodyGoogle": "Usted inicia sesión con Google. Primero establezca una contraseña arriba para usar una app de autenticación.",
+      "since": "Activa desde {date}",
+      "backupLeft": "{count, plural, =0 {no quedan códigos de respaldo} one {queda # código de respaldo} other {quedan # códigos de respaldo}}",
+      "setUp": "Configurar",
+      "continue": "Continuar",
+      "turnOff": "Desactivar",
+      "renew": "Nuevos códigos de respaldo",
+      "codeOrBackup": "Código de la app o un código de respaldo",
+      "scan1": "Abra su app de autenticación y añada una cuenta.",
+      "scan2": "Escanee este código QR y luego introduzca el código de 6 dígitos que muestra la app.",
+      "qrAlt": "Código QR para su app de autenticación",
+      "manual": "¿No puede escanearlo? Escriba esta clave en la app:",
+      "enterCode": "Código de 6 dígitos de la app",
+      "confirm": "Activar",
+      "checking": "Comprobando…",
+      "codesTitle": "Guarde sus códigos de respaldo",
+      "codesBody": "Cada código le permite iniciar sesión una vez si no tiene su teléfono. Guárdelos en un lugar seguro, como un gestor de contraseñas. No se volverán a mostrar.",
+      "copy": "Copiar códigos",
+      "copied": "Códigos copiados.",
+      "saved": "Ya los he guardado",
+      "nowOn": "El inicio de sesión con app de autenticación está activado.",
+      "nowOff": "El inicio de sesión con app de autenticación está desactivado."
     }
   },
   "ui": {

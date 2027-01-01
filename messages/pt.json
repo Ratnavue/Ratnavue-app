@@ -1094,6 +1094,21 @@
       "body": "Enviámos-lhe {amount}, a sua parte das vendas que lhe são atribuídas.",
       "reference": "Referência do pagamento: {ref}",
       "after": "Pode ver todas as suas vendas e pagamentos na sua página de referências de vendas."
+    },
+    "authenticator": {
+      "open": "Abrir as definições de segurança",
+      "notYou": "Se não foi você, altere já a sua senha e contacte-nos.",
+      "on": {
+        "subject": "Login com app de autenticação ativado",
+        "heading": "App de autenticação ativada",
+        "body": "Entrar na sua conta Ratnavue passa a exigir um código da sua app de autenticação depois da senha."
+      },
+      "off": {
+        "subject": "Login com app de autenticação desativado",
+        "heading": "App de autenticação desativada",
+        "body": "A sua conta Ratnavue já não pede um código de uma app de autenticação ao entrar.",
+        "byShop": "A seu pedido, desativámos o login com app de autenticação na sua conta Ratnavue. Pode configurá-lo novamente nas definições de segurança."
+      }
     }
   },
   "notifications": {
@@ -1933,7 +1948,9 @@
       "expenseAlreadyInParts": "Esta despesa já está a ser paga em partes. Registe antes um pagamento.",
       "moreThanExpense": "Isso é mais do que a despesa.",
       "expenseCurrencyLocked": "Já há pagamentos registados na sua moeda, por isso não pode mudar.",
-      "expenseBelowPaid": "Já foram pagos {amount}, por isso o valor não pode ser menor."
+      "expenseBelowPaid": "Já foram pagos {amount}, por isso o valor não pode ser menor.",
+      "authenticatorOwn": "Desative o seu próprio autenticador na página de segurança da sua conta.",
+      "authenticatorNone": "Esta conta não tem uma app de autenticação configurada."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pagamento pendente",
@@ -3119,6 +3136,11 @@
         "orders": "Pedidos",
         "created": "Criada em",
         "empty": "Ainda não há contas empresariais."
+      },
+      "authenticator": {
+        "on": "Autenticador ativo",
+        "turnOff": "Desativar autenticador",
+        "confirm": "Desativar a app de autenticação de {name}? A pessoa entrará só com a senha até a configurar novamente e receberá um e-mail sobre isso."
       }
     },
     "menu": {
@@ -4823,7 +4845,21 @@
       "noPassword": "Esta conta não tem uma senha para alterar.",
       "currentWrong": "A senha atual está incorreta.",
       "googleTwoStep": "Sua conta entra com o Google, que tem seu próprio login em duas etapas.",
-      "passwordWrong": "Essa senha não está correta."
+      "passwordWrong": "Essa senha não está correta.",
+      "authenticatorWrong": "Esse código não está correto. Verifique a hora da app e tente o código mais recente.",
+      "authenticatorAlreadyOn": "Esta conta já tem uma app de autenticação configurada."
+    },
+    "authenticator": {
+      "title": "Introduza o seu código",
+      "intro": "Abra a sua app de autenticação e introduza o código de 6 dígitos da Ratnavue.",
+      "codeLabel": "Código de 6 dígitos",
+      "backupLabel": "Código de reserva",
+      "submit": "Entrar",
+      "checking": "A verificar…",
+      "useBackup": "Usar um código de reserva",
+      "useApp": "Usar o código da app",
+      "lost": "Perdeu o telefone e os códigos de reserva? Contacte-nos e ajudamos a entrar novamente.",
+      "useGoogle": "Esta conta entra com uma app de autenticação, que o login com Google não consegue pedir. Entre com o seu e-mail e senha."
     }
   },
   "account": {
@@ -5232,6 +5268,32 @@
       "sameAsMain": "Esse já é o seu endereço de e-mail principal.",
       "noPending": "Digite o endereço novamente para receber um novo código.",
       "inUse": "Esse endereço já é usado por outra conta."
+    },
+    "authenticator": {
+      "title": "App de autenticação",
+      "body": "Depois da sua senha, introduza o código de 6 dígitos de uma app como Google Authenticator, Microsoft Authenticator ou 1Password. Funciona sem rede nem e-mail.",
+      "bodyGoogle": "Você entra com o Google. Defina primeiro uma senha acima para usar uma app de autenticação.",
+      "since": "Ativa desde {date}",
+      "backupLeft": "{count, plural, =0 {nenhum código de reserva restante} one {# código de reserva restante} other {# códigos de reserva restantes}}",
+      "setUp": "Configurar",
+      "continue": "Continuar",
+      "turnOff": "Desativar",
+      "renew": "Novos códigos de reserva",
+      "codeOrBackup": "Código da app ou um código de reserva",
+      "scan1": "Abra a sua app de autenticação e adicione uma conta.",
+      "scan2": "Leia este código QR e depois introduza o código de 6 dígitos que a app mostra.",
+      "qrAlt": "Código QR para a sua app de autenticação",
+      "manual": "Não consegue ler? Introduza esta chave na app:",
+      "enterCode": "Código de 6 dígitos da app",
+      "confirm": "Ativar",
+      "checking": "A verificar…",
+      "codesTitle": "Guarde os seus códigos de reserva",
+      "codesBody": "Cada código permite entrar uma vez se não tiver o telefone. Guarde-os num lugar seguro, como um gestor de senhas. Não serão mostrados novamente.",
+      "copy": "Copiar códigos",
+      "copied": "Códigos copiados.",
+      "saved": "Já os guardei",
+      "nowOn": "O login com app de autenticação está ativado.",
+      "nowOff": "O login com app de autenticação está desativado."
     }
   },
   "ui": {

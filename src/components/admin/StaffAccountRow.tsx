@@ -8,6 +8,7 @@ import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { Select } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { DisableUserControl } from "@/components/admin/DisableUserControl";
+import { AuthenticatorResetControl } from "@/components/admin/AuthenticatorResetControl";
 import { STAFF_AREAS } from "@/lib/staff-permissions";
 import { CARD_TR, CARD_TD, CARD_FIRST, CARD_SECOND, CARD_TD_ACTIONS } from "@/components/admin/responsive-table";
 import { useBusyTransition } from "@/lib/hooks/useBusy";
@@ -23,6 +24,7 @@ export function StaffAccountRow({
   marketScope,
   permissions,
   disabled,
+  authenticator = false,
 }: {
   userId: string;
   name: string;
@@ -31,6 +33,8 @@ export function StaffAccountRow({
   marketScope: string;
   permissions: string[];
   disabled: { label: string; reason: string | null } | null;
+  /** Signs in with an authenticator app (lib/authenticator.ts). */
+  authenticator?: boolean;
 }) {
   const router = useRouter();
   const [scope, setScope] = useState(marketScope);
@@ -105,6 +109,7 @@ export function StaffAccountRow({
       <td className={`${CARD_TD_ACTIONS} lg:whitespace-nowrap lg:py-4`}>
         <div className="flex flex-wrap items-center gap-2">
           <DisableUserControl userId={userId} name={name} status={disabled} showBadge={false} />
+          <AuthenticatorResetControl userId={userId} name={name} enabled={authenticator} />
           <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={handleRevoke} className="text-red-700 hover:bg-red-50">
             {t("revoke")}
           </Button>

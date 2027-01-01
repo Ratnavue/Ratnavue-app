@@ -23,6 +23,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/account/lo
       <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
       <h1 className="mt-2 font-serif text-4xl text-charcoal">{t("login.title")}</h1>
       <p className="mt-3 text-sm text-charcoal/65">{t("login.intro")}</p>
+      {/* Google can't ask for the authenticator code (lib/auth.ts's signIn callback). */}
+      {sp.error === "authenticator" && <p role="alert" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{t("authenticator.useGoogle")}</p>}
       <div className="mt-8">
         <LoginForm callbackUrl={callbackUrl} googleEnabled={googleEnabled} />
       </div>

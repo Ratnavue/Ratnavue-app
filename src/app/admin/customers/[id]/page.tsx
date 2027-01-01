@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { QuoteStatusBadge, Badge } from "@/components/ui/Badge";
 import { BackLink } from "@/components/admin/BackLink";
 import { DisableUserControl } from "@/components/admin/DisableUserControl";
+import { AuthenticatorResetControl } from "@/components/admin/AuthenticatorResetControl";
 import { describeDisabledWith } from "@/lib/user-status";
 import { formatPrice } from "@/lib/utils";
 import { ledgerDate, ledgerMoney, saleCode } from "@/lib/trade-shared";
@@ -57,6 +58,12 @@ export default async function AdminCustomerDetailPage({ params }: PageProps<"/ad
       {customer.role !== "ADMIN" && (
         <div className="mt-2">
           <DisableUserControl userId={customer.id} name={customer.name ?? customer.email} status={disabledLabel ? { label: disabledLabel, reason: customer.disabledReason } : null} />
+        </div>
+      )}
+      {/* An admin's own is turned off from their security page; another admin's can be here. */}
+      {customer.totpEnabledAt && (
+        <div className="mt-2">
+          <AuthenticatorResetControl userId={customer.id} name={customer.name ?? customer.email} enabled />
         </div>
       )}
       <p className="mt-2 text-sm text-charcoal/60">{customer.email}{customer.phone ? ` · ${customer.phone}` : ""}</p>

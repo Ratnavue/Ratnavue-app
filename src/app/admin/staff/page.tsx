@@ -11,7 +11,7 @@ export default async function AdminStaffPage() {
   const staff = await prisma.user.findMany({
     where: { role: "STAFF" },
     orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, email: true, staffMarketScope: true, staffPermissions: true, disabledAt: true, disabledUntil: true, disabledReason: true, createdAt: true },
+    select: { id: true, name: true, email: true, staffMarketScope: true, staffPermissions: true, disabledAt: true, disabledUntil: true, disabledReason: true, createdAt: true, totpEnabledAt: true },
   });
   const [t, tPeople, locale] = await Promise.all([getTranslations("admin.people.staff"), getTranslations("admin.people"), getLocale()]);
 
@@ -56,6 +56,7 @@ export default async function AdminStaffPage() {
                   marketScope={s.staffMarketScope ?? "intl"}
                   permissions={s.staffPermissions}
                   disabled={disabled ? { label: disabled, reason: s.disabledReason } : null}
+                  authenticator={s.totpEnabledAt != null}
                 />
               );
             })}

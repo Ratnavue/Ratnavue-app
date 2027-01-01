@@ -1094,6 +1094,21 @@
       "body": "We've sent you {amount}, your share of the sales credited to you.",
       "reference": "Payment reference: {ref}",
       "after": "You can see all your sales and payouts on your sales-referral page."
+    },
+    "authenticator": {
+      "open": "Open your security settings",
+      "notYou": "If this wasn't you, change your password now and contact us.",
+      "on": {
+        "subject": "Authenticator app sign-in turned on",
+        "heading": "Authenticator app turned on",
+        "body": "Signing in to your Ratnavue account now needs a code from your authenticator app after your password."
+      },
+      "off": {
+        "subject": "Authenticator app sign-in turned off",
+        "heading": "Authenticator app turned off",
+        "body": "Your Ratnavue account no longer asks for a code from an authenticator app when you sign in.",
+        "byShop": "At your request, we've turned off sign-in with an authenticator app for your Ratnavue account. You can set it up again from your security settings."
+      }
     }
   },
   "notifications": {
@@ -1933,7 +1948,9 @@
       "expenseAlreadyInParts": "This expense is already being paid in parts. Record a payment instead.",
       "moreThanExpense": "That's more than the expense.",
       "expenseCurrencyLocked": "Payments are already recorded in its currency, so that can't change.",
-      "expenseBelowPaid": "{amount} is already paid, so the amount can't be less than that."
+      "expenseBelowPaid": "{amount} is already paid, so the amount can't be less than that.",
+      "authenticatorOwn": "Turn off your own authenticator from your account's security page.",
+      "authenticatorNone": "This account has no authenticator app set up."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Pending payment",
@@ -3119,6 +3136,11 @@
         "orders": "Orders",
         "created": "Created",
         "empty": "No business accounts yet."
+      },
+      "authenticator": {
+        "on": "Authenticator on",
+        "turnOff": "Turn off authenticator",
+        "confirm": "Turn off the authenticator app for {name}? They'll sign in with their password alone until they set it up again, and they'll be emailed about it."
       }
     },
     "menu": {
@@ -4823,7 +4845,21 @@
       "noPassword": "This account doesn't have a password to change.",
       "currentWrong": "Current password is incorrect.",
       "googleTwoStep": "Your account signs in with Google, which has its own two-step sign-in.",
-      "passwordWrong": "That password isn't right."
+      "passwordWrong": "That password isn't right.",
+      "authenticatorWrong": "That code isn't right. Check the app's clock and try the newest code.",
+      "authenticatorAlreadyOn": "An authenticator app is already set up for this account."
+    },
+    "authenticator": {
+      "title": "Enter your code",
+      "intro": "Open your authenticator app and enter the 6-digit code for Ratnavue.",
+      "codeLabel": "6-digit code",
+      "backupLabel": "Backup code",
+      "submit": "Sign in",
+      "checking": "Checking…",
+      "useBackup": "Use a backup code instead",
+      "useApp": "Use the code from the app",
+      "lost": "Lost your phone and your backup codes? Contact us and we'll help you get back in.",
+      "useGoogle": "This account signs in with an authenticator app, which Google sign-in can't ask for. Sign in with your email and password instead."
     }
   },
   "account": {
@@ -5232,6 +5268,32 @@
       "sameAsMain": "That's already your main email address.",
       "noPending": "Enter the address again to get a new code.",
       "inUse": "That address is already used by another account."
+    },
+    "authenticator": {
+      "title": "Authenticator app",
+      "body": "After your password, enter the 6-digit code from an app such as Google Authenticator, Microsoft Authenticator or 1Password. It works without signal or email.",
+      "bodyGoogle": "You sign in with Google. Set a password above first to use an authenticator app.",
+      "since": "On since {date}",
+      "backupLeft": "{count, plural, =0 {no backup codes left} one {# backup code left} other {# backup codes left}}",
+      "setUp": "Set up",
+      "continue": "Continue",
+      "turnOff": "Turn off",
+      "renew": "New backup codes",
+      "codeOrBackup": "Code from the app, or a backup code",
+      "scan1": "Open your authenticator app and add an account.",
+      "scan2": "Scan this QR code, then enter the 6-digit code the app shows.",
+      "qrAlt": "QR code for your authenticator app",
+      "manual": "Can't scan it? Type this key into the app instead:",
+      "enterCode": "6-digit code from the app",
+      "confirm": "Turn on",
+      "checking": "Checking…",
+      "codesTitle": "Save your backup codes",
+      "codesBody": "Each code signs you in once if you don't have your phone. Keep them somewhere safe, such as a password manager. They won't be shown again.",
+      "copy": "Copy codes",
+      "copied": "Codes copied.",
+      "saved": "I've saved them",
+      "nowOn": "Sign-in with an authenticator app is on.",
+      "nowOff": "Sign-in with an authenticator app is off."
     }
   },
   "ui": {

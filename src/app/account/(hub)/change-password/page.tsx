@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ChangePasswordForm } from "@/components/quote/ChangePasswordForm";
 import { TwoFactorEmailCard } from "@/components/account/TwoFactorEmailCard";
+import { AuthenticatorCard } from "@/components/account/AuthenticatorCard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("account.password");
@@ -14,9 +15,10 @@ export default async function ChangePasswordPage() {
   const session = await auth();
   if (!session?.user) return null; // proxy.ts guards this route
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { mustChangePassword: true, twoFactorEmail: true, passwordHash: true } });
+  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { mustChangePassword: true, twoFactorEmail: true, passwordHash: true, totpEnabledAt: true, totpBackupCodes: true },
+  });
 
-  const t = await getTranslations("account");
+  const [t, locale] = await Promise.all([getTranslations("account"), getLocale()]);
 
   return (
     <div className="w-full">
@@ -32,7 +34,12 @@ export default async function ChangePasswordPage() {
       </div>
 
       <h2 className="mt-12 font-serif text-2xl text-charcoal">{t("password.security")}</h2>
-      <div className="mt-4">
+      <div className="mt-4 space-y-4">
+        <AuthenticatorCard
+          enabledOn={user?.totpEnabledAt ? user.totpEnabledAt.toLocaleDateString(locale) : null}
+          backupLeft={user?.totpBackupCodes.length ?? 0}
+          hasPassword={!!user?.passwordHash}
+        />
         <TwoFactorEmailCard enabled={!!user?.twoFactorEmail} hasPassword={!!user?.passwordHash} />
       </div>
     </div>

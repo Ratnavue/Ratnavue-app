@@ -1094,6 +1094,21 @@
       "body": "Nous vous avons envoyé {amount}, votre part des ventes qui vous sont attribuées.",
       "reference": "Référence du paiement : {ref}",
       "after": "Vous pouvez voir toutes vos ventes et tous vos paiements sur votre page de parrainage."
+    },
+    "authenticator": {
+      "open": "Ouvrir vos paramètres de sécurité",
+      "notYou": "Si ce n'était pas vous, changez votre mot de passe maintenant et contactez-nous.",
+      "on": {
+        "subject": "Connexion avec application d'authentification activée",
+        "heading": "Application d'authentification activée",
+        "body": "La connexion à votre compte Ratnavue demande désormais un code de votre application d'authentification après votre mot de passe."
+      },
+      "off": {
+        "subject": "Connexion avec application d'authentification désactivée",
+        "heading": "Application d'authentification désactivée",
+        "body": "Votre compte Ratnavue ne demande plus de code d'application d'authentification à la connexion.",
+        "byShop": "À votre demande, nous avons désactivé la connexion avec application d'authentification pour votre compte Ratnavue. Vous pouvez la reconfigurer depuis vos paramètres de sécurité."
+      }
     }
   },
   "notifications": {
@@ -1933,7 +1948,9 @@
       "expenseAlreadyInParts": "Cette dépense est déjà payée en plusieurs fois. Enregistrez plutôt un paiement.",
       "moreThanExpense": "C’est plus que la dépense.",
       "expenseCurrencyLocked": "Des paiements sont déjà enregistrés dans sa devise, elle ne peut donc pas changer.",
-      "expenseBelowPaid": "{amount} est déjà payé, le montant ne peut donc pas être inférieur."
+      "expenseBelowPaid": "{amount} est déjà payé, le montant ne peut donc pas être inférieur.",
+      "authenticatorOwn": "Désactivez votre propre authentificateur depuis la page de sécurité de votre compte.",
+      "authenticatorNone": "Ce compte n'a pas d'application d'authentification configurée."
     },
     "orderStatus": {
       "PENDING_PAYMENT": "Paiement en attente",
@@ -3119,6 +3136,11 @@
         "orders": "Commandes",
         "created": "Créé le",
         "empty": "Aucun compte entreprise pour l’instant."
+      },
+      "authenticator": {
+        "on": "Authentificateur activé",
+        "turnOff": "Désactiver l'authentificateur",
+        "confirm": "Désactiver l'application d'authentification de {name} ? La personne se connectera avec son seul mot de passe jusqu'à ce qu'elle la reconfigure, et en sera informée par e-mail."
       }
     },
     "menu": {
@@ -4823,7 +4845,21 @@
       "noPassword": "Ce compte n'a pas de mot de passe à modifier.",
       "currentWrong": "Le mot de passe actuel est incorrect.",
       "googleTwoStep": "Votre compte se connecte avec Google, qui dispose de sa propre connexion en deux étapes.",
-      "passwordWrong": "Ce mot de passe n'est pas correct."
+      "passwordWrong": "Ce mot de passe n'est pas correct.",
+      "authenticatorWrong": "Ce code n'est pas correct. Vérifiez l'heure de l'application et essayez le code le plus récent.",
+      "authenticatorAlreadyOn": "Une application d'authentification est déjà configurée pour ce compte."
+    },
+    "authenticator": {
+      "title": "Saisissez votre code",
+      "intro": "Ouvrez votre application d'authentification et saisissez le code à 6 chiffres de Ratnavue.",
+      "codeLabel": "Code à 6 chiffres",
+      "backupLabel": "Code de secours",
+      "submit": "Se connecter",
+      "checking": "Vérification…",
+      "useBackup": "Utiliser plutôt un code de secours",
+      "useApp": "Utiliser le code de l'application",
+      "lost": "Vous avez perdu votre téléphone et vos codes de secours ? Contactez-nous, nous vous aiderons à vous reconnecter.",
+      "useGoogle": "Ce compte se connecte avec une application d'authentification, que la connexion Google ne peut pas demander. Connectez-vous plutôt avec votre e-mail et votre mot de passe."
     }
   },
   "account": {
@@ -5232,6 +5268,32 @@
       "sameAsMain": "C’est déjà votre adresse e-mail principale.",
       "noPending": "Saisissez à nouveau l’adresse pour recevoir un nouveau code.",
       "inUse": "Cette adresse est déjà utilisée par un autre compte."
+    },
+    "authenticator": {
+      "title": "Application d'authentification",
+      "body": "Après votre mot de passe, saisissez le code à 6 chiffres d'une application comme Google Authenticator, Microsoft Authenticator ou 1Password. Cela fonctionne sans réseau ni e-mail.",
+      "bodyGoogle": "Vous vous connectez avec Google. Définissez d'abord un mot de passe ci-dessus pour utiliser une application d'authentification.",
+      "since": "Activée depuis le {date}",
+      "backupLeft": "{count, plural, =0 {plus aucun code de secours} one {# code de secours restant} other {# codes de secours restants}}",
+      "setUp": "Configurer",
+      "continue": "Continuer",
+      "turnOff": "Désactiver",
+      "renew": "Nouveaux codes de secours",
+      "codeOrBackup": "Code de l'application ou code de secours",
+      "scan1": "Ouvrez votre application d'authentification et ajoutez un compte.",
+      "scan2": "Scannez ce code QR, puis saisissez le code à 6 chiffres affiché par l'application.",
+      "qrAlt": "Code QR pour votre application d'authentification",
+      "manual": "Impossible de le scanner ? Saisissez plutôt cette clé dans l'application :",
+      "enterCode": "Code à 6 chiffres de l'application",
+      "confirm": "Activer",
+      "checking": "Vérification…",
+      "codesTitle": "Enregistrez vos codes de secours",
+      "codesBody": "Chaque code vous connecte une fois si vous n'avez pas votre téléphone. Conservez-les en lieu sûr, par exemple dans un gestionnaire de mots de passe. Ils ne seront plus affichés.",
+      "copy": "Copier les codes",
+      "copied": "Codes copiés.",
+      "saved": "Je les ai enregistrés",
+      "nowOn": "La connexion avec une application d'authentification est activée.",
+      "nowOff": "La connexion avec une application d'authentification est désactivée."
     }
   },
   "ui": {

@@ -203,6 +203,17 @@ model User {
   // Two-step sign-in (lib/email-codes.ts): with this on, a password sign-in
   // also needs a code emailed to the account. Chosen by the customer.
   twoFactorEmail Boolean @default(false)
+  // Sign-in with an authenticator app (lib/authenticator.ts): with
+  // totpEnabledAt set, a password sign-in also needs the app's 6-digit code
+  // or one of the backup codes. The secrets are encrypted with AUTH_SECRET;
+  // totpPendingSecret is one being set up, not yet confirmed with a code.
+  // totpLastStep is the newest code's time step used, so a code can't be
+  // used twice. Backup codes are kept only as hashes, each used once.
+  totpSecret        String?
+  totpPendingSecret String?
+  totpEnabledAt     DateTime?
+  totpLastStep      Int?
+  totpBackupCodes   String[]  @default([])
   // Raised when the password is reset or changed: every session signed in
   // with an older number is signed out on its next request (lib/auth.ts).
   sessionVersion Int @default(0)

@@ -5,6 +5,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { signIn } from "@/lib/auth";
 import { readPendingSignin, startDecoySignin, startEmailCode } from "@/lib/email-codes";
 import { redirect } from "next/navigation";
+import { startTotpSignin } from "@/lib/authenticator";
 import { AuthError } from "next-auth";
 
 // src/actions/auth.ts imports AuthError directly from "next-auth" (not
@@ -33,6 +34,7 @@ vi.mock("next/headers", () => ({
 vi.mock("@/lib/auth", () => ({ signIn: vi.fn().mockResolvedValue(undefined), signOut: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/email-codes", () => ({ startEmailCode: vi.fn().mockResolvedValue({ ok: true }), startDecoySignin: vi.fn(), DECOY_PREFIX: "none-", readPendingSignin: vi.fn(), clearPendingSignin: vi.fn() }));
+vi.mock("@/lib/authenticator", () => ({ startTotpSignin: vi.fn(), readTotpPending: vi.fn(), clearTotpPending: vi.fn() }));
 
 function registerFormData(overrides: Record<string, string> = {}): FormData {
   const fd = new FormData();
@@ -163,6 +165,23 @@ describe("authenticateWithCredentials code step", () => {
   });
 });
 
+describe("authenticateWithCredentials authenticator step", () => {
+  it("goes to the authenticator code page after the right password, sending no email", async () => {
+    const fd = new FormData();
+    for (const [key, value] of Object.entries({ email: "jane@example.com", password: "right", callbackUrl: "/account/orders" })) fd.set(key, value);
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
+    vi.mocked(signIn).mockRejectedValueOnce(Object.assign(new AuthError("totp"), { code: "totp_required" }));
+    prismaMock.user.findUnique.mockResolvedValue({ id: "user-1", email: "jane@example.com", emailVerified: new Date() } as never);
+    vi.mocked(startEmailCode).mockClear();
+
+    await authenticateWithCredentials(fd);
+
+    expect(startTotpSignin).toHaveBeenCalledWith("user-1");
+    expect(startEmailCode).not.toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith(`/account/authenticator-code?callbackUrl=${encodeURIComponent("/account/orders")}`);
+  });
+});
+
 describe("signing in with the second address", () => {
   const form = (email: string) => {
     const fd = new FormData();
@@ -212,6 +231,7 @@ describe("requestSignInCode", () => {
       null,
       { id: "user-2", email: "two@example.com", twoFactorEmail: true, disabledAt: null, disabledUntil: null },
       { id: "user-3", email: "off@example.com", twoFactorEmail: false, disabledAt: new Date("2026-01-01"), disabledUntil: null },
+      { id: "user-4", email: "app@example.com", twoFactorEmail: false, totpEnabledAt: new Date(), disabledAt: null, disabledUntil: null },
     ]) {
       prismaMock.user.findUnique.mockResolvedValue(found as never);
       vi.mocked(startDecoySignin).mockClear();

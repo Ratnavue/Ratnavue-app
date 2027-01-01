@@ -14,6 +14,7 @@ import authConfig from "@/lib/auth.config";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { checkEmailCode, readPendingSignin } from "@/lib/email-codes";
+import { consumeAuthenticatorCode, readTotpPending } from "@/lib/authenticator";
 import { rememberLocale } from "@/lib/email-i18n";
 import { refreshSessionToken } from "@/lib/session-token";
 
@@ -30,6 +31,12 @@ export class TooManyAttemptsError extends CredentialsSignin {
  * action sends the code (actions/auth.ts). */
 export class CodeRequiredError extends CredentialsSignin {
   code = "code_required";
+}
+
+/** Right password, and the account has an authenticator app on: its code
+ * (or a backup code) comes next, at /account/authenticator-code. */
+export class TotpRequiredError extends CredentialsSignin {
+  code = "totp_required";
 }
 
 export class CodeRejectedError extends CredentialsSignin {
@@ -94,8 +101,11 @@ providers.push(
         // Only reached with the right password, so this never confirms to
         // a stranger that an email belongs to a (disabled) account.
         if (isUserDisabled(user)) throw new AccountDisabledError();
-        // Also only after the right password, for the same reason.
-        if (!user.emailVerified || user.twoFactorEmail) throw new CodeRequiredError();
+        // Also only after the right password, for the same reason. An
+        // authenticator app, when on, takes the place of an emailed code.
+        if (!user.emailVerified) throw new CodeRequiredError();
+        if (user.totpEnabledAt) throw new TotpRequiredError();
+        if (user.twoFactorEmail) throw new CodeRequiredError();
 
         return sessionUser(user);
       },
@@ -128,6 +138,42 @@ providers.push(
       // as well (none is sent for one; this holds if two-step was switched
       // on while a code was out).
       if (pending.purpose === "signin" && user.twoFactorEmail) throw new CodeRejectedError("expired");
+      // Nor does an emailed code ever stand in for the authenticator app.
+      if (pending.purpose !== "verify" && user.totpEnabledAt) throw new CodeRejectedError("expired");
+      return sessionUser(user);
+    },
+  })
+);
+
+// The authenticator step: the app's 6-digit code, or a backup code, after a
+// right password (lib/authenticator.ts). Only in the browser holding the
+// pending cookie that password step set.
+providers.push(
+  Credentials({
+    id: "authenticator",
+    name: "Authenticator",
+    credentials: { code: { label: "Code", type: "text" } },
+    async authorize(credentials) {
+      const code = credentials?.code;
+      if (typeof code !== "string" || !code.trim()) return null;
+      const pending = await readTotpPending();
+      if (!pending) throw new CodeRejectedError("expired");
+      // A code is one in a million: five tries per account a quarter hour,
+      // and twenty per address across accounts, leave guessing hopeless.
+      const ip = await getClientIp();
+      const [userLimit, ipLimit] = await Promise.all([
+        checkRateLimit(`totp-signin:${pending.userId}`, { limit: 5, windowSeconds: 15 * 60 }),
+        checkRateLimit(`totp-signin-ip:${ip}`, { limit: 20, windowSeconds: 15 * 60 }),
+      ]);
+      if (!userLimit.allowed || !ipLimit.allowed) throw new TooManyAttemptsError();
+
+      const user = await prisma.user.findUnique({ where: { id: pending.userId } });
+      if (!user) throw new CodeRejectedError("expired");
+      if (isUserDisabled(user)) throw new AccountDisabledError();
+      const result = await consumeAuthenticatorCode(user.id, code);
+      // Turned off since the password step: sign in with the password alone again.
+      if (result === "off") throw new CodeRejectedError("expired");
+      if (result === "wrong") throw new CodeRejectedError("wrong");
       return sessionUser(user);
     },
   })
@@ -154,7 +200,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // clearer message.)
     async signIn({ user, account }) {
       if (account?.provider !== "google" || !user.email) return true;
-      const existing = await prisma.user.findUnique({ where: { email: user.email }, select: { disabledAt: true, disabledUntil: true } });
+      const existing = await prisma.user.findUnique({ where: { email: user.email }, select: { disabledAt: true, disabledUntil: true, totpEnabledAt: true } });
+      // Google can't ask for the authenticator code, so an account with the
+      // app on signs in with its password and the code instead.
+      if (existing?.totpEnabledAt) return "/account/login?error=authenticator";
       // A Google address that's another account's second address would
       // otherwise open a new account under it: that one signs in with its
       // password or an emailed code instead.

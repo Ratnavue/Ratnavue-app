@@ -161,6 +161,8 @@ export const ADMIN_MESSAGE_TEMPLATES = {
   areaRequired: "Switch on at least one area.",
   areaRequiredShort: "Switch on at least one area",
   userNotFound: "User not found.",
+  authenticatorOwn: "Turn off your own authenticator from your account's security page.",
+  authenticatorNone: "This account has no authenticator app set up.",
   alreadyStaff: "This person is already staff — change their access from the list below.",
   cantBeStaff: "This account can't be made staff.",
   notStaff: "Not a staff account.",
