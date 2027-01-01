@@ -1108,6 +1108,12 @@
         "heading": "Authenticator app turned off",
         "body": "Your Ratnavue account no longer asks for a code from an authenticator app when you sign in.",
         "byShop": "At your request, we've turned off sign-in with an authenticator app for your Ratnavue account. You can set it up again from your security settings."
+      },
+      "low": {
+        "subject": "You're running out of backup codes",
+        "heading": "Running out of backup codes",
+        "body": "You just signed in to Ratnavue with a backup code. {count, plural, one {Only # is left} other {Only # are left}}: make new ones in your security settings, so you can still sign in if you lose your phone.",
+        "notYou": "If you didn't sign in with a backup code, change your password now and contact us."
       }
     }
   },
@@ -5315,7 +5321,8 @@
       "copied": "Codes copied.",
       "saved": "I've saved them",
       "nowOn": "Sign-in with an authenticator app is on.",
-      "nowOff": "Sign-in with an authenticator app is off."
+      "nowOff": "Sign-in with an authenticator app is off.",
+      "lowWarning": "{count, plural, =0 {You have no backup codes left.} one {Only # backup code left.} other {Only # backup codes left.}} Make new ones with \"New backup codes\" so you can still sign in if you lose your phone."
     }
   },
   "ui": {

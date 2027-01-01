@@ -381,3 +381,19 @@ export function authenticatorChangedEmail(input: { on: boolean; byShop?: boolean
   const text = `${heading}\n\n${body}\n\n${t("authenticator.open")}: ${input.securityUrl}\n\n${t("authenticator.notYou")}`;
   return { subject, html, text };
 }
+
+/** To the account: a backup code was just used to sign in and only a few
+ * are left (lib/authenticator.ts). Sent once per set of codes. */
+export function backupCodesLowEmail(input: { remaining: number; securityUrl: string }, t: EmailT): EmailContent {
+  const subject = t("authenticator.low.subject");
+  const heading = t("authenticator.low.heading");
+  const body = t("authenticator.low.body", { count: input.remaining });
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(heading)}</h1>
+    <p style="margin:0 0 16px;">${escapeHtml(body)}</p>
+    ${button(input.securityUrl, t("authenticator.open"))}
+    ${muted(escapeHtml(t("authenticator.low.notYou")))}
+  `);
+  const text = `${heading}\n\n${body}\n\n${t("authenticator.open")}: ${input.securityUrl}\n\n${t("authenticator.low.notYou")}`;
+  return { subject, html, text };
+}

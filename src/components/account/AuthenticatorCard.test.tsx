@@ -53,6 +53,14 @@ describe("AuthenticatorCard (German)", () => {
     expect(actions.turnOffAuthenticator).toHaveBeenCalledWith("pw", "000000");
   });
 
+  it("warns when 2 or fewer backup codes are left, not before", () => {
+    const { unmount } = card({ enabledOn: "2.1.2027", backupLeft: 3, hasPassword: true });
+    expect(screen.queryByText(/Nur noch/)).toBeNull();
+    unmount();
+    card({ enabledOn: "2.1.2027", backupLeft: 2, hasPassword: true });
+    expect(screen.getByRole("status").textContent).toContain("Nur noch 2 Backup-Codes übrig.");
+  });
+
   it("explains that a Google-only account needs a password first", () => {
     card({ enabledOn: null, backupLeft: 0, hasPassword: false });
     expect(screen.getByText(a.bodyGoogle)).toBeTruthy();

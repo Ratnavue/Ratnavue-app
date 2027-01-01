@@ -70,6 +70,12 @@ export function AuthenticatorCard({ enabledOn, backupLeft, hasPassword }: { enab
               {t("since", { date: enabledOn })} · {t("backupLeft", { count: backupLeft })}
             </p>
           )}
+          {/* LOW_BACKUP_CODES in lib/authenticator-notices.ts (a server module, so the number is repeated here). */}
+          {on && backupLeft <= 2 && (
+            <p role="status" className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              {t("lowWarning", { count: backupLeft })}
+            </p>
+          )}
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${on ? "bg-gold/15 text-gold-deep" : "bg-charcoal/5 text-charcoal/60"}`}>
           {on ? tAccount("twoFactor.on") : tAccount("twoFactor.off")}

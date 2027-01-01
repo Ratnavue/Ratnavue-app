@@ -15,6 +15,7 @@ import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { checkEmailCode, readPendingSignin } from "@/lib/email-codes";
 import { consumeAuthenticatorCode, readTotpPending } from "@/lib/authenticator";
+import { warnIfBackupCodesLow } from "@/lib/authenticator-notices";
 import { rememberLocale } from "@/lib/email-i18n";
 import { refreshSessionToken } from "@/lib/session-token";
 
@@ -174,6 +175,8 @@ providers.push(
       // Turned off since the password step: sign in with the password alone again.
       if (result === "off") throw new CodeRejectedError("expired");
       if (result === "wrong") throw new CodeRejectedError("wrong");
+      // Signed in with a backup code: tell them if they're running out.
+      if (result === "backup") await warnIfBackupCodesLow(user.id);
       return sessionUser(user);
     },
   })

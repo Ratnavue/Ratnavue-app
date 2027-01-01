@@ -1108,6 +1108,12 @@
         "heading": "App de autenticación desactivada",
         "body": "Su cuenta de Ratnavue ya no pide un código de una app de autenticación al iniciar sesión.",
         "byShop": "A petición suya, hemos desactivado el inicio de sesión con app de autenticación en su cuenta de Ratnavue. Puede volver a configurarlo desde su configuración de seguridad."
+      },
+      "low": {
+        "subject": "Se le están acabando los códigos de respaldo",
+        "heading": "Quedan pocos códigos de respaldo",
+        "body": "Acaba de iniciar sesión en Ratnavue con un código de respaldo. {count, plural, one {Solo queda #} other {Solo quedan #}}: cree nuevos en su configuración de seguridad para poder entrar aunque pierda el teléfono.",
+        "notYou": "Si no inició sesión con un código de respaldo, cambie su contraseña ahora y contáctenos."
       }
     }
   },
@@ -5315,7 +5321,8 @@
       "copied": "Códigos copiados.",
       "saved": "Ya los he guardado",
       "nowOn": "El inicio de sesión con app de autenticación está activado.",
-      "nowOff": "El inicio de sesión con app de autenticación está desactivado."
+      "nowOff": "El inicio de sesión con app de autenticación está desactivado.",
+      "lowWarning": "{count, plural, =0 {No le quedan códigos de respaldo.} one {Solo queda # código de respaldo.} other {Solo quedan # códigos de respaldo.}} Cree nuevos con «Nuevos códigos de respaldo» para poder entrar aunque pierda el teléfono."
     }
   },
   "ui": {

@@ -1108,6 +1108,12 @@
         "heading": "Application d'authentification désactivée",
         "body": "Votre compte Ratnavue ne demande plus de code d'application d'authentification à la connexion.",
         "byShop": "À votre demande, nous avons désactivé la connexion avec application d'authentification pour votre compte Ratnavue. Vous pouvez la reconfigurer depuis vos paramètres de sécurité."
+      },
+      "low": {
+        "subject": "Vos codes de secours s'épuisent",
+        "heading": "Presque plus de codes de secours",
+        "body": "Vous venez de vous connecter à Ratnavue avec un code de secours. {count, plural, one {Il n'en reste que #} other {Il n'en reste que #}} : créez-en de nouveaux dans vos paramètres de sécurité pour pouvoir vous connecter même sans votre téléphone.",
+        "notYou": "Si vous ne vous êtes pas connecté avec un code de secours, changez votre mot de passe maintenant et contactez-nous."
       }
     }
   },
@@ -5315,7 +5321,8 @@
       "copied": "Codes copiés.",
       "saved": "Je les ai enregistrés",
       "nowOn": "La connexion avec une application d'authentification est activée.",
-      "nowOff": "La connexion avec une application d'authentification est désactivée."
+      "nowOff": "La connexion avec une application d'authentification est désactivée.",
+      "lowWarning": "{count, plural, =0 {Il ne vous reste aucun code de secours.} one {Plus que # code de secours.} other {Plus que # codes de secours.}} Créez-en de nouveaux avec « Nouveaux codes de secours » pour pouvoir vous connecter même sans votre téléphone."
     }
   },
   "ui": {

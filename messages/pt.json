@@ -1108,6 +1108,12 @@
         "heading": "App de autenticação desativada",
         "body": "A sua conta Ratnavue já não pede um código de uma app de autenticação ao entrar.",
         "byShop": "A seu pedido, desativámos o login com app de autenticação na sua conta Ratnavue. Pode configurá-lo novamente nas definições de segurança."
+      },
+      "low": {
+        "subject": "Os seus códigos de reserva estão a acabar",
+        "heading": "Poucos códigos de reserva",
+        "body": "Acabou de entrar na Ratnavue com um código de reserva. {count, plural, one {Resta apenas #} other {Restam apenas #}}: crie novos nas definições de segurança para conseguir entrar mesmo sem o telefone.",
+        "notYou": "Se não entrou com um código de reserva, altere já a sua senha e contacte-nos."
       }
     }
   },
@@ -5315,7 +5321,8 @@
       "copied": "Códigos copiados.",
       "saved": "Já os guardei",
       "nowOn": "O login com app de autenticação está ativado.",
-      "nowOff": "O login com app de autenticação está desativado."
+      "nowOff": "O login com app de autenticação está desativado.",
+      "lowWarning": "{count, plural, =0 {Não lhe restam códigos de reserva.} one {Resta apenas # código de reserva.} other {Restam apenas # códigos de reserva.}} Crie novos em «Novos códigos de reserva» para conseguir entrar mesmo sem o telefone."
     }
   },
   "ui": {

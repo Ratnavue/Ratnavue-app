@@ -28,6 +28,8 @@ vi.mock("@/lib/rewards", () => ({ captureReferral: vi.fn(), REF_COOKIE: "ref_cod
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 const totp = vi.hoisted(() => ({ consume: vi.fn(), pending: vi.fn() }));
 vi.mock("@/lib/authenticator", () => ({ consumeAuthenticatorCode: totp.consume, readTotpPending: totp.pending }));
+const warnLow = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/authenticator-notices", () => ({ warnIfBackupCodesLow: warnLow }));
 
 import "./auth";
 
@@ -41,6 +43,7 @@ const user = (over: Record<string, unknown> = {}) => ({
 beforeEach(async () => {
   passwordHash ??= await bcrypt.hash("right-password", 4);
   totp.consume.mockReset();
+  warnLow.mockReset();
   totp.pending.mockReset().mockResolvedValue({ userId: "u1" });
 });
 
@@ -70,6 +73,9 @@ describe("the authenticator step", () => {
     await expect(provider("authenticator").authorize({ code: "123456" })).resolves.toMatchObject({ id: "u1" });
     await expect(provider("authenticator").authorize({ code: "abcd-efgh" })).resolves.toMatchObject({ id: "u1" });
     expect(totp.consume).toHaveBeenCalledWith("u1", "123456");
+    // Only the backup code can leave them running low.
+    expect(warnLow).toHaveBeenCalledTimes(1);
+    expect(warnLow).toHaveBeenCalledWith("u1");
   });
 
   it("refuses a wrong code, no waiting browser, and a disabled account", async () => {

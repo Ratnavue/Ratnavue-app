@@ -1108,6 +1108,12 @@
         "heading": "Authenticator-App ausgeschaltet",
         "body": "Ihr Ratnavue-Konto fragt bei der Anmeldung nicht mehr nach einem Code aus einer Authenticator-App.",
         "byShop": "Auf Ihre Bitte haben wir die Anmeldung mit Authenticator-App für Ihr Ratnavue-Konto ausgeschaltet. Sie können sie in Ihren Sicherheitseinstellungen wieder einrichten."
+      },
+      "low": {
+        "subject": "Ihre Backup-Codes gehen zur Neige",
+        "heading": "Backup-Codes gehen zur Neige",
+        "body": "Sie haben sich gerade mit einem Backup-Code bei Ratnavue angemeldet. {count, plural, one {Nur noch # ist übrig} other {Nur noch # sind übrig}}: Erstellen Sie in Ihren Sicherheitseinstellungen neue, damit Sie sich auch ohne Telefon anmelden können.",
+        "notYou": "Falls Sie sich nicht mit einem Backup-Code angemeldet haben, ändern Sie jetzt Ihr Passwort und kontaktieren Sie uns."
       }
     }
   },
@@ -5315,7 +5321,8 @@
       "copied": "Codes kopiert.",
       "saved": "Ich habe sie gespeichert",
       "nowOn": "Die Anmeldung mit Authenticator-App ist eingeschaltet.",
-      "nowOff": "Die Anmeldung mit Authenticator-App ist ausgeschaltet."
+      "nowOff": "Die Anmeldung mit Authenticator-App ist ausgeschaltet.",
+      "lowWarning": "{count, plural, =0 {Sie haben keine Backup-Codes mehr.} one {Nur noch # Backup-Code übrig.} other {Nur noch # Backup-Codes übrig.}} Erstellen Sie mit „Neue Backup-Codes“ neue, damit Sie sich auch ohne Telefon anmelden können."
     }
   },
   "ui": {
