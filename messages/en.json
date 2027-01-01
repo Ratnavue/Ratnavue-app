@@ -990,7 +990,13 @@
       "bodyLogin": "Enter this code to finish signing in to Ratnavue.",
       "expires": "It expires in {minutes} minutes.",
       "ignoreVerify": "If you didn't sign up, you can ignore this email.",
-      "ignoreLogin": "If this wasn't you, someone has your password: please reset it."
+      "ignoreLogin": "If this wasn't you, someone has your password: please reset it.",
+      "bodySignin": "Enter this code to sign in to Ratnavue. No password needed.",
+      "ignoreSignin": "If you didn't ask to sign in, you can ignore this email: no one can sign in without this code.",
+      "subjectSecondary": "{code} confirms your second email for Ratnavue",
+      "headingSecondary": "Confirm this email address",
+      "bodySecondary": "Enter this code in your Ratnavue account to get copies of your account emails at this address too.",
+      "ignoreSecondary": "If you didn't add this address, you can ignore this email and nothing will be sent here."
     },
     "account": {
       "email": "Email",
@@ -4520,7 +4526,12 @@
       "submit": "Sign In",
       "or": "or",
       "google": "Continue with Google",
-      "newHere": "New here? <link>Create an account</link>"
+      "newHere": "New here? <link>Create an account</link>",
+      "useCode": "Email me a sign-in code instead",
+      "usePassword": "Sign in with my password instead",
+      "codeIntro": "We'll email you a 6-digit code to sign in with. No password needed.",
+      "sendCode": "Email me a code",
+      "sendingCode": "Sending…"
     },
     "register": {
       "metaTitle": "Create Account",
@@ -4574,7 +4585,8 @@
       "submit": "Continue",
       "didntGet": "Didn't get it? Check your spam folder, or <resend>send a new code</resend>.",
       "resending": "sending…",
-      "resent": "A new code is on its way."
+      "resent": "A new code is on its way.",
+      "signinIntro": "If that email has an account, we've sent it a 6-digit code. Accounts with two-step sign-in on need their password: sign in with it instead."
     },
     "changePassword": {
       "current": "Current password",
@@ -4943,6 +4955,27 @@
       "done": "Done. You won't get these emails any more.",
       "unsubscribing": "Unsubscribing…",
       "submit": "Unsubscribe"
+    },
+    "secondEmail": {
+      "title": "Second email address",
+      "body": "Get copies of your order updates, notifications and the emails you choose below at a second address too. Sign-in codes and password resets only go to your main address.",
+      "label": "Second email",
+      "send": "Send confirmation code",
+      "sending": "Sending…",
+      "sentTo": "We've sent a 6-digit code to {email}. Enter it to confirm the address.",
+      "code": "6-digit code",
+      "confirm": "Confirm",
+      "confirming": "Confirming…",
+      "cancel": "Cancel",
+      "resend": "Send a new code",
+      "resent": "A new code is on its way.",
+      "current": "Copies of your account emails also go to {email}.",
+      "change": "Change",
+      "remove": "Remove",
+      "confirmed": "Second address confirmed.",
+      "removed": "Second address removed.",
+      "sameAsMain": "That's already your main email address.",
+      "noPending": "Enter the address again to get a new code."
     }
   },
   "ui": {

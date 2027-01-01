@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
+import { accountRecipients, sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { cartReminderEmail, newArrivalsEmail, type EmailItem } from "@/lib/email-templates";
 import { subscriberKey, unsubscribeLinks } from "@/lib/email-unsubscribe";
 import { cartReminderDue, lastAddedAt, newArrivalsDue } from "@/lib/marketing-emails-shared";
@@ -51,7 +51,7 @@ export async function sendCartReminders(now: Date = new Date()): Promise<Marketi
       id: true,
       market: true,
       reminderSentAt: true,
-      user: { select: { id: true, email: true, name: true, locale: true, disabledAt: true, disabledUntil: true } },
+      user: { select: { id: true, email: true, secondaryEmail: true, name: true, locale: true, disabledAt: true, disabledUntil: true } },
       items: { include: retailCartItemInclude, orderBy: { createdAt: "desc" } },
     },
   });
@@ -96,7 +96,7 @@ export async function sendCartReminders(now: Date = new Date()): Promise<Marketi
       unsubscribeUrl: pageUrl,
       preferencesUrl: base() + withMarket("/account/email-preferences", market),
     }, await translatorFor(cart.user.locale));
-    const result = await sendEmail({ to: cart.user.email, ...content, replyTo: SUPPORT_EMAIL, headers });
+    const result = await sendEmail({ to: accountRecipients(cart.user), ...content, replyTo: SUPPORT_EMAIL, headers });
     if (result.ok) {
       await prisma.retailCart.update({ where: { id: cart.id }, data: { reminderSentAt: now } });
       sent++;
@@ -120,6 +120,8 @@ interface ArrivalsRecipient {
   /** For the unsubscribe link: the user id, or subscriberKey(id). */
   key: string;
   email: string;
+  /** Who it's sent to: the account's addresses, or the guest's one. */
+  to: string[];
   newArrivalsGems: boolean;
   newArrivalsJewelry: boolean;
   newArrivalsFrequency: string;
@@ -135,7 +137,7 @@ async function arrivalsRecipients(now: Date): Promise<ArrivalsRecipient[]> {
     prisma.user.findMany({
       where: { OR: [{ newArrivalsGems: true }, { newArrivalsJewelry: true }] },
       select: {
-        id: true, email: true, locale: true, disabledAt: true, disabledUntil: true,
+        id: true, email: true, secondaryEmail: true, locale: true, disabledAt: true, disabledUntil: true,
         newArrivalsGems: true, newArrivalsJewelry: true, newArrivalsFrequency: true, newArrivalsMarket: true, newArrivalsSentAt: true,
       },
     }),
@@ -146,6 +148,7 @@ async function arrivalsRecipients(now: Date): Promise<ArrivalsRecipient[]> {
     .map((u) => ({
       key: u.id,
       email: u.email,
+      to: accountRecipients(u),
       newArrivalsGems: u.newArrivalsGems,
       newArrivalsJewelry: u.newArrivalsJewelry,
       newArrivalsFrequency: u.newArrivalsFrequency,
@@ -155,12 +158,13 @@ async function arrivalsRecipients(now: Date): Promise<ArrivalsRecipient[]> {
       markSent: (at: Date) => prisma.user.update({ where: { id: u.id }, data: { newArrivalsSentAt: at } }),
     }));
   // An address that also gets it through its account gets it once.
-  const taken = new Set(fromAccounts.map((r) => r.email.toLowerCase()));
+  const taken = new Set(fromAccounts.flatMap((r) => r.to.map((address) => address.toLowerCase())));
   const fromGuests: ArrivalsRecipient[] = guests
     .filter((g) => !taken.has(g.email.toLowerCase()))
     .map((g) => ({
       key: subscriberKey(g.id),
       email: g.email,
+      to: [g.email],
       newArrivalsGems: g.gems,
       newArrivalsJewelry: g.jewelry,
       newArrivalsFrequency: g.frequency,
@@ -223,7 +227,7 @@ export async function sendNewArrivals(now: Date = new Date()): Promise<Marketing
       unsubscribeUrl: pageUrl,
       preferencesUrl: base() + withMarket("/account/email-preferences", market),
     }, await translatorFor(user.locale));
-    const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL, headers });
+    const result = await sendEmail({ to: user.to, ...content, replyTo: SUPPORT_EMAIL, headers });
     if (result.ok) {
       await user.markSent(now);
       sent++;

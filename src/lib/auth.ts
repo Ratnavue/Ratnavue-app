@@ -100,8 +100,9 @@ providers.push(
   })
 );
 
-// The second step: the code emailed after a right password. Only works in
-// the browser holding the pending cookie that step set (lib/email-codes.ts).
+// The code step: the code emailed after a right password, or instead of
+// one ("Email me a sign-in code"). Only works in the browser holding the
+// pending cookie that step set (lib/email-codes.ts).
 providers.push(
   Credentials({
     id: "email-code",
@@ -121,6 +122,10 @@ providers.push(
       const user = await prisma.user.findUnique({ where: { id: pending.userId } });
       if (!user) return null;
       if (isUserDisabled(user)) throw new AccountDisabledError();
+      // A code alone never signs in an account that asked for its password
+      // as well (none is sent for one; this holds if two-step was switched
+      // on while a code was out).
+      if (pending.purpose === "signin" && user.twoFactorEmail) throw new CodeRejectedError("expired");
       return sessionUser(user);
     },
   })

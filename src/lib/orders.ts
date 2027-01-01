@@ -6,7 +6,7 @@ import { createNotification, type NotificationI18n } from "@/lib/notifications";
 import { settlePointsForPaidOrder, settleReferralForPaidOrder } from "@/lib/rewards";
 import { getLoyaltySettings } from "@/lib/loyalty-settings";
 import { getCommerceSettings } from "@/lib/commerce-settings";
-import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
+import { accountRecipients, sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { notificationEmail, orderConfirmationEmail, shipmentStatusEmail } from "@/lib/email-templates";
 import { emailTranslator, emailTranslatorForUser, type EmailT } from "@/lib/email-i18n";
 import { registerTracking } from "@/lib/track17";
@@ -64,9 +64,10 @@ export async function nextOrderNumber(): Promise<string> {
  * flipping it to SOLD is what closes the loop the checkout-time availability
  * re-check (buildCheckoutBreakdown) depends on.
  */
-/** Where this order's emails go: the account's address, or a walk-in buyer's own (if they gave one). */
-function orderEmailTo(order: { user: { email: string } | null; buyerEmail: string | null }): string | null {
-  return order.user?.email ?? order.buyerEmail ?? null;
+/** Where this order's emails go: the account's address(es), or a walk-in buyer's own (if they gave one). */
+function orderEmailTo(order: { user: { email: string; secondaryEmail: string | null } | null; buyerEmail: string | null }): string[] | null {
+  if (order.user) return accountRecipients(order.user);
+  return order.buyerEmail ? [order.buyerEmail] : null;
 }
 
 /**
@@ -111,7 +112,7 @@ export async function finalizePaidOrder(
   orderId: string,
   payment: { gatewayPaymentId?: string; recordedById?: string } = {},
 ): Promise<{ alreadyPaid: boolean }> {
-  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, user: { select: { email: true } } } });
+  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, user: { select: { email: true, secondaryEmail: true } } } });
   // Settled exactly once: paidAt is only ever set here, so an order that
   // was paid before (and since reverted, or moved on to shipped/delivered)
   // never runs this again — that would re-sell stock and re-award points.
@@ -362,7 +363,7 @@ export async function markOrderShipped(
   orderId: string,
   input: { carrier: string; trackingNumber: string; trackingUrl?: string },
 ): Promise<{ ok: boolean; error?: string }> {
-  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { user: { select: { email: true } } } });
+  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { user: { select: { email: true, secondaryEmail: true } } } });
   // True cash-on-delivery: the courier collects money AT delivery, so a
   // COD order ships while still PENDING_PAYMENT — once any required
   // deposit has landed (see confirmCodDepositReceived). It only becomes
@@ -417,7 +418,7 @@ export async function markOrderShipped(
  * double-click) shouldn't fail.
  */
 export async function markOrderDelivered(orderId: string, options: { source: "admin" | "17track" } = { source: "admin" }): Promise<{ ok: boolean }> {
-  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { user: { select: { email: true } } } });
+  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { user: { select: { email: true, secondaryEmail: true } } } });
   // A COD order reaches here already PAID (collectCodPaymentAndDeliver
   // calls finalizePaidOrder immediately before this) rather than SHIPPED
   // — every other method is unaffected, still requiring SHIPPED.

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { ChatRequestType } from "@/lib/chat";
 import type { NotificationType } from "@prisma/client";
-import { sendEmail, SUPPORT_EMAIL } from "@/lib/email";
+import { accountRecipients, sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { notificationEmail } from "@/lib/email-templates";
 import { emailTranslatorForUser, type EmailT, type EmailValue } from "@/lib/email-i18n";
 import { withMarket, type Market } from "@/lib/market-shared";
@@ -78,7 +78,7 @@ export function notificationSubject(type: NotificationType, requestType: string,
  * their inbox with a link to follow it. Best-effort, never throws. */
 export async function emailRequestReceipt(userId: string, kind: "quote" | "sourcing" | "design", requestId: string): Promise<void> {
   try {
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, disabledAt: true, disabledUntil: true } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, secondaryEmail: true, disabledAt: true, disabledUntil: true } });
     if (!user?.email || isUserDisabled(user)) return;
     const base = process.env.AUTH_URL ?? "http://localhost:3000";
     const path = kind === "sourcing" ? `/account/sourcing/${requestId}` : kind === "quote" ? `/account/quotes/${requestId}` : "/account/custom-designs";
@@ -87,7 +87,7 @@ export async function emailRequestReceipt(userId: string, kind: "quote" | "sourc
       { subject: t(`receipt.${kind}Subject`), message: t(`receipt.${kind}Body`), actionLabel: t("action.request"), actionUrl: base + withMarket(path, "intl") },
       t,
     );
-    const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL });
+    const result = await sendEmail({ to: accountRecipients(user), ...content, replyTo: SUPPORT_EMAIL });
     if (!result.ok) console.warn(`Request receipt email not sent to user ${userId}: ${result.error}`);
   } catch (error) {
     console.warn(`Request receipt email failed for user ${userId}:`, error);
@@ -98,7 +98,7 @@ export async function emailRequestReceipt(userId: string, kind: "quote" | "sourc
  * event that raised the notification. A suspended account gets none. */
 async function emailNotification(input: { userId: string; type: NotificationType; message: string; requestType: string; requestId: string; i18n?: NotificationI18n }): Promise<void> {
   try {
-    const user = await prisma.user.findUnique({ where: { id: input.userId }, select: { email: true, disabledAt: true, disabledUntil: true } });
+    const user = await prisma.user.findUnique({ where: { id: input.userId }, select: { email: true, secondaryEmail: true, disabledAt: true, disabledUntil: true } });
     if (!user?.email || isUserDisabled(user)) return;
     // An order lives on one storefront; link to it there.
     let market: Market = "intl";
@@ -111,7 +111,7 @@ async function emailNotification(input: { userId: string; type: NotificationType
     const { subject, actionLabel } = notificationSubject(input.type, input.requestType, t);
     const message = input.i18n ? t(`notify.${input.i18n.key}`, input.i18n.values) : input.message;
     const content = notificationEmail({ subject, message, actionLabel, actionUrl: base + withMarket(notificationPath(input.requestType, input.requestId), market) }, t);
-    const result = await sendEmail({ to: user.email, ...content, replyTo: SUPPORT_EMAIL });
+    const result = await sendEmail({ to: accountRecipients(user), ...content, replyTo: SUPPORT_EMAIL });
     if (!result.ok) console.warn(`Notification email not sent to user ${input.userId}: ${result.error}`);
   } catch (error) {
     console.warn(`Notification email failed for user ${input.userId}:`, error);

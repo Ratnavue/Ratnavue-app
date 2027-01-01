@@ -6,7 +6,7 @@ const { prismaMock, sendEmailMock, settings } = vi.hoisted(() => ({
   settings: { salesAlertLocale: "en" },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
-vi.mock("@/lib/email", () => ({ sendEmail: sendEmailMock, SALES_EMAIL: "sales@ratnavue.com" }));
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: sendEmailMock, SALES_EMAIL: "sales@ratnavue.com" }));
 vi.mock("@/lib/commerce-settings", () => ({ getCommerceSettings: async () => settings }));
 vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
 import de from "../../messages/de.json";

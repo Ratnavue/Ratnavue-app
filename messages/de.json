@@ -990,7 +990,13 @@
       "bodyLogin": "Geben Sie diesen Code ein, um die Anmeldung bei Ratnavue abzuschließen.",
       "expires": "Er ist {minutes} Minuten gültig.",
       "ignoreVerify": "Wenn Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.",
-      "ignoreLogin": "Wenn Sie das nicht waren, kennt jemand Ihr Passwort: Bitte setzen Sie es zurück."
+      "ignoreLogin": "Wenn Sie das nicht waren, kennt jemand Ihr Passwort: Bitte setzen Sie es zurück.",
+      "bodySignin": "Geben Sie diesen Code ein, um sich bei Ratnavue anzumelden. Kein Passwort nötig.",
+      "ignoreSignin": "Wenn Sie keine Anmeldung angefordert haben, können Sie diese E-Mail ignorieren: Ohne diesen Code kann sich niemand anmelden.",
+      "subjectSecondary": "{code} bestätigt Ihre zweite E-Mail-Adresse für Ratnavue",
+      "headingSecondary": "Bestätigen Sie diese E-Mail-Adresse",
+      "bodySecondary": "Geben Sie diesen Code in Ihrem Ratnavue-Konto ein, um Kopien Ihrer Konto-E-Mails auch an diese Adresse zu erhalten.",
+      "ignoreSecondary": "Wenn Sie diese Adresse nicht hinzugefügt haben, können Sie diese E-Mail ignorieren; es wird nichts hierher gesendet."
     },
     "account": {
       "email": "E-Mail",
@@ -4520,7 +4526,12 @@
       "submit": "Anmelden",
       "or": "oder",
       "google": "Weiter mit Google",
-      "newHere": "Neu hier? <link>Konto erstellen</link>"
+      "newHere": "Neu hier? <link>Konto erstellen</link>",
+      "useCode": "Stattdessen einen Anmeldecode per E-Mail erhalten",
+      "usePassword": "Stattdessen mit meinem Passwort anmelden",
+      "codeIntro": "Wir senden Ihnen einen 6-stelligen Code zur Anmeldung. Kein Passwort nötig.",
+      "sendCode": "Code per E-Mail senden",
+      "sendingCode": "Wird gesendet…"
     },
     "register": {
       "metaTitle": "Konto erstellen",
@@ -4574,7 +4585,8 @@
       "submit": "Weiter",
       "didntGet": "Nichts erhalten? Prüfen Sie Ihren Spam-Ordner oder <resend>fordern Sie einen neuen Code an</resend>.",
       "resending": "wird gesendet…",
-      "resent": "Ein neuer Code ist unterwegs."
+      "resent": "Ein neuer Code ist unterwegs.",
+      "signinIntro": "Wenn zu dieser E-Mail-Adresse ein Konto besteht, haben wir einen 6-stelligen Code gesendet. Konten mit Zwei-Schritt-Anmeldung benötigen ihr Passwort: Melden Sie sich bitte damit an."
     },
     "changePassword": {
       "current": "Aktuelles Passwort",
@@ -4943,6 +4955,27 @@
       "done": "Erledigt. Sie erhalten diese E-Mails nicht mehr.",
       "unsubscribing": "Wird abgemeldet…",
       "submit": "Abmelden"
+    },
+    "secondEmail": {
+      "title": "Zweite E-Mail-Adresse",
+      "body": "Erhalten Sie Kopien Ihrer Bestellupdates, Benachrichtigungen und der unten gewählten E-Mails auch an eine zweite Adresse. Anmeldecodes und Passwort-Zurücksetzungen gehen nur an Ihre Hauptadresse.",
+      "label": "Zweite E-Mail-Adresse",
+      "send": "Bestätigungscode senden",
+      "sending": "Wird gesendet…",
+      "sentTo": "Wir haben einen 6-stelligen Code an {email} gesendet. Geben Sie ihn ein, um die Adresse zu bestätigen.",
+      "code": "6-stelliger Code",
+      "confirm": "Bestätigen",
+      "confirming": "Wird bestätigt…",
+      "cancel": "Abbrechen",
+      "resend": "Neuen Code senden",
+      "resent": "Ein neuer Code ist unterwegs.",
+      "current": "Kopien Ihrer Konto-E-Mails gehen auch an {email}.",
+      "change": "Ändern",
+      "remove": "Entfernen",
+      "confirmed": "Zweite Adresse bestätigt.",
+      "removed": "Zweite Adresse entfernt.",
+      "sameAsMain": "Das ist bereits Ihre Haupt-E-Mail-Adresse.",
+      "noPending": "Geben Sie die Adresse erneut ein, um einen neuen Code zu erhalten."
     }
   },
   "ui": {

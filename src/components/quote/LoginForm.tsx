@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
-import { authenticateWithCredentials, signInWithGoogle } from "@/actions/auth";
+import { authenticateWithCredentials, requestSignInCode, signInWithGoogle } from "@/actions/auth";
 import type { ActionResult } from "@/actions/auth";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Field";
@@ -17,11 +17,43 @@ export function LoginForm({ callbackUrl, googleEnabled }: { callbackUrl: string;
     async (_prev: ActionResult, formData: FormData) => authenticateWithCredentials(formData),
     initialState
   );
-  useBusy(pending);
+  // "Email me a sign-in code": the same page, with just the email field.
+  const [withCode, setWithCode] = useState(false);
+  const [codeState, codeAction, codePending] = useActionState(
+    async (_prev: ActionResult, formData: FormData) => requestSignInCode(formData),
+    initialState
+  );
+  useBusy(pending || codePending);
   const t = useTranslations("auth");
+
+  const switchLink = (label: string) => (
+    <p className="text-center text-sm">
+      <button type="button" onClick={() => setWithCode(!withCode)} className="font-medium text-gold-deep underline-offset-4 hover:underline">
+        {label}
+      </button>
+    </p>
+  );
 
   return (
     <div className="space-y-6">
+      {withCode ? (
+        <>
+          <form action={codeAction} className="space-y-5">
+            <input type="hidden" name="callbackUrl" value={callbackUrl} />
+            <p className="text-sm text-charcoal/65">{t("login.codeIntro")}</p>
+            <div>
+              <Label htmlFor="code-email">{t("email")}</Label>
+              <Input id="code-email" name="email" type="email" required autoComplete="email" autoFocus />
+            </div>
+            {!codeState.ok && codeState.error && <p className="text-sm text-red-700">{codeState.error}</p>}
+            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={codePending}>
+              {codePending ? t("login.sendingCode") : t("login.sendCode")}
+            </Button>
+          </form>
+          {switchLink(t("login.usePassword"))}
+        </>
+      ) : (
+      <>
       <form action={formAction} className="space-y-5">
         <input type="hidden" name="callbackUrl" value={callbackUrl} />
         <div>
@@ -42,6 +74,9 @@ export function LoginForm({ callbackUrl, googleEnabled }: { callbackUrl: string;
           {pending ? t("login.signingIn") : t("login.submit")}
         </Button>
       </form>
+      {switchLink(t("login.useCode"))}
+      </>
+      )}
 
       {googleEnabled && (
         <>

@@ -9,7 +9,7 @@ const { prismaMock, sendEmailMock } = vi.hoisted(() => ({
   sendEmailMock: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
-vi.mock("@/lib/email", () => ({ sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
 vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
 import de from "../../messages/de.json";
 
@@ -30,12 +30,18 @@ describe("createNotification email copy", () => {
 
     expect(prismaMock.notification.create).toHaveBeenCalled();
     const sent = sendEmailMock.mock.calls[0][0];
-    expect(sent.to).toBe("c@example.com");
+    expect(sent.to).toEqual(["c@example.com"]);
     expect(sent.subject).toBe("An update on your quote request");
     expect(sent.replyTo).toBe("support@ratnavue.com");
     expect(sent.text).toContain("https://ratnavue.com/account/quotes/q1");
     // The message is escaped in the HTML.
     expect(sent.html).toContain("&lt;Accepted&gt;");
+  });
+
+  it("copies it to the account's confirmed second address", async () => {
+    prismaMock.user.findUnique.mockResolvedValue({ email: "c@example.com", secondaryEmail: "c.work@example.com", disabledAt: null, disabledUntil: null });
+    await createNotification(base);
+    expect(sendEmailMock.mock.calls[0][0].to).toEqual(["c@example.com", "c.work@example.com"]);
   });
 
   it("writes it in the customer's own language when the caller gives a message key", async () => {

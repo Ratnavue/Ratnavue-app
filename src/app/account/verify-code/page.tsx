@@ -18,25 +18,31 @@ function maskEmail(email: string): string {
 }
 
 // The step after a right password, when the account still needs a code
-// from its email: a new account verifying its address, or two-step
-// sign-in (lib/email-codes.ts). Public: the visitor isn't signed in yet.
+// from its email (a new account verifying its address, or two-step
+// sign-in), or after "Email me a sign-in code" (lib/email-codes.ts).
+// Public: the visitor isn't signed in yet.
 export default async function VerifyCodePage({ searchParams }: PageProps<"/account/verify-code">) {
   const sp = await searchParams;
   const callbackUrl = safeCallbackPath(sp.callbackUrl);
   const pending = await readPendingSignin();
   const t = await getTranslations("auth");
-  const user = pending ? await prisma.user.findUnique({ where: { id: pending.userId }, select: { email: true } }) : null;
+  // A code-only sign-in shows the same page for every address, account or
+  // not (see requestSignInCode), so it never looks the account up.
+  const codeOnly = pending?.purpose === "signin";
+  const user = pending && !codeOnly ? await prisma.user.findUnique({ where: { id: pending.userId }, select: { email: true } }) : null;
 
   return (
     <div className="mx-auto max-w-md px-5 pb-20 pt-10 sm:px-8">
       <p className="text-xs uppercase tracking-widest text-gold-deep">{t("kicker")}</p>
-      {pending && user ? (
+      {pending && (codeOnly || user) ? (
         <>
           <h1 className="mt-2 font-serif text-4xl text-charcoal">{pending.purpose === "verify" ? t("verify.verifyTitle") : t("verify.checkTitle")}</h1>
           <p className="mt-3 text-sm text-charcoal/65">
-            {pending.purpose === "verify"
-              ? t("verify.verifyIntro", { email: maskEmail(user.email) })
-              : t("verify.twoStepIntro", { email: maskEmail(user.email) })}
+            {codeOnly || !user
+              ? t("verify.signinIntro")
+              : pending.purpose === "verify"
+                ? t("verify.verifyIntro", { email: maskEmail(user.email) })
+                : t("verify.twoStepIntro", { email: maskEmail(user.email) })}
           </p>
           <div className="mt-8">
             <VerifyCodeForm callbackUrl={callbackUrl} />

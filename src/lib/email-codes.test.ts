@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
     emailCode: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
-    user: { update: vi.fn() },
+    user: { update: vi.fn(), updateMany: vi.fn() },
   },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
-vi.mock("@/lib/email", () => ({ sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com" }));
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com" }));
 
 import { checkEmailCode, hashCode, parsePendingValue, pendingValue } from "@/lib/email-codes";
 
@@ -22,6 +22,11 @@ describe("pending sign-in cookie", () => {
     expect(parsePendingValue(value.replace(".login.", ".verify."), now.getTime())).toBeNull();
     expect(parsePendingValue(value, now.getTime() + 120_000)).toBeNull();
     expect(parsePendingValue(undefined)).toBeNull();
+  });
+
+  it("knows a code-only sign-in", () => {
+    const value = pendingValue("user-1", "signin", now.getTime() + 60_000);
+    expect(parsePendingValue(value, now.getTime())).toEqual({ userId: "user-1", purpose: "signin" });
   });
 });
 
@@ -44,6 +49,12 @@ describe("checkEmailCode", () => {
     prismaMock.emailCode.findFirst.mockResolvedValue(stored());
     expect(await checkEmailCode("user-1", "login", "123456", now)).toBe("ok");
     expect(prismaMock.user.update).not.toHaveBeenCalled();
+  });
+
+  it("a code-only sign-in also marks a not-yet-verified address verified", async () => {
+    prismaMock.emailCode.findFirst.mockResolvedValue(stored());
+    expect(await checkEmailCode("user-1", "signin", "123456", now)).toBe("ok");
+    expect(prismaMock.user.updateMany).toHaveBeenCalledWith({ where: { id: "user-1", emailVerified: null }, data: { emailVerified: now } });
   });
 
   it("counts wrong tries and locks after five", async () => {

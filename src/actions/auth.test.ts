@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { prismaMock } from "@/test/prisma-mock";
-import { registerCustomer, authenticateWithCredentials } from "@/actions/auth";
+import { registerCustomer, authenticateWithCredentials, requestSignInCode, resendEmailCode } from "@/actions/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { signIn } from "@/lib/auth";
-import { startEmailCode } from "@/lib/email-codes";
+import { readPendingSignin, startDecoySignin, startEmailCode } from "@/lib/email-codes";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 
@@ -32,7 +32,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/lib/auth", () => ({ signIn: vi.fn().mockResolvedValue(undefined), signOut: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("@/lib/email-codes", () => ({ startEmailCode: vi.fn().mockResolvedValue({ ok: true }), readPendingSignin: vi.fn(), clearPendingSignin: vi.fn() }));
+vi.mock("@/lib/email-codes", () => ({ startEmailCode: vi.fn().mockResolvedValue({ ok: true }), startDecoySignin: vi.fn(), DECOY_PREFIX: "none-", readPendingSignin: vi.fn(), clearPendingSignin: vi.fn() }));
 
 function registerFormData(overrides: Record<string, string> = {}): FormData {
   const fd = new FormData();
@@ -160,5 +160,58 @@ describe("authenticateWithCredentials code step", () => {
     await authenticateWithCredentials(loginFormData());
 
     expect(startEmailCode).toHaveBeenLastCalledWith(expect.objectContaining({ id: "user-1" }), "login");
+  });
+});
+
+describe("requestSignInCode", () => {
+  const form = (email: string) => {
+    const fd = new FormData();
+    fd.set("email", email);
+    fd.set("callbackUrl", "/account/orders");
+    return fd;
+  };
+  const codePage = `/account/verify-code?callbackUrl=${encodeURIComponent("/account/orders")}`;
+
+  it("emails a code to an account without two-step sign-in and goes to the code page", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
+    prismaMock.user.findUnique.mockResolvedValue({ id: "user-1", email: "jane@example.com", twoFactorEmail: false, disabledAt: null, disabledUntil: null } as never);
+    vi.mocked(startEmailCode).mockClear();
+
+    await requestSignInCode(form(" Jane@Example.com "));
+
+    expect(prismaMock.user.findUnique).toHaveBeenLastCalledWith(expect.objectContaining({ where: { email: "jane@example.com" } }));
+    expect(startEmailCode).toHaveBeenCalledWith(expect.objectContaining({ id: "user-1" }), "signin");
+    expect(redirect).toHaveBeenLastCalledWith(codePage);
+  });
+
+  it("sends nothing for an unknown address, a two-step account or a disabled one, but looks the same", async () => {
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true, remaining: 4 });
+    vi.mocked(startEmailCode).mockClear();
+    for (const found of [
+      null,
+      { id: "user-2", email: "two@example.com", twoFactorEmail: true, disabledAt: null, disabledUntil: null },
+      { id: "user-3", email: "off@example.com", twoFactorEmail: false, disabledAt: new Date("2026-01-01"), disabledUntil: null },
+    ]) {
+      prismaMock.user.findUnique.mockResolvedValue(found as never);
+      vi.mocked(startDecoySignin).mockClear();
+      vi.mocked(redirect).mockClear();
+      await requestSignInCode(form("someone@example.com"));
+      expect(startDecoySignin).toHaveBeenCalledTimes(1);
+      expect(redirect).toHaveBeenCalledWith(codePage);
+    }
+    expect(startEmailCode).not.toHaveBeenCalled();
+  });
+
+  it("refuses a malformed address and too many requests", async () => {
+    expect(await requestSignInCode(form("not-an-email"))).toEqual({ ok: false, error: "Enter a valid email address." });
+    vi.mocked(checkRateLimit).mockResolvedValue({ allowed: false, remaining: 0 });
+    expect(await requestSignInCode(form("jane@example.com"))).toEqual({ ok: false, error: "Too many codes sent — please wait a while and try again." });
+  });
+
+  it("answers \"send a new code\" for an address that got none as if one went out", async () => {
+    vi.mocked(readPendingSignin).mockResolvedValue({ userId: "none-abc", purpose: "signin" });
+    vi.mocked(startEmailCode).mockClear();
+    expect(await resendEmailCode()).toEqual({ ok: true });
+    expect(startEmailCode).not.toHaveBeenCalled();
   });
 });

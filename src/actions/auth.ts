@@ -12,7 +12,8 @@ import { safeCallbackPath } from "@/lib/utils";
 import { getMarket, withMarket } from "@/lib/market";
 import { captureReferral, REF_COOKIE } from "@/lib/rewards";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { clearPendingSignin, readPendingSignin, startEmailCode } from "@/lib/email-codes";
+import { clearPendingSignin, DECOY_PREFIX, readPendingSignin, startDecoySignin, startEmailCode } from "@/lib/email-codes";
+import { isUserDisabled } from "@/lib/user-status";
 import { requestLocale } from "@/lib/email-i18n";
 import { authErrors } from "@/lib/auth-messages";
 
@@ -158,6 +159,36 @@ export async function authenticateWithCredentials(formData: FormData): Promise<A
   redirect(callbackUrl);
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** "Email me a sign-in code": signs in with a code sent to the account's
+ * address instead of the password. Every address goes on to the code page
+ * the same way, whether or not a code was sent, so this never tells anyone
+ * which addresses have accounts. No code for an account with two-step
+ * sign-in on (it asked for its password too), or a disabled one. */
+export async function requestSignInCode(formData: FormData): Promise<ActionResult> {
+  const e = await authErrors();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!EMAIL_PATTERN.test(email) || email.length > 200) return { ok: false, error: e.t("validEmail") };
+  const ip = await getClientIp();
+  const [emailLimit, ipLimit] = await Promise.all([
+    checkRateLimit(`signin-code-email:${email}`, { limit: 5, windowSeconds: 15 * 60 }),
+    checkRateLimit(`signin-code-ip:${ip}`, { limit: 20, windowSeconds: 15 * 60 }),
+  ]);
+  if (!emailLimit.allowed || !ipLimit.allowed) return { ok: false, error: e.t("tooManyCodes") };
+
+  const market = await getMarket();
+  const callbackUrl = withMarket(safeCallbackPath(formData.get("callbackUrl")), market);
+  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, email: true, twoFactorEmail: true, disabledAt: true, disabledUntil: true } });
+  const sendLimit = user ? await checkRateLimit(`email-code-send:${user.id}`, { limit: 6, windowSeconds: 60 * 60 }) : null;
+  if (user && !user.twoFactorEmail && !isUserDisabled(user) && sendLimit?.allowed) {
+    await startEmailCode(user, "signin");
+  } else {
+    await startDecoySignin();
+  }
+  redirect(withMarket(`/account/verify-code?callbackUrl=${encodeURIComponent(callbackUrl)}`, market));
+}
+
 // NextAuth error code → auth.errors key.
 const CODE_ERRORS: Record<string, string> = {
   code_wrong: "codeWrong",
@@ -189,6 +220,9 @@ export async function resendEmailCode(): Promise<ActionResult> {
   const e = await authErrors();
   const pending = await readPendingSignin();
   if (!pending) return { ok: false, error: e.t("timedOut") };
+  // A code-only sign-in for an address that gets no code: answer as if a
+  // new one went out (see requestSignInCode).
+  if (pending.userId.startsWith(DECOY_PREFIX)) return { ok: true };
   const limit = await checkRateLimit(`email-code-send:${pending.userId}`, { limit: 6, windowSeconds: 60 * 60 });
   if (!limit.allowed) return { ok: false, error: e.t("tooManyCodes") };
   const user = await prisma.user.findUnique({ where: { id: pending.userId }, select: { id: true, email: true } });

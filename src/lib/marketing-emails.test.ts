@@ -11,7 +11,7 @@ const { prismaMock, sendEmailMock } = vi.hoisted(() => ({
   sendEmailMock: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
-vi.mock("@/lib/email", () => ({ sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
 vi.mock("@/lib/promotion-items", () => ({
   getActivePromotionMaps: vi.fn(async () => ({ gemstonePrices: new Map(), jewelryPrices: new Map(), gemstoneDeals: new Map(), jewelryDeals: new Map() })),
   regularDisplayPrice: (row: { retailPrice: number | null }) => row.retailPrice,
@@ -40,7 +40,7 @@ describe("sendCartReminders", () => {
 
     expect(await sendCartReminders(now)).toEqual({ sent: 1, failed: 0 });
     const email = sendEmailMock.mock.calls[0][0];
-    expect(email.to).toBe("c@example.com");
+    expect(email.to).toEqual(["c@example.com"]);
     expect(email.subject).toBe("Still thinking about Blue Sapphire?");
     expect(email.text).toContain("https://ratnavue.com/lk/account/retail-cart");
     expect(email.text).toContain("Rs 360,000");
@@ -81,6 +81,18 @@ describe("sendNewArrivals", () => {
     prismaMock.newsletterSubscriber.findMany.mockResolvedValue([]);
   });
 
+  it("sends to an account's second address too, and not again as a footer sign-up", async () => {
+    prismaMock.user.findMany.mockResolvedValue([{ ...subscriber, secondaryEmail: "c.work@example.com" }]);
+    prismaMock.newsletterSubscriber.findMany.mockResolvedValue([
+      { id: "s1", email: "C.Work@example.com", gems: true, jewelry: false, frequency: "daily", market: "intl", sentAt: hoursAgo(30) },
+    ]);
+    prismaMock.gemstone.findMany.mockResolvedValue([{ id: "g1", slug: "ruby", name: "Ruby", createdAt: hoursAgo(10), showPrice: false, price: null, retailPrice: 900, lkrPrice: null, lkrRetailPrice: null, media: [] }]);
+    prismaMock.gemstone.count.mockResolvedValue(1);
+
+    expect(await sendNewArrivals(now)).toEqual({ sent: 1, failed: 0 });
+    expect(sendEmailMock.mock.calls[0][0].to).toEqual(["c@example.com", "c.work@example.com"]);
+  });
+
   it("sends to confirmed footer sign-ups, once per address", async () => {
     prismaMock.user.findMany.mockResolvedValue([subscriber]);
     prismaMock.newsletterSubscriber.findMany.mockResolvedValue([
@@ -91,7 +103,7 @@ describe("sendNewArrivals", () => {
     prismaMock.gemstone.count.mockResolvedValue(1);
 
     expect(await sendNewArrivals(now)).toEqual({ sent: 2, failed: 0 });
-    expect(sendEmailMock.mock.calls.map((c) => c[0].to)).toEqual(["c@example.com", "guest@example.com"]);
+    expect(sendEmailMock.mock.calls.map((c) => c[0].to)).toEqual([["c@example.com"], ["guest@example.com"]]);
     const guestEmail = sendEmailMock.mock.calls[1][0];
     expect(guestEmail.text).toContain("https://ratnavue.com/lk/gems/ruby");
     expect(guestEmail.text).toContain("u=sub%3As1");

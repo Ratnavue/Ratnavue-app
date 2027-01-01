@@ -8,7 +8,7 @@ import {
 import { sendEmail } from "@/lib/email";
 import { registerTracking } from "@/lib/track17";
 
-vi.mock("@/lib/email", () => ({ sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com", SALES_EMAIL: "sales@ratnavue.com" }));
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com", SALES_EMAIL: "sales@ratnavue.com" }));
 vi.mock("@/lib/track17", () => ({ registerTracking: vi.fn() }));
 // Emails from the shipped wording, without the admin's overrides from the
 // database: English for accounts, and English or German for walk-in buyers.
@@ -102,7 +102,7 @@ describe("finalizePaidOrder", () => {
     expect(prismaMock.notification.create).not.toHaveBeenCalled();
     expect(prismaMock.pointsTransaction.create).not.toHaveBeenCalled();
     expect(prismaMock.retailCart.findUnique).not.toHaveBeenCalled();
-    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com" }));
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: ["walkin@example.com"] }));
   });
 
   it("writes a walk-in buyer's receipt in the language chosen for them", async () => {
@@ -117,7 +117,7 @@ describe("finalizePaidOrder", () => {
 
     const de = (await import("../../messages/de.json")).default;
     const subject = de.emails.orderConfirmation.subject.replace("{order}", baseOrder.orderNumber);
-    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "walkin@example.com", subject }));
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: ["walkin@example.com"], subject }));
   });
 
   it("sends no email for a walk-in sale with no email address", async () => {
@@ -300,6 +300,16 @@ describe("finalizePaidOrder", () => {
     );
   });
 
+  it("copies the order confirmation to the account's second address", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, user: { email: "customer@example.com", secondaryEmail: "customer.work@example.com" } } as never);
+    vi.mocked(sendEmail).mockClear();
+    vi.mocked(sendEmail).mockResolvedValue({ ok: true });
+
+    await finalizePaidOrder("order-1");
+
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: ["customer@example.com", "customer.work@example.com"] }));
+  });
+
   it("sends an order confirmation email to the customer's address with their items", async () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({
       ...baseOrder,
@@ -309,7 +319,7 @@ describe("finalizePaidOrder", () => {
     await finalizePaidOrder("order-1");
 
     expect(sendEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: "customer@example.com", subject: expect.stringContaining("ORD-2026-0001") }),
+      expect.objectContaining({ to: ["customer@example.com"], subject: expect.stringContaining("ORD-2026-0001") }),
     );
   });
 
@@ -527,7 +537,7 @@ describe("markOrderShipped", () => {
     expect(prismaMock.notification.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ userId: "user-1", requestType: "order", requestId: "order-1" }) }),
     );
-    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "customer@example.com", subject: expect.stringContaining("shipped") }));
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: ["customer@example.com"], subject: expect.stringContaining("shipped") }));
   });
 
   it("ships a no-deposit COD order straight from PENDING_PAYMENT — true cash-on-delivery", async () => {

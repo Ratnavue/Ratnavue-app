@@ -990,7 +990,13 @@
       "bodyLogin": "Saisissez ce code pour finaliser votre connexion à Ratnavue.",
       "expires": "Il expire dans {minutes} minutes.",
       "ignoreVerify": "Si vous ne vous êtes pas inscrit, vous pouvez ignorer cet e-mail.",
-      "ignoreLogin": "Si ce n’était pas vous, quelqu’un connaît votre mot de passe : réinitialisez-le."
+      "ignoreLogin": "Si ce n’était pas vous, quelqu’un connaît votre mot de passe : réinitialisez-le.",
+      "bodySignin": "Saisissez ce code pour vous connecter à Ratnavue. Aucun mot de passe nécessaire.",
+      "ignoreSignin": "Si vous n’avez pas demandé à vous connecter, vous pouvez ignorer cet e-mail : personne ne peut se connecter sans ce code.",
+      "subjectSecondary": "{code} confirme votre deuxième adresse e-mail pour Ratnavue",
+      "headingSecondary": "Confirmez cette adresse e-mail",
+      "bodySecondary": "Saisissez ce code dans votre compte Ratnavue pour recevoir aussi à cette adresse une copie des e-mails de votre compte.",
+      "ignoreSecondary": "Si vous n’avez pas ajouté cette adresse, vous pouvez ignorer cet e-mail : rien n’y sera envoyé."
     },
     "account": {
       "email": "E-mail",
@@ -4520,7 +4526,12 @@
       "submit": "Se connecter",
       "or": "ou",
       "google": "Continuer avec Google",
-      "newHere": "Nouveau ici ? <link>Créer un compte</link>"
+      "newHere": "Nouveau ici ? <link>Créer un compte</link>",
+      "useCode": "Recevoir plutôt un code de connexion par e-mail",
+      "usePassword": "Me connecter plutôt avec mon mot de passe",
+      "codeIntro": "Nous vous enverrons par e-mail un code à 6 chiffres pour vous connecter. Aucun mot de passe nécessaire.",
+      "sendCode": "M’envoyer un code",
+      "sendingCode": "Envoi…"
     },
     "register": {
       "metaTitle": "Créer un compte",
@@ -4574,7 +4585,8 @@
       "submit": "Continuer",
       "didntGet": "Rien reçu ? Vérifiez vos courriers indésirables ou <resend>envoyez un nouveau code</resend>.",
       "resending": "envoi…",
-      "resent": "Un nouveau code est en route."
+      "resent": "Un nouveau code est en route.",
+      "signinIntro": "Si cette adresse a un compte, nous lui avons envoyé un code à 6 chiffres. Les comptes avec la connexion en deux étapes ont besoin de leur mot de passe : connectez-vous avec celui-ci."
     },
     "changePassword": {
       "current": "Mot de passe actuel",
@@ -4943,6 +4955,27 @@
       "done": "C'est fait. Vous ne recevrez plus ces e-mails.",
       "unsubscribing": "Désinscription…",
       "submit": "Se désinscrire"
+    },
+    "secondEmail": {
+      "title": "Deuxième adresse e-mail",
+      "body": "Recevez aussi à une deuxième adresse une copie des mises à jour de vos commandes, de vos notifications et des e-mails choisis ci-dessous. Les codes de connexion et les réinitialisations de mot de passe ne vont qu’à votre adresse principale.",
+      "label": "Deuxième e-mail",
+      "send": "Envoyer le code de confirmation",
+      "sending": "Envoi…",
+      "sentTo": "Nous avons envoyé un code à 6 chiffres à {email}. Saisissez-le pour confirmer l’adresse.",
+      "code": "Code à 6 chiffres",
+      "confirm": "Confirmer",
+      "confirming": "Confirmation…",
+      "cancel": "Annuler",
+      "resend": "Envoyer un nouveau code",
+      "resent": "Un nouveau code est en route.",
+      "current": "Une copie des e-mails de votre compte est aussi envoyée à {email}.",
+      "change": "Modifier",
+      "remove": "Supprimer",
+      "confirmed": "Deuxième adresse confirmée.",
+      "removed": "Deuxième adresse supprimée.",
+      "sameAsMain": "C’est déjà votre adresse e-mail principale.",
+      "noPending": "Saisissez à nouveau l’adresse pour recevoir un nouveau code."
     }
   },
   "ui": {

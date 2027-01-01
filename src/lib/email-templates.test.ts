@@ -99,12 +99,30 @@ describe("emails in the customer's language", () => {
         newArrivalsEmail({ items: [item], totalCount: 3, browseUrl: "https://x.test/b", unsubscribeUrl: "https://x.test/u", preferencesUrl: "https://x.test/p" }, tr),
         confirmSubscriptionEmail({ confirmUrl: "https://x.test/k", gems: true, jewelry: false }, tr),
         emailCodeEmail({ code: "123456", purpose: "login", minutes: 10 }, tr),
+        emailCodeEmail({ code: "123456", purpose: "signin", minutes: 10 }, tr),
+        emailCodeEmail({ code: "123456", purpose: "secondary", minutes: 10 }, tr),
       ];
       for (const email of emails) {
         expect(email.html).not.toMatch(/emails\.|[a-z]+\.[a-z]+[A-Z]/);
         expect(email.text).not.toContain("{");
       }
     }
+  });
+});
+
+describe("code emails", () => {
+  it("doesn't warn about a leaked password for a code-only sign-in", () => {
+    const login = emailCodeEmail({ code: "123456", purpose: "login", minutes: 10 }, t);
+    const signin = emailCodeEmail({ code: "123456", purpose: "signin", minutes: 10 }, t);
+    expect(login.text).toContain("someone has your password");
+    expect(signin.text).not.toContain("password:");
+    expect(signin.subject).toBe("123456 is your Ratnavue sign-in code");
+  });
+
+  it("asks a second address to confirm itself", () => {
+    const email = emailCodeEmail({ code: "654321", purpose: "secondary", minutes: 10 }, t);
+    expect(email.subject).toBe("654321 confirms your second email for Ratnavue");
+    expect(email.text).toContain("654321");
   });
 });
 

@@ -990,7 +990,13 @@
       "bodyLogin": "Introduza este código para concluir o início de sessão na Ratnavue.",
       "expires": "Expira em {minutes} minutos.",
       "ignoreVerify": "Se não se registou, pode ignorar este e-mail.",
-      "ignoreLogin": "Se não foi você, alguém tem a sua palavra-passe: redefina-a."
+      "ignoreLogin": "Se não foi você, alguém tem a sua palavra-passe: redefina-a.",
+      "bodySignin": "Digite este código para entrar na Ratnavue. Não é preciso senha.",
+      "ignoreSignin": "Se você não pediu para entrar, pode ignorar este e-mail: ninguém consegue entrar sem este código.",
+      "subjectSecondary": "{code} confirma seu segundo e-mail na Ratnavue",
+      "headingSecondary": "Confirme este endereço de e-mail",
+      "bodySecondary": "Digite este código na sua conta Ratnavue para receber também neste endereço cópias dos e-mails da sua conta.",
+      "ignoreSecondary": "Se você não adicionou este endereço, pode ignorar este e-mail e nada será enviado para cá."
     },
     "account": {
       "email": "E-mail",
@@ -4520,7 +4526,12 @@
       "submit": "Entrar",
       "or": "ou",
       "google": "Continuar com o Google",
-      "newHere": "Novo por aqui? <link>Crie uma conta</link>"
+      "newHere": "Novo por aqui? <link>Crie uma conta</link>",
+      "useCode": "Prefiro receber um código por e-mail",
+      "usePassword": "Prefiro entrar com minha senha",
+      "codeIntro": "Enviaremos por e-mail um código de 6 dígitos para você entrar. Não é preciso senha.",
+      "sendCode": "Enviar um código",
+      "sendingCode": "Enviando…"
     },
     "register": {
       "metaTitle": "Criar conta",
@@ -4574,7 +4585,8 @@
       "submit": "Continuar",
       "didntGet": "Não recebeu? Verifique sua pasta de spam ou <resend>envie um novo código</resend>.",
       "resending": "enviando…",
-      "resent": "Um novo código está a caminho."
+      "resent": "Um novo código está a caminho.",
+      "signinIntro": "Se esse e-mail tiver uma conta, enviamos para ele um código de 6 dígitos. Contas com verificação em duas etapas precisam da senha: entre com ela."
     },
     "changePassword": {
       "current": "Senha atual",
@@ -4943,6 +4955,27 @@
       "done": "Pronto. Você não receberá mais esses e-mails.",
       "unsubscribing": "Cancelando inscrição…",
       "submit": "Cancelar inscrição"
+    },
+    "secondEmail": {
+      "title": "Segundo endereço de e-mail",
+      "body": "Receba também em um segundo endereço cópias das atualizações dos seus pedidos, das suas notificações e dos e-mails escolhidos abaixo. Códigos de acesso e redefinições de senha vão só para o seu endereço principal.",
+      "label": "Segundo e-mail",
+      "send": "Enviar código de confirmação",
+      "sending": "Enviando…",
+      "sentTo": "Enviamos um código de 6 dígitos para {email}. Digite-o para confirmar o endereço.",
+      "code": "Código de 6 dígitos",
+      "confirm": "Confirmar",
+      "confirming": "Confirmando…",
+      "cancel": "Cancelar",
+      "resend": "Enviar um novo código",
+      "resent": "Um novo código está a caminho.",
+      "current": "Cópias dos e-mails da sua conta também vão para {email}.",
+      "change": "Alterar",
+      "remove": "Remover",
+      "confirmed": "Segundo endereço confirmado.",
+      "removed": "Segundo endereço removido.",
+      "sameAsMain": "Esse já é o seu endereço de e-mail principal.",
+      "noPending": "Digite o endereço novamente para receber um novo código."
     }
   },
   "ui": {

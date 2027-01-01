@@ -6,7 +6,7 @@ const { prismaMock, sendEmailMock, rateLimitMock } = vi.hoisted(() => ({
   rateLimitMock: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
-vi.mock("@/lib/email", () => ({ sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: sendEmailMock, SUPPORT_EMAIL: "support@ratnavue.com" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: rateLimitMock, getClientIp: async () => "1.2.3.4" }));
 vi.mock("@/lib/market", () => ({ getMarket: async () => "lk" }));
 // Signed up while browsing in French; no admin wording overrides.

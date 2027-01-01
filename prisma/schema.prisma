@@ -56,6 +56,12 @@ model User {
   name          String?
   email         String    @unique
   emailVerified DateTime?
+  // A second address that gets copies of account emails (orders,
+  // notifications, marketing), never sign-in codes or password resets.
+  // Set only once confirmed with a code sent to it; pendingSecondaryEmail
+  // holds the address while that code is outstanding.
+  secondaryEmail        String?
+  pendingSecondaryEmail String?
   image         String?
   passwordHash  String?
   role          UserRole  @default(CUSTOMER)

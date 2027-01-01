@@ -245,14 +245,22 @@ export function confirmSubscriptionEmail(input: { confirmUrl: string; gems: bool
   return { subject, html, text };
 }
 
-/** The one-time code for verifying a new account or signing in with
- * two-step sign-in on — lib/email-codes.ts. */
-export function emailCodeEmail(input: { code: string; purpose: "verify" | "login"; minutes: number }, t: EmailT): EmailContent {
-  const verify = input.purpose === "verify";
-  const subject = t(verify ? "code.subjectVerify" : "code.subjectLogin", { code: input.code });
-  const heading = t(verify ? "code.headingVerify" : "code.headingLogin");
-  const body = t(verify ? "code.bodyVerify" : "code.bodyLogin");
-  const after = `${t("code.expires", { minutes: input.minutes })} ${t(verify ? "code.ignoreVerify" : "code.ignoreLogin")}`;
+// emails.code keys for each kind of code (lib/email-codes.ts).
+const CODE_KEYS = {
+  verify: { subject: "subjectVerify", heading: "headingVerify", body: "bodyVerify", ignore: "ignoreVerify" },
+  login: { subject: "subjectLogin", heading: "headingLogin", body: "bodyLogin", ignore: "ignoreLogin" },
+  signin: { subject: "subjectLogin", heading: "headingLogin", body: "bodySignin", ignore: "ignoreSignin" },
+  secondary: { subject: "subjectSecondary", heading: "headingSecondary", body: "bodySecondary", ignore: "ignoreSecondary" },
+} as const;
+
+/** A one-time code: verifying a new account, two-step sign-in, signing in
+ * without a password, or confirming a second address — lib/email-codes.ts. */
+export function emailCodeEmail(input: { code: string; purpose: keyof typeof CODE_KEYS; minutes: number }, t: EmailT): EmailContent {
+  const keys = CODE_KEYS[input.purpose];
+  const subject = t(`code.${keys.subject}`, { code: input.code });
+  const heading = t(`code.${keys.heading}`);
+  const body = t(`code.${keys.body}`);
+  const after = `${t("code.expires", { minutes: input.minutes })} ${t(`code.${keys.ignore}`)}`;
   const html = emailLayout(`
     <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(heading)}</h1>
     <p style="margin:0 0 20px;">${escapeHtml(body)}</p>

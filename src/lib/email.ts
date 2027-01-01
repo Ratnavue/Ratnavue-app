@@ -94,7 +94,16 @@ function getSmtp(): Transporter | null {
   return smtpTransport;
 }
 
-export async function sendEmail(input: { to: string; subject: string; html: string; text: string; replyTo?: string; headers?: Record<string, string> }): Promise<SendEmailResult> {
+/** Where an account's own emails go: its address, plus its confirmed
+ * second address if it has one (User.secondaryEmail). Sign-in codes and
+ * password resets don't use this: they go to the main address only. */
+export function accountRecipients(user: { email: string; secondaryEmail?: string | null }): string[] {
+  const second = user.secondaryEmail?.trim();
+  return second && second.toLowerCase() !== user.email.toLowerCase() ? [user.email, second] : [user.email];
+}
+
+/** `to` may list several addresses of the same person (see accountRecipients). */
+export async function sendEmail(input: { to: string | string[]; subject: string; html: string; text: string; replyTo?: string; headers?: Record<string, string> }): Promise<SendEmailResult> {
   const provider = emailProvider();
   const from = fromAddress();
   if (!provider || !from) {

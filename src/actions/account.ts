@@ -9,6 +9,8 @@ import { changePasswordSchema } from "@/lib/validation/auth";
 import { requireUser } from "@/lib/rbac";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { grantSessionCarry } from "@/lib/session-carry";
+import { getTranslations } from "next-intl/server";
+import { checkEmailCode, sendEmailCode } from "@/lib/email-codes";
 import type { ActionResult } from "./auth";
 
 /**
@@ -68,5 +70,71 @@ export async function setTwoFactorEmail(enabled: boolean, password: string): Pro
   if (!(await bcrypt.compare(password, account.passwordHash))) return { ok: false, error: e.t("passwordWrong") };
   await prisma.user.update({ where: { id: user.id }, data: { twoFactorEmail: enabled } });
   revalidatePath("/account/change-password");
+  return { ok: true };
+}
+
+// ---------- A second email address (User.secondaryEmail) ----------
+
+const SECOND_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SECOND_EMAIL_PATH = "/account/email-preferences";
+
+/** Starts adding (or changing) the second address: holds it as pending and
+ * emails it a code. The confirmed one, if any, keeps getting emails until
+ * the new one is confirmed. Also "send a new code" for the pending one. */
+export async function startSecondaryEmail(formData: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  const e = await authErrors();
+  const t = await getTranslations("account.secondEmail");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!SECOND_EMAIL_PATTERN.test(email) || email.length > 200) return { ok: false, error: e.t("validEmail") };
+  const account = await prisma.user.findUnique({ where: { id: user.id }, select: { email: true } });
+  if (!account) return { ok: false, error: e.t("invalidRequest") };
+  if (account.email.toLowerCase() === email) return { ok: false, error: t("sameAsMain") };
+  const limit = await checkRateLimit(`second-email-code:${user.id}`, { limit: 5, windowSeconds: 60 * 60 });
+  if (!limit.allowed) return { ok: false, error: e.t("tooManyCodes") };
+
+  await prisma.user.update({ where: { id: user.id }, data: { pendingSecondaryEmail: email } });
+  await sendEmailCode(user.id, email, "secondary");
+  revalidatePath(SECOND_EMAIL_PATH);
+  return { ok: true };
+}
+
+const SECOND_CODE_ERRORS = { wrong: "codeWrong", expired: "codeExpired", locked: "codeLocked" } as const;
+
+/** The code from the pending address: it becomes the second address. */
+export async function confirmSecondaryEmail(formData: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  const e = await authErrors();
+  const account = await prisma.user.findUnique({ where: { id: user.id }, select: { pendingSecondaryEmail: true } });
+  if (!account?.pendingSecondaryEmail) {
+    const t = await getTranslations("account.secondEmail");
+    return { ok: false, error: t("noPending") };
+  }
+  const limit = await checkRateLimit(`second-email-check:${user.id}`, { limit: 20, windowSeconds: 15 * 60 });
+  if (!limit.allowed) return { ok: false, error: e.t("tooManyCodeTries") };
+  const result = await checkEmailCode(user.id, "secondary", String(formData.get("code") ?? ""));
+  if (result !== "ok") return { ok: false, error: e.t(SECOND_CODE_ERRORS[result]) };
+  // Conditional: the pending address can't have changed since the code was checked.
+  await prisma.user.updateMany({
+    where: { id: user.id, pendingSecondaryEmail: account.pendingSecondaryEmail },
+    data: { secondaryEmail: account.pendingSecondaryEmail, pendingSecondaryEmail: null },
+  });
+  revalidatePath(SECOND_EMAIL_PATH);
+  return { ok: true };
+}
+
+/** Drops the address waiting for its code (the confirmed one stays). */
+export async function cancelSecondaryEmail(): Promise<ActionResult> {
+  const user = await requireUser();
+  await prisma.user.update({ where: { id: user.id }, data: { pendingSecondaryEmail: null } });
+  revalidatePath(SECOND_EMAIL_PATH);
+  return { ok: true };
+}
+
+/** Stops emails going to the confirmed second address. */
+export async function removeSecondaryEmail(): Promise<ActionResult> {
+  const user = await requireUser();
+  await prisma.user.update({ where: { id: user.id }, data: { secondaryEmail: null } });
+  revalidatePath(SECOND_EMAIL_PATH);
   return { ok: true };
 }
