@@ -140,8 +140,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     getMessages(),
   ]);
   const siteLook = activeLook(siteLooks, todayInColombo());
-  // A promoter's own referral code, for "Copy my referral link" in the account menu.
-  const referralToken = await getActivePromoterToken(session?.user?.id);
+  // Both need only the session, so they're read together: every round of
+  // waiting here holds back the page's first byte.
+  // - A promoter's own referral code, for "Copy my referral link" in the account menu.
+  // - The nav's cart badge — cheap enough to read fresh on every navigation
+  //   rather than push it into the session/JWT. Summed quantity, not a row
+  //   count, to match the cart page's own "N items" wording
+  //   (retailCartSubtotal's sibling reduce in lib/retail-cart.ts).
+  const [referralToken, cartItemCount] = await Promise.all([
+    getActivePromoterToken(session?.user?.id),
+    session?.user
+      ? prisma.retailCartItem
+          .aggregate({ where: { cart: { userId: session.user.id, market } }, _sum: { quantity: true } })
+          .then((r) => r._sum.quantity ?? 0)
+      : Promise.resolve(0),
+  ]);
   // The lite version for phones (lib/lite-mode-shared.ts): chosen by the
   // visitor, kept in a cookie so the first paint is already light.
   const liteChoice = parseLiteChoice(cookieStore.get(LITE_COOKIE)?.value);
@@ -193,16 +206,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // prop values — see src/lib/i18n-messages.ts for why Footer can't
   // resolve its own translations.
   const footerMessages = await getFooterMessages(new Date().getFullYear());
-  // Same reasoning for the nav's cart badge — cheap enough to read fresh
-  // on every navigation rather than push it into the session/JWT. Summed
-  // quantity, not a row count, to match the cart page's own "N items"
-  // wording (retailCartSubtotal's sibling reduce in lib/retail-cart.ts).
-  const cartItemCount = session?.user
-    ? (await prisma.retailCartItem.aggregate({
-        where: { cart: { userId: session.user.id, market } },
-        _sum: { quantity: true },
-      }))._sum.quantity ?? 0
-    : 0;
 
   return (
     // suppressHydrationWarning: with no known location, the inline script below
