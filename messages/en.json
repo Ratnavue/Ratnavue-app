@@ -1068,6 +1068,21 @@
       "open": "Open your request",
       "codeNote": "You'll need the code we gave you to open it.",
       "yourRequest": "your gem request"
+    },
+    "memo": {
+      "buyerSubject": "Pieces from Ratnavue shown by {promoter} ({ref})",
+      "buyerHeading": "The pieces shown to you",
+      "buyerBody": "{promoter} from Ratnavue has these pieces with them to show you, {customer}.",
+      "buyerAfter": "Questions, or want one of them? Reply to this email or ask {promoter}.",
+      "promoterSubject": "You're holding {count, plural, one {# item} other {# items}} for {customer} ({ref})",
+      "promoterHeading": "Items out with you",
+      "promoterBody": "You've taken these pieces out to show {customer}.",
+      "promoterAfter": "Please bring back anything that doesn't sell by the due date.",
+      "returnedSubject": "Items received back ({ref})",
+      "returnedHeading": "Received back",
+      "returnedBody": "We've received these pieces back from you, from those shown to {customer}.",
+      "dueBack": "Due back by {date}.",
+      "reference": "Reference: {ref}"
     }
   },
   "notifications": {
@@ -4482,6 +4497,70 @@
         "noAdminAccess": "This user has no admin portal access.",
         "alreadyPromoter": "This user is already a sales referral promoter.",
         "invalidRate": "Enter a share between 0 and 100%."
+      },
+      "memo": {
+        "heading": "Items out",
+        "new": "Record items going out",
+        "intro": "Pieces this promoter has taken outside to show a buyer. Listed items are held, so they can't be bought online until they're received back.",
+        "none": "Nothing is out with this promoter.",
+        "closed": "{count, plural, one {# finished memo} other {# finished memos}}",
+        "store": "Store",
+        "dueBack": "Due back",
+        "customerName": "Shown to (name)",
+        "customerEmail": "Their email",
+        "customerPhone": "Their phone",
+        "emailLanguageHint": "The list of items we email them is written in this language.",
+        "items": "Items",
+        "listed": "Listed items",
+        "searchPlaceholder": "Search the catalog by name",
+        "variantsNote": "Has options: record it as not listed",
+        "add": "Add",
+        "unlisted": "Not listed? Describe it:",
+        "unlistedLabel": "Item",
+        "unlistedDescription": "Details (weight, size…)",
+        "value": "Price",
+        "listedTag": "listed",
+        "unlistedTag": "not listed",
+        "remove": "Remove",
+        "note": "Note (internal)",
+        "record": "Record and email the list",
+        "recording": "Recording…",
+        "cancel": "Cancel",
+        "recorded": "Items recorded as out",
+        "outOn": "Out {date}",
+        "dueOn": "due back {date}",
+        "overdue": "overdue since {date}",
+        "status": {
+          "OUT": "Out",
+          "RETURNED": "Received back",
+          "SOLD": "Sold"
+        },
+        "soldFor": "Sold for {price}",
+        "markSold": "Sold",
+        "sold": "Sale recorded",
+        "markReturned": "{count, plural, =0 {Mark received back} other {Mark # received back}}",
+        "returned": "Marked as received back",
+        "selectAll": "Select everything out",
+        "salePrice": "Sale price ({currency})",
+        "paymentMethod": "Paid by",
+        "reference": "Payment reference",
+        "receipt": "Receipt",
+        "listedSaleNote": "Recorded as a sale to this buyer, and the promoter's commission is paid on it.",
+        "unlistedSaleNote": "Not a catalog item: only the price is recorded, with no commission.",
+        "confirmSold": "Record sale",
+        "errors": {
+          "noItems": "Add at least one item.",
+          "noCustomer": "Enter who the items are shown to.",
+          "promoterNotFound": "Promoter not found.",
+          "itemNotFound": "One of the items couldn't be found in this store.",
+          "itemUnavailable": "One of the items isn't available any more. Refresh and try again.",
+          "badPrice": "Check the prices.",
+          "notOut": "That item isn't out any more.",
+          "notFound": "Not found.",
+          "badEmail": "Check the email address.",
+          "badDate": "Check the due date.",
+          "receiptFailed": "Couldn't upload the receipt."
+        }
       }
     }
   },
@@ -4868,6 +4947,13 @@
       "errors": {
         "notPromoter": "You're not a sales referral promoter.",
         "nothingEligible": "Nothing is eligible for payout yet."
+      },
+      "holding": {
+        "title": "Items you're holding",
+        "intro": "Pieces taken out to show buyers. Please bring back anything that doesn't sell.",
+        "outOn": "Out {date}",
+        "dueOn": "due back {date}",
+        "overdue": "overdue since {date}"
       }
     },
     "password": {

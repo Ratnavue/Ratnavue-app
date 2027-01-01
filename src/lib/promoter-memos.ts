@@ -1,0 +1,244 @@
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { accountRecipients, sendEmail, SUPPORT_EMAIL } from "@/lib/email";
+import { memoEmail, type MemoEmailItem } from "@/lib/email-templates";
+import { emailTranslator } from "@/lib/email-i18n";
+import { createManualSaleOrder } from "@/lib/orders";
+import type { Market } from "@/lib/market-shared";
+
+// Items a sales promoter takes outside to show a buyer — a "memo", in the
+// trade's own word. An admin records what went out (listed catalog items
+// and/or unlisted pieces described by hand), who it's shown to and when
+// it's due back. A listed item is held while it's out (AVAILABLE ->
+// RESERVED), so it can't also sell online; each item then comes back
+// (RETURNED: released again) or is sold outside (SOLD: a listed item
+// through the normal manual sale, attributed to the promoter so their
+// commission is paid; an unlisted one just records its price). The buyer
+// and the promoter are emailed the list when it goes out.
+
+export type MemoItemInput =
+  | { gemstoneId: string; value?: number | null }
+  | { jewelryId: string; value?: number | null }
+  | { label: string; description?: string | null; value?: number | null };
+
+export interface CreateMemoInput {
+  promoterId: string;
+  market: Market;
+  customerName: string;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
+  customerLocale?: string | null;
+  note?: string | null;
+  dueBack?: Date | null;
+  items: MemoItemInput[];
+  createdById?: string;
+}
+
+export type MemoResult = { ok: true; memoId: string } | { ok: false; error: MemoError };
+export type MemoError = "noItems" | "noCustomer" | "promoterNotFound" | "itemNotFound" | "itemUnavailable" | "badPrice" | "notOut" | "notFound";
+
+const currencyOf = (market: string): "USD" | "LKR" => (market === "lk" ? "LKR" : "USD");
+
+/** "OUT-2027-0001": the year's count, plus one. */
+async function nextMemoNumber(now: Date): Promise<string> {
+  const year = now.getUTCFullYear();
+  const prefix = `OUT-${year}-`;
+  const count = await prisma.promoterMemo.count({ where: { number: { startsWith: prefix } } });
+  return `${prefix}${String(count + 1).padStart(4, "0")}`;
+}
+
+function formatDate(date: Date, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Asia/Colombo" }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
+export async function createPromoterMemo(input: CreateMemoInput): Promise<MemoResult> {
+  if (input.items.length === 0) return { ok: false, error: "noItems" };
+  const customerName = input.customerName.trim();
+  if (!customerName) return { ok: false, error: "noCustomer" };
+  if (input.items.some((i) => i.value != null && !(i.value >= 0))) return { ok: false, error: "badPrice" };
+
+  const promoter = await prisma.salesReferralPromoter.findUnique({ where: { id: input.promoterId }, select: { id: true } });
+  if (!promoter) return { ok: false, error: "promoterNotFound" };
+
+  // Listed items are resolved against the catalog here, never trusted from
+  // the form: they must exist in this storefront and be for sale now.
+  const rows: Prisma.PromoterMemoItemCreateWithoutMemoInput[] = [];
+  const gemIds: string[] = [];
+  const pieceIds: string[] = [];
+  for (const item of input.items) {
+    if ("gemstoneId" in item) {
+      const gem = await prisma.gemstone.findUnique({ where: { id: item.gemstoneId }, select: { id: true, name: true, market: true, stockStatus: true } });
+      if (!gem || gem.market !== input.market) return { ok: false, error: "itemNotFound" };
+      if (gem.stockStatus !== "AVAILABLE") return { ok: false, error: "itemUnavailable" };
+      gemIds.push(gem.id);
+      rows.push({ gemstone: { connect: { id: gem.id } }, label: gem.name, value: item.value ?? null });
+    } else if ("jewelryId" in item) {
+      const piece = await prisma.jewelryPiece.findUnique({ where: { id: item.jewelryId }, select: { id: true, name: true, market: true, stockStatus: true } });
+      if (!piece || piece.market !== input.market) return { ok: false, error: "itemNotFound" };
+      if (piece.stockStatus !== "AVAILABLE") return { ok: false, error: "itemUnavailable" };
+      pieceIds.push(piece.id);
+      rows.push({ jewelry: { connect: { id: piece.id } }, label: piece.name, value: item.value ?? null });
+    } else {
+      const label = item.label.trim();
+      if (!label) return { ok: false, error: "noItems" };
+      rows.push({ label, description: item.description?.trim() || null, value: item.value ?? null });
+    }
+  }
+
+  const now = new Date();
+  let memoId: string;
+  try {
+    memoId = await prisma.$transaction(async (tx) => {
+      // The hold: a conditional AVAILABLE -> RESERVED, like every order
+      // path, so an item that just sold elsewhere rolls this back.
+      if (gemIds.length > 0) {
+        const res = await tx.gemstone.updateMany({ where: { id: { in: gemIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
+        if (res.count !== gemIds.length) throw new Error("ITEM_UNAVAILABLE");
+      }
+      if (pieceIds.length > 0) {
+        const res = await tx.jewelryPiece.updateMany({ where: { id: { in: pieceIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
+        if (res.count !== pieceIds.length) throw new Error("ITEM_UNAVAILABLE");
+      }
+      const memo = await tx.promoterMemo.create({
+        data: {
+          number: await nextMemoNumber(now),
+          promoterId: input.promoterId,
+          market: input.market,
+          customerName,
+          customerEmail: input.customerEmail?.trim().toLowerCase() || null,
+          customerPhone: input.customerPhone?.trim() || null,
+          customerLocale: input.customerEmail?.trim() ? (input.customerLocale ?? null) : null,
+          note: input.note?.trim() || null,
+          dueBack: input.dueBack ?? null,
+          createdById: input.createdById ?? null,
+          items: { create: rows },
+        },
+      });
+      return memo.id;
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "ITEM_UNAVAILABLE") return { ok: false, error: "itemUnavailable" };
+    throw error;
+  }
+
+  await emailMemoOut(memoId);
+  return { ok: true, memoId };
+}
+
+/** The list to the buyer (if they gave an email) and a copy to the
+ * promoter. Best-effort: a mail problem never undoes the record. */
+async function emailMemoOut(memoId: string): Promise<void> {
+  try {
+    const memo = await prisma.promoterMemo.findUniqueOrThrow({
+      where: { id: memoId },
+      include: { items: true, promoter: { select: { user: { select: { name: true, email: true, secondaryEmail: true, locale: true } } } } },
+    });
+    const promoterUser = memo.promoter.user;
+    const promoterName = promoterUser.name ?? promoterUser.email;
+    const items: MemoEmailItem[] = memo.items.map((i) => ({ label: i.label, description: i.description, value: i.value }));
+    const base = { ref: memo.number, promoterName, customerName: memo.customerName, items, currency: currencyOf(memo.market) };
+
+    if (memo.customerEmail) {
+      const locale = memo.customerLocale ?? "en";
+      const content = memoEmail({ ...base, kind: "buyer", dueBack: memo.dueBack ? formatDate(memo.dueBack, locale) : null }, await emailTranslator(locale));
+      const result = await sendEmail({ to: memo.customerEmail, ...content, replyTo: SUPPORT_EMAIL });
+      if (!result.ok) console.warn(`Items-out email to the buyer not sent for ${memo.number}: ${result.error}`);
+    }
+    const locale = promoterUser.locale ?? "en";
+    const content = memoEmail({ ...base, kind: "promoter", dueBack: memo.dueBack ? formatDate(memo.dueBack, locale) : null }, await emailTranslator(locale));
+    const result = await sendEmail({ to: accountRecipients(promoterUser), ...content, replyTo: SUPPORT_EMAIL });
+    if (!result.ok) console.warn(`Items-out email to the promoter not sent for ${memo.number}: ${result.error}`);
+  } catch (error) {
+    console.warn(`Items-out emails failed for memo ${memoId}:`, error);
+  }
+}
+
+/** Items back from the promoter: a listed one goes back on sale. The
+ * promoter gets a note of what was received. */
+export async function returnMemoItems(memoId: string, itemIds: string[]): Promise<{ ok: true } | { ok: false; error: MemoError }> {
+  const memo = await prisma.promoterMemo.findUnique({ where: { id: memoId }, include: { items: true } });
+  if (!memo) return { ok: false, error: "notFound" };
+  const items = memo.items.filter((i) => itemIds.includes(i.id));
+  if (items.length === 0 || items.some((i) => i.status !== "OUT")) return { ok: false, error: "notOut" };
+
+  const now = new Date();
+  let released = true;
+  await prisma.$transaction(async (tx) => {
+    // Conditional on OUT, so a double click can't release an item twice.
+    const res = await tx.promoterMemoItem.updateMany({ where: { id: { in: items.map((i) => i.id) }, status: "OUT" }, data: { status: "RETURNED", resolvedAt: now } });
+    if (res.count !== items.length) throw new Error("NOT_OUT");
+    const gemIds = items.map((i) => i.gemstoneId).filter((id): id is string => id != null);
+    const pieceIds = items.map((i) => i.jewelryId).filter((id): id is string => id != null);
+    if (gemIds.length > 0) await tx.gemstone.updateMany({ where: { id: { in: gemIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
+    if (pieceIds.length > 0) await tx.jewelryPiece.updateMany({ where: { id: { in: pieceIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
+  }).catch((error) => {
+    if (error instanceof Error && error.message === "NOT_OUT") {
+      released = false; // already handled by another click
+      return;
+    }
+    throw error;
+  });
+  if (!released) return { ok: true };
+
+  await emailReturned(memoId, items.map((i) => ({ label: i.label, description: i.description, value: i.value })));
+  return { ok: true };
+}
+
+async function emailReturned(memoId: string, items: MemoEmailItem[]): Promise<void> {
+  try {
+    const memo = await prisma.promoterMemo.findUniqueOrThrow({ where: { id: memoId }, include: { promoter: { select: { user: { select: { name: true, email: true, secondaryEmail: true, locale: true } } } } } });
+    const user = memo.promoter.user;
+    const content = memoEmail(
+      { kind: "returned", ref: memo.number, promoterName: user.name ?? user.email, customerName: memo.customerName, items, currency: currencyOf(memo.market) },
+      await emailTranslator(user.locale ?? "en"),
+    );
+    const result = await sendEmail({ to: accountRecipients(user), ...content, replyTo: SUPPORT_EMAIL });
+    if (!result.ok) console.warn(`Items-returned email not sent for ${memo.number}: ${result.error}`);
+  } catch (error) {
+    console.warn(`Items-returned email failed for memo ${memoId}:`, error);
+  }
+}
+
+export interface SellMemoItemInput {
+  price: number;
+  paymentMethod: "CASH" | "WIRE_TRANSFER";
+  paymentReference?: string;
+  receiptUrl?: string;
+  recordedById?: string;
+}
+
+/** Sold outside. A listed item is recorded as a manual sale to the memo's
+ * buyer, attributed to the promoter (their commission is paid on it, at
+ * their rate); the buyer gets the usual receipt if they gave an email. An
+ * unlisted item just records the price. */
+export async function sellMemoItem(itemId: string, input: SellMemoItemInput): Promise<{ ok: true; orderId?: string } | { ok: false; error: MemoError | string }> {
+  if (!(input.price >= 0)) return { ok: false, error: "badPrice" };
+  const item = await prisma.promoterMemoItem.findUnique({ where: { id: itemId }, include: { memo: true } });
+  if (!item) return { ok: false, error: "notFound" };
+  if (item.status !== "OUT") return { ok: false, error: "notOut" };
+
+  let orderId: string | undefined;
+  if (item.gemstoneId || item.jewelryId) {
+    const memo = item.memo;
+    const result = await createManualSaleOrder({
+      walkIn: { name: memo.customerName, phone: memo.customerPhone ?? undefined, email: memo.customerEmail ?? undefined, locale: memo.customerLocale ?? undefined },
+      market: memo.market as Market,
+      items: [{ gemstoneId: item.gemstoneId ?? undefined, jewelryId: item.jewelryId ?? undefined, unitPrice: input.price }],
+      paymentMethod: input.paymentMethod,
+      paymentReference: input.paymentReference,
+      receiptUrl: input.receiptUrl,
+      recordedById: input.recordedById,
+      referredByPromoterId: memo.promoterId,
+      heldItems: { gemstoneIds: item.gemstoneId ? [item.gemstoneId] : [], jewelryIds: item.jewelryId ? [item.jewelryId] : [] },
+    });
+    if (!result.ok) return result;
+    orderId = result.orderId;
+  }
+
+  await prisma.promoterMemoItem.update({ where: { id: item.id }, data: { status: "SOLD", resolvedAt: new Date(), salePrice: input.price, orderId: orderId ?? null } });
+  return { ok: true, orderId };
+}

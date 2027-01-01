@@ -1068,6 +1068,21 @@
       "open": "Ouvrir votre demande",
       "codeNote": "Il vous faudra le code que nous vous avons donné pour l'ouvrir.",
       "yourRequest": "votre demande de pierres"
+    },
+    "memo": {
+      "buyerSubject": "Pièces Ratnavue présentées par {promoter} ({ref})",
+      "buyerHeading": "Les pièces qui vous sont présentées",
+      "buyerBody": "{promoter}, de Ratnavue, a ces pièces avec lui pour vous les montrer, {customer}.",
+      "buyerAfter": "Des questions, ou l’une d’elles vous intéresse ? Répondez à cet e-mail ou demandez à {promoter}.",
+      "promoterSubject": "Vous avez {count, plural, one {# article} other {# articles}} pour {customer} ({ref})",
+      "promoterHeading": "Articles en votre possession",
+      "promoterBody": "Vous avez emporté ces pièces pour les montrer à {customer}.",
+      "promoterAfter": "Merci de rapporter avant la date prévue ce qui ne se vend pas.",
+      "returnedSubject": "Articles rendus ({ref})",
+      "returnedHeading": "Rendus",
+      "returnedBody": "Nous avons bien reçu ces pièces en retour, parmi celles montrées à {customer}.",
+      "dueBack": "Retour prévu le {date}.",
+      "reference": "Référence : {ref}"
     }
   },
   "notifications": {
@@ -4482,6 +4497,70 @@
         "noAdminAccess": "Cet utilisateur n’a pas accès au portail d’administration.",
         "alreadyPromoter": "Cet utilisateur est déjà promoteur de vente.",
         "invalidRate": "Saisissez une part entre 0 et 100 %."
+      },
+      "memo": {
+        "heading": "Articles sortis",
+        "new": "Enregistrer une sortie d’articles",
+        "intro": "Pièces que ce promoteur a emportées pour les montrer à un acheteur. Les articles en ligne sont bloqués et ne peuvent pas être achetés en ligne avant leur retour.",
+        "none": "Ce promoteur n’a rien de sorti.",
+        "closed": "{count, plural, one {# sortie terminée} other {# sorties terminées}}",
+        "store": "Boutique",
+        "dueBack": "Retour prévu le",
+        "customerName": "Montré à (nom)",
+        "customerEmail": "Son e-mail",
+        "customerPhone": "Son téléphone",
+        "emailLanguageHint": "La liste d’articles que nous lui envoyons par e-mail est rédigée dans cette langue.",
+        "items": "Articles",
+        "listed": "Articles en ligne",
+        "searchPlaceholder": "Rechercher dans le catalogue par nom",
+        "variantsNote": "A des options : enregistrez-le comme non listé",
+        "add": "Ajouter",
+        "unlisted": "Non listé ? Décrivez-le :",
+        "unlistedLabel": "Article",
+        "unlistedDescription": "Détails (poids, taille…)",
+        "value": "Prix",
+        "listedTag": "en ligne",
+        "unlistedTag": "non listé",
+        "remove": "Retirer",
+        "note": "Note (interne)",
+        "record": "Enregistrer et envoyer la liste",
+        "recording": "Enregistrement…",
+        "cancel": "Annuler",
+        "recorded": "Articles enregistrés comme sortis",
+        "outOn": "Sorti le {date}",
+        "dueOn": "retour prévu le {date}",
+        "overdue": "en retard depuis le {date}",
+        "status": {
+          "OUT": "Sorti",
+          "RETURNED": "Rendu",
+          "SOLD": "Vendu"
+        },
+        "soldFor": "Vendu {price}",
+        "markSold": "Vendu",
+        "sold": "Vente enregistrée",
+        "markReturned": "{count, plural, =0 {Marquer comme rendu} one {Marquer # comme rendu} other {Marquer # comme rendus}}",
+        "returned": "Marqué comme rendu",
+        "selectAll": "Tout sélectionner parmi les articles sortis",
+        "salePrice": "Prix de vente ({currency})",
+        "paymentMethod": "Payé par",
+        "reference": "Référence de paiement",
+        "receipt": "Justificatif",
+        "listedSaleNote": "Enregistré comme une vente à cet acheteur ; la commission du promoteur est versée dessus.",
+        "unlistedSaleNote": "Pas un article du catalogue : seul le prix est enregistré, sans commission.",
+        "confirmSold": "Enregistrer la vente",
+        "errors": {
+          "noItems": "Ajoutez au moins un article.",
+          "noCustomer": "Indiquez à qui les articles sont montrés.",
+          "promoterNotFound": "Promoteur introuvable.",
+          "itemNotFound": "Un des articles est introuvable dans cette boutique.",
+          "itemUnavailable": "Un des articles n’est plus disponible. Actualisez et réessayez.",
+          "badPrice": "Vérifiez les prix.",
+          "notOut": "Cet article n’est plus sorti.",
+          "notFound": "Introuvable.",
+          "badEmail": "Vérifiez l’adresse e-mail.",
+          "badDate": "Vérifiez la date de retour.",
+          "receiptFailed": "Impossible de téléverser le justificatif."
+        }
       }
     }
   },
@@ -4868,6 +4947,13 @@
       "errors": {
         "notPromoter": "Vous n’êtes pas promoteur de vente.",
         "nothingEligible": "Rien n’est encore disponible pour un versement."
+      },
+      "holding": {
+        "title": "Articles en votre possession",
+        "intro": "Pièces emportées pour les montrer à des acheteurs. Merci de rapporter ce qui ne se vend pas.",
+        "outOn": "Sorti le {date}",
+        "dueOn": "retour prévu le {date}",
+        "overdue": "en retard depuis le {date}"
       }
     },
     "password": {

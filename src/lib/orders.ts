@@ -154,9 +154,20 @@ export async function finalizePaidOrder(
   // A walk-in sale (no account) has nothing customer-side to settle:
   // no discount code, points, referral, cart or account notifications.
   // Its items are sold above; a receipt email still goes to the buyer's
-  // own address if they gave one (end of this function).
+  // own address if they gave one (end of this function). A promoter's
+  // commission still applies (an item they sold outside, say).
   if (order.userId) {
     await settleCustomerSideOfPaidOrder({ ...order, userId: order.userId });
+  } else if (order.referredByPromoterId) {
+    await settleSalesReferralCommission({
+      id: order.id,
+      referredByPromoterId: order.referredByPromoterId,
+      currency: order.currency,
+      total: order.total,
+      taxAmount: order.taxAmount,
+      handlingFeeAmount: order.handlingFeeAmount,
+      paidAt: new Date(),
+    });
   }
 
   const orderUrl = orderLinkFor(order);
@@ -1045,6 +1056,11 @@ export async function createManualSaleOrder(input: {
   amountPaid?: number;
   /** The admin recording the sale (shown on the payment). */
   recordedById?: string;
+  /** The promoter who made the sale: their commission is paid on it. */
+  referredByPromoterId?: string;
+  /** Items already held (RESERVED) for this sale — out with a promoter
+   * (lib/promoter-memos.ts) — so they're sold rather than refused. */
+  heldItems?: { gemstoneIds?: string[]; jewelryIds?: string[] };
 }): Promise<CreateManualSaleResult> {
   if (input.items.length === 0) return { ok: false, error: "Add at least one item." };
   if (input.items.some((i) => !(i.unitPrice >= 0))) {
@@ -1063,7 +1079,8 @@ export async function createManualSaleOrder(input: {
     if (item.gemstoneId) {
       const gem = await prisma.gemstone.findUnique({ where: { id: item.gemstoneId } });
       if (!gem || gem.market !== input.market) return { ok: false, error: "One of the selected gemstones could not be found." };
-      if (gem.stockStatus !== "AVAILABLE") return { ok: false, error: `${gem.name} is no longer available.` };
+      const heldForThis = gem.stockStatus === "RESERVED" && !!input.heldItems?.gemstoneIds?.includes(gem.id);
+      if (gem.stockStatus !== "AVAILABLE" && !heldForThis) return { ok: false, error: `${gem.name} is no longer available.` };
       resolved.push({ item, label: gem.name });
     } else if (item.jewelryId) {
       const piece = await prisma.jewelryPiece.findUnique({ where: { id: item.jewelryId }, include: { variants: true } });
@@ -1074,7 +1091,8 @@ export async function createManualSaleOrder(input: {
         if (variant.stockStatus !== "AVAILABLE") return { ok: false, error: `${piece.name} — ${variant.label} is no longer available.` };
         resolved.push({ item, label: `${piece.name} — ${variant.label}` });
       } else {
-        if (piece.stockStatus !== "AVAILABLE") return { ok: false, error: `${piece.name} is no longer available.` };
+        const heldForThis = piece.stockStatus === "RESERVED" && !!input.heldItems?.jewelryIds?.includes(piece.id);
+        if (piece.stockStatus !== "AVAILABLE" && !heldForThis) return { ok: false, error: `${piece.name} is no longer available.` };
         resolved.push({ item, label: piece.name });
       }
     } else {
@@ -1121,6 +1139,7 @@ export async function createManualSaleOrder(input: {
           paymentMethod: input.paymentMethod,
           paymentGateway: "manual",
           manualSale: true,
+          referredByPromoterId: input.referredByPromoterId ?? null,
           manualPaymentReference: input.paymentReference || null,
           manualReceiptUrl: input.receiptUrl || null,
           status: "PENDING_PAYMENT",
@@ -1142,13 +1161,30 @@ export async function createManualSaleOrder(input: {
       // creation path uses (checkout, ensureOrderForQuote) — races with
       // another sale of the same one-of-a-kind item roll the whole thing
       // back rather than overselling.
-      if (gemstoneIds.length > 0) {
-        const res = await tx.gemstone.updateMany({ where: { id: { in: gemstoneIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
-        if (res.count !== gemstoneIds.length) throw new Error("ITEM_UNAVAILABLE");
+      // An item already held for this sale (out with a promoter) is claimed
+      // by checking it's still held; every other item by the usual
+      // AVAILABLE -> RESERVED hold.
+      const heldGems = new Set(input.heldItems?.gemstoneIds ?? []);
+      const heldPieces = new Set(input.heldItems?.jewelryIds ?? []);
+      const freeGemIds = gemstoneIds.filter((id) => !heldGems.has(id));
+      const heldGemIds = gemstoneIds.filter((id) => heldGems.has(id));
+      const freePieceIds = plainJewelryIds.filter((id) => !heldPieces.has(id));
+      const heldPieceIds = plainJewelryIds.filter((id) => heldPieces.has(id));
+      if (freeGemIds.length > 0) {
+        const res = await tx.gemstone.updateMany({ where: { id: { in: freeGemIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
+        if (res.count !== freeGemIds.length) throw new Error("ITEM_UNAVAILABLE");
       }
-      if (plainJewelryIds.length > 0) {
-        const res = await tx.jewelryPiece.updateMany({ where: { id: { in: plainJewelryIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
-        if (res.count !== plainJewelryIds.length) throw new Error("ITEM_UNAVAILABLE");
+      if (heldGemIds.length > 0) {
+        const res = await tx.gemstone.updateMany({ where: { id: { in: heldGemIds }, stockStatus: { in: ["AVAILABLE", "RESERVED"] } }, data: { stockStatus: "RESERVED" } });
+        if (res.count !== heldGemIds.length) throw new Error("ITEM_UNAVAILABLE");
+      }
+      if (freePieceIds.length > 0) {
+        const res = await tx.jewelryPiece.updateMany({ where: { id: { in: freePieceIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
+        if (res.count !== freePieceIds.length) throw new Error("ITEM_UNAVAILABLE");
+      }
+      if (heldPieceIds.length > 0) {
+        const res = await tx.jewelryPiece.updateMany({ where: { id: { in: heldPieceIds }, stockStatus: { in: ["AVAILABLE", "RESERVED"] } }, data: { stockStatus: "RESERVED" } });
+        if (res.count !== heldPieceIds.length) throw new Error("ITEM_UNAVAILABLE");
       }
       if (variantIds.length > 0) await reserveVariantUnits(tx, order.id);
       return order;

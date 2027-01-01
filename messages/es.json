@@ -1068,6 +1068,21 @@
       "open": "Abrir su solicitud",
       "codeNote": "Necesitará el código que le dimos para abrirla.",
       "yourRequest": "su solicitud de gemas"
+    },
+    "memo": {
+      "buyerSubject": "Piezas de Ratnavue que le muestra {promoter} ({ref})",
+      "buyerHeading": "Las piezas que se le muestran",
+      "buyerBody": "{promoter}, de Ratnavue, lleva estas piezas para mostrárselas, {customer}.",
+      "buyerAfter": "¿Tiene preguntas o desea alguna? Responda a este correo o pregunte a {promoter}.",
+      "promoterSubject": "Tiene {count, plural, one {# artículo} other {# artículos}} para {customer} ({ref})",
+      "promoterHeading": "Artículos que tiene usted",
+      "promoterBody": "Se ha llevado estas piezas para mostrárselas a {customer}.",
+      "promoterAfter": "Devuelva antes de la fecha indicada lo que no se venda.",
+      "returnedSubject": "Artículos devueltos ({ref})",
+      "returnedHeading": "Devueltos",
+      "returnedBody": "Hemos recibido de vuelta estas piezas, de las que se mostraron a {customer}.",
+      "dueBack": "Devolver antes del {date}.",
+      "reference": "Referencia: {ref}"
     }
   },
   "notifications": {
@@ -4482,6 +4497,70 @@
         "noAdminAccess": "Este usuario no tiene acceso al portal de administración.",
         "alreadyPromoter": "Este usuario ya es promotor de ventas.",
         "invalidRate": "Introduzca un porcentaje entre 0 y 100 %."
+      },
+      "memo": {
+        "heading": "Artículos fuera",
+        "new": "Registrar salida de artículos",
+        "intro": "Piezas que este promotor se ha llevado para mostrarlas a un comprador. Los artículos publicados quedan retenidos y no se pueden comprar en línea hasta que se devuelvan.",
+        "none": "Este promotor no tiene nada fuera.",
+        "closed": "{count, plural, one {# salida cerrada} other {# salidas cerradas}}",
+        "store": "Tienda",
+        "dueBack": "Devolver antes del",
+        "customerName": "Se muestra a (nombre)",
+        "customerEmail": "Su correo",
+        "customerPhone": "Su teléfono",
+        "emailLanguageHint": "La lista de artículos que le enviamos por correo se escribe en este idioma.",
+        "items": "Artículos",
+        "listed": "Artículos publicados",
+        "searchPlaceholder": "Buscar en el catálogo por nombre",
+        "variantsNote": "Tiene opciones: regístrelo como no publicado",
+        "add": "Añadir",
+        "unlisted": "¿No está publicado? Descríbalo:",
+        "unlistedLabel": "Artículo",
+        "unlistedDescription": "Detalles (peso, tamaño…)",
+        "value": "Precio",
+        "listedTag": "publicado",
+        "unlistedTag": "no publicado",
+        "remove": "Quitar",
+        "note": "Nota (interna)",
+        "record": "Registrar y enviar la lista",
+        "recording": "Registrando…",
+        "cancel": "Cancelar",
+        "recorded": "Artículos registrados como fuera",
+        "outOn": "Salió el {date}",
+        "dueOn": "devolver antes del {date}",
+        "overdue": "vencido desde el {date}",
+        "status": {
+          "OUT": "Fuera",
+          "RETURNED": "Devuelto",
+          "SOLD": "Vendido"
+        },
+        "soldFor": "Vendido por {price}",
+        "markSold": "Vendido",
+        "sold": "Venta registrada",
+        "markReturned": "{count, plural, =0 {Marcar como devuelto} other {Marcar # como devueltos}}",
+        "returned": "Marcado como devuelto",
+        "selectAll": "Seleccionar todo lo que está fuera",
+        "salePrice": "Precio de venta ({currency})",
+        "paymentMethod": "Pagado con",
+        "reference": "Referencia de pago",
+        "receipt": "Comprobante",
+        "listedSaleNote": "Se registra como venta a este comprador y se paga la comisión del promotor.",
+        "unlistedSaleNote": "No es un artículo del catálogo: solo se registra el precio, sin comisión.",
+        "confirmSold": "Registrar venta",
+        "errors": {
+          "noItems": "Añada al menos un artículo.",
+          "noCustomer": "Indique a quién se muestran los artículos.",
+          "promoterNotFound": "Promotor no encontrado.",
+          "itemNotFound": "No se encontró uno de los artículos en esta tienda.",
+          "itemUnavailable": "Uno de los artículos ya no está disponible. Actualice e inténtelo de nuevo.",
+          "badPrice": "Revise los precios.",
+          "notOut": "Ese artículo ya no está fuera.",
+          "notFound": "No encontrado.",
+          "badEmail": "Revise la dirección de correo.",
+          "badDate": "Revise la fecha de devolución.",
+          "receiptFailed": "No se pudo subir el comprobante."
+        }
       }
     }
   },
@@ -4868,6 +4947,13 @@
       "errors": {
         "notPromoter": "Usted no es promotor de ventas.",
         "nothingEligible": "Todavía no hay nada disponible para cobrar."
+      },
+      "holding": {
+        "title": "Artículos que tiene usted",
+        "intro": "Piezas que se llevó para mostrarlas a compradores. Devuelva lo que no se venda.",
+        "outOn": "Salió el {date}",
+        "dueOn": "devolver antes del {date}",
+        "overdue": "vencido desde el {date}"
       }
     },
     "password": {

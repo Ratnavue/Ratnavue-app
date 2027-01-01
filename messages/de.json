@@ -1068,6 +1068,21 @@
       "open": "Ihre Anfrage öffnen",
       "codeNote": "Zum Öffnen brauchen Sie den Code, den wir Ihnen gegeben haben.",
       "yourRequest": "Ihre Edelsteinanfrage"
+    },
+    "memo": {
+      "buyerSubject": "Stücke von Ratnavue, gezeigt von {promoter} ({ref})",
+      "buyerHeading": "Die Ihnen gezeigten Stücke",
+      "buyerBody": "{promoter} von Ratnavue hat diese Stücke dabei, um sie Ihnen zu zeigen, {customer}.",
+      "buyerAfter": "Fragen, oder möchten Sie eines davon? Antworten Sie auf diese E-Mail oder fragen Sie {promoter}.",
+      "promoterSubject": "Sie haben {count, plural, one {# Artikel} other {# Artikel}} für {customer} ({ref})",
+      "promoterHeading": "Artikel bei Ihnen",
+      "promoterBody": "Sie haben diese Stücke mitgenommen, um sie {customer} zu zeigen.",
+      "promoterAfter": "Bitte bringen Sie bis zum Rückgabedatum alles zurück, was nicht verkauft wird.",
+      "returnedSubject": "Artikel zurückerhalten ({ref})",
+      "returnedHeading": "Zurückerhalten",
+      "returnedBody": "Wir haben diese Stücke von Ihnen zurückerhalten, aus denen, die {customer} gezeigt wurden.",
+      "dueBack": "Rückgabe bis {date}.",
+      "reference": "Referenz: {ref}"
     }
   },
   "notifications": {
@@ -4482,6 +4497,70 @@
         "noAdminAccess": "Dieser Benutzer hat keinen Zugang zum Admin-Portal.",
         "alreadyPromoter": "Dieser Benutzer ist bereits Verkaufsvermittler.",
         "invalidRate": "Geben Sie einen Anteil zwischen 0 und 100 % ein."
+      },
+      "memo": {
+        "heading": "Ausgegebene Artikel",
+        "new": "Ausgabe von Artikeln erfassen",
+        "intro": "Stücke, die dieser Vermittler mitgenommen hat, um sie einem Käufer zu zeigen. Gelistete Artikel werden zurückgehalten und können online erst wieder gekauft werden, wenn sie zurück sind.",
+        "none": "Dieser Vermittler hat nichts ausgeliehen.",
+        "closed": "{count, plural, one {# abgeschlossene Ausgabe} other {# abgeschlossene Ausgaben}}",
+        "store": "Shop",
+        "dueBack": "Rückgabe bis",
+        "customerName": "Gezeigt an (Name)",
+        "customerEmail": "E-Mail der Person",
+        "customerPhone": "Telefon der Person",
+        "emailLanguageHint": "Die Artikelliste, die wir per E-Mail senden, wird in dieser Sprache verfasst.",
+        "items": "Artikel",
+        "listed": "Gelistete Artikel",
+        "searchPlaceholder": "Katalog nach Namen durchsuchen",
+        "variantsNote": "Hat Optionen: als nicht gelistet erfassen",
+        "add": "Hinzufügen",
+        "unlisted": "Nicht gelistet? Beschreiben Sie es:",
+        "unlistedLabel": "Artikel",
+        "unlistedDescription": "Details (Gewicht, Größe…)",
+        "value": "Preis",
+        "listedTag": "gelistet",
+        "unlistedTag": "nicht gelistet",
+        "remove": "Entfernen",
+        "note": "Notiz (intern)",
+        "record": "Erfassen und Liste senden",
+        "recording": "Wird erfasst…",
+        "cancel": "Abbrechen",
+        "recorded": "Artikel als ausgegeben erfasst",
+        "outOn": "Ausgegeben am {date}",
+        "dueOn": "Rückgabe bis {date}",
+        "overdue": "überfällig seit {date}",
+        "status": {
+          "OUT": "Ausgegeben",
+          "RETURNED": "Zurückerhalten",
+          "SOLD": "Verkauft"
+        },
+        "soldFor": "Verkauft für {price}",
+        "markSold": "Verkauft",
+        "sold": "Verkauf erfasst",
+        "markReturned": "{count, plural, =0 {Als zurückerhalten markieren} other {# als zurückerhalten markieren}}",
+        "returned": "Als zurückerhalten markiert",
+        "selectAll": "Alle ausgegebenen auswählen",
+        "salePrice": "Verkaufspreis ({currency})",
+        "paymentMethod": "Bezahlt per",
+        "reference": "Zahlungsreferenz",
+        "receipt": "Beleg",
+        "listedSaleNote": "Wird als Verkauf an diesen Käufer erfasst; die Provision des Vermittlers wird darauf gezahlt.",
+        "unlistedSaleNote": "Kein Katalogartikel: Nur der Preis wird erfasst, ohne Provision.",
+        "confirmSold": "Verkauf erfassen",
+        "errors": {
+          "noItems": "Fügen Sie mindestens einen Artikel hinzu.",
+          "noCustomer": "Geben Sie an, wem die Artikel gezeigt werden.",
+          "promoterNotFound": "Vermittler nicht gefunden.",
+          "itemNotFound": "Einer der Artikel wurde in diesem Shop nicht gefunden.",
+          "itemUnavailable": "Einer der Artikel ist nicht mehr verfügbar. Laden Sie neu und versuchen Sie es erneut.",
+          "badPrice": "Prüfen Sie die Preise.",
+          "notOut": "Dieser Artikel ist nicht mehr ausgegeben.",
+          "notFound": "Nicht gefunden.",
+          "badEmail": "Prüfen Sie die E-Mail-Adresse.",
+          "badDate": "Prüfen Sie das Rückgabedatum.",
+          "receiptFailed": "Der Beleg konnte nicht hochgeladen werden."
+        }
       }
     }
   },
@@ -4868,6 +4947,13 @@
       "errors": {
         "notPromoter": "Sie sind kein Verkaufsvermittler.",
         "nothingEligible": "Noch ist nichts zur Auszahlung bereit."
+      },
+      "holding": {
+        "title": "Artikel bei Ihnen",
+        "intro": "Stücke, die Sie mitgenommen haben, um sie Käufern zu zeigen. Bitte bringen Sie alles zurück, was nicht verkauft wird.",
+        "outOn": "Ausgegeben am {date}",
+        "dueOn": "Rückgabe bis {date}",
+        "overdue": "überfällig seit {date}"
       }
     },
     "password": {

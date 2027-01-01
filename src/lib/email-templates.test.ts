@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeAll } from "vitest";
 // No admin wording overrides: the shipped messages/*.json only.
 vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
 
-import { passwordResetEmail, orderConfirmationEmail, shipmentStatusEmail, cartReminderEmail, confirmSubscriptionEmail, emailCodeEmail, newArrivalsEmail, staffAccountCreatedEmail, staffAccessGrantedEmail, wholesaleAccountCreatedEmail } from "@/lib/email-templates";
+import { passwordResetEmail, orderConfirmationEmail, shipmentStatusEmail, cartReminderEmail, confirmSubscriptionEmail, emailCodeEmail, newArrivalsEmail, staffAccountCreatedEmail, staffAccessGrantedEmail, wholesaleAccountCreatedEmail, memoEmail } from "@/lib/email-templates";
 import { parseEmailLocale } from "@/lib/language-names";
 import deMessages from "../../messages/de.json";
 import { emailTranslator, type EmailT } from "@/lib/email-i18n";
@@ -154,5 +154,28 @@ describe("staff and wholesale account emails", () => {
     expect(parseEmailLocale("xx")).toBe("en");
     expect(parseEmailLocale("constructor")).toBe("en");
     expect(parseEmailLocale(null)).toBe("en");
+  });
+});
+
+describe("memoEmail", () => {
+  const base = { ref: "OUT-2027-0001", promoterName: "Ishan", customerName: "Nimal <b>", currency: "LKR" as const, items: [{ label: "Blue Sapphire", description: null, value: 250000 }, { label: "Gold ring", description: "18k", value: null }] };
+
+  it("lists the items, the due date and the reference, escaped", () => {
+    const email = memoEmail({ ...base, kind: "buyer", dueBack: "10 January 2027" }, t);
+    expect(email.subject).toContain("OUT-2027-0001");
+    for (const part of ["Blue Sapphire", "Gold ring", "18k", "10 January 2027", "OUT-2027-0001"]) {
+      expect(email.html).toContain(part);
+      expect(email.text).toContain(part);
+    }
+    expect(email.html).not.toContain("Nimal <b>");
+    expect(email.text).not.toMatch(/\{\w+\}/);
+  });
+
+  it("writes the promoter's copy and the returned note in their language", () => {
+    const copy = memoEmail({ ...base, kind: "promoter" }, de);
+    expect(copy.subject).not.toBe(memoEmail({ ...base, kind: "promoter" }, t).subject);
+    const back = memoEmail({ ...base, kind: "returned", dueBack: "ignored" }, t);
+    expect(back.text).not.toContain("ignored");
+    expect(back.text).toContain("Blue Sapphire");
   });
 });

@@ -1,0 +1,161 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { prismaMock } from "@/test/prisma-mock";
+
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com" }));
+vi.mock("@/lib/orders", () => ({ createManualSaleOrder: vi.fn() }));
+
+import { sendEmail } from "@/lib/email";
+import { createManualSaleOrder } from "@/lib/orders";
+import { createPromoterMemo, returnMemoItems, sellMemoItem } from "@/lib/promoter-memos";
+
+const promoterUser = { name: "Ishan", email: "ishan@example.com", secondaryEmail: null, locale: "en" };
+
+function storedMemo(over: Record<string, unknown> = {}) {
+  return {
+    id: "memo-1",
+    number: "OUT-2027-0001",
+    promoterId: "p1",
+    market: "lk",
+    customerName: "Nimal",
+    customerEmail: "nimal@example.com",
+    customerPhone: "0771234567",
+    customerLocale: "de",
+    note: null,
+    dueBack: null,
+    items: [{ id: "i1", label: "Blue Sapphire", description: null, value: 250000, status: "OUT", gemstoneId: "g1", jewelryId: null }],
+    promoter: { user: promoterUser },
+    ...over,
+  };
+}
+
+beforeEach(() => {
+  vi.mocked(sendEmail).mockReset();
+  vi.mocked(sendEmail).mockResolvedValue({ ok: true });
+  vi.mocked(createManualSaleOrder).mockReset();
+});
+
+describe("createPromoterMemo", () => {
+  const base = { promoterId: "p1", market: "lk" as const, customerName: "Nimal", customerEmail: "Nimal@Example.com", customerLocale: "de" };
+
+  beforeEach(() => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ id: "p1" } as never);
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "g1", name: "Blue Sapphire", market: "lk", stockStatus: "AVAILABLE" } as never);
+    prismaMock.gemstone.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.promoterMemo.count.mockResolvedValue(2);
+    prismaMock.promoterMemo.create.mockResolvedValue({ id: "memo-1" } as never);
+    prismaMock.promoterMemo.findUniqueOrThrow.mockResolvedValue(storedMemo() as never);
+  });
+
+  it("holds a listed item, numbers the memo and emails the buyer and the promoter", async () => {
+    const result = await createPromoterMemo({ ...base, items: [{ gemstoneId: "g1", value: 250000 }, { label: " Ring ", description: "Gold", value: 90000 }] });
+    expect(result).toEqual({ ok: true, memoId: "memo-1" });
+    expect(prismaMock.gemstone.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["g1"] }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
+    const data = prismaMock.promoterMemo.create.mock.calls[0][0].data;
+    expect(data.number).toMatch(/^OUT-\d{4}-0003$/);
+    expect(data.customerEmail).toBe("nimal@example.com");
+    expect(data.customerLocale).toBe("de");
+    expect(data.items).toEqual({
+      create: [
+        { gemstone: { connect: { id: "g1" } }, label: "Blue Sapphire", value: 250000 },
+        { label: "Ring", description: "Gold", value: 90000 },
+      ],
+    });
+    const calls = vi.mocked(sendEmail).mock.calls.map((c) => c[0]);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].to).toBe("nimal@example.com");
+    expect(calls[0].subject).toContain("OUT-2027-0001");
+    expect(calls[1].to).toEqual(["ishan@example.com"]);
+  });
+
+  it("emails only the promoter when the buyer gave no address", async () => {
+    prismaMock.promoterMemo.findUniqueOrThrow.mockResolvedValue(storedMemo({ customerEmail: null, customerLocale: null }) as never);
+    await createPromoterMemo({ ...base, customerEmail: "", items: [{ label: "Ring" }] });
+    expect(prismaMock.promoterMemo.create.mock.calls[0][0].data.customerLocale).toBeNull();
+    expect(vi.mocked(sendEmail)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendEmail).mock.calls[0][0].to).toEqual(["ishan@example.com"]);
+  });
+
+  it("refuses an item that isn't for sale, or from the other storefront", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValueOnce({ id: "g1", name: "x", market: "lk", stockStatus: "RESERVED" } as never);
+    expect(await createPromoterMemo({ ...base, items: [{ gemstoneId: "g1" }] })).toEqual({ ok: false, error: "itemUnavailable" });
+    prismaMock.gemstone.findUnique.mockResolvedValueOnce({ id: "g1", name: "x", market: "intl", stockStatus: "AVAILABLE" } as never);
+    expect(await createPromoterMemo({ ...base, items: [{ gemstoneId: "g1" }] })).toEqual({ ok: false, error: "itemNotFound" });
+    expect(prismaMock.promoterMemo.create).not.toHaveBeenCalled();
+  });
+
+  it("reports an item that sold while the form was open", async () => {
+    prismaMock.gemstone.updateMany.mockResolvedValue({ count: 0 });
+    expect(await createPromoterMemo({ ...base, items: [{ gemstoneId: "g1" }] })).toEqual({ ok: false, error: "itemUnavailable" });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("validates the basics", async () => {
+    expect(await createPromoterMemo({ ...base, items: [] })).toEqual({ ok: false, error: "noItems" });
+    expect(await createPromoterMemo({ ...base, customerName: " ", items: [{ label: "Ring" }] })).toEqual({ ok: false, error: "noCustomer" });
+    expect(await createPromoterMemo({ ...base, items: [{ label: "Ring", value: -1 }] })).toEqual({ ok: false, error: "badPrice" });
+  });
+});
+
+describe("returnMemoItems", () => {
+  it("marks items returned, puts listed ones back on sale and tells the promoter", async () => {
+    prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo() as never);
+    prismaMock.promoterMemoItem.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.promoterMemo.findUniqueOrThrow.mockResolvedValue(storedMemo() as never);
+    expect(await returnMemoItems("memo-1", ["i1"])).toEqual({ ok: true });
+    expect(prismaMock.promoterMemoItem.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: ["i1"] }, status: "OUT" } }));
+    expect(prismaMock.gemstone.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["g1"] }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
+    expect(vi.mocked(sendEmail)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendEmail).mock.calls[0][0].to).toEqual(["ishan@example.com"]);
+  });
+
+  it("does nothing twice on a double click", async () => {
+    prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo() as never);
+    prismaMock.promoterMemoItem.updateMany.mockResolvedValue({ count: 0 });
+    expect(await returnMemoItems("memo-1", ["i1"])).toEqual({ ok: true });
+    expect(prismaMock.gemstone.updateMany).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("refuses items already back or sold", async () => {
+    prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo({ items: [{ ...storedMemo().items[0], status: "SOLD" }] }) as never);
+    expect(await returnMemoItems("memo-1", ["i1"])).toEqual({ ok: false, error: "notOut" });
+  });
+});
+
+describe("sellMemoItem", () => {
+  const listed = { id: "i1", status: "OUT", gemstoneId: "g1", jewelryId: null, memo: storedMemo() };
+
+  it("sells a listed item through the manual sale, credited to the promoter", async () => {
+    prismaMock.promoterMemoItem.findUnique.mockResolvedValue(listed as never);
+    vi.mocked(createManualSaleOrder).mockResolvedValue({ ok: true, orderId: "o1" } as never);
+    expect(await sellMemoItem("i1", { price: 240000, paymentMethod: "CASH", recordedById: "admin-1" })).toEqual({ ok: true, orderId: "o1" });
+    expect(createManualSaleOrder).toHaveBeenCalledWith(expect.objectContaining({
+      walkIn: { name: "Nimal", phone: "0771234567", email: "nimal@example.com", locale: "de" },
+      market: "lk",
+      items: [{ gemstoneId: "g1", jewelryId: undefined, unitPrice: 240000 }],
+      referredByPromoterId: "p1",
+      heldItems: { gemstoneIds: ["g1"], jewelryIds: [] },
+    }));
+    expect(prismaMock.promoterMemoItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: expect.objectContaining({ status: "SOLD", salePrice: 240000, orderId: "o1" }) });
+  });
+
+  it("keeps the item out when the sale fails", async () => {
+    prismaMock.promoterMemoItem.findUnique.mockResolvedValue(listed as never);
+    vi.mocked(createManualSaleOrder).mockResolvedValue({ ok: false, error: "Something went wrong" } as never);
+    expect(await sellMemoItem("i1", { price: 1, paymentMethod: "CASH" })).toEqual({ ok: false, error: "Something went wrong" });
+    expect(prismaMock.promoterMemoItem.update).not.toHaveBeenCalled();
+  });
+
+  it("an unlisted item just records its price", async () => {
+    prismaMock.promoterMemoItem.findUnique.mockResolvedValue({ ...listed, gemstoneId: null } as never);
+    expect(await sellMemoItem("i1", { price: 90000, paymentMethod: "CASH" })).toEqual({ ok: true, orderId: undefined });
+    expect(createManualSaleOrder).not.toHaveBeenCalled();
+    expect(prismaMock.promoterMemoItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: expect.objectContaining({ status: "SOLD", salePrice: 90000, orderId: null }) });
+  });
+
+  it("refuses a bad price or an item not out", async () => {
+    expect(await sellMemoItem("i1", { price: Number.NaN, paymentMethod: "CASH" })).toEqual({ ok: false, error: "badPrice" });
+    prismaMock.promoterMemoItem.findUnique.mockResolvedValue({ ...listed, status: "RETURNED" } as never);
+    expect(await sellMemoItem("i1", { price: 1, paymentMethod: "CASH" })).toEqual({ ok: false, error: "notOut" });
+  });
+});

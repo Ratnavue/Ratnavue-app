@@ -569,6 +569,7 @@ model Gemstone {
   // standalone `market` this replaces (a market-only filter is still
   // served by this index's leftmost prefix).
   @@index([market, isPublished])
+  promoterMemoItems PromoterMemoItem[]
 }
 
 enum PieceType {
@@ -715,6 +716,7 @@ model JewelryPiece {
   @@index([shippingWeightTierId])
   // Same reasoning as Gemstone's — see that model's comment.
   @@index([market, isPublished])
+  promoterMemoItems PromoterMemoItem[]
 }
 
 // A style/size variant of a jewelry piece (e.g. "Size 7", "18-inch chain",
@@ -2948,6 +2950,7 @@ model SalesReferralPromoter {
   orders         Order[]
   commissions    SalesReferralCommission[]
   payoutRequests SalesReferralPayoutRequest[]
+  memos          PromoterMemo[]
 }
 
 // One row per attributed, PAID order — created once in finalizePaidOrder
@@ -3712,4 +3715,67 @@ model ExternalShareVisit {
   at       DateTime @default(now())
 
   @@index([shareId, at])
+}
+
+enum PromoterMemoItemStatus {
+  OUT
+  RETURNED
+  SOLD
+}
+
+// Items a sales promoter takes outside to show a buyer (a memo), recorded
+// by an admin — see lib/promoter-memos.ts. A listed item is held
+// (AVAILABLE -> RESERVED) while it's out, so it can't also sell online;
+// an unlisted one is just described. The buyer and the promoter are
+// emailed the list when it goes out.
+model PromoterMemo {
+  id         String                @id @default(cuid())
+  number     String                @unique // "OUT-2027-0001"
+  promoterId String
+  promoter   SalesReferralPromoter @relation(fields: [promoterId], references: [id])
+  // Which storefront's items and prices (intl = USD, lk = LKR).
+  market     String
+
+  customerName   String
+  customerEmail  String?
+  customerPhone  String?
+  // The language the buyer's email is written in.
+  customerLocale String?
+  note           String?
+  dueBack        DateTime?
+
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  items PromoterMemoItem[]
+
+  @@index([promoterId])
+}
+
+model PromoterMemoItem {
+  id     String       @id @default(cuid())
+  memoId String
+  memo   PromoterMemo @relation(fields: [memoId], references: [id], onDelete: Cascade)
+
+  // A listed item, or neither for an unlisted one (label says what it is).
+  gemstoneId String?
+  gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: SetNull)
+  jewelryId  String?
+  jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: SetNull)
+
+  label       String
+  description String?
+  // The asking price shown on the memo, in the memo's currency.
+  value       Float?
+
+  status     PromoterMemoItemStatus @default(OUT)
+  resolvedAt DateTime?
+  // Sold outside: the price, and for a listed item the manual-sale order
+  // that records it (and pays the promoter's commission).
+  salePrice Float?
+  orderId   String?
+
+  @@index([memoId])
+  @@index([gemstoneId])
+  @@index([jewelryId])
 }

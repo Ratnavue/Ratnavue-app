@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
+import { PromoterMemos, type MemoRow } from "@/components/admin/PromoterMemos";
 
 export default async function AdminSalesReferralDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,12 +16,34 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
         orderBy: { createdAt: "desc" },
       },
       payoutRequests: { orderBy: { createdAt: "desc" } },
+      memos: { include: { items: true }, orderBy: { createdAt: "desc" } },
     },
   });
   if (!promoter) notFound();
 
   const [t, locale] = await Promise.all([getTranslations("admin.salesReferrals"), getLocale()]);
   const now = new Date();
+  const memos: MemoRow[] = promoter.memos.map((m) => ({
+    id: m.id,
+    number: m.number,
+    market: m.market,
+    customerName: m.customerName,
+    customerEmail: m.customerEmail,
+    customerPhone: m.customerPhone,
+    note: m.note,
+    dueBack: m.dueBack?.toISOString() ?? null,
+    createdAt: m.createdAt.toISOString(),
+    items: m.items.map((i) => ({
+      id: i.id,
+      label: i.label,
+      description: i.description,
+      value: i.value,
+      listed: i.gemstoneId != null || i.jewelryId != null,
+      status: i.status,
+      salePrice: i.salePrice,
+      orderId: i.orderId,
+    })),
+  }));
 
   return (
     <div>
@@ -61,6 +84,8 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
           </table></div>
         )}
       </div>
+
+      <PromoterMemos promoterId={promoter.id} memos={memos} />
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("detail.history")}</p>

@@ -1068,6 +1068,21 @@
       "open": "Abrir seu pedido",
       "codeNote": "Você vai precisar do código que lhe demos para abri-lo.",
       "yourRequest": "seu pedido de gemas"
+    },
+    "memo": {
+      "buyerSubject": "Peças da Ratnavue mostradas por {promoter} ({ref})",
+      "buyerHeading": "As peças mostradas a você",
+      "buyerBody": "{promoter}, da Ratnavue, está com estas peças para mostrar a você, {customer}.",
+      "buyerAfter": "Dúvidas, ou quer alguma delas? Responda a este e-mail ou fale com {promoter}.",
+      "promoterSubject": "Você está com {count, plural, one {# item} other {# itens}} para {customer} ({ref})",
+      "promoterHeading": "Itens com você",
+      "promoterBody": "Você levou estas peças para mostrar a {customer}.",
+      "promoterAfter": "Devolva até a data combinada o que não for vendido.",
+      "returnedSubject": "Itens devolvidos ({ref})",
+      "returnedHeading": "Devolvidos",
+      "returnedBody": "Recebemos de volta estas peças, das que foram mostradas a {customer}.",
+      "dueBack": "Devolver até {date}.",
+      "reference": "Referência: {ref}"
     }
   },
   "notifications": {
@@ -4482,6 +4497,70 @@
         "noAdminAccess": "Este usuário não tem acesso ao portal de administração.",
         "alreadyPromoter": "Este usuário já é promotor de vendas.",
         "invalidRate": "Digite uma parte entre 0 e 100%."
+      },
+      "memo": {
+        "heading": "Itens fora",
+        "new": "Registrar saída de itens",
+        "intro": "Peças que este promotor levou para mostrar a um comprador. Os itens listados ficam retidos e não podem ser comprados online até voltarem.",
+        "none": "Este promotor não tem nada fora.",
+        "closed": "{count, plural, one {# saída encerrada} other {# saídas encerradas}}",
+        "store": "Loja",
+        "dueBack": "Devolver até",
+        "customerName": "Mostrado a (nome)",
+        "customerEmail": "E-mail da pessoa",
+        "customerPhone": "Telefone da pessoa",
+        "emailLanguageHint": "A lista de itens que enviamos por e-mail é escrita neste idioma.",
+        "items": "Itens",
+        "listed": "Itens listados",
+        "searchPlaceholder": "Pesquisar no catálogo pelo nome",
+        "variantsNote": "Tem opções: registre como não listado",
+        "add": "Adicionar",
+        "unlisted": "Não listado? Descreva:",
+        "unlistedLabel": "Item",
+        "unlistedDescription": "Detalhes (peso, tamanho…)",
+        "value": "Preço",
+        "listedTag": "listado",
+        "unlistedTag": "não listado",
+        "remove": "Remover",
+        "note": "Nota (interna)",
+        "record": "Registrar e enviar a lista",
+        "recording": "Registrando…",
+        "cancel": "Cancelar",
+        "recorded": "Itens registrados como fora",
+        "outOn": "Saiu em {date}",
+        "dueOn": "devolver até {date}",
+        "overdue": "atrasado desde {date}",
+        "status": {
+          "OUT": "Fora",
+          "RETURNED": "Devolvido",
+          "SOLD": "Vendido"
+        },
+        "soldFor": "Vendido por {price}",
+        "markSold": "Vendido",
+        "sold": "Venda registrada",
+        "markReturned": "{count, plural, =0 {Marcar como devolvido} one {Marcar # como devolvido} other {Marcar # como devolvidos}}",
+        "returned": "Marcado como devolvido",
+        "selectAll": "Selecionar tudo que está fora",
+        "salePrice": "Preço de venda ({currency})",
+        "paymentMethod": "Pago com",
+        "reference": "Referência do pagamento",
+        "receipt": "Comprovante",
+        "listedSaleNote": "Registrado como venda a este comprador; a comissão do promotor é paga sobre ela.",
+        "unlistedSaleNote": "Não é um item do catálogo: só o preço é registrado, sem comissão.",
+        "confirmSold": "Registrar venda",
+        "errors": {
+          "noItems": "Adicione pelo menos um item.",
+          "noCustomer": "Informe a quem os itens são mostrados.",
+          "promoterNotFound": "Promotor não encontrado.",
+          "itemNotFound": "Um dos itens não foi encontrado nesta loja.",
+          "itemUnavailable": "Um dos itens não está mais disponível. Atualize e tente de novo.",
+          "badPrice": "Confira os preços.",
+          "notOut": "Esse item não está mais fora.",
+          "notFound": "Não encontrado.",
+          "badEmail": "Confira o endereço de e-mail.",
+          "badDate": "Confira a data de devolução.",
+          "receiptFailed": "Não foi possível enviar o comprovante."
+        }
       }
     }
   },
@@ -4868,6 +4947,13 @@
       "errors": {
         "notPromoter": "Você não é promotor de vendas.",
         "nothingEligible": "Ainda não há nada disponível para pagamento."
+      },
+      "holding": {
+        "title": "Itens com você",
+        "intro": "Peças levadas para mostrar a compradores. Devolva o que não for vendido.",
+        "outOn": "Saiu em {date}",
+        "dueOn": "devolver até {date}",
+        "overdue": "atrasado desde {date}"
       }
     },
     "password": {

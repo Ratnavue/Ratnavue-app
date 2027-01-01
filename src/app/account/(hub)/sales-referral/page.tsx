@@ -23,6 +23,12 @@ export default async function SalesReferralPage() {
         include: { order: { select: { orderNumber: true, paidAt: true } }, payoutRequest: { select: { status: true } } },
         orderBy: { createdAt: "desc" },
       },
+      // Items out with them now (lib/promoter-memos.ts), read-only here.
+      memos: {
+        where: { items: { some: { status: "OUT" } } },
+        include: { items: { where: { status: "OUT" } } },
+        orderBy: { createdAt: "desc" },
+      },
     },
   });
   // No nav link points here unless this exists (AccountSidebar's
@@ -65,6 +71,32 @@ export default async function SalesReferralPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {promoter.memos.length > 0 && (
+        <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("holding.title")}</p>
+          <p className="mt-1 text-sm text-charcoal/60">{t("holding.intro")}</p>
+          <ul className="mt-3 space-y-3 text-sm text-charcoal/75">
+            {promoter.memos.map((m) => {
+              const overdue = m.dueBack != null && m.dueBack < now;
+              return (
+                <li key={m.id}>
+                  <p className="font-medium text-charcoal">{m.number} · {m.customerName}</p>
+                  <p className={`text-xs ${overdue ? "font-medium text-red-700" : "text-charcoal/55"}`}>
+                    {t("holding.outOn", { date: m.createdAt.toLocaleDateString(locale) })}
+                    {m.dueBack && ` · ${overdue ? t("holding.overdue", { date: m.dueBack.toLocaleDateString(locale) }) : t("holding.dueOn", { date: m.dueBack.toLocaleDateString(locale) })}`}
+                  </p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {m.items.map((i) => (
+                      <li key={i.id}>{i.label}{i.description ? ` — ${i.description}` : ""}</li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
 

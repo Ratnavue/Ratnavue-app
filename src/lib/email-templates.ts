@@ -303,3 +303,48 @@ export function sharedReplyEmail(input: { title: string; reply: string; url: str
   const text = `${t("sharedReply.heading")}\n\n${t("sharedReply.intro", { title: input.title })}\n\n${input.reply}\n\n${t("sharedReply.open")}: ${input.url}\n\n${t("sharedReply.codeNote")}`;
   return { subject, html, text };
 }
+
+export interface MemoEmailItem {
+  label: string;
+  description?: string | null;
+  value?: number | null;
+}
+
+function memoItemsHtml(items: MemoEmailItem[], currency: "USD" | "LKR", t: EmailT): string {
+  const rows = items
+    .map(
+      (item) =>
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #ece7dd;">${escapeHtml(item.label)}${item.description ? `<br/><span style="font-size:13px;color:#6b6b66;">${escapeHtml(item.description)}</span>` : ""}</td><td style="padding:8px 0;border-bottom:1px solid #ece7dd;text-align:right;white-space:nowrap;">${item.value != null ? formatPrice(item.value, currency) : escapeHtml(t("common.priceOnRequest"))}</td></tr>`,
+    )
+    .join("");
+  return `<table role="presentation" width="100%" style="font-size:14px;margin:0 0 16px;">${rows}</table>`;
+}
+
+const memoItemsText = (items: MemoEmailItem[], currency: "USD" | "LKR", t: EmailT) =>
+  items.map((item) => `- ${item.label}${item.description ? ` (${item.description})` : ""}: ${item.value != null ? formatPrice(item.value, currency) : t("common.priceOnRequest")}`).join("\n");
+
+/** Items a promoter takes outside — lib/promoter-memos.ts. "buyer": the
+ * person they're shown to; "promoter": their own record of what they hold;
+ * "returned": the promoter's note that items came back. `dueBack` arrives
+ * already formatted in the recipient's language. */
+export function memoEmail(
+  input: { kind: "buyer" | "promoter" | "returned"; ref: string; promoterName: string; customerName: string; items: MemoEmailItem[]; currency: "USD" | "LKR"; dueBack?: string | null },
+  t: EmailT,
+): EmailContent {
+  const values = { ref: input.ref, promoter: input.promoterName, customer: input.customerName, count: input.items.length };
+  const subject = t(`memo.${input.kind}Subject`, values);
+  const heading = t(`memo.${input.kind}Heading`);
+  const body = t(`memo.${input.kind}Body`, values);
+  const due = input.kind !== "returned" && input.dueBack ? t("memo.dueBack", { date: input.dueBack }) : null;
+  const after = input.kind === "buyer" ? t("memo.buyerAfter", values) : input.kind === "promoter" ? t("memo.promoterAfter", values) : null;
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(heading)}</h1>
+    <p style="margin:0 0 20px;">${escapeHtml(body)}</p>
+    ${memoItemsHtml(input.items, input.currency, t)}
+    ${due ? `<p style="margin:0 0 12px;"><strong>${escapeHtml(due)}</strong></p>` : ""}
+    <p style="margin:0 0 4px;font-size:13px;color:#6b6b66;">${escapeHtml(t("memo.reference", { ref: input.ref }))}</p>
+    ${after ? muted(escapeHtml(after)) : ""}
+  `);
+  const text = [heading, "", body, "", memoItemsText(input.items, input.currency, t), due ? `\n${due}` : "", "", t("memo.reference", { ref: input.ref }), after ? `\n${after}` : ""].join("\n");
+  return { subject, html, text };
+}

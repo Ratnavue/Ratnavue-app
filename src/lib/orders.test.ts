@@ -357,6 +357,21 @@ describe("finalizePaidOrder", () => {
     });
   });
 
+  it("settles a promoter's commission on a walk-in sale too (an item sold outside)", async () => {
+    prismaMock.order.findUniqueOrThrow.mockResolvedValue({
+      ...baseOrder, userId: null, user: null, buyerEmail: null, paymentMethod: "CASH", manualPaymentReference: null, referredByPromoterId: "promo-1",
+    } as never);
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ active: true } as never);
+    prismaMock.order.findUnique.mockResolvedValue({
+      items: [{ quantity: 1, lineTotal: 100, gemstone: { costPrice: 20 }, jewelry: null, jewelryVariant: null }],
+    } as never);
+
+    await finalizePaidOrder("order-1");
+
+    expect(prismaMock.pointsTransaction.create).not.toHaveBeenCalled();
+    expect(prismaMock.salesReferralCommission.create).toHaveBeenCalledWith({ data: expect.objectContaining({ promoterId: "promo-1", orderId: "order-1" }) });
+  });
+
   it("does not settle a commission when the order was never attributed", async () => {
     prismaMock.order.findUniqueOrThrow.mockResolvedValue({ ...baseOrder, referredByPromoterId: null } as never);
 
@@ -1242,6 +1257,26 @@ describe("createManualSaleOrder", () => {
     });
     expect(prismaMock.gemstone.updateMany).toHaveBeenCalledTimes(1); // RESERVED only, never SOLD
     expect(prismaMock.order.update).not.toHaveBeenCalled();
+  });
+
+  it("sells an item already held for this sale (out with a promoter), credited to the promoter", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "gem-1", name: "Blue Sapphire", market: "lk", stockStatus: "RESERVED" } as never);
+    prismaMock.gemstone.updateMany.mockResolvedValue({ count: 1 });
+
+    const result = await createManualSaleOrder({
+      walkIn: { name: "Nimal" }, market: "lk", items: [{ gemstoneId: "gem-1", unitPrice: 50000 }], paymentMethod: "CASH",
+      referredByPromoterId: "promo-1", heldItems: { gemstoneIds: ["gem-1"] },
+    });
+
+    expect(result.ok).toBe(true);
+    expect(prismaMock.gemstone.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["gem-1"] }, stockStatus: { in: ["AVAILABLE", "RESERVED"] } }, data: { stockStatus: "RESERVED" } });
+    expect(prismaMock.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ referredByPromoterId: "promo-1" }) }));
+  });
+
+  it("still refuses a held item that wasn't held for this sale", async () => {
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "gem-1", name: "Blue Sapphire", market: "lk", stockStatus: "RESERVED" } as never);
+    const result = await createManualSaleOrder({ walkIn: {}, market: "lk", items: [{ gemstoneId: "gem-1", unitPrice: 100 }], paymentMethod: "CASH" });
+    expect(result).toEqual({ ok: false, error: "Blue Sapphire is no longer available." });
   });
 
   it("refuses an amount paid above the total", async () => {
