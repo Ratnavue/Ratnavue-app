@@ -60,7 +60,8 @@ export function PromoterEarningsChart({ data }: { data: CurrencyEarnings }) {
   );
 }
 
-export function PromoterVisitsChart({ data }: { data: MonthlyVisits }) {
+/** `forAdmin` words it about the promoter ("their link") for the admin's promoter page. */
+export function PromoterVisitsChart({ data, forAdmin = false }: { data: MonthlyVisits; forAdmin?: boolean }) {
   const t = useTranslations("account.salesReferral.earnings.visits");
   const months = useMonthFormats();
   const percent = (n: number) => `${(n * 100).toFixed(1)}%`;
@@ -68,7 +69,7 @@ export function PromoterVisitsChart({ data }: { data: MonthlyVisits }) {
   return (
     <div>
       <p className="text-sm font-medium text-charcoal">{t("title")}</p>
-      <p className="mt-0.5 text-xs text-charcoal/55">{t("intro")}</p>
+      <p className="mt-0.5 text-xs text-charcoal/55">{t(forAdmin ? "adminIntro" : "intro")}</p>
       <div className="mt-2">
         <StatTiles
           tiles={[
@@ -81,7 +82,7 @@ export function PromoterVisitsChart({ data }: { data: MonthlyVisits }) {
       </div>
       <div className="mt-5">
         <MonthlyBars
-          caption={t("chartLabel", { total: data.total })}
+          caption={t(forAdmin ? "adminChartLabel" : "chartLabel", { total: data.total })}
           bars={data.months.map((m) => ({ key: m.key, value: m.visits, tip: [t("visitCount", { count: m.visits }), t("salesCount", { count: m.sales })] }))}
         />
       </div>

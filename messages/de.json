@@ -4521,7 +4521,9 @@
         "history": "Auszahlungsverlauf",
         "noPayouts": "Noch keine Auszahlungsanfragen.",
         "rate": "Gewinnanteil: {rate} %",
-        "colRate": "Satz"
+        "colRate": "Satz",
+        "visitsTitle": "Link-Aufrufe",
+        "noVisits": "In den letzten 12 Monaten wurden keine Aufrufe des Links gezählt."
       },
       "errors": {
         "userNotFound": "Benutzer nicht gefunden.",
@@ -5103,7 +5105,9 @@
           "chartLabel": "Aufrufe Ihres Links pro Monat in den letzten 12 Monaten: insgesamt {total}.",
           "showTable": "Als Tabelle anzeigen",
           "month": "Monat",
-          "visitsColumn": "Aufrufe"
+          "visitsColumn": "Aufrufe",
+          "adminIntro": "Personen, die den Link geöffnet haben, jede einmal pro Tag gezählt. Suchmaschinen und die eigenen Klicks des Vermittlers werden nicht gezählt.",
+          "adminChartLabel": "Aufrufe des Links pro Monat in den letzten 12 Monaten: insgesamt {total}."
         }
       }
     },

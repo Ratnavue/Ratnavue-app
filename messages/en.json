@@ -4521,7 +4521,9 @@
         "history": "Payout History",
         "noPayouts": "No payout requests yet.",
         "rate": "Profit share: {rate}%",
-        "colRate": "Rate"
+        "colRate": "Rate",
+        "visitsTitle": "Link visits",
+        "noVisits": "No visits to their link counted in the last 12 months."
       },
       "errors": {
         "userNotFound": "User not found.",
@@ -5103,7 +5105,9 @@
           "chartLabel": "Visits to your link per month over the last 12 months: {total} in all.",
           "showTable": "Show as a table",
           "month": "Month",
-          "visitsColumn": "Visits"
+          "visitsColumn": "Visits",
+          "adminIntro": "People who opened their link, each counted once a day. Search engines and the promoter's own clicks are not counted.",
+          "adminChartLabel": "Visits to their link per month over the last 12 months: {total} in all."
         }
       }
     },

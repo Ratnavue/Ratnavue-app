@@ -4521,7 +4521,9 @@
         "history": "Historique des versements",
         "noPayouts": "Aucune demande de versement pour l’instant.",
         "rate": "Part du bénéfice : {rate} %",
-        "colRate": "Taux"
+        "colRate": "Taux",
+        "visitsTitle": "Visites du lien",
+        "noVisits": "Aucune visite de son lien comptée au cours des 12 derniers mois."
       },
       "errors": {
         "userNotFound": "Utilisateur introuvable.",
@@ -5103,7 +5105,9 @@
           "chartLabel": "Visites de votre lien par mois sur les 12 derniers mois : {total} au total.",
           "showTable": "Afficher sous forme de tableau",
           "month": "Mois",
-          "visitsColumn": "Visites"
+          "visitsColumn": "Visites",
+          "adminIntro": "Les personnes qui ont ouvert son lien, chacune comptée une fois par jour. Les moteurs de recherche et les clics du promoteur lui-même ne sont pas comptés.",
+          "adminChartLabel": "Visites de son lien par mois sur les 12 derniers mois : {total} au total."
         }
       }
     },

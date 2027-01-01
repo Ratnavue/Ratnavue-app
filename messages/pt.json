@@ -4521,7 +4521,9 @@
         "history": "Histórico de pagamentos",
         "noPayouts": "Nenhum pedido de pagamento ainda.",
         "rate": "Parte do lucro: {rate}%",
-        "colRate": "Taxa"
+        "colRate": "Taxa",
+        "visitsTitle": "Visitas ao link",
+        "noVisits": "Nenhuma visita ao link contada nos últimos 12 meses."
       },
       "errors": {
         "userNotFound": "Usuário não encontrado.",
@@ -5103,7 +5105,9 @@
           "chartLabel": "Visitas ao seu link por mês nos últimos 12 meses: {total} no total.",
           "showTable": "Ver como tabela",
           "month": "Mês",
-          "visitsColumn": "Visitas"
+          "visitsColumn": "Visitas",
+          "adminIntro": "Pessoas que abriram o link, cada uma contada uma vez por dia. Motores de busca e os cliques do próprio promotor não são contados.",
+          "adminChartLabel": "Visitas ao link por mês nos últimos 12 meses: {total} no total."
         }
       }
     },
