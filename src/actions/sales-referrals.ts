@@ -11,6 +11,7 @@ import {
   setPromoterCommissionRate,
   requestSalesReferralPayout,
   resolveSalesReferralPayout,
+  payPromoterNow,
 } from "@/lib/sales-referrals";
 import type { ActionResult } from "./auth";
 
@@ -77,13 +78,40 @@ export async function updatePromoterRate(promoterId: string, rate: number): Prom
 
 // ---------- Admin: resolve a payout request ----------
 
+function payoutNotes(formData: FormData) {
+  return {
+    paymentReference: String(formData.get("paymentReference") ?? "").trim().slice(0, 200) || undefined,
+    adminNotes: String(formData.get("adminNotes") ?? "").trim().slice(0, 1000) || undefined,
+  };
+}
+
+function revalidatePayouts() {
+  revalidatePath("/admin/sales-referrals");
+  revalidatePath("/admin/sales-referrals/payouts");
+  revalidatePath("/account/sales-referral");
+}
+
 export async function resolvePayoutRequest(payoutId: string, resolution: "PAID" | "DENIED", formData: FormData): Promise<ActionResult> {
   await requireAdmin();
-  await resolveSalesReferralPayout(payoutId, resolution, {
-    paymentReference: String(formData.get("paymentReference") ?? "").trim() || undefined,
-    adminNotes: String(formData.get("adminNotes") ?? "").trim() || undefined,
-  });
-  revalidatePath("/admin/sales-referrals");
+  const result = await resolveSalesReferralPayout(payoutId, resolution, payoutNotes(formData));
+  revalidatePayouts();
+  if (!result.ok) {
+    const t = await getTranslations("admin.salesReferrals.errors");
+    return { ok: false, error: t(result.error) };
+  }
+  return { ok: true };
+}
+
+/** Pays a promoter everything eligible in one currency, no request needed. */
+export async function payPromoterNowAction(promoterId: string, currency: string, formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const result = await payPromoterNow(promoterId, currency, payoutNotes(formData));
+  revalidatePayouts();
+  revalidatePath(`/admin/sales-referrals/${promoterId}`);
+  if (!result.ok) {
+    const t = await getTranslations("admin.salesReferrals.errors");
+    return { ok: false, error: t(result.error) };
+  }
   return { ok: true };
 }
 

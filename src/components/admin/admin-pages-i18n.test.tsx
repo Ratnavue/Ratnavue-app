@@ -9,11 +9,13 @@ import { DocumentDialog } from "./BusinessDocuments";
 import { DEFAULT_TEMPLATE } from "@/lib/thank-you-cards-shared";
 import { SalesReferralManager } from "./SalesReferralManager";
 import { SalesReferralPayoutQueue } from "./SalesReferralPayoutQueue";
+import { PromoterPayoutBalances } from "./PromoterPayoutBalances";
+import { payPromoterNowAction } from "@/actions/sales-referrals";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/actions/thank-you-cards", () => ({ saveThankYouTemplate: vi.fn(), deleteThankYouTemplate: vi.fn(), setDefaultThankYouTemplate: vi.fn() }));
 vi.mock("@/actions/business-documents", () => ({ saveBusinessDocument: vi.fn(), deleteBusinessDocument: vi.fn() }));
-vi.mock("@/actions/sales-referrals", () => ({ searchPromoterCandidates: vi.fn(), createPromoter: vi.fn(), togglePromoterActive: vi.fn(), resolvePayoutRequest: vi.fn() }));
+vi.mock("@/actions/sales-referrals", () => ({ searchPromoterCandidates: vi.fn(), createPromoter: vi.fn(), togglePromoterActive: vi.fn(), resolvePayoutRequest: vi.fn(), payPromoterNowAction: vi.fn() }));
 vi.mock("@/lib/client-upload", () => ({ uploadPrivateFile: vi.fn() }));
 vi.mock("@/components/providers/ConfirmProvider", () => ({ useConfirm: () => vi.fn() }));
 vi.mock("@/components/providers/ToastProvider", () => ({ useToast: () => vi.fn(), useOptionalToast: () => null }));
@@ -78,5 +80,22 @@ describe("admin pages in the admin's language", () => {
     expect(screen.getByText("Nimal")).toBeInTheDocument();
     expect(screen.getByText(/hat am 20\.12\.2026 USD 40\.00 angefordert/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Als bezahlt markieren" })).toBeInTheDocument();
+  });
+
+  it("shows promoter balances and pays what's ready, in German", async () => {
+    vi.mocked(payPromoterNowAction).mockResolvedValue({ ok: true });
+    render(
+      <PromoterPayoutBalances
+        rows={[{ promoterId: "p1", name: "Ishan", currency: "LKR", ready: 1500, onHold: 800, nextReadyAt: "2027-01-20T00:00:00Z", requested: 0, paid: 4000 }]}
+      />,
+    );
+    expect(screen.getByText("Auszahlbar: LKR 1500.00")).toBeInTheDocument();
+    expect(screen.getByText(/Zurückgehalten: LKR 800.00 · auszahlbar ab 20\.1\.2027/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "LKR 1500.00 auszahlen" }));
+    fireEvent.change(screen.getByLabelText("Zahlungsreferenz"), { target: { value: "BOC-77" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zahlung erfassen" }));
+    await vi.waitFor(() => expect(payPromoterNowAction).toHaveBeenCalled());
+    const [id, currency, fd] = vi.mocked(payPromoterNowAction).mock.calls[0];
+    expect([id, currency, (fd as FormData).get("paymentReference")]).toEqual(["p1", "LKR", "BOC-77"]);
   });
 });

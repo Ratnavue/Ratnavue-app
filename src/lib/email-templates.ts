@@ -350,3 +350,16 @@ export function memoEmail(
   const text = [heading, "", body, "", memoItemsText(input.items, input.currency, t), due ? `\n${due}` : "", "", t("memo.reference", { ref: input.ref }), after ? `\n${after}` : ""].join("\n");
   return { subject, html, text };
 }
+
+/** A promoter's commission payout has been sent (lib/sales-referrals.ts). */
+export function payoutPaidEmail(input: { amount: string; reference?: string | null }, t: EmailT): EmailContent {
+  const subject = t("payout.subject", { amount: input.amount });
+  const html = emailLayout(`
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(t("payout.heading"))}</h1>
+    <p style="margin:0 0 16px;">${escapeHtml(t("payout.body", { amount: input.amount }))}</p>
+    ${input.reference ? `<p style="margin:0 0 16px;">${escapeHtml(t("payout.reference", { ref: input.reference }))}</p>` : ""}
+    ${muted(escapeHtml(t("payout.after")))}
+  `);
+  const text = [t("payout.heading"), "", t("payout.body", { amount: input.amount }), input.reference ? t("payout.reference", { ref: input.reference }) : "", "", t("payout.after")].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
+  return { subject, html, text };
+}

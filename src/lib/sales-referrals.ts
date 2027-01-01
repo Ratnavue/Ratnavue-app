@@ -1,5 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { accountRecipients, sendEmail, SUPPORT_EMAIL } from "@/lib/email";
+import { payoutPaidEmail } from "@/lib/email-templates";
+import { emailTranslator } from "@/lib/email-i18n";
 
 export { SALES_REF_COOKIE, SALES_REF_COOKIE_MAX_AGE_SECONDS } from "@/lib/sales-referrals-shared";
 
@@ -210,20 +213,77 @@ export async function requestSalesReferralPayout(promoterId: string, currency: s
   });
 }
 
-/** Denying unlinks the commissions (not deleted) rather than destroying
- * them, so they're simply eligible for a future payout request again. */
+export type PayoutResult = { ok: true } | { ok: false; error: "notWaiting" | "nothingEligible" };
+
+/** Resolves a waiting request. Denying unlinks the commissions (not
+ * deleted) rather than destroying them, so they're simply eligible for a
+ * future payout request again. Only a request still REQUESTED changes, so
+ * a double click or a stale page can't pay a denied one or deny a paid
+ * one. A paid one is emailed to the promoter. */
 export async function resolveSalesReferralPayout(
   payoutId: string,
   resolution: "PAID" | "DENIED",
   opts: { paymentReference?: string; adminNotes?: string } = {},
-): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    await tx.salesReferralPayoutRequest.update({
-      where: { id: payoutId },
+): Promise<PayoutResult> {
+  const changed = await prisma.$transaction(async (tx) => {
+    const res = await tx.salesReferralPayoutRequest.updateMany({
+      where: { id: payoutId, status: "REQUESTED" },
       data: { status: resolution, paymentReference: opts.paymentReference, adminNotes: opts.adminNotes, resolvedAt: new Date() },
     });
+    if (res.count !== 1) return false;
     if (resolution === "DENIED") {
       await tx.salesReferralCommission.updateMany({ where: { payoutRequestId: payoutId }, data: { payoutRequestId: null } });
     }
+    return true;
   });
+  if (!changed) return { ok: false, error: "notWaiting" };
+  if (resolution === "PAID") await emailPayoutPaid(payoutId);
+  return { ok: true };
+}
+
+/** The admin pays a promoter what's eligible in one currency without
+ * waiting for them to ask: the same claim as a request, recorded as paid
+ * at once, and emailed to the promoter. */
+export async function payPromoterNow(
+  promoterId: string,
+  currency: string,
+  opts: { paymentReference?: string; adminNotes?: string } = {},
+): Promise<PayoutResult & { payoutId?: string }> {
+  const payoutId = await prisma.$transaction(async (tx) => {
+    const rows = await tx.salesReferralCommission.findMany({
+      where: { promoterId, currency, payoutRequestId: null, eligibleAt: { lte: new Date() } },
+      select: { id: true, commissionAmount: true },
+    });
+    if (rows.length === 0) return null;
+    const amount = rows.reduce((sum, r) => sum + r.commissionAmount, 0);
+    const payout = await tx.salesReferralPayoutRequest.create({
+      data: { promoterId, currency, amount, status: "PAID", paymentReference: opts.paymentReference, adminNotes: opts.adminNotes, resolvedAt: new Date() },
+    });
+    // Conditional, like a request: a commission claimed meanwhile rolls this back.
+    const linked = await tx.salesReferralCommission.updateMany({ where: { id: { in: rows.map((r) => r.id) }, payoutRequestId: null }, data: { payoutRequestId: payout.id } });
+    if (linked.count !== rows.length) throw new Error("PAYOUT_RACE");
+    return payout.id;
+  }).catch((error) => {
+    if (error instanceof Error && error.message === "PAYOUT_RACE") return null;
+    throw error;
+  });
+  if (!payoutId) return { ok: false, error: "nothingEligible" };
+  await emailPayoutPaid(payoutId);
+  return { ok: true, payoutId };
+}
+
+/** "Your payout has been sent", to the promoter in their language. Best-effort. */
+async function emailPayoutPaid(payoutId: string): Promise<void> {
+  try {
+    const payout = await prisma.salesReferralPayoutRequest.findUniqueOrThrow({
+      where: { id: payoutId },
+      select: { amount: true, currency: true, paymentReference: true, promoter: { select: { user: { select: { email: true, secondaryEmail: true, locale: true } } } } },
+    });
+    const user = payout.promoter.user;
+    const content = payoutPaidEmail({ amount: `${payout.currency} ${payout.amount.toFixed(2)}`, reference: payout.paymentReference }, await emailTranslator(user.locale ?? "en"));
+    const result = await sendEmail({ to: accountRecipients(user), ...content, replyTo: SUPPORT_EMAIL });
+    if (!result.ok) console.warn(`Payout email not sent for ${payoutId}: ${result.error}`);
+  } catch (error) {
+    console.warn(`Payout email failed for ${payoutId}:`, error);
+  }
 }

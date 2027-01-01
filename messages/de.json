@@ -1087,6 +1087,13 @@
       "overdueHeading": "Artikel nach Ablauf der Rückgabefrist",
       "overdueBody": "Diese Stücke, die Sie {customer} zeigen wollten, sollten am {date} zurückgegeben werden und sind noch bei Ihnen.",
       "overdueAfter": "Bitte bringen Sie alles zurück, was nicht verkauft wurde. Wurde etwas verkauft, antworten Sie bitte auf diese E-Mail, damit wir den Verkauf erfassen können."
+    },
+    "payout": {
+      "subject": "Ihre Ratnavue-Auszahlung über {amount} wurde gesendet",
+      "heading": "Auszahlung gesendet",
+      "body": "Wir haben Ihnen {amount} gesendet, Ihren Anteil an den Ihnen zugeordneten Verkäufen.",
+      "reference": "Zahlungsreferenz: {ref}",
+      "after": "Alle Ihre Verkäufe und Auszahlungen sehen Sie auf Ihrer Seite für Verkaufsempfehlungen."
     }
   },
   "notifications": {
@@ -1584,7 +1591,8 @@
       "thank-you-cards": "Dankeskarten",
       "translations": "Übersetzungen",
       "wholesale-applications": "Großhandelsanträge",
-      "price-list": "Preisliste"
+      "price-list": "Preisliste",
+      "sales-referrals_payouts": "Vermittler-Auszahlungen"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -4518,7 +4526,9 @@
         "userNotFound": "Benutzer nicht gefunden.",
         "noAdminAccess": "Dieser Benutzer hat keinen Zugang zum Admin-Portal.",
         "alreadyPromoter": "Dieser Benutzer ist bereits Verkaufsvermittler.",
-        "invalidRate": "Geben Sie einen Anteil zwischen 0 und 100 % ein."
+        "invalidRate": "Geben Sie einen Anteil zwischen 0 und 100 % ein.",
+        "notWaiting": "Diese Anfrage wurde bereits bearbeitet. Laden Sie die Seite neu.",
+        "nothingEligible": "Für diesen Vermittler ist in dieser Währung nichts zur Auszahlung bereit."
       },
       "memo": {
         "heading": "Ausgegebene Artikel",
@@ -4584,6 +4594,56 @@
           "receiptFailed": "Der Beleg konnte nicht hochgeladen werden."
         },
         "reminded": "Erinnerung gesendet am {date}"
+      },
+      "payouts": {
+        "open": "Auszahlungen verwalten",
+        "back": "Verkaufsempfehlungen",
+        "title": "Vermittler-Auszahlungen",
+        "intro": "Was Vermittlern zusteht, wartende Anfragen und alle getätigten Auszahlungen. Eine Provision ist 30 Tage nach Bezahlung der Bestellung auszahlbar.",
+        "totals": {
+          "ready": "{currency} auszahlbar",
+          "owed": "{currency} insgesamt offen",
+          "paid": "{currency} bisher ausgezahlt"
+        },
+        "balances": {
+          "heading": "Salden",
+          "intro": "Zahlen Sie Auszahlbares sofort aus, ohne auf eine Anfrage zu warten.",
+          "none": "Noch keine Provisionen.",
+          "ready": "Auszahlbar: {amount}",
+          "onHold": "Zurückgehalten: {amount}",
+          "nextOn": "auszahlbar ab {date}",
+          "requested": "Angefordert: {amount}",
+          "paid": "Ausgezahlt: {amount}",
+          "payNow": "{amount} auszahlen",
+          "payTitle": "Zahlung von {amount} an {name} erfassen.",
+          "reference": "Zahlungsreferenz",
+          "referencePlaceholder": "z. B. Überweisungsvermerk",
+          "note": "Notiz (intern)",
+          "emailNote": "Der Vermittler erhält eine E-Mail, dass die Zahlung mit dieser Referenz gesendet wurde.",
+          "confirm": "Zahlung erfassen",
+          "recording": "Wird erfasst…",
+          "cancel": "Abbrechen",
+          "recorded": "Zahlung erfasst"
+        },
+        "history": {
+          "heading": "Auszahlungsverlauf",
+          "promoter": "Vermittler",
+          "allPromoters": "Alle Vermittler",
+          "show": "Anzeigen",
+          "none": "Noch keine Auszahlungen.",
+          "col": {
+            "date": "Datum",
+            "promoter": "Vermittler",
+            "amount": "Betrag",
+            "status": "Status",
+            "reference": "Referenz"
+          },
+          "status": {
+            "PAID": "Ausgezahlt",
+            "DENIED": "Abgelehnt",
+            "REQUESTED": "Wartend"
+          }
+        }
       }
     },
     "priceList": {

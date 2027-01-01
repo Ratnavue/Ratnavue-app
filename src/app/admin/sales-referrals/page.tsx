@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { summarizePromoterCommissions } from "@/lib/sales-referrals";
@@ -70,8 +71,15 @@ export default async function AdminSalesReferralsPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
-      <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-3xl text-charcoal">{t("title")}</h1>
+          <p className="mt-1 text-sm text-charcoal/60">{t("intro")}</p>
+        </div>
+        <Link href="/admin/sales-referrals/payouts" className="rounded-md border border-border-subtle px-3 py-1.5 text-sm text-charcoal hover:border-gold">
+          {t("payouts.open")}
+        </Link>
+      </div>
 
       <div className="mt-6">
         <SalesReferralPayoutQueue requests={payoutRequests} />

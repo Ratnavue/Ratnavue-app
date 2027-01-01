@@ -1087,6 +1087,13 @@
       "overdueHeading": "Artículos con la fecha de devolución vencida",
       "overdueBody": "Estas piezas, que se llevó para mostrar a {customer}, debían devolverse el {date} y siguen con usted.",
       "overdueAfter": "Devuelva lo que no se haya vendido. Si alguna se ha vendido, responda a este correo para que podamos registrar la venta."
+    },
+    "payout": {
+      "subject": "Se ha enviado su pago de Ratnavue de {amount}",
+      "heading": "Pago enviado",
+      "body": "Le hemos enviado {amount}, su parte de las ventas que se le atribuyen.",
+      "reference": "Referencia del pago: {ref}",
+      "after": "Puede ver todas sus ventas y pagos en su página de referidos de ventas."
     }
   },
   "notifications": {
@@ -1584,7 +1591,8 @@
       "thank-you-cards": "Tarjetas de agradecimiento",
       "translations": "Traducciones",
       "wholesale-applications": "Solicitudes mayoristas",
-      "price-list": "Lista de precios"
+      "price-list": "Lista de precios",
+      "sales-referrals_payouts": "Pagos a promotores"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -4518,7 +4526,9 @@
         "userNotFound": "Usuario no encontrado.",
         "noAdminAccess": "Este usuario no tiene acceso al portal de administración.",
         "alreadyPromoter": "Este usuario ya es promotor de ventas.",
-        "invalidRate": "Introduzca un porcentaje entre 0 y 100 %."
+        "invalidRate": "Introduzca un porcentaje entre 0 y 100 %.",
+        "notWaiting": "Esta solicitud ya se ha gestionado. Vuelva a cargar la página.",
+        "nothingEligible": "No hay nada listo para pagar a este promotor en esta moneda."
       },
       "memo": {
         "heading": "Artículos fuera",
@@ -4584,6 +4594,56 @@
           "receiptFailed": "No se pudo subir el comprobante."
         },
         "reminded": "recordatorio enviado el {date}"
+      },
+      "payouts": {
+        "open": "Gestionar pagos",
+        "back": "Referidos de ventas",
+        "title": "Pagos a promotores",
+        "intro": "Lo que se debe a los promotores, las solicitudes pendientes y todos los pagos realizados. Una comisión se puede pagar 30 días después del pago de su pedido.",
+        "totals": {
+          "ready": "{currency} listo para pagar",
+          "owed": "{currency} adeudado en total",
+          "paid": "{currency} pagado hasta hoy"
+        },
+        "balances": {
+          "heading": "Saldos",
+          "intro": "Pague lo que ya está listo sin esperar una solicitud.",
+          "none": "Aún no hay comisiones.",
+          "ready": "Listo: {amount}",
+          "onHold": "Retenido: {amount}",
+          "nextOn": "listo desde el {date}",
+          "requested": "Solicitado: {amount}",
+          "paid": "Pagado: {amount}",
+          "payNow": "Pagar {amount}",
+          "payTitle": "Registrar un pago de {amount} a {name}.",
+          "reference": "Referencia del pago",
+          "referencePlaceholder": "p. ej., nota de la transferencia",
+          "note": "Nota (interna)",
+          "emailNote": "El promotor recibe un correo indicando que se ha enviado el pago, con la referencia.",
+          "confirm": "Registrar pago",
+          "recording": "Registrando…",
+          "cancel": "Cancelar",
+          "recorded": "Pago registrado"
+        },
+        "history": {
+          "heading": "Historial de pagos",
+          "promoter": "Promotor",
+          "allPromoters": "Todos los promotores",
+          "show": "Mostrar",
+          "none": "Aún no hay pagos.",
+          "col": {
+            "date": "Fecha",
+            "promoter": "Promotor",
+            "amount": "Importe",
+            "status": "Estado",
+            "reference": "Referencia"
+          },
+          "status": {
+            "PAID": "Pagado",
+            "DENIED": "Rechazado",
+            "REQUESTED": "Pendiente"
+          }
+        }
       }
     },
     "priceList": {

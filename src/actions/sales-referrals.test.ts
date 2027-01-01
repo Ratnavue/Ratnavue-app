@@ -124,12 +124,17 @@ describe("resolvePayoutRequest", () => {
   });
 
   it("resolves PAID with the given reference", async () => {
-    prismaMock.salesReferralPayoutRequest.update.mockResolvedValue({} as never);
+    prismaMock.salesReferralPayoutRequest.updateMany.mockResolvedValue({ count: 1 });
     const result = await resolvePayoutRequest("payout-1", "PAID", formData({ paymentReference: "TXN-1" }));
     expect(result).toEqual({ ok: true });
-    expect(prismaMock.salesReferralPayoutRequest.update).toHaveBeenCalledWith(
+    expect(prismaMock.salesReferralPayoutRequest.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "PAID", paymentReference: "TXN-1" }) }),
     );
+  });
+
+  it("says when the request was already dealt with", async () => {
+    prismaMock.salesReferralPayoutRequest.updateMany.mockResolvedValue({ count: 0 });
+    expect(await resolvePayoutRequest("payout-1", "PAID", formData({}))).toEqual({ ok: false, error: "This request has already been dealt with. Reload the page." });
   });
 });
 

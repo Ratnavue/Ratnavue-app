@@ -1,6 +1,9 @@
-import { describe, it, expect, type Mock } from "vitest";
+import { describe, it, expect, vi, type Mock } from "vitest";
 import { Prisma } from "@prisma/client";
 import { prismaMock } from "@/test/prisma-mock";
+vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: vi.fn().mockResolvedValue({ ok: true }), SUPPORT_EMAIL: "support@ratnavue.com" }));
+vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
+import { sendEmail } from "@/lib/email";
 import {
   computeSalesReferralCommission,
   settleSalesReferralCommission,
@@ -10,6 +13,7 @@ import {
   getEligibleUnpaidCommissions,
   requestSalesReferralPayout,
   resolveSalesReferralPayout,
+  payPromoterNow,
   summarizePromoterCommissions,
 } from "@/lib/sales-referrals";
 
@@ -216,20 +220,64 @@ describe("requestSalesReferralPayout", () => {
 });
 
 describe("resolveSalesReferralPayout", () => {
-  it("marks PAID and leaves commissions linked", async () => {
-    prismaMock.salesReferralPayoutRequest.update.mockResolvedValue({} as never);
-    await resolveSalesReferralPayout("payout-1", "PAID", { paymentReference: "TXN-1" });
-    expect(prismaMock.salesReferralPayoutRequest.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: "payout-1" }, data: expect.objectContaining({ status: "PAID", paymentReference: "TXN-1" }) }),
+  const paidPayout = { amount: 50, currency: "USD", paymentReference: "TXN-1", promoter: { user: { email: "ishan@example.com", secondaryEmail: null, locale: "de" } } };
+
+  it("marks a waiting request PAID, leaves its commissions linked and emails the promoter", async () => {
+    prismaMock.salesReferralPayoutRequest.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.salesReferralPayoutRequest.findUniqueOrThrow.mockResolvedValue(paidPayout as never);
+    vi.mocked(sendEmail).mockClear();
+
+    expect(await resolveSalesReferralPayout("payout-1", "PAID", { paymentReference: "TXN-1" })).toEqual({ ok: true });
+    expect(prismaMock.salesReferralPayoutRequest.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "payout-1", status: "REQUESTED" }, data: expect.objectContaining({ status: "PAID", paymentReference: "TXN-1" }) }),
     );
     expect(prismaMock.salesReferralCommission.updateMany).not.toHaveBeenCalled();
+    const mail = vi.mocked(sendEmail).mock.calls[0][0];
+    expect(mail.to).toEqual(["ishan@example.com"]);
+    expect(mail.subject).toContain("USD 50.00");
+    expect(mail.text).toContain("TXN-1");
+    expect(mail.subject).toContain("Auszahlung");
   });
 
-  it("marks DENIED and unlinks its commissions so they're eligible again", async () => {
-    prismaMock.salesReferralPayoutRequest.update.mockResolvedValue({} as never);
+  it("marks DENIED and unlinks its commissions so they're eligible again, with no email", async () => {
+    prismaMock.salesReferralPayoutRequest.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.salesReferralCommission.updateMany.mockResolvedValue({ count: 2 } as never);
+    vi.mocked(sendEmail).mockClear();
     await resolveSalesReferralPayout("payout-1", "DENIED", { adminNotes: "Fraud suspected" });
     expect(prismaMock.salesReferralCommission.updateMany).toHaveBeenCalledWith({ where: { payoutRequestId: "payout-1" }, data: { payoutRequestId: null } });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("leaves a request that was already dealt with alone", async () => {
+    prismaMock.salesReferralPayoutRequest.updateMany.mockResolvedValue({ count: 0 });
+    expect(await resolveSalesReferralPayout("payout-1", "DENIED")).toEqual({ ok: false, error: "notWaiting" });
+    expect(prismaMock.salesReferralCommission.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("payPromoterNow", () => {
+  it("pays everything eligible in one currency as a paid payout and emails the promoter", async () => {
+    prismaMock.salesReferralCommission.findMany.mockResolvedValue([{ id: "c1", commissionAmount: 20 }, { id: "c2", commissionAmount: 30 }] as never);
+    prismaMock.salesReferralPayoutRequest.create.mockResolvedValue({ id: "payout-9" } as never);
+    prismaMock.salesReferralCommission.updateMany.mockResolvedValue({ count: 2 } as never);
+    prismaMock.salesReferralPayoutRequest.findUniqueOrThrow.mockResolvedValue({ amount: 50, currency: "LKR", paymentReference: null, promoter: { user: { email: "ishan@example.com", secondaryEmail: null, locale: "en" } } } as never);
+    vi.mocked(sendEmail).mockClear();
+
+    expect(await payPromoterNow("promo-1", "LKR", { paymentReference: "BOC-77" })).toEqual({ ok: true, payoutId: "payout-9" });
+    expect(prismaMock.salesReferralPayoutRequest.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ promoterId: "promo-1", currency: "LKR", amount: 50, status: "PAID", paymentReference: "BOC-77" }),
+    });
+    expect(prismaMock.salesReferralCommission.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["c1", "c2"] }, payoutRequestId: null }, data: { payoutRequestId: "payout-9" } });
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("says so when nothing is ready, or a commission was claimed meanwhile", async () => {
+    prismaMock.salesReferralCommission.findMany.mockResolvedValue([]);
+    expect(await payPromoterNow("promo-1", "LKR")).toEqual({ ok: false, error: "nothingEligible" });
+    prismaMock.salesReferralCommission.findMany.mockResolvedValue([{ id: "c1", commissionAmount: 20 }] as never);
+    prismaMock.salesReferralPayoutRequest.create.mockResolvedValue({ id: "payout-9" } as never);
+    prismaMock.salesReferralCommission.updateMany.mockResolvedValue({ count: 0 } as never);
+    expect(await payPromoterNow("promo-1", "LKR")).toEqual({ ok: false, error: "nothingEligible" });
   });
 });
 

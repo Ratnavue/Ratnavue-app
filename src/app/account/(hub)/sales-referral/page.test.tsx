@@ -6,6 +6,8 @@ import { prismaMock } from "@/test/prisma-mock";
 
 // The dom test project has no global Prisma mock (setup.dom.ts): never reach a real database.
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
+// Only the payout email uses it (lib/sales-referrals.ts), never this page.
+vi.mock("@/lib/email-i18n", () => ({ emailTranslator: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: { id: "user-1" } }) }));
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "de",

@@ -1087,6 +1087,13 @@
       "overdueHeading": "Articles dont la date de retour est passée",
       "overdueBody": "Ces pièces, emportées pour les montrer à {customer}, devaient être rendues le {date} et sont toujours avec vous.",
       "overdueAfter": "Veuillez rapporter ce qui n’a pas été vendu. Si l’une d’elles a été vendue, répondez à cet e-mail afin que nous puissions enregistrer la vente."
+    },
+    "payout": {
+      "subject": "Votre paiement Ratnavue de {amount} a été envoyé",
+      "heading": "Paiement envoyé",
+      "body": "Nous vous avons envoyé {amount}, votre part des ventes qui vous sont attribuées.",
+      "reference": "Référence du paiement : {ref}",
+      "after": "Vous pouvez voir toutes vos ventes et tous vos paiements sur votre page de parrainage."
     }
   },
   "notifications": {
@@ -1584,7 +1591,8 @@
       "thank-you-cards": "Cartes de remerciement",
       "translations": "Traductions",
       "wholesale-applications": "Demandes de compte grossiste",
-      "price-list": "Liste de prix"
+      "price-list": "Liste de prix",
+      "sales-referrals_payouts": "Paiements des promoteurs"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -4518,7 +4526,9 @@
         "userNotFound": "Utilisateur introuvable.",
         "noAdminAccess": "Cet utilisateur n’a pas accès au portail d’administration.",
         "alreadyPromoter": "Cet utilisateur est déjà promoteur de vente.",
-        "invalidRate": "Saisissez une part entre 0 et 100 %."
+        "invalidRate": "Saisissez une part entre 0 et 100 %.",
+        "notWaiting": "Cette demande a déjà été traitée. Rechargez la page.",
+        "nothingEligible": "Rien n’est prêt à être payé à ce promoteur dans cette devise."
       },
       "memo": {
         "heading": "Articles sortis",
@@ -4584,6 +4594,56 @@
           "receiptFailed": "Impossible de téléverser le justificatif."
         },
         "reminded": "rappel envoyé le {date}"
+      },
+      "payouts": {
+        "open": "Gérer les paiements",
+        "back": "Parrainages de vente",
+        "title": "Paiements des promoteurs",
+        "intro": "Ce qui est dû aux promoteurs, les demandes en attente et tous les paiements effectués. Une commission est payable 30 jours après le paiement de sa commande.",
+        "totals": {
+          "ready": "{currency} prêt à payer",
+          "owed": "{currency} dû au total",
+          "paid": "{currency} payé à ce jour"
+        },
+        "balances": {
+          "heading": "Soldes",
+          "intro": "Payez ce qui est prêt sans attendre de demande.",
+          "none": "Pas encore de commissions.",
+          "ready": "Prêt : {amount}",
+          "onHold": "En attente : {amount}",
+          "nextOn": "prêt à partir du {date}",
+          "requested": "Demandé : {amount}",
+          "paid": "Payé : {amount}",
+          "payNow": "Payer {amount}",
+          "payTitle": "Enregistrer un paiement de {amount} à {name}.",
+          "reference": "Référence du paiement",
+          "referencePlaceholder": "ex. libellé du virement",
+          "note": "Note (interne)",
+          "emailNote": "Le promoteur reçoit un e-mail indiquant que le paiement a été envoyé, avec la référence.",
+          "confirm": "Enregistrer le paiement",
+          "recording": "Enregistrement…",
+          "cancel": "Annuler",
+          "recorded": "Paiement enregistré"
+        },
+        "history": {
+          "heading": "Historique des paiements",
+          "promoter": "Promoteur",
+          "allPromoters": "Tous les promoteurs",
+          "show": "Afficher",
+          "none": "Pas encore de paiements.",
+          "col": {
+            "date": "Date",
+            "promoter": "Promoteur",
+            "amount": "Montant",
+            "status": "Statut",
+            "reference": "Référence"
+          },
+          "status": {
+            "PAID": "Payé",
+            "DENIED": "Refusé",
+            "REQUESTED": "En attente"
+          }
+        }
       }
     },
     "priceList": {

@@ -22,7 +22,7 @@ const group = (key: MenuIcon, items: MenuNode[]): MenuGroup => ({ kind: "group",
 export const ADMIN_MENU: MenuGroup[] = [
   group("insights", [page(""), page("analytics")]),
   group("sales", [
-    page("orders"), page("sales"), page("carts"), page("invoices"), page("auctions"), page("discount-codes"), page("bundles"), page("sales-referrals"),
+    page("orders"), page("sales"), page("carts"), page("invoices"), page("auctions"), page("discount-codes"), page("bundles"), page("sales-referrals"), page("sales-referrals/payouts"),
     task("orders/manual/new", "manualSale", true), task("auctions/new", "newAuction", true),
   ]),
   group("catalog", [

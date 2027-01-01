@@ -1087,6 +1087,13 @@
       "overdueHeading": "Items past their due date",
       "overdueBody": "These pieces, taken out to show {customer}, were due back on {date} and are still with you.",
       "overdueAfter": "Please bring back whatever hasn't sold. If any of them has sold, reply to this email so we can record the sale."
+    },
+    "payout": {
+      "subject": "Your Ratnavue payout of {amount} has been sent",
+      "heading": "Payout sent",
+      "body": "We've sent you {amount}, your share of the sales credited to you.",
+      "reference": "Payment reference: {ref}",
+      "after": "You can see all your sales and payouts on your sales-referral page."
     }
   },
   "notifications": {
@@ -1584,7 +1591,8 @@
       "thank-you-cards": "Thank-you Cards",
       "translations": "Translations",
       "wholesale-applications": "Wholesale Applications",
-      "price-list": "Price List"
+      "price-list": "Price List",
+      "sales-referrals_payouts": "Promoter Payouts"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -4518,7 +4526,9 @@
         "userNotFound": "User not found.",
         "noAdminAccess": "This user has no admin portal access.",
         "alreadyPromoter": "This user is already a sales referral promoter.",
-        "invalidRate": "Enter a share between 0 and 100%."
+        "invalidRate": "Enter a share between 0 and 100%.",
+        "notWaiting": "This request has already been dealt with. Reload the page.",
+        "nothingEligible": "Nothing is ready to pay for this promoter in this currency."
       },
       "memo": {
         "heading": "Items out",
@@ -4584,6 +4594,56 @@
           "receiptFailed": "Couldn't upload the receipt."
         },
         "reminded": "reminder sent {date}"
+      },
+      "payouts": {
+        "open": "Manage payouts",
+        "back": "Sales referrals",
+        "title": "Promoter payouts",
+        "intro": "What promoters are owed, requests waiting for you, and every payout made. A commission is ready to pay 30 days after its order was paid.",
+        "totals": {
+          "ready": "{currency} ready to pay",
+          "owed": "{currency} owed in all",
+          "paid": "{currency} paid to date"
+        },
+        "balances": {
+          "heading": "Balances",
+          "intro": "Pay what's ready now, without waiting for a request.",
+          "none": "No commissions yet.",
+          "ready": "Ready: {amount}",
+          "onHold": "On hold: {amount}",
+          "nextOn": "ready from {date}",
+          "requested": "Requested: {amount}",
+          "paid": "Paid: {amount}",
+          "payNow": "Pay {amount}",
+          "payTitle": "Record a payment of {amount} to {name}.",
+          "reference": "Payment reference",
+          "referencePlaceholder": "e.g. bank transfer note",
+          "note": "Note (internal)",
+          "emailNote": "The promoter is emailed that the payment has been sent, with the reference.",
+          "confirm": "Record payment",
+          "recording": "Recording…",
+          "cancel": "Cancel",
+          "recorded": "Payment recorded"
+        },
+        "history": {
+          "heading": "Payout history",
+          "promoter": "Promoter",
+          "allPromoters": "All promoters",
+          "show": "Show",
+          "none": "No payouts yet.",
+          "col": {
+            "date": "Date",
+            "promoter": "Promoter",
+            "amount": "Amount",
+            "status": "Status",
+            "reference": "Reference"
+          },
+          "status": {
+            "PAID": "Paid",
+            "DENIED": "Denied",
+            "REQUESTED": "Waiting"
+          }
+        }
       }
     },
     "priceList": {
