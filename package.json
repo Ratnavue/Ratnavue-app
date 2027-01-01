@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "authenticator:reset": "tsx scripts/authenticator-reset.mts",
     "postinstall": "prisma generate"
   },
   "prisma": {
