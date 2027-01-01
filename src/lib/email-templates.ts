@@ -325,18 +325,20 @@ const memoItemsText = (items: MemoEmailItem[], currency: "USD" | "LKR", t: Email
 
 /** Items a promoter takes outside — lib/promoter-memos.ts. "buyer": the
  * person they're shown to; "promoter": their own record of what they hold;
- * "returned": the promoter's note that items came back. `dueBack` arrives
+ * "returned": the promoter's note that items came back; "overdue": a
+ * reminder to the promoter that items are past due. `dueBack` arrives
  * already formatted in the recipient's language. */
 export function memoEmail(
-  input: { kind: "buyer" | "promoter" | "returned"; ref: string; promoterName: string; customerName: string; items: MemoEmailItem[]; currency: "USD" | "LKR"; dueBack?: string | null },
+  input: { kind: "buyer" | "promoter" | "returned" | "overdue"; ref: string; promoterName: string; customerName: string; items: MemoEmailItem[]; currency: "USD" | "LKR"; dueBack?: string | null },
   t: EmailT,
 ): EmailContent {
-  const values = { ref: input.ref, promoter: input.promoterName, customer: input.customerName, count: input.items.length };
+  const values = { ref: input.ref, promoter: input.promoterName, customer: input.customerName, count: input.items.length, date: input.dueBack ?? "" };
   const subject = t(`memo.${input.kind}Subject`, values);
   const heading = t(`memo.${input.kind}Heading`);
   const body = t(`memo.${input.kind}Body`, values);
-  const due = input.kind !== "returned" && input.dueBack ? t("memo.dueBack", { date: input.dueBack }) : null;
-  const after = input.kind === "buyer" ? t("memo.buyerAfter", values) : input.kind === "promoter" ? t("memo.promoterAfter", values) : null;
+  // An overdue reminder already names the date in its body.
+  const due = (input.kind === "buyer" || input.kind === "promoter") && input.dueBack ? t("memo.dueBack", { date: input.dueBack }) : null;
+  const after = input.kind === "buyer" ? t("memo.buyerAfter", values) : input.kind === "promoter" ? t("memo.promoterAfter", values) : input.kind === "overdue" ? t("memo.overdueAfter", values) : null;
   const html = emailLayout(`
     <h1 style="margin:0 0 16px;font-size:22px;font-weight:normal;color:#2b2b28;">${escapeHtml(heading)}</h1>
     <p style="margin:0 0 20px;">${escapeHtml(body)}</p>

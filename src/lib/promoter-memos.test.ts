@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prismaMock } from "@/test/prisma-mock";
 
 vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com" }));
+// No admin wording overrides: the shipped messages/*.json only.
+vi.mock("@/lib/translations", () => ({ getTranslationOverrides: async () => ({}), applyOverrides: (m: unknown) => m }));
 vi.mock("@/lib/orders", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/orders")>()), createManualSaleOrder: vi.fn() }));
 
 import { sendEmail } from "@/lib/email";
 import { createManualSaleOrder } from "@/lib/orders";
-import { createPromoterMemo, returnMemoItems, sellMemoItem } from "@/lib/promoter-memos";
+import { createPromoterMemo, returnMemoItems, sellMemoItem, sendOverdueMemoReminders } from "@/lib/promoter-memos";
 
 const promoterUser = { name: "Ishan", email: "ishan@example.com", secondaryEmail: null, locale: "en" };
 
@@ -198,5 +200,42 @@ describe("sellMemoItem", () => {
     expect(await sellMemoItem("i1", { price: Number.NaN, paymentMethod: "CASH" })).toEqual({ ok: false, error: "badPrice" });
     prismaMock.promoterMemoItem.findUnique.mockResolvedValue({ ...listed, status: "RETURNED" } as never);
     expect(await sellMemoItem("i1", { price: 1, paymentMethod: "CASH" })).toEqual({ ok: false, error: "notOut" });
+  });
+});
+
+describe("sendOverdueMemoReminders", () => {
+  const now = new Date("2027-01-11T01:30:00Z");
+  const overdue = () => storedMemo({ dueBack: new Date("2027-01-10T12:00:00Z"), lastReminderAt: null, promoter: { user: { ...promoterUser, locale: "de" } } });
+
+  it("emails the promoter once the due day is over, listing what's still out, in their language", async () => {
+    prismaMock.promoterMemo.findMany.mockResolvedValue([overdue()] as never);
+    prismaMock.promoterMemo.updateMany.mockResolvedValue({ count: 1 });
+
+    expect(await sendOverdueMemoReminders(now)).toEqual({ sent: 1, failed: 0 });
+    const where = prismaMock.promoterMemo.findMany.mock.calls[0][0]!.where!;
+    expect(where.dueBack).toEqual({ lt: new Date("2027-01-10T13:30:00Z") });
+    expect(where.OR).toEqual([{ lastReminderAt: null }, { lastReminderAt: { lt: new Date("2027-01-08T02:30:00Z") } }]);
+    expect(prismaMock.promoterMemo.updateMany).toHaveBeenCalledWith({ where: expect.objectContaining({ id: "memo-1" }), data: { lastReminderAt: now } });
+    const mail = vi.mocked(sendEmail).mock.calls[0][0];
+    expect(mail.to).toEqual(["ishan@example.com"]);
+    expect(mail.subject).toContain("Erinnerung");
+    expect(mail.text).toContain("Blue Sapphire");
+    expect(mail.text).toContain("10. Januar 2027");
+  });
+
+  it("skips a list another run just claimed", async () => {
+    prismaMock.promoterMemo.findMany.mockResolvedValue([overdue()] as never);
+    prismaMock.promoterMemo.updateMany.mockResolvedValue({ count: 0 });
+    expect(await sendOverdueMemoReminders(now)).toEqual({ sent: 0, failed: 0 });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("releases the claim when the email fails, so the next run retries", async () => {
+    const previous = new Date("2027-01-05T01:30:00Z");
+    prismaMock.promoterMemo.findMany.mockResolvedValue([{ ...overdue(), lastReminderAt: previous }] as never);
+    prismaMock.promoterMemo.updateMany.mockResolvedValue({ count: 1 });
+    vi.mocked(sendEmail).mockResolvedValue({ ok: false, error: "down" });
+    expect(await sendOverdueMemoReminders(now)).toEqual({ sent: 0, failed: 1 });
+    expect(prismaMock.promoterMemo.update).toHaveBeenCalledWith({ where: { id: "memo-1" }, data: { lastReminderAt: previous } });
   });
 });

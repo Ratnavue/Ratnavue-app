@@ -1082,7 +1082,11 @@
       "returnedHeading": "Received back",
       "returnedBody": "We've received these pieces back from you, from those shown to {customer}.",
       "dueBack": "Due back by {date}.",
-      "reference": "Reference: {ref}"
+      "reference": "Reference: {ref}",
+      "overdueSubject": "Reminder: items due back ({ref})",
+      "overdueHeading": "Items past their due date",
+      "overdueBody": "These pieces, taken out to show {customer}, were due back on {date} and are still with you.",
+      "overdueAfter": "Please bring back whatever hasn't sold. If any of them has sold, reply to this email so we can record the sale."
     }
   },
   "notifications": {
@@ -4562,7 +4566,8 @@
           "badEmail": "Check the email address.",
           "badDate": "Check the due date.",
           "receiptFailed": "Couldn't upload the receipt."
-        }
+        },
+        "reminded": "reminder sent {date}"
       }
     }
   },

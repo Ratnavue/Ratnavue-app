@@ -1082,7 +1082,11 @@
       "returnedHeading": "Rendus",
       "returnedBody": "Nous avons bien reçu ces pièces en retour, parmi celles montrées à {customer}.",
       "dueBack": "Retour prévu le {date}.",
-      "reference": "Référence : {ref}"
+      "reference": "Référence : {ref}",
+      "overdueSubject": "Rappel : articles à rendre ({ref})",
+      "overdueHeading": "Articles dont la date de retour est passée",
+      "overdueBody": "Ces pièces, emportées pour les montrer à {customer}, devaient être rendues le {date} et sont toujours avec vous.",
+      "overdueAfter": "Veuillez rapporter ce qui n’a pas été vendu. Si l’une d’elles a été vendue, répondez à cet e-mail afin que nous puissions enregistrer la vente."
     }
   },
   "notifications": {
@@ -4562,7 +4566,8 @@
           "badEmail": "Vérifiez l’adresse e-mail.",
           "badDate": "Vérifiez la date de retour.",
           "receiptFailed": "Impossible de téléverser le justificatif."
-        }
+        },
+        "reminded": "rappel envoyé le {date}"
       }
     }
   },

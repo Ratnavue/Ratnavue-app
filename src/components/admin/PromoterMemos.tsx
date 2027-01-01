@@ -32,6 +32,8 @@ export interface MemoRow {
   customerPhone: string | null;
   note: string | null;
   dueBack: string | null;
+  /** The last overdue reminder emailed to the promoter. */
+  lastReminderAt?: string | null;
   createdAt: string;
   items: MemoItemRow[];
 }
@@ -303,6 +305,7 @@ function MemoCard({ promoterId, memo }: { promoterId: string; memo: MemoRow }) {
         <p className={`text-xs ${overdue ? "font-medium text-red-700" : "text-charcoal/60"}`}>
           {t("outOn", { date: date(memo.createdAt) })}
           {memo.dueBack && ` · ${overdue ? t("overdue", { date: date(memo.dueBack) }) : t("dueOn", { date: date(memo.dueBack) })}`}
+          {overdue && memo.lastReminderAt && ` · ${t("reminded", { date: date(memo.lastReminderAt) })}`}
         </p>
       </div>
       {(memo.customerEmail || memo.customerPhone) && <p className="text-xs text-charcoal/55">{[memo.customerEmail, memo.customerPhone].filter(Boolean).join(" · ")}</p>}

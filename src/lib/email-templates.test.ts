@@ -178,4 +178,11 @@ describe("memoEmail", () => {
     expect(back.text).not.toContain("ignored");
     expect(back.text).toContain("Blue Sapphire");
   });
+
+  it("reminds the promoter of items past due, naming the date once", () => {
+    const email = memoEmail({ ...base, kind: "overdue", dueBack: "10 January 2027" }, t);
+    expect(email.subject).toMatch(/OUT-2027-0001/);
+    expect(email.text.split("10 January 2027")).toHaveLength(2);
+    expect(email.text).toContain("Blue Sapphire");
+  });
 });

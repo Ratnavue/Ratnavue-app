@@ -3744,6 +3744,8 @@ model PromoterMemo {
   customerLocale String?
   note           String?
   dueBack        DateTime?
+  // The last overdue reminder emailed to the promoter (lib/promoter-memos.ts).
+  lastReminderAt DateTime?
 
   createdById String?
   createdAt   DateTime @default(now())

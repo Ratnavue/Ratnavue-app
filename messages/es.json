@@ -1082,7 +1082,11 @@
       "returnedHeading": "Devueltos",
       "returnedBody": "Hemos recibido de vuelta estas piezas, de las que se mostraron a {customer}.",
       "dueBack": "Devolver antes del {date}.",
-      "reference": "Referencia: {ref}"
+      "reference": "Referencia: {ref}",
+      "overdueSubject": "Recordatorio: artículos pendientes de devolución ({ref})",
+      "overdueHeading": "Artículos con la fecha de devolución vencida",
+      "overdueBody": "Estas piezas, que se llevó para mostrar a {customer}, debían devolverse el {date} y siguen con usted.",
+      "overdueAfter": "Devuelva lo que no se haya vendido. Si alguna se ha vendido, responda a este correo para que podamos registrar la venta."
     }
   },
   "notifications": {
@@ -4562,7 +4566,8 @@
           "badEmail": "Revise la dirección de correo.",
           "badDate": "Revise la fecha de devolución.",
           "receiptFailed": "No se pudo subir el comprobante."
-        }
+        },
+        "reminded": "recordatorio enviado el {date}"
       }
     }
   },

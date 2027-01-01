@@ -258,3 +258,57 @@ export async function sellMemoItem(itemId: string, input: SellMemoItemInput): Pr
   await prisma.promoterMemoItem.update({ where: { id: item.id }, data: { status: "SOLD", resolvedAt: new Date(), salePrice: input.price, orderId: orderId ?? null } });
   return { ok: true, orderId };
 }
+
+const HOUR = 60 * 60 * 1000;
+/** How often a promoter is reminded while a list stays overdue. */
+export const MEMO_REMINDER_EVERY_DAYS = 3;
+
+/** The daily job (api/cron): emails each promoter holding items past their
+ * due date, listing what's still out, then again every few days until it's
+ * all back or sold. One email per list; a list is claimed before sending
+ * (lastReminderAt), so overlapping runs can't send it twice, and released
+ * again if the email fails, so the next run retries it. */
+export async function sendOverdueMemoReminders(now = new Date()): Promise<{ sent: number; failed: number }> {
+  // dueBack is noon UTC of the due day (actions/promoter-memos.ts): 12
+  // hours on, that day is over everywhere we sell.
+  const dueBefore = new Date(now.getTime() - 12 * HOUR);
+  const remindedBefore = new Date(now.getTime() - MEMO_REMINDER_EVERY_DAYS * 24 * HOUR + HOUR); // an hour's slack for the cron's own drift
+  const due = { dueBack: { lt: dueBefore }, items: { some: { status: "OUT" as const } }, OR: [{ lastReminderAt: null }, { lastReminderAt: { lt: remindedBefore } }] };
+
+  const memos = await prisma.promoterMemo.findMany({
+    where: due,
+    include: { items: { where: { status: "OUT" } }, promoter: { select: { user: { select: { name: true, email: true, secondaryEmail: true, locale: true } } } } },
+    orderBy: { dueBack: "asc" },
+    take: 200,
+  });
+
+  let sent = 0;
+  let failed = 0;
+  for (const memo of memos) {
+    const claimed = await prisma.promoterMemo.updateMany({ where: { id: memo.id, ...due }, data: { lastReminderAt: now } });
+    if (claimed.count !== 1) continue;
+    const user = memo.promoter.user;
+    const locale = user.locale ?? "en";
+    const content = memoEmail(
+      {
+        kind: "overdue",
+        ref: memo.number,
+        promoterName: user.name ?? user.email,
+        customerName: memo.customerName,
+        items: memo.items.map((i) => ({ label: i.label, description: i.description, value: i.value })),
+        currency: currencyOf(memo.market),
+        dueBack: formatDate(memo.dueBack!, locale),
+      },
+      await emailTranslator(locale),
+    );
+    const result = await sendEmail({ to: accountRecipients(user), ...content, replyTo: SUPPORT_EMAIL }).catch((error: unknown) => ({ ok: false as const, error: String(error) }));
+    if (result.ok) {
+      sent++;
+    } else {
+      failed++;
+      console.warn(`Overdue reminder not sent for ${memo.number}: ${result.error}`);
+      await prisma.promoterMemo.update({ where: { id: memo.id }, data: { lastReminderAt: memo.lastReminderAt } });
+    }
+  }
+  return { sent, failed };
+}

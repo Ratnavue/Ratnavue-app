@@ -1082,7 +1082,11 @@
       "returnedHeading": "Zurückerhalten",
       "returnedBody": "Wir haben diese Stücke von Ihnen zurückerhalten, aus denen, die {customer} gezeigt wurden.",
       "dueBack": "Rückgabe bis {date}.",
-      "reference": "Referenz: {ref}"
+      "reference": "Referenz: {ref}",
+      "overdueSubject": "Erinnerung: Rückgabe fällig ({ref})",
+      "overdueHeading": "Artikel nach Ablauf der Rückgabefrist",
+      "overdueBody": "Diese Stücke, die Sie {customer} zeigen wollten, sollten am {date} zurückgegeben werden und sind noch bei Ihnen.",
+      "overdueAfter": "Bitte bringen Sie alles zurück, was nicht verkauft wurde. Wurde etwas verkauft, antworten Sie bitte auf diese E-Mail, damit wir den Verkauf erfassen können."
     }
   },
   "notifications": {
@@ -4562,7 +4566,8 @@
           "badEmail": "Prüfen Sie die E-Mail-Adresse.",
           "badDate": "Prüfen Sie das Rückgabedatum.",
           "receiptFailed": "Der Beleg konnte nicht hochgeladen werden."
-        }
+        },
+        "reminded": "Erinnerung gesendet am {date}"
       }
     }
   },
