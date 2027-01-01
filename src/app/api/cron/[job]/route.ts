@@ -5,7 +5,7 @@ import { INGEST_JOBS, type IngestJob } from "@/lib/export-intel/runner";
 import { sendCartReminders, sendNewArrivals } from "@/lib/marketing-emails";
 import { secretMatches } from "@/lib/secure-compare";
 import { cancelStaleCardOrders } from "@/lib/stale-card-orders";
-import { sendOverdueMemoReminders } from "@/lib/promoter-memos";
+import { sendOverdueMemoReminders, startScheduledMemos } from "@/lib/promoter-memos";
 
 // The export dashboard's daily data sync, and emptying what has been in the
 // recycle bin for 30 days (see vercel.json's crons). Vercel
@@ -15,7 +15,8 @@ import { sendOverdueMemoReminders } from "@/lib/promoter-memos";
 // wits, fares) — e.g. from an external scheduler for more frequent runs.
 // The daily run also sends cart reminders and new-arrivals emails
 // (lib/marketing-emails.ts) and reminds promoters of items past their due
-// date (lib/promoter-memos.ts); /api/cron/emails sends just those.
+// date and sends out the lists scheduled for today, emailing the buyer and
+// promoter (lib/promoter-memos.ts); /api/cron/emails sends just those.
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,8 @@ async function runEmails() {
   return {
     cartReminders: await run("cart reminders", sendCartReminders),
     newArrivals: await run("new arrivals", sendNewArrivals),
+    // Before the reminders; a list going out today is never overdue anyway.
+    scheduledMemos: await run("scheduled items-out lists", () => startScheduledMemos()),
     memoReminders: await run("items-out reminders", () => sendOverdueMemoReminders()),
   };
 }

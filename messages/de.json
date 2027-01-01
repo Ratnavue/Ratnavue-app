@@ -4593,7 +4593,9 @@
         "status": {
           "OUT": "Ausgegeben",
           "RETURNED": "Zurückerhalten",
-          "SOLD": "Verkauft"
+          "SOLD": "Verkauft",
+          "HELD": "Reserviert",
+          "CANCELLED": "Abgesagt"
         },
         "soldFor": "Verkauft für {price}",
         "markSold": "Verkauft",
@@ -4619,9 +4621,27 @@
           "notFound": "Nicht gefunden.",
           "badEmail": "Prüfen Sie die E-Mail-Adresse.",
           "badDate": "Prüfen Sie das Rückgabedatum.",
-          "receiptFailed": "Der Beleg konnte nicht hochgeladen werden."
+          "receiptFailed": "Der Beleg konnte nicht hochgeladen werden.",
+          "badGoOutDate": "Wählen Sie einen Ausgabetag zwischen heute und in einem Jahr.",
+          "dueBeforeGoOut": "Das Rückgabedatum darf nicht vor dem Ausgabetag liegen.",
+          "notScheduled": "Diese Liste ist nicht mehr geplant."
         },
-        "reminded": "Erinnerung gesendet am {date}"
+        "reminded": "Erinnerung gesendet am {date}",
+        "goesOutOn": "Ausgabe am",
+        "goesOutToday": "Leer lassen, wenn die Ausgabe heute ist.",
+        "goesOutLater": "Gelistete Artikel sind ab jetzt reserviert; die Liste wird an diesem Tag gesendet.",
+        "schedule": "Planen",
+        "scheduledSaved": "Geplant. Gelistete Artikel sind bis dahin reserviert.",
+        "scheduledFor": "Geplant für {date}",
+        "cancelledOn": "Abgesagt am {date}",
+        "scheduledNote": "Noch nicht ausgegeben: An ihrem Tag wird die Liste automatisch ausgegeben, und Käufer und Vermittler erhalten eine E-Mail.",
+        "startNow": "Jetzt ausgeben",
+        "startConfirm": "{number} jetzt ausgeben? Käufer und Vermittler erhalten die Liste per E-Mail.",
+        "started": "Ausgegeben und per E-Mail gesendet.",
+        "cancelPlan": "Plan absagen",
+        "cancelPlanConfirm": "{number} absagen? Die gelisteten Artikel sind wieder verkäuflich. Niemand erhält eine E-Mail.",
+        "keepPlan": "Behalten",
+        "planCancelled": "Plan abgesagt. Artikel wieder verkäuflich."
       },
       "payouts": {
         "open": "Auszahlungen verwalten",
@@ -5102,8 +5122,10 @@
         "status": {
           "OUT": "Bei Ihnen",
           "RETURNED": "Zurückgegeben",
-          "SOLD": "Verkauft"
-        }
+          "SOLD": "Verkauft",
+          "HELD": "Für Sie reserviert"
+        },
+        "goesOutOn": "Ausgabe am {date}"
       },
       "payouts": {
         "title": "Ihre Auszahlungen",

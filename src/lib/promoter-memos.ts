@@ -6,6 +6,7 @@ import { emailTranslator } from "@/lib/email-i18n";
 import { createManualSaleOrder } from "@/lib/orders";
 import { holdVariantUnit, releaseHeldVariantUnit } from "@/lib/variant-stock";
 import type { Market } from "@/lib/market-shared";
+import { visitDay } from "@/lib/visits-shared";
 
 // Items a sales promoter takes outside to show a buyer — a "memo", in the
 // trade's own word. An admin records what went out (listed catalog items
@@ -16,6 +17,13 @@ import type { Market } from "@/lib/market-shared";
 // through the normal manual sale, attributed to the promoter so their
 // commission is paid; an unlisted one just records its price). The buyer
 // and the promoter are emailed the list when it goes out.
+//
+// A list can be planned for a later day (goesOutOn): its listed items are
+// held from when it's saved, so nothing promised for the meeting sells
+// online meanwhile, but it isn't out yet: no emails, no overdue reminders,
+// and its items can't be sold or returned. The daily job sends it out on its
+// day (startScheduledMemos), the admin can send it out early (startMemo), or
+// call it off (cancelScheduledMemo), which puts the items back on sale.
 
 export type MemoItemInput =
   | { gemstoneId: string; value?: number | null }
@@ -31,12 +39,17 @@ export interface CreateMemoInput {
   customerLocale?: string | null;
   note?: string | null;
   dueBack?: Date | null;
+  /** The Sri Lanka day it goes out, as UTC midnight; a later day than today schedules it. */
+  goesOutOn?: Date | null;
   items: MemoItemInput[];
   createdById?: string;
 }
 
 export type MemoResult = { ok: true; memoId: string } | { ok: false; error: MemoError };
-export type MemoError = "noItems" | "noCustomer" | "promoterNotFound" | "itemNotFound" | "itemUnavailable" | "badPrice" | "notOut" | "notFound";
+export type MemoError = "noItems" | "noCustomer" | "promoterNotFound" | "itemNotFound" | "itemUnavailable" | "badPrice" | "notOut" | "notFound" | "notScheduled";
+
+/** Planned for a later day and not yet out or called off. */
+export const isScheduled = (memo: { wentOutAt: Date | null; cancelledAt: Date | null }) => memo.wentOutAt == null && memo.cancelledAt == null;
 
 const currencyOf = (market: string): "USD" | "LKR" => (market === "lk" ? "LKR" : "USD");
 
@@ -99,6 +112,7 @@ export async function createPromoterMemo(input: CreateMemoInput): Promise<MemoRe
   }
 
   const now = new Date();
+  const scheduled = input.goesOutOn != null && input.goesOutOn > visitDay(now);
   let memoId: string;
   try {
     memoId = await prisma.$transaction(async (tx) => {
@@ -124,6 +138,8 @@ export async function createPromoterMemo(input: CreateMemoInput): Promise<MemoRe
           customerLocale: input.customerEmail?.trim() ? (input.customerLocale ?? null) : null,
           note: input.note?.trim() || null,
           dueBack: input.dueBack ?? null,
+          goesOutOn: scheduled ? input.goesOutOn : null,
+          wentOutAt: scheduled ? null : now,
           createdById: input.createdById ?? null,
           items: { create: rows },
         },
@@ -135,8 +151,64 @@ export async function createPromoterMemo(input: CreateMemoInput): Promise<MemoRe
     throw error;
   }
 
-  await emailMemoOut(memoId);
+  // A scheduled list is emailed on the day it goes out.
+  if (!scheduled) await emailMemoOut(memoId);
   return { ok: true, memoId };
+}
+
+/** Sends a scheduled list out now: the admin's "Mark out now", or the daily
+ * job on its day. Conditional, so it goes out (and is emailed) once. */
+export async function startMemo(memoId: string, now = new Date()): Promise<{ ok: true } | { ok: false; error: MemoError }> {
+  const started = await prisma.promoterMemo.updateMany({ where: { id: memoId, wentOutAt: null, cancelledAt: null }, data: { wentOutAt: now } });
+  if (started.count !== 1) return { ok: false, error: "notScheduled" };
+  await emailMemoOut(memoId);
+  return { ok: true };
+}
+
+/** The daily job (api/cron): every scheduled list whose day has come goes out. */
+export async function startScheduledMemos(now = new Date()): Promise<{ started: number }> {
+  const due = await prisma.promoterMemo.findMany({
+    where: { wentOutAt: null, cancelledAt: null, goesOutOn: { lte: visitDay(now) } },
+    select: { id: true },
+    orderBy: { goesOutOn: "asc" },
+    take: 200,
+  });
+  let started = 0;
+  for (const memo of due) if ((await startMemo(memo.id, now)).ok) started++;
+  return { started };
+}
+
+type HeldItem = { id: string; gemstoneId: string | null; jewelryId: string | null; jewelryVariantId: string | null };
+
+/** Puts listed items back on sale; their rows must already be claimed (no longer OUT). */
+async function releaseHeld(tx: Prisma.TransactionClient, items: HeldItem[]): Promise<void> {
+  const gemIds = items.map((i) => i.gemstoneId).filter((id): id is string => id != null);
+  // A piece held whole goes back on sale; an option gives its unit back.
+  const pieceIds = items.filter((i) => i.jewelryVariantId == null).map((i) => i.jewelryId).filter((id): id is string => id != null);
+  for (const item of items) if (item.jewelryVariantId) await releaseHeldVariantUnit(tx, item.jewelryVariantId);
+  if (gemIds.length > 0) await tx.gemstone.updateMany({ where: { id: { in: gemIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
+  if (pieceIds.length > 0) await tx.jewelryPiece.updateMany({ where: { id: { in: pieceIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
+}
+
+/** Calls off a scheduled list before it goes out: its items back on sale,
+ * nobody emailed (nobody was told it was coming). Kept, marked cancelled. */
+export async function cancelScheduledMemo(memoId: string, now = new Date()): Promise<{ ok: true } | { ok: false; error: MemoError }> {
+  const memo = await prisma.promoterMemo.findUnique({ where: { id: memoId }, include: { items: { where: { status: "OUT" } } } });
+  if (!memo) return { ok: false, error: "notFound" };
+  let done = true;
+  await prisma.$transaction(async (tx) => {
+    const claimed = await tx.promoterMemo.updateMany({ where: { id: memoId, wentOutAt: null, cancelledAt: null }, data: { cancelledAt: now } });
+    if (claimed.count !== 1) throw new Error("NOT_SCHEDULED");
+    await tx.promoterMemoItem.updateMany({ where: { memoId, status: "OUT" }, data: { status: "RETURNED", resolvedAt: now } });
+    await releaseHeld(tx, memo.items);
+  }).catch((error) => {
+    if (error instanceof Error && error.message === "NOT_SCHEDULED") {
+      done = false;
+      return;
+    }
+    throw error;
+  });
+  return done ? { ok: true } : { ok: false, error: "notScheduled" };
 }
 
 /** The list to the buyer (if they gave an email) and a copy to the
@@ -173,7 +245,8 @@ export async function returnMemoItems(memoId: string, itemIds: string[]): Promis
   const memo = await prisma.promoterMemo.findUnique({ where: { id: memoId }, include: { items: true } });
   if (!memo) return { ok: false, error: "notFound" };
   const items = memo.items.filter((i) => itemIds.includes(i.id));
-  if (items.length === 0 || items.some((i) => i.status !== "OUT")) return { ok: false, error: "notOut" };
+  // A scheduled list hasn't gone out, so nothing comes back from it: it's called off instead.
+  if (items.length === 0 || items.some((i) => i.status !== "OUT") || isScheduled(memo)) return { ok: false, error: "notOut" };
 
   const now = new Date();
   let released = true;
@@ -181,12 +254,7 @@ export async function returnMemoItems(memoId: string, itemIds: string[]): Promis
     // Conditional on OUT, so a double click can't release an item twice.
     const res = await tx.promoterMemoItem.updateMany({ where: { id: { in: items.map((i) => i.id) }, status: "OUT" }, data: { status: "RETURNED", resolvedAt: now } });
     if (res.count !== items.length) throw new Error("NOT_OUT");
-    const gemIds = items.map((i) => i.gemstoneId).filter((id): id is string => id != null);
-    // A piece held whole goes back on sale; an option gives its unit back.
-    const pieceIds = items.filter((i) => i.jewelryVariantId == null).map((i) => i.jewelryId).filter((id): id is string => id != null);
-    for (const item of items) if (item.jewelryVariantId) await releaseHeldVariantUnit(tx, item.jewelryVariantId);
-    if (gemIds.length > 0) await tx.gemstone.updateMany({ where: { id: { in: gemIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
-    if (pieceIds.length > 0) await tx.jewelryPiece.updateMany({ where: { id: { in: pieceIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
+    await releaseHeld(tx, items);
   }).catch((error) => {
     if (error instanceof Error && error.message === "NOT_OUT") {
       released = false; // already handled by another click
@@ -231,7 +299,7 @@ export async function sellMemoItem(itemId: string, input: SellMemoItemInput): Pr
   if (!(input.price >= 0)) return { ok: false, error: "badPrice" };
   const item = await prisma.promoterMemoItem.findUnique({ where: { id: itemId }, include: { memo: true } });
   if (!item) return { ok: false, error: "notFound" };
-  if (item.status !== "OUT") return { ok: false, error: "notOut" };
+  if (item.status !== "OUT" || isScheduled(item.memo)) return { ok: false, error: "notOut" };
 
   let orderId: string | undefined;
   if (item.gemstoneId || item.jewelryId) {
@@ -273,7 +341,8 @@ export async function sendOverdueMemoReminders(now = new Date()): Promise<{ sent
   // hours on, that day is over everywhere we sell.
   const dueBefore = new Date(now.getTime() - 12 * HOUR);
   const remindedBefore = new Date(now.getTime() - MEMO_REMINDER_EVERY_DAYS * 24 * HOUR + HOUR); // an hour's slack for the cron's own drift
-  const due = { dueBack: { lt: dueBefore }, items: { some: { status: "OUT" as const } }, OR: [{ lastReminderAt: null }, { lastReminderAt: { lt: remindedBefore } }] };
+  // Only lists that have gone out: a scheduled one isn't with the promoter yet.
+  const due = { dueBack: { lt: dueBefore }, wentOutAt: { not: null }, items: { some: { status: "OUT" as const } }, OR: [{ lastReminderAt: null }, { lastReminderAt: { lt: remindedBefore } }] };
 
   const memos = await prisma.promoterMemo.findMany({
     where: due,

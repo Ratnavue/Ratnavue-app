@@ -20,7 +20,7 @@ import SalesReferralPage from "./page";
 
 const item = (over: Record<string, unknown>) => ({ id: "i", label: "Blue Sapphire", description: null, value: 250000, status: "OUT", salePrice: null, ...over });
 const memo = (over: Record<string, unknown>) => ({
-  id: "m", number: "OUT-2027-0001", market: "lk", customerName: "Nimal", createdAt: new Date("2026-12-15"), dueBack: new Date("2026-12-20"), items: [], ...over,
+  id: "m", number: "OUT-2027-0001", market: "lk", customerName: "Nimal", createdAt: new Date("2026-12-15"), wentOutAt: new Date("2026-12-15"), goesOutOn: null, dueBack: new Date("2026-12-20"), items: [], ...over,
 });
 
 function promoter(memos: unknown[], payoutRequests: unknown[] = [], commissions: unknown[] = []) {
@@ -104,6 +104,20 @@ describe("promoter account page: items out (German)", () => {
     expect(screen.getByText("1 frühere Liste (zurückgegeben oder verkauft)")).toBeTruthy();
     expect(screen.getByText(/OUT-2026-0009/)).toBeTruthy();
     expect(screen.getByText(h.status.RETURNED)).toBeTruthy();
+  });
+
+  it("shows a list planned for a later day as held for them, never overdue", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([
+      memo({ id: "m1", wentOutAt: null, goesOutOn: new Date("2027-01-15T00:00:00Z"), dueBack: new Date("2026-12-20"), items: [item({ id: "i1" })] }),
+    ]) as never);
+    render(await SalesReferralPage());
+    const h = de.account.salesReferral.holding;
+    expect(screen.getByText(/Ausgabe am 15\.1\.2027/)).toBeTruthy();
+    expect(screen.getByText(h.status.HELD)).toBeTruthy();
+    expect(screen.queryByText(/überfällig/i)).toBeNull();
+    expect(prismaMock.salesReferralPromoter.findUnique).toHaveBeenLastCalledWith(expect.objectContaining({
+      include: expect.objectContaining({ memos: expect.objectContaining({ where: { cancelledAt: null } }) }),
+    }));
   });
 
   it("says when nothing is out", async () => {

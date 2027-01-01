@@ -3774,6 +3774,14 @@ model PromoterMemo {
   dueBack        DateTime?
   // The last overdue reminder emailed to the promoter (lib/promoter-memos.ts).
   lastReminderAt DateTime?
+  // A list planned ahead: the Sri Lanka day it goes out. Its listed items
+  // are held from when it's saved; until it goes out (wentOutAt) nobody is
+  // emailed and nothing counts as out. The daily job sends it out that day.
+  goesOutOn   DateTime? @db.Date
+  // When it went out (and the buyer and promoter were emailed). Null while scheduled.
+  wentOutAt   DateTime?
+  // A scheduled list called off before it went out: its items back on sale.
+  cancelledAt DateTime?
 
   createdById String?
   createdAt   DateTime @default(now())

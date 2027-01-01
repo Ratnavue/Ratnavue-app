@@ -4593,7 +4593,9 @@
         "status": {
           "OUT": "Out",
           "RETURNED": "Received back",
-          "SOLD": "Sold"
+          "SOLD": "Sold",
+          "HELD": "Held",
+          "CANCELLED": "Cancelled"
         },
         "soldFor": "Sold for {price}",
         "markSold": "Sold",
@@ -4619,9 +4621,27 @@
           "notFound": "Not found.",
           "badEmail": "Check the email address.",
           "badDate": "Check the due date.",
-          "receiptFailed": "Couldn't upload the receipt."
+          "receiptFailed": "Couldn't upload the receipt.",
+          "badGoOutDate": "Choose a go-out day from today to a year ahead.",
+          "dueBeforeGoOut": "The due date can't be before the go-out day.",
+          "notScheduled": "This list isn't scheduled any more."
         },
-        "reminded": "reminder sent {date}"
+        "reminded": "reminder sent {date}",
+        "goesOutOn": "Goes out on",
+        "goesOutToday": "Leave empty if it's going out today.",
+        "goesOutLater": "Listed items are held from now; the list is emailed on that day.",
+        "schedule": "Schedule",
+        "scheduledSaved": "Scheduled. Listed items are held until then.",
+        "scheduledFor": "Scheduled for {date}",
+        "cancelledOn": "Cancelled on {date}",
+        "scheduledNote": "Not out yet: on its day it goes out by itself and the buyer and promoter are emailed.",
+        "startNow": "Mark out now",
+        "startConfirm": "Send {number} out now? The buyer and the promoter are emailed the list.",
+        "started": "Marked out and emailed.",
+        "cancelPlan": "Cancel plan",
+        "cancelPlanConfirm": "Cancel {number}? Its listed items go back on sale. Nobody is emailed.",
+        "keepPlan": "Keep it",
+        "planCancelled": "Plan cancelled. Items back on sale."
       },
       "payouts": {
         "open": "Manage payouts",
@@ -5102,8 +5122,10 @@
         "status": {
           "OUT": "With you",
           "RETURNED": "Returned",
-          "SOLD": "Sold"
-        }
+          "SOLD": "Sold",
+          "HELD": "Held for you"
+        },
+        "goesOutOn": "Goes out on {date}"
       },
       "payouts": {
         "title": "Your payouts",

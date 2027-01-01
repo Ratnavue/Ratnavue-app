@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { searchAvailableCatalogItems, type CatalogSearchResult } from "@/actions/manual-sale";
-import { createMemoAction, returnMemoItemsAction, sellMemoItemAction } from "@/actions/promoter-memos";
+import { cancelScheduledMemoAction, createMemoAction, returnMemoItemsAction, sellMemoItemAction, startMemoAction } from "@/actions/promoter-memos";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useAdminAction } from "@/lib/hooks/useAdminAction";
 import { Input, Label, Select, Textarea } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -35,6 +36,11 @@ export interface MemoRow {
   /** The last overdue reminder emailed to the promoter. */
   lastReminderAt?: string | null;
   createdAt: string;
+  /** Planned for a later day: the day it goes out ("2027-01-15"), while not yet out. */
+  goesOutOn?: string | null;
+  /** When it went out; null while scheduled. */
+  wentOutAt?: string | null;
+  cancelledAt?: string | null;
   items: MemoItemRow[];
 }
 
@@ -43,13 +49,18 @@ type DraftItem =
   | { key: string; kind: "unlisted"; label: string; description: string; value: string };
 
 const currencyOf = (market: string) => (market === "lk" ? "LKR" : "USD");
+const isScheduled = (m: MemoRow) => m.wentOutAt === null && !m.cancelledAt;
+/** A Sri Lanka day kept as "2027-01-15", shown without a time-zone shift. */
+const dayLabel = (day: string, locale: string) => new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale, { timeZone: "UTC" });
 
 /** Items out with a promoter, on their admin page: record a new memo, and
  * mark what comes back or sells (lib/promoter-memos.ts). */
 export function PromoterMemos({ promoterId, memos }: { promoterId: string; memos: MemoRow[] }) {
   const t = useTranslations("admin.salesReferrals.memo");
   const [adding, setAdding] = useState(false);
-  const open = memos.filter((m) => m.items.some((i) => i.status === "OUT"));
+  // Scheduled lists first, soonest first, then what's out now.
+  const scheduled = memos.filter((m) => isScheduled(m) && m.items.some((i) => i.status === "OUT")).sort((a, b) => (a.goesOutOn ?? "").localeCompare(b.goesOutOn ?? ""));
+  const open = [...scheduled, ...memos.filter((m) => !isScheduled(m) && m.items.some((i) => i.status === "OUT"))];
   const closed = memos.filter((m) => !m.items.some((i) => i.status === "OUT"));
 
   return (
@@ -95,6 +106,9 @@ function NewMemoForm({ promoterId, onDone }: { promoterId: string; onDone: () =>
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CatalogSearchResult[]>([]);
   const [unlisted, setUnlisted] = useState({ label: "", description: "", value: "" });
+  // Today in Sri Lanka, the earliest day a list can go out.
+  const [today] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }));
+  const [goesOutOn, setGoesOutOn] = useState("");
   const requestId = useRef(0);
 
   useEffect(() => {
@@ -141,7 +155,7 @@ function NewMemoForm({ promoterId, onDone }: { promoterId: string; onDone: () =>
     run(() => createMemoAction(promoterId, formData), () => {
       onDone();
       router.refresh();
-    }, t("recorded"));
+    }, goesOutOn > today ? t("scheduledSaved") : t("recorded"));
   }
 
   return (
@@ -163,8 +177,13 @@ function NewMemoForm({ promoterId, onDone }: { promoterId: string; onDone: () =>
           </Select>
         </div>
         <div>
+          <Label htmlFor="memo-goes">{t("goesOutOn")}</Label>
+          <Input id="memo-goes" name="goesOutOn" type="date" min={today} value={goesOutOn} onChange={(e) => setGoesOutOn(e.target.value)} />
+          <p className="mt-1 text-xs text-charcoal/55">{goesOutOn > today ? t("goesOutLater") : t("goesOutToday")}</p>
+        </div>
+        <div>
           <Label htmlFor="memo-due">{t("dueBack")}</Label>
-          <Input id="memo-due" name="dueBack" type="date" />
+          <Input id="memo-due" name="dueBack" type="date" min={goesOutOn || today} />
         </div>
       </div>
 
@@ -271,7 +290,7 @@ function NewMemoForm({ promoterId, onDone }: { promoterId: string; onDone: () =>
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
         <Button type="submit" variant="gold" disabled={pending}>
-          {pending ? t("recording") : t("record")}
+          {pending ? t("recording") : goesOutOn > today ? t("schedule") : t("record")}
         </Button>
         <Button type="button" variant="outline" onClick={onDone}>
           {t("cancel")}
@@ -290,7 +309,9 @@ function MemoCard({ promoterId, memo }: { promoterId: string; memo: MemoRow }) {
   const [selling, setSelling] = useState<string | null>(null);
   const currency = currencyOf(memo.market);
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale);
-  const overdue = memo.dueBack && new Date(memo.dueBack) < new Date() && memo.items.some((i) => i.status === "OUT");
+  const confirm = useConfirm();
+  const scheduled = isScheduled(memo);
+  const overdue = !scheduled && memo.dueBack && new Date(memo.dueBack) < new Date() && memo.items.some((i) => i.status === "OUT");
 
   function toggle(id: string) {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -303,7 +324,13 @@ function MemoCard({ promoterId, memo }: { promoterId: string; memo: MemoRow }) {
           {memo.number} · {memo.customerName}
         </p>
         <p className={`text-xs ${overdue ? "font-medium text-red-700" : "text-charcoal/60"}`}>
-          {t("outOn", { date: date(memo.createdAt) })}
+          {memo.cancelledAt ? (
+            <span className="font-medium">{t("cancelledOn", { date: date(memo.cancelledAt) })}</span>
+          ) : scheduled && memo.goesOutOn ? (
+            <span className="rounded-full bg-gold/15 px-2 py-0.5 font-medium text-gold-deep">{t("scheduledFor", { date: dayLabel(memo.goesOutOn, locale) })}</span>
+          ) : (
+            t("outOn", { date: date(memo.wentOutAt ?? memo.createdAt) })
+          )}
           {memo.dueBack && ` · ${overdue ? t("overdue", { date: date(memo.dueBack) }) : t("dueOn", { date: date(memo.dueBack) })}`}
           {overdue && memo.lastReminderAt && ` · ${t("reminded", { date: date(memo.lastReminderAt) })}`}
         </p>
@@ -315,7 +342,7 @@ function MemoCard({ promoterId, memo }: { promoterId: string; memo: MemoRow }) {
         {memo.items.map((item) => (
           <li key={item.id} className="rounded-md bg-ivory-soft px-3 py-2 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              {item.status === "OUT" && (
+              {item.status === "OUT" && !scheduled && (
                 <input type="checkbox" aria-label={item.label} checked={selected.includes(item.id)} onChange={() => toggle(item.id)} className="accent-gold" />
               )}
               <span className="min-w-0 flex-1">
@@ -325,9 +352,15 @@ function MemoCard({ promoterId, memo }: { promoterId: string; memo: MemoRow }) {
               </span>
               <span className="text-xs text-charcoal/70">{item.value != null ? formatPrice(item.value, currency) : "—"}</span>
               <span className="rounded-full bg-charcoal/5 px-2 py-0.5 text-[11px] text-charcoal/70">
-                {item.status === "SOLD" && item.salePrice != null ? t("soldFor", { price: formatPrice(item.salePrice, currency) }) : t(`status.${item.status}`)}
+                {item.status === "SOLD" && item.salePrice != null
+                  ? t("soldFor", { price: formatPrice(item.salePrice, currency) })
+                  : scheduled && item.status === "OUT"
+                    ? t("status.HELD")
+                    : memo.cancelledAt
+                      ? t("status.CANCELLED")
+                      : t(`status.${item.status}`)}
               </span>
-              {item.status === "OUT" && selling !== item.id && (
+              {item.status === "OUT" && !scheduled && selling !== item.id && (
                 <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => setSelling(item.id)}>
                   {t("markSold")}
                 </Button>
@@ -351,7 +384,36 @@ function MemoCard({ promoterId, memo }: { promoterId: string; memo: MemoRow }) {
         ))}
       </ul>
 
-      {memo.items.some((i) => i.status === "OUT") && (
+      {scheduled && memo.items.some((i) => i.status === "OUT") && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="w-full text-xs text-charcoal/55">{t("scheduledNote")}</p>
+          <Button
+            type="button"
+            size="sm"
+            variant="gold"
+            disabled={pending}
+            onClick={async () => {
+              if (!(await confirm(t("startConfirm", { number: memo.number }), { confirmLabel: t("startNow"), cancelLabel: t("cancel") }))) return;
+              run(() => startMemoAction(promoterId, memo.id), () => router.refresh(), t("started"));
+            }}
+          >
+            {t("startNow")}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={async () => {
+              if (!(await confirm(t("cancelPlanConfirm", { number: memo.number }), { confirmLabel: t("cancelPlan"), cancelLabel: t("keepPlan") }))) return;
+              run(() => cancelScheduledMemoAction(promoterId, memo.id), () => router.refresh(), t("planCancelled"));
+            }}
+          >
+            {t("cancelPlan")}
+          </Button>
+        </div>
+      )}
+      {!scheduled && memo.items.some((i) => i.status === "OUT") && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button
             type="button"

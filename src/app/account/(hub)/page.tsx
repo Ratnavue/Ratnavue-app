@@ -39,7 +39,8 @@ export default async function AccountOverviewPage() {
       where: { userId },
       select: {
         memos: {
-          where: { items: { some: { status: "OUT" } } },
+          // Gone out: a list scheduled for a later day isn't with them yet.
+          where: { wentOutAt: { not: null }, items: { some: { status: "OUT" } } },
           select: { id: true, number: true, customerName: true, dueBack: true, items: { where: { status: "OUT" }, select: { id: true, label: true } } },
           orderBy: { createdAt: "desc" },
         },

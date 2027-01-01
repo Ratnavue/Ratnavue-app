@@ -28,7 +28,8 @@ export default async function SalesReferralPage() {
       },
       // Items taken out (lib/promoter-memos.ts), read-only here: what's
       // with them now, and the latest that came back or sold.
-      memos: { include: { items: true }, orderBy: { createdAt: "desc" }, take: 40 },
+      // A scheduled list called off never reached them, so it isn't shown.
+      memos: { where: { cancelledAt: null }, include: { items: true }, orderBy: { createdAt: "desc" }, take: 40 },
       // Their payouts, newest first. The admin's internal notes are never read here.
       payoutRequests: {
         select: { id: true, currency: true, amount: true, status: true, paymentReference: true, createdAt: true, resolvedAt: true },
@@ -63,13 +64,17 @@ export default async function SalesReferralPage() {
   const date = (d: Date) => d.toLocaleDateString(locale);
   const memoBlock = (m: (typeof promoter.memos)[number]) => {
     const open = m.items.some((i) => i.status === "OUT");
-    const overdue = open && m.dueBack != null && m.dueBack < now;
+    // Planned for a later day (lib/promoter-memos.ts): held for them, not with them yet.
+    const scheduled = m.wentOutAt == null;
+    const overdue = open && !scheduled && m.dueBack != null && m.dueBack < now;
     const currency = m.market === "lk" ? "LKR" : "USD";
     return (
       <li key={m.id} className="rounded-lg border border-border-subtle p-3">
         <p className="font-medium text-charcoal">{m.number} · {m.customerName}</p>
         <p className={`text-xs ${overdue ? "font-medium text-red-700" : "text-charcoal/55"}`}>
-          {t("holding.outOn", { date: date(m.createdAt) })}
+          {scheduled && m.goesOutOn
+            ? t("holding.goesOutOn", { date: m.goesOutOn.toLocaleDateString(locale, { timeZone: "UTC" }) })
+            : t("holding.outOn", { date: date(m.wentOutAt ?? m.createdAt) })}
           {open && m.dueBack && ` · ${overdue ? t("holding.overdue", { date: date(m.dueBack) }) : t("holding.dueOn", { date: date(m.dueBack) })}`}
         </p>
         <ul className="mt-2 space-y-1">
@@ -81,7 +86,11 @@ export default async function SalesReferralPage() {
                 {i.value != null && <span className="text-charcoal/50"> · {formatPrice(i.value, currency)}</span>}
               </span>
               <span className={`text-xs ${i.status === "OUT" ? "font-medium text-gold-deep" : "text-charcoal/55"}`}>
-                {i.status === "SOLD" && i.salePrice != null ? t("holding.soldFor", { price: formatPrice(i.salePrice, currency) }) : t(`holding.status.${i.status}`)}
+                {i.status === "SOLD" && i.salePrice != null
+                  ? t("holding.soldFor", { price: formatPrice(i.salePrice, currency) })
+                  : scheduled && i.status === "OUT"
+                    ? t("holding.status.HELD")
+                    : t(`holding.status.${i.status}`)}
               </span>
             </li>
           ))}

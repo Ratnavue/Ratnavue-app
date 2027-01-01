@@ -8,7 +8,7 @@ vi.mock("@/lib/orders", async (importOriginal) => ({ ...(await importOriginal<ty
 
 import { sendEmail } from "@/lib/email";
 import { createManualSaleOrder } from "@/lib/orders";
-import { createPromoterMemo, returnMemoItems, sellMemoItem, sendOverdueMemoReminders } from "@/lib/promoter-memos";
+import { cancelScheduledMemo, createPromoterMemo, returnMemoItems, sellMemoItem, sendOverdueMemoReminders, startMemo, startScheduledMemos } from "@/lib/promoter-memos";
 
 const promoterUser = { name: "Ishan", email: "ishan@example.com", secondaryEmail: null, locale: "en" };
 
@@ -24,6 +24,9 @@ function storedMemo(over: Record<string, unknown> = {}) {
     customerLocale: "de",
     note: null,
     dueBack: null,
+    goesOutOn: null,
+    wentOutAt: new Date("2027-01-01T06:00:00Z"),
+    cancelledAt: null,
     items: [{ id: "i1", label: "Blue Sapphire", description: null, value: 250000, status: "OUT", gemstoneId: "g1", jewelryId: null }],
     promoter: { user: promoterUser },
     ...over,
@@ -237,5 +240,82 @@ describe("sendOverdueMemoReminders", () => {
     vi.mocked(sendEmail).mockResolvedValue({ ok: false, error: "down" });
     expect(await sendOverdueMemoReminders(now)).toEqual({ sent: 0, failed: 1 });
     expect(prismaMock.promoterMemo.update).toHaveBeenCalledWith({ where: { id: "memo-1" }, data: { lastReminderAt: previous } });
+  });
+});
+
+describe("scheduling a list for a later day", () => {
+  const base = { promoterId: "p1", market: "lk" as const, customerName: "Nimal", customerEmail: "nimal@example.com", customerLocale: "de", items: [{ gemstoneId: "g1" }] };
+  // Tomorrow and today in Sri Lanka, as the form's date field gives them.
+  const colomboDay = (offsetDays: number) => new Date(`${new Date(Date.now() + offsetDays * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" })}T00:00:00Z`);
+
+  beforeEach(() => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ id: "p1" } as never);
+    prismaMock.gemstone.findUnique.mockResolvedValue({ id: "g1", name: "Blue Sapphire", market: "lk", stockStatus: "AVAILABLE" } as never);
+    prismaMock.gemstone.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.promoterMemo.count.mockResolvedValue(0);
+    prismaMock.promoterMemo.create.mockResolvedValue({ id: "memo-1" } as never);
+    prismaMock.promoterMemo.findUniqueOrThrow.mockResolvedValue(storedMemo() as never);
+  });
+
+  it("holds the listed items now but emails nobody until the day", async () => {
+    const tomorrow = colomboDay(1);
+    expect(await createPromoterMemo({ ...base, goesOutOn: tomorrow })).toEqual({ ok: true, memoId: "memo-1" });
+    expect(prismaMock.gemstone.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["g1"] }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
+    expect(prismaMock.promoterMemo.create.mock.calls[0][0].data).toMatchObject({ goesOutOn: tomorrow, wentOutAt: null });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("goes out at once for today", async () => {
+    await createPromoterMemo({ ...base, goesOutOn: colomboDay(0) });
+    const data = prismaMock.promoterMemo.create.mock.calls[0][0].data;
+    expect(data.goesOutOn).toBeNull();
+    expect(data.wentOutAt).toBeInstanceOf(Date);
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("goes out once, emailing the buyer and the promoter, early or on its day", async () => {
+    prismaMock.promoterMemo.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+    expect(await startMemo("memo-1")).toEqual({ ok: true });
+    expect(prismaMock.promoterMemo.updateMany).toHaveBeenCalledWith({ where: { id: "memo-1", wentOutAt: null, cancelledAt: null }, data: { wentOutAt: expect.any(Date) } });
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+    expect(await startMemo("memo-1")).toEqual({ ok: false, error: "notScheduled" });
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("the daily job sends out every list whose Sri Lanka day has come", async () => {
+    prismaMock.promoterMemo.findMany.mockResolvedValue([{ id: "memo-1" }, { id: "memo-2" }] as never);
+    prismaMock.promoterMemo.updateMany.mockResolvedValue({ count: 1 });
+    const now = new Date("2027-01-14T19:00:00Z"); // 15 Jan, 00:30 in Colombo
+    expect(await startScheduledMemos(now)).toEqual({ started: 2 });
+    expect(prismaMock.promoterMemo.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { wentOutAt: null, cancelledAt: null, goesOutOn: { lte: new Date("2027-01-15T00:00:00Z") } } }));
+  });
+
+  it("cancelling puts the items back on sale and emails nobody", async () => {
+    prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo({ wentOutAt: null, goesOutOn: new Date("2027-01-15T00:00:00Z") }) as never);
+    prismaMock.promoterMemo.updateMany.mockResolvedValue({ count: 1 });
+    expect(await cancelScheduledMemo("memo-1")).toEqual({ ok: true });
+    expect(prismaMock.promoterMemoItem.updateMany).toHaveBeenCalledWith({ where: { memoId: "memo-1", status: "OUT" }, data: { status: "RETURNED", resolvedAt: expect.any(Date) } });
+    expect(prismaMock.gemstone.updateMany).toHaveBeenCalledWith({ where: { id: { in: ["g1"] }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("can't cancel a list that already went out", async () => {
+    prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo() as never);
+    prismaMock.promoterMemo.updateMany.mockResolvedValue({ count: 0 });
+    expect(await cancelScheduledMemo("memo-1")).toEqual({ ok: false, error: "notScheduled" });
+    expect(prismaMock.gemstone.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("nothing on a scheduled list can be returned or sold before it goes out", async () => {
+    prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo({ wentOutAt: null }) as never);
+    expect(await returnMemoItems("memo-1", ["i1"])).toEqual({ ok: false, error: "notOut" });
+    prismaMock.promoterMemoItem.findUnique.mockResolvedValue({ id: "i1", status: "OUT", gemstoneId: "g1", memo: storedMemo({ wentOutAt: null }) } as never);
+    expect(await sellMemoItem("i1", { price: 100, paymentMethod: "CASH" })).toEqual({ ok: false, error: "notOut" });
+  });
+
+  it("overdue reminders only look at lists that have gone out", async () => {
+    prismaMock.promoterMemo.findMany.mockResolvedValue([]);
+    await sendOverdueMemoReminders(new Date("2027-01-20T06:00:00Z"));
+    expect(prismaMock.promoterMemo.findMany.mock.calls[0][0]!.where).toMatchObject({ wentOutAt: { not: null } });
   });
 });

@@ -4593,7 +4593,9 @@
         "status": {
           "OUT": "Fuera",
           "RETURNED": "Devuelto",
-          "SOLD": "Vendido"
+          "SOLD": "Vendido",
+          "HELD": "Reservado",
+          "CANCELLED": "Cancelado"
         },
         "soldFor": "Vendido por {price}",
         "markSold": "Vendido",
@@ -4619,9 +4621,27 @@
           "notFound": "No encontrado.",
           "badEmail": "Revise la dirección de correo.",
           "badDate": "Revise la fecha de devolución.",
-          "receiptFailed": "No se pudo subir el comprobante."
+          "receiptFailed": "No se pudo subir el comprobante.",
+          "badGoOutDate": "Elija un día de salida entre hoy y dentro de un año.",
+          "dueBeforeGoOut": "La fecha de devolución no puede ser anterior al día de salida.",
+          "notScheduled": "Esta lista ya no está programada."
         },
-        "reminded": "recordatorio enviado el {date}"
+        "reminded": "recordatorio enviado el {date}",
+        "goesOutOn": "Sale el",
+        "goesOutToday": "Déjelo vacío si sale hoy.",
+        "goesOutLater": "Los artículos listados quedan reservados desde ahora; la lista se envía ese día.",
+        "schedule": "Programar",
+        "scheduledSaved": "Programado. Los artículos listados quedan reservados hasta entonces.",
+        "scheduledFor": "Programado para el {date}",
+        "cancelledOn": "Cancelado el {date}",
+        "scheduledNote": "Aún no ha salido: ese día sale automáticamente y el comprador y el promotor reciben un correo.",
+        "startNow": "Marcar como salido ahora",
+        "startConfirm": "¿Dar salida a {number} ahora? El comprador y el promotor reciben la lista por correo.",
+        "started": "Marcado como salido y enviado por correo.",
+        "cancelPlan": "Cancelar plan",
+        "cancelPlanConfirm": "¿Cancelar {number}? Sus artículos listados vuelven a la venta. No se envía ningún correo.",
+        "keepPlan": "Mantenerlo",
+        "planCancelled": "Plan cancelado. Artículos de nuevo a la venta."
       },
       "payouts": {
         "open": "Gestionar pagos",
@@ -5102,8 +5122,10 @@
         "status": {
           "OUT": "Con usted",
           "RETURNED": "Devuelto",
-          "SOLD": "Vendido"
-        }
+          "SOLD": "Vendido",
+          "HELD": "Reservado para usted"
+        },
+        "goesOutOn": "Sale el {date}"
       },
       "payouts": {
         "title": "Sus pagos",

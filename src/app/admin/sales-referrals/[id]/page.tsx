@@ -46,6 +46,9 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
     dueBack: m.dueBack?.toISOString() ?? null,
     lastReminderAt: m.lastReminderAt?.toISOString() ?? null,
     createdAt: m.createdAt.toISOString(),
+    goesOutOn: m.goesOutOn?.toISOString().slice(0, 10) ?? null,
+    wentOutAt: m.wentOutAt?.toISOString() ?? null,
+    cancelledAt: m.cancelledAt?.toISOString() ?? null,
     items: m.items.map((i) => ({
       id: i.id,
       label: i.label,

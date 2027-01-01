@@ -1,14 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import de from "../../../messages/de.json";
 import { PromoterMemos, type MemoRow } from "./PromoterMemos";
-import { returnMemoItemsAction } from "@/actions/promoter-memos";
+import { cancelScheduledMemoAction, returnMemoItemsAction, startMemoAction } from "@/actions/promoter-memos";
+import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
-vi.mock("@/actions/promoter-memos", () => ({ createMemoAction: vi.fn(), returnMemoItemsAction: vi.fn(), sellMemoItemAction: vi.fn() }));
+vi.mock("@/actions/promoter-memos", () => ({ createMemoAction: vi.fn(), returnMemoItemsAction: vi.fn(), sellMemoItemAction: vi.fn(), startMemoAction: vi.fn(), cancelScheduledMemoAction: vi.fn() }));
 vi.mock("@/actions/manual-sale", () => ({ searchAvailableCatalogItems: vi.fn().mockResolvedValue([]) }));
 
 const memo: MemoRow = {
@@ -31,7 +32,9 @@ const memo: MemoRow = {
 function renderMemos(memos: MemoRow[]) {
   return render(
     <NextIntlClientProvider locale="de" messages={de} timeZone="Asia/Colombo">
-      <PromoterMemos promoterId="p1" memos={memos} />
+      <ConfirmProvider>
+        <PromoterMemos promoterId="p1" memos={memos} />
+      </ConfirmProvider>
     </NextIntlClientProvider>,
   );
 }
@@ -62,5 +65,39 @@ describe("PromoterMemos (German)", () => {
     await user.click(screen.getByLabelText("Gold ring"));
     await user.click(screen.getByRole("button", { name: "1 als zurückerhalten markieren" }));
     expect(returnMemoItemsAction).toHaveBeenCalledWith("p1", "memo-1", ["i2"]);
+  });
+
+  it("shows a scheduled list as held, with mark-out-now and cancel instead of return and sell", async () => {
+    vi.mocked(startMemoAction).mockResolvedValue({ ok: true });
+    vi.mocked(cancelScheduledMemoAction).mockResolvedValue({ ok: true });
+    const user = userEvent.setup();
+    const m = de.admin.salesReferrals.memo;
+    renderMemos([{ ...memo, items: memo.items.slice(0, 2), goesOutOn: "2027-01-15", wentOutAt: null, cancelledAt: null }]);
+
+    expect(screen.getByText("Geplant für 15.1.2027")).toBeTruthy();
+    expect(screen.queryByText(/überfällig/)).toBeNull();
+    expect(screen.getAllByText(m.status.HELD)).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: m.markSold })).toBeNull();
+    expect(screen.queryByLabelText("Gold ring")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: m.startNow }));
+    // The confirm dialog's own button, with the same label.
+    await user.click(screen.getAllByRole("button", { name: m.startNow }).at(-1)!);
+    expect(startMemoAction).toHaveBeenCalledWith("p1", "memo-1");
+
+    await user.click(screen.getByRole("button", { name: m.cancelPlan }));
+    await user.click(screen.getAllByRole("button", { name: m.cancelPlan }).at(-1)!);
+    expect(cancelScheduledMemoAction).toHaveBeenCalledWith("p1", "memo-1");
+  });
+
+  it("opens the form with a go-out day that switches the button to scheduling", async () => {
+    const user = userEvent.setup();
+    const m = de.admin.salesReferrals.memo;
+    renderMemos([]);
+    await user.click(screen.getByRole("button", { name: m.new }));
+    const goes = screen.getByLabelText(m.goesOutOn);
+    fireEvent.change(goes, { target: { value: "2099-01-01" } });
+    expect(screen.getByRole("button", { name: m.schedule })).toBeTruthy();
+    expect(screen.getByText(m.goesOutLater)).toBeTruthy();
   });
 });

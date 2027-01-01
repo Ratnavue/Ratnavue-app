@@ -22,7 +22,7 @@ export default async function AdminSalesReferralsPage() {
         // What they have out with them now (lib/promoter-memos.ts).
         memos: {
           where: { items: { some: { status: "OUT" } } },
-          select: { id: true, number: true, customerName: true, dueBack: true, items: { where: { status: "OUT" }, select: { label: true } } },
+          select: { id: true, number: true, customerName: true, dueBack: true, goesOutOn: true, wentOutAt: true, items: { where: { status: "OUT" }, select: { label: true } } },
           orderBy: { createdAt: "asc" },
         },
       },
@@ -65,7 +65,9 @@ export default async function AdminSalesReferralsPage() {
         number: m.number,
         customerName: m.customerName,
         dueBack: m.dueBack?.toISOString() ?? null,
-        overdue: m.dueBack != null && m.dueBack < now,
+        // Scheduled for a later day (lib/promoter-memos.ts): held, not out yet.
+        goesOutOn: m.wentOutAt == null ? (m.goesOutOn?.toISOString().slice(0, 10) ?? null) : null,
+        overdue: m.wentOutAt != null && m.dueBack != null && m.dueBack < now,
         items: m.items.map((i) => i.label),
       })),
     };

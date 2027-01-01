@@ -25,7 +25,7 @@ export interface PromoterSummary {
   commissionRate: number;
   totals: { currency: string; earned: number; pending: number; requested: number; paid: number }[];
   /** Each list of items out with them now, oldest first. */
-  itemsOut: { id: string; number: string; customerName: string; dueBack: string | null; overdue: boolean; items: string[] }[];
+  itemsOut: { id: string; number: string; customerName: string; dueBack: string | null; overdue: boolean; items: string[]; /** Scheduled: the day it goes out. */ goesOutOn?: string | null }[];
 }
 
 export function SalesReferralManager({ promoters }: { promoters: PromoterSummary[] }) {
@@ -143,7 +143,13 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
                     {p.itemsOut.map((m) => (
                       <li key={m.id}>
                         {m.number} · {m.customerName}: {m.items.join(", ")}
-                        {m.dueBack && (
+                        {m.goesOutOn && (
+                          <span className="font-medium text-gold-deep">
+                            {" · "}
+                            {tMemo("scheduledFor", { date: new Date(`${m.goesOutOn}T00:00:00Z`).toLocaleDateString(locale, { timeZone: "UTC" }) })}
+                          </span>
+                        )}
+                        {!m.goesOutOn && m.dueBack && (
                           <span className={m.overdue ? "font-medium text-red-700" : "text-charcoal/55"}>
                             {" · "}
                             {m.overdue ? tMemo("overdue", { date: new Date(m.dueBack).toLocaleDateString(locale) }) : tMemo("dueOn", { date: new Date(m.dueBack).toLocaleDateString(locale) })}

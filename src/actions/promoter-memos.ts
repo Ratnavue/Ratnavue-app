@@ -5,7 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/lib/rbac";
 import { saveCertificateFile } from "@/lib/media";
 import { parseEmailLocale } from "@/lib/language-names";
-import { createPromoterMemo, returnMemoItems, sellMemoItem, type MemoItemInput } from "@/lib/promoter-memos";
+import { cancelScheduledMemo, createPromoterMemo, returnMemoItems, sellMemoItem, startMemo, type MemoItemInput } from "@/lib/promoter-memos";
+import { visitDay } from "@/lib/visits-shared";
 import type { ActionResult } from "./auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -49,6 +50,14 @@ export async function createMemoAction(promoterId: string, formData: FormData): 
   const dueBack = dueRaw ? new Date(`${dueRaw}T12:00:00Z`) : null;
   if (dueBack && Number.isNaN(dueBack.getTime())) return { ok: false, error: error("badDate") };
   const market = formData.get("market") === "lk" ? "lk" : "intl";
+  // Planned for a later day (a Sri Lanka day): within the next year.
+  const goesRaw = String(formData.get("goesOutOn") ?? "");
+  const goesOutOn = goesRaw ? new Date(`${goesRaw}T00:00:00Z`) : null;
+  if (goesOutOn) {
+    const today = visitDay();
+    if (Number.isNaN(goesOutOn.getTime()) || goesOutOn < today || goesOutOn.getTime() > today.getTime() + 366 * 24 * 3600 * 1000) return { ok: false, error: error("badGoOutDate") };
+    if (dueBack && dueBack < goesOutOn) return { ok: false, error: error("dueBeforeGoOut") };
+  }
 
   const result = await createPromoterMemo({
     promoterId,
@@ -59,10 +68,29 @@ export async function createMemoAction(promoterId: string, formData: FormData): 
     customerLocale: parseEmailLocale(formData.get("customerLocale")),
     note: String(formData.get("note") ?? "").slice(0, 1000) || null,
     dueBack,
+    goesOutOn,
     items,
     createdById: admin.id,
   });
   if (!result.ok) return { ok: false, error: error(result.error) };
+  revalidateMemoPages(promoterId);
+  return { ok: true };
+}
+
+/** A scheduled list sent out now, ahead of its day (emails the buyer and promoter). */
+export async function startMemoAction(promoterId: string, memoId: string): Promise<ActionResult> {
+  await requireAdmin();
+  const result = await startMemo(memoId);
+  if (!result.ok) return { ok: false, error: (await memoErrors())(result.error) };
+  revalidateMemoPages(promoterId);
+  return { ok: true };
+}
+
+/** A scheduled list called off: its items back on sale. */
+export async function cancelScheduledMemoAction(promoterId: string, memoId: string): Promise<ActionResult> {
+  await requireAdmin();
+  const result = await cancelScheduledMemo(memoId);
+  if (!result.ok) return { ok: false, error: (await memoErrors())(result.error) };
   revalidateMemoPages(promoterId);
   return { ok: true };
 }
