@@ -5062,6 +5062,18 @@
           "RETURNED": "Returned",
           "SOLD": "Sold"
         }
+      },
+      "payouts": {
+        "title": "Your payouts",
+        "none": "No payouts yet. Once a commission is ready, request it above, or we may pay it to you directly.",
+        "requestedOn": "requested {date}",
+        "resolvedOn": "{date}",
+        "reference": "Payment reference: {ref}",
+        "status": {
+          "REQUESTED": "Requested",
+          "PAID": "Paid",
+          "DENIED": "Declined"
+        }
       }
     },
     "password": {

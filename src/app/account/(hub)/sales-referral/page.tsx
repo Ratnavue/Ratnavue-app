@@ -27,6 +27,12 @@ export default async function SalesReferralPage() {
       // Items taken out (lib/promoter-memos.ts), read-only here: what's
       // with them now, and the latest that came back or sold.
       memos: { include: { items: true }, orderBy: { createdAt: "desc" }, take: 40 },
+      // Their payouts, newest first. The admin's internal notes are never read here.
+      payoutRequests: {
+        select: { id: true, currency: true, amount: true, status: true, paymentReference: true, createdAt: true, resolvedAt: true },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      },
     },
   });
   // No nav link points here unless this exists (AccountSidebar's
@@ -102,6 +108,30 @@ export default async function SalesReferralPage() {
           ))}
         </div>
       )}
+
+      <div id="payouts" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("payouts.title")}</p>
+        {promoter.payoutRequests.length === 0 ? (
+          <p className="mt-2 text-sm text-charcoal/55">{t("payouts.none")}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border-subtle text-sm">
+            {promoter.payoutRequests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+                <span>
+                  <span className="font-medium text-charcoal">{r.currency} {r.amount.toFixed(2)}</span>
+                  <span className="ml-2 text-xs text-charcoal/55">
+                    {r.status === "REQUESTED" ? t("payouts.requestedOn", { date: date(r.createdAt) }) : t("payouts.resolvedOn", { date: date(r.resolvedAt ?? r.createdAt) })}
+                  </span>
+                  {r.status === "PAID" && r.paymentReference && <span className="block text-xs text-charcoal/60">{t("payouts.reference", { ref: r.paymentReference })}</span>}
+                </span>
+                <span className={`rounded-full px-2 py-0.5 text-xs ${r.status === "PAID" ? "bg-green-50 text-green-800" : r.status === "DENIED" ? "bg-charcoal/5 text-charcoal/60" : "bg-amber-50 text-amber-900"}`}>
+                  {t(`payouts.status.${r.status}`)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <div id="items-out" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("holding.title")}</p>

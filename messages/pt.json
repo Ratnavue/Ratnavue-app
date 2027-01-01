@@ -5062,6 +5062,18 @@
           "RETURNED": "Devolvido",
           "SOLD": "Vendido"
         }
+      },
+      "payouts": {
+        "title": "Os seus pagamentos",
+        "none": "Ainda não há pagamentos. Quando uma comissão estiver pronta, pode pedi-la acima, ou pagamos-lha diretamente.",
+        "requestedOn": "pedido a {date}",
+        "resolvedOn": "{date}",
+        "reference": "Referência do pagamento: {ref}",
+        "status": {
+          "REQUESTED": "Pedido",
+          "PAID": "Pago",
+          "DENIED": "Recusado"
+        }
       }
     },
     "password": {

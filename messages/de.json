@@ -5062,6 +5062,18 @@
           "RETURNED": "Zurückgegeben",
           "SOLD": "Verkauft"
         }
+      },
+      "payouts": {
+        "title": "Ihre Auszahlungen",
+        "none": "Noch keine Auszahlungen. Sobald eine Provision auszahlbar ist, können Sie sie oben anfordern, oder wir zahlen sie Ihnen direkt aus.",
+        "requestedOn": "angefordert am {date}",
+        "resolvedOn": "{date}",
+        "reference": "Zahlungsreferenz: {ref}",
+        "status": {
+          "REQUESTED": "Angefordert",
+          "PAID": "Ausgezahlt",
+          "DENIED": "Abgelehnt"
+        }
       }
     },
     "password": {

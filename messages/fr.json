@@ -5062,6 +5062,18 @@
           "RETURNED": "Rendu",
           "SOLD": "Vendu"
         }
+      },
+      "payouts": {
+        "title": "Vos paiements",
+        "none": "Pas encore de paiements. Dès qu’une commission est prête, vous pouvez la demander ci-dessus, ou nous vous la verserons directement.",
+        "requestedOn": "demandé le {date}",
+        "resolvedOn": "{date}",
+        "reference": "Référence du paiement : {ref}",
+        "status": {
+          "REQUESTED": "Demandé",
+          "PAID": "Payé",
+          "DENIED": "Refusé"
+        }
       }
     },
     "password": {

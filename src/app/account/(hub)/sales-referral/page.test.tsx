@@ -23,8 +23,8 @@ const memo = (over: Record<string, unknown>) => ({
   id: "m", number: "OUT-2027-0001", market: "lk", customerName: "Nimal", createdAt: new Date("2026-12-15"), dueBack: new Date("2026-12-20"), items: [], ...over,
 });
 
-function promoter(memos: unknown[]) {
-  return { id: "p1", token: "tok", active: true, commissionRate: 30, commissions: [], memos };
+function promoter(memos: unknown[], payoutRequests: unknown[] = []) {
+  return { id: "p1", token: "tok", active: true, commissionRate: 30, commissions: [], memos, payoutRequests };
 }
 
 describe("promoter account page: items out (German)", () => {
@@ -50,5 +50,25 @@ describe("promoter account page: items out (German)", () => {
     prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([]) as never);
     render(await SalesReferralPage());
     expect(screen.getByText(de.account.salesReferral.holding.none)).toBeTruthy();
+  });
+
+  it("lists their payouts with the state and the payment reference", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([], [
+      { id: "r1", currency: "LKR", amount: 1500, status: "REQUESTED", paymentReference: null, createdAt: new Date("2027-01-05"), resolvedAt: null },
+      { id: "r2", currency: "LKR", amount: 4000, status: "PAID", paymentReference: "BOC-77", createdAt: new Date("2026-12-01"), resolvedAt: new Date("2026-12-03") },
+    ]) as never);
+    render(await SalesReferralPage());
+    const p = de.account.salesReferral.payouts;
+    expect(screen.getByText(p.title)).toBeTruthy();
+    expect(screen.getByText("LKR 1500.00")).toBeTruthy();
+    expect(screen.getByText(p.status.REQUESTED)).toBeTruthy();
+    expect(screen.getByText(p.status.PAID)).toBeTruthy();
+    expect(screen.getByText("Zahlungsreferenz: BOC-77")).toBeTruthy();
+  });
+
+  it("says when there are no payouts yet", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([]) as never);
+    render(await SalesReferralPage());
+    expect(screen.getByText(de.account.salesReferral.payouts.none)).toBeTruthy();
   });
 });
