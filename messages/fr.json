@@ -4523,7 +4523,10 @@
         "rate": "Part du bénéfice : {rate} %",
         "colRate": "Taux",
         "visitsTitle": "Visites du lien",
-        "noVisits": "Aucune visite de son lien comptée au cours des 12 derniers mois."
+        "noVisits": "Aucune visite de son lien comptée au cours des 12 derniers mois.",
+        "earningsTitle": "Gains",
+        "earningsIntro": "Sa commission par mois sur les 12 derniers mois, comptée le mois où chaque commande a été payée.",
+        "noEarnings": "Aucune vente payée au cours des 12 derniers mois."
       },
       "errors": {
         "userNotFound": "Utilisateur introuvable.",

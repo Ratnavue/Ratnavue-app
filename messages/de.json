@@ -4523,7 +4523,10 @@
         "rate": "Gewinnanteil: {rate} %",
         "colRate": "Satz",
         "visitsTitle": "Link-Aufrufe",
-        "noVisits": "In den letzten 12 Monaten wurden keine Aufrufe des Links gezählt."
+        "noVisits": "In den letzten 12 Monaten wurden keine Aufrufe des Links gezählt.",
+        "earningsTitle": "Einnahmen",
+        "earningsIntro": "Die Provision pro Monat in den letzten 12 Monaten, gezählt im Monat, in dem die Bestellung bezahlt wurde.",
+        "noEarnings": "Keine bezahlten Verkäufe in den letzten 12 Monaten."
       },
       "errors": {
         "userNotFound": "Benutzer nicht gefunden.",

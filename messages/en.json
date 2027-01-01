@@ -4523,7 +4523,10 @@
         "rate": "Profit share: {rate}%",
         "colRate": "Rate",
         "visitsTitle": "Link visits",
-        "noVisits": "No visits to their link counted in the last 12 months."
+        "noVisits": "No visits to their link counted in the last 12 months.",
+        "earningsTitle": "Earnings",
+        "earningsIntro": "Their commission per month over the last 12 months, counted in the month each order was paid.",
+        "noEarnings": "No paid sales in the last 12 months."
       },
       "errors": {
         "userNotFound": "User not found.",

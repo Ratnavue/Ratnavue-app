@@ -30,8 +30,8 @@ const page = async () => render(
 
 afterEach(() => vi.useRealTimers());
 
-describe("admin promoter page: link visits (German)", () => {
-  it("charts their visits per month with sales per visit, worded about the promoter", async () => {
+describe("admin promoter page: earnings and link visits (German)", () => {
+  it("charts their commission and their visits per month, worded about the promoter", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2027-01-20T06:00:00Z"));
     prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter as never);
@@ -44,6 +44,11 @@ describe("admin promoter page: link visits (German)", () => {
     expect(screen.queryByText(v.intro)).toBeNull();
     expect(screen.getByText("5.0%")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Januar 2027: 20 Aufrufe · 1 Verkauf" })).toBeTruthy();
+    const d = de.admin.salesReferrals.detail;
+    expect(screen.getByText(d.earningsTitle)).toBeTruthy();
+    expect(screen.getByText(de.account.salesReferral.earnings.thisMonth)).toBeTruthy();
+    expect(screen.getByText("Letzter Monat: LKR 0.00")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Januar 2027: LKR 90.00 · 1 Verkauf" })).toBeTruthy();
     expect(prismaMock.salesReferralVisitDay.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { promoterId: "p1", day: { gte: new Date("2026-02-01T00:00:00Z") } } }));
   });
 
@@ -52,5 +57,6 @@ describe("admin promoter page: link visits (German)", () => {
     prismaMock.salesReferralVisitDay.findMany.mockResolvedValue([]);
     await page();
     expect(screen.getByText(de.admin.salesReferrals.detail.noVisits)).toBeTruthy();
+    expect(screen.getByText(de.admin.salesReferrals.detail.earningsTitle)).toBeTruthy();
   });
 });

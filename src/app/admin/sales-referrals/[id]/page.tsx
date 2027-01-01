@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BackLink } from "@/components/admin/BackLink";
 import { PromoterMemos, type MemoRow } from "@/components/admin/PromoterMemos";
-import { PromoterVisitsChart } from "@/components/account/PromoterEarningsChart";
-import { lastMonthKeys, monthlyVisits } from "@/lib/promoter-earnings";
+import { PromoterEarningsChart, PromoterVisitsChart } from "@/components/account/PromoterEarningsChart";
+import { lastMonthKeys, monthlyEarnings, monthlyVisits } from "@/lib/promoter-earnings";
 
 export default async function AdminSalesReferralDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,7 +31,10 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
     getLocale(),
     prisma.salesReferralVisitDay.findMany({ where: { promoterId: promoter.id, day: { gte: since } }, select: { day: true, visits: true } }),
   ]);
-  const visits = monthlyVisits(visitDays, promoter.commissions.map((c) => ({ paidAt: c.order.paidAt ?? c.createdAt })), now);
+  // Commission by the month its order was paid, as the promoter sees it (lib/promoter-earnings.ts).
+  const paidCommissions = promoter.commissions.map((c) => ({ currency: c.currency, commissionAmount: c.commissionAmount, paidAt: c.order.paidAt ?? c.createdAt }));
+  const earnings = monthlyEarnings(paidCommissions, now);
+  const visits = monthlyVisits(visitDays, paidCommissions, now);
   const memos: MemoRow[] = promoter.memos.map((m) => ({
     id: m.id,
     number: m.number,
@@ -61,15 +64,25 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
       <h1 className="font-serif text-3xl text-charcoal">{promoter.user.name ?? promoter.user.email}</h1>
       <p className="mt-1 text-sm text-charcoal/60">{promoter.user.email} · {promoter.active ? t("detail.active") : t("detail.inactive")} · {t("detail.rate", { rate: promoter.commissionRate })}</p>
 
-      <div id="visits" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
-        {visits.total === 0 ? (
-          <>
-            <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("detail.visitsTitle")}</p>
-            <p className="mt-2 text-sm text-charcoal/55">{t("detail.noVisits")}</p>
-          </>
-        ) : (
-          <PromoterVisitsChart data={visits} forAdmin />
-        )}
+      <div id="earnings" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("detail.earningsTitle")}</p>
+        <p className="mt-1 text-sm text-charcoal/60">{t("detail.earningsIntro")}</p>
+        <div className="mt-4 space-y-8">
+          {earnings.length === 0 && <p className="text-sm text-charcoal/55">{t("detail.noEarnings")}</p>}
+          {earnings.map((e) => (
+            <PromoterEarningsChart key={e.currency} data={e} />
+          ))}
+          <div id="visits" className="scroll-mt-24">
+            {visits.total === 0 ? (
+              <>
+                <p className="text-sm font-medium text-charcoal">{t("detail.visitsTitle")}</p>
+                <p className="mt-1 text-sm text-charcoal/55">{t("detail.noVisits")}</p>
+              </>
+            ) : (
+              <PromoterVisitsChart data={visits} forAdmin />
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">

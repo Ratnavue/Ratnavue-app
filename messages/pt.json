@@ -4523,7 +4523,10 @@
         "rate": "Parte do lucro: {rate}%",
         "colRate": "Taxa",
         "visitsTitle": "Visitas ao link",
-        "noVisits": "Nenhuma visita ao link contada nos últimos 12 meses."
+        "noVisits": "Nenhuma visita ao link contada nos últimos 12 meses.",
+        "earningsTitle": "Ganhos",
+        "earningsIntro": "A comissão por mês nos últimos 12 meses, contada no mês em que cada pedido foi pago.",
+        "noEarnings": "Nenhuma venda paga nos últimos 12 meses."
       },
       "errors": {
         "userNotFound": "Usuário não encontrado.",
