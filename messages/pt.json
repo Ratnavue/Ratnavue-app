@@ -4677,7 +4677,10 @@
       "salesReferral": "Indicação de vendas",
       "dig": "Escavação de gema",
       "adminPortal": "Portal de administração",
-      "signOut": "Sair"
+      "signOut": "Sair",
+      "copyReferral": "Copiar meu link de indicação",
+      "referralCopied": "Link copiado",
+      "copyReferralPrompt": "Seu link de indicação:"
     },
     "overview": {
       "welcome": "Bem-vindo de volta, {name}",
@@ -5233,7 +5236,12 @@
     "verified": "Compra verificada",
     "redeeming": "Resgatando <b>{n}</b> pontos de recompensa",
     "havePoints": "Você tem {n} pontos de recompensa.",
-    "showMedia": "Mostrar {kind, select, video {vídeo} other {foto}} {n} de {total}"
+    "showMedia": "Mostrar {kind, select, video {vídeo} other {foto}} {n} de {total}",
+    "promoter": {
+      "copyItem": "Copiar meu link de indicação para este item",
+      "copied": "Link copiado",
+      "copyPrompt": "Seu link de indicação para este item:"
+    }
   },
   "chatWidget": {
     "title": "Chat",

@@ -5,3 +5,12 @@
 
 export const SALES_REF_COOKIE = "sales_ref";
 export const SALES_REF_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day
+
+/** The same page with a promoter's referral code on it: a visit through
+ * this link credits them with the sale (proxy.ts sets the cookie from
+ * ?ref= on any storefront page). */
+export function withReferral(url: string, token: string): string {
+  const u = new URL(url);
+  u.searchParams.set("ref", token);
+  return u.toString();
+}

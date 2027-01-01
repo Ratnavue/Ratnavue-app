@@ -14,6 +14,8 @@ import { LotBadge, LotPriceDetails } from "@/components/catalog/LotDetails";
 import { ProductPrice } from "@/components/catalog/ProductPrice";
 import { AddToCartButton } from "@/components/catalog/AddToCartButton";
 import { WishlistButton } from "@/components/catalog/WishlistButton";
+import { PromoterLinkButton } from "@/components/catalog/PromoterLinkButton";
+import { getActivePromoterToken } from "@/lib/sales-referrals";
 import { CompleteTheLookPanel } from "@/components/catalog/CompleteTheLookPanel";
 import { getWishlistedIds } from "@/lib/wishlist";
 import { getBundlesForItem } from "@/lib/bundles";
@@ -72,6 +74,8 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
     getProductSocialLinks({ gemstoneId: gem.id }),
     getCachedSocialProfiles(market),
   ]);
+  // A sales promoter gets a "copy this item's link with my referral" button.
+  const referralToken = await getActivePromoterToken(session?.user?.id);
 
   const dimensions = [gem.lengthMm, gem.widthMm, gem.depthMm].filter(Boolean).join(" x ");
   const verifyUrl = buildCertVerifyUrl(gem.certLab?.verifyUrlTemplate, gem.certReportNumber);
@@ -138,6 +142,7 @@ export default async function GemDetailPage({ params }: PageProps<"/gems/[slug]"
           </div>
           <div className="mt-1"><RatingSummaryLine summary={reviewSummary} /></div>
           <ProductPrice price={gem.price} showPrice={gem.showPrice} retailPrice={gem.retailPrice} promotion={promotion} />
+          {referralToken && <div className="mt-3"><PromoterLinkButton token={referralToken} /></div>}
           {gem.isLot && displayPrice != null && <LotPriceDetails gem={gem} charged={gem.retailPrice} promoted={!!promotion} />}
           <RichText text={gem.description} className="mt-4 leading-relaxed text-charcoal/70" />
 

@@ -4677,7 +4677,10 @@
       "salesReferral": "Referidos de ventas",
       "dig": "Excavación de gemas",
       "adminPortal": "Portal de administración",
-      "signOut": "Cerrar sesión"
+      "signOut": "Cerrar sesión",
+      "copyReferral": "Copiar mi enlace de referido",
+      "referralCopied": "Enlace copiado",
+      "copyReferralPrompt": "Su enlace de referido:"
     },
     "overview": {
       "welcome": "Bienvenido de nuevo, {name}",
@@ -5233,7 +5236,12 @@
     "verified": "Compra verificada",
     "redeeming": "Canjeando <b>{n}</b> puntos de recompensa",
     "havePoints": "Tiene {n} puntos de recompensa.",
-    "showMedia": "Mostrar {kind, select, video {vídeo} other {foto}} {n} de {total}"
+    "showMedia": "Mostrar {kind, select, video {vídeo} other {foto}} {n} de {total}",
+    "promoter": {
+      "copyItem": "Copiar mi enlace de referido a este artículo",
+      "copied": "Enlace copiado",
+      "copyPrompt": "Su enlace de referido a este artículo:"
+    }
   },
   "chatWidget": {
     "title": "Chat",

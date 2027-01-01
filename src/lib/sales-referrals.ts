@@ -10,6 +10,15 @@ export async function getActivePromoterIdByToken(token: string): Promise<string 
   return promoter?.active ? promoter.id : null;
 }
 
+/** A signed-in account's own referral code, if it's an active promoter:
+ * the storefront then offers "copy my referral link" (account menu,
+ * product pages). Null for everyone else. */
+export async function getActivePromoterToken(userId: string | undefined | null): Promise<string | null> {
+  if (!userId) return null;
+  const promoter = await prisma.salesReferralPromoter.findUnique({ where: { userId }, select: { token: true, active: true } });
+  return promoter?.active ? promoter.token : null;
+}
+
 interface CommissionOrderItem {
   quantity: number;
   lineTotal: number;

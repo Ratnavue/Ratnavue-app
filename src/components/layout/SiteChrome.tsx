@@ -25,6 +25,8 @@ interface SiteChromeUser {
   name?: string | null;
   email?: string | null;
   hasAdminAccess?: boolean;
+  /** A sales promoter's own referral code (account menu). */
+  referralToken?: string | null;
 }
 
 /**

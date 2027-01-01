@@ -40,6 +40,7 @@ import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import type { AppLocale } from "@/i18n/request";
 import { DEVICE_CLOCK_THEME_SCRIPT, THEME_COOKIE, locationFromHeaders, parseTheme, resolveTheme } from "@/lib/theme";
+import { getActivePromoterToken } from "@/lib/sales-referrals";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -139,6 +140,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     getMessages(),
   ]);
   const siteLook = activeLook(siteLooks, todayInColombo());
+  // A promoter's own referral code, for "Copy my referral link" in the account menu.
+  const referralToken = await getActivePromoterToken(session?.user?.id);
   // The lite version for phones (lib/lite-mode-shared.ts): chosen by the
   // visitor, kept in a cookie so the first paint is already light.
   const liteChoice = parseLiteChoice(cookieStore.get(LITE_COOKIE)?.value);
@@ -222,7 +225,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ConfirmProvider>
           <ToastProvider>
             <SiteChrome
-              user={session?.user ? { name: session.user.name, email: session.user.email, hasAdminAccess: hasAdminPortalAccess(session.user) } : null}
+              user={session?.user ? { name: session.user.name, email: session.user.email, hasAdminAccess: hasAdminPortalAccess(session.user), referralToken } : null}
               footerMessages={footerMessages}
               showPromotions={visibilities[seasonalKey] !== "HIDDEN"}
               showAuction={visibilities[auctionKey] !== "HIDDEN"}

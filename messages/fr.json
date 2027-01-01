@@ -4677,7 +4677,10 @@
       "salesReferral": "Parrainage commercial",
       "dig": "Fouille de gemme",
       "adminPortal": "Portail d'administration",
-      "signOut": "Se déconnecter"
+      "signOut": "Se déconnecter",
+      "copyReferral": "Copier mon lien de parrainage",
+      "referralCopied": "Lien copié",
+      "copyReferralPrompt": "Votre lien de parrainage :"
     },
     "overview": {
       "welcome": "Bon retour, {name}",
@@ -5233,7 +5236,12 @@
     "verified": "Achat vérifié",
     "redeeming": "Utilisation de <b>{n}</b> points de fidélité",
     "havePoints": "Vous avez {n} points de fidélité.",
-    "showMedia": "Afficher {kind, select, video {la vidéo} other {la photo}} {n} sur {total}"
+    "showMedia": "Afficher {kind, select, video {la vidéo} other {la photo}} {n} sur {total}",
+    "promoter": {
+      "copyItem": "Copier mon lien de parrainage vers cet article",
+      "copied": "Lien copié",
+      "copyPrompt": "Votre lien de parrainage vers cet article :"
+    }
   },
   "chatWidget": {
     "title": "Chat",

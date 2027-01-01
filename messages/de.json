@@ -4677,7 +4677,10 @@
       "salesReferral": "Verkaufsempfehlung",
       "dig": "Edelsteinsuche",
       "adminPortal": "Admin-Portal",
-      "signOut": "Abmelden"
+      "signOut": "Abmelden",
+      "copyReferral": "Meinen Empfehlungslink kopieren",
+      "referralCopied": "Link kopiert",
+      "copyReferralPrompt": "Ihr Empfehlungslink:"
     },
     "overview": {
       "welcome": "Willkommen zurück, {name}",
@@ -5233,7 +5236,12 @@
     "verified": "Verifizierter Kauf",
     "redeeming": "<b>{n}</b> Prämienpunkte werden eingelöst",
     "havePoints": "Sie haben {n} Prämienpunkte.",
-    "showMedia": "{kind, select, video {Video} other {Foto}} {n} von {total} anzeigen"
+    "showMedia": "{kind, select, video {Video} other {Foto}} {n} von {total} anzeigen",
+    "promoter": {
+      "copyItem": "Meinen Empfehlungslink zu diesem Artikel kopieren",
+      "copied": "Link kopiert",
+      "copyPrompt": "Ihr Empfehlungslink zu diesem Artikel:"
+    }
   },
   "chatWidget": {
     "title": "Chat",

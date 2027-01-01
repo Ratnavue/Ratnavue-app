@@ -77,7 +77,7 @@ export function Navbar({
   locale,
   customLocales,
 }: {
-  user: { name?: string | null; email?: string | null; hasAdminAccess?: boolean } | null;
+  user: { name?: string | null; email?: string | null; hasAdminAccess?: boolean; referralToken?: string | null } | null;
   /** True when the seasonal promotions page is Coming Soon or Live (see
    * PageVisibility, key "seasonal") — Hidden means no link at all,
    * matching the page itself not existing publicly. */

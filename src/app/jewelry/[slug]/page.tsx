@@ -13,6 +13,8 @@ import { ArTryOnButton } from "@/components/ar/ArTryOnButton";
 import { ProductPrice } from "@/components/catalog/ProductPrice";
 import { AddToCartButton } from "@/components/catalog/AddToCartButton";
 import { WishlistButton } from "@/components/catalog/WishlistButton";
+import { PromoterLinkButton } from "@/components/catalog/PromoterLinkButton";
+import { getActivePromoterToken } from "@/lib/sales-referrals";
 import { CompleteTheLookPanel } from "@/components/catalog/CompleteTheLookPanel";
 import { getWishlistedIds } from "@/lib/wishlist";
 import { getBundlesForItem } from "@/lib/bundles";
@@ -78,6 +80,8 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
     getProductSocialLinks({ jewelryId: piece.id }),
     getCachedSocialProfiles(market),
   ]);
+  // A sales promoter gets a "copy this item's link with my referral" button.
+  const referralToken = await getActivePromoterToken(session?.user?.id);
 
   const pieceTypeLabel = pieceTypeText(piece.pieceType);
   const audienceSlug = piece.audience.toLowerCase() as JewelryAudienceSlug;
@@ -133,6 +137,7 @@ export default async function JewelryDetailPage({ params }: PageProps<"/jewelry/
           </div>
           <div className="mt-1"><RatingSummaryLine summary={reviewSummary} /></div>
           <ProductPrice price={piece.price} showPrice={piece.showPrice} retailPrice={piece.retailPrice} promotion={promotion} />
+          {referralToken && <div className="mt-3"><PromoterLinkButton token={referralToken} /></div>}
           <RichText text={piece.description} className="mt-4 leading-relaxed text-charcoal/70" />
 
           {/* Same honest "won't be restocked" reasoning as the gem detail

@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/MarketLink";
 import PlainLink from "next/link";
-import { useAppPathname } from "@/components/providers/MarketProvider";
-import { User, ChevronDown } from "lucide-react";
+import { useAppPathname, useMarket } from "@/components/providers/MarketProvider";
+import { User, ChevronDown, Link2, Check } from "lucide-react";
+import { withMarket } from "@/lib/market-shared";
+import { withReferral } from "@/lib/sales-referrals-shared";
 import { signOutAction } from "@/actions/auth";
 import { cn } from "@/lib/utils";
 import { FormBusy } from "@/components/layout/BusyOverlay";
@@ -32,7 +34,7 @@ export function AccountMenu({
   compact = false,
   nameFrom2xl = false,
 }: {
-  user: { name?: string | null; hasAdminAccess?: boolean };
+  user: { name?: string | null; hasAdminAccess?: boolean; referralToken?: string | null };
   transparent: boolean;
   /** Icon only, no name/chevron — for the mobile icon row, which is
    * already packing cart/bell/store/language/hamburger into one line
@@ -47,6 +49,20 @@ export function AccountMenu({
   const ref = useRef<HTMLDivElement>(null);
   const pathname = useAppPathname();
   const t = useTranslations("account.nav");
+  const market = useMarket();
+  const [copied, setCopied] = useState(false);
+
+  // A sales promoter's own link: this storefront's home page with their code.
+  async function copyReferralLink(token: string) {
+    const link = withReferral(window.location.origin + withMarket("/", market), token);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt(t("copyReferralPrompt"), link);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -108,6 +124,16 @@ export function AccountMenu({
               </Link>
             );
           })}
+          {user.referralToken && (
+            <button
+              type="button"
+              onClick={() => copyReferralLink(user.referralToken!)}
+              className="mt-1 flex w-full items-center gap-2 border-t border-border-subtle px-4 py-2 pt-3 text-left text-sm font-medium text-gold-deep hover:bg-ivory-soft"
+            >
+              {copied ? <Check size={14} /> : <Link2 size={14} />}
+              {copied ? t("referralCopied") : t("copyReferral")}
+            </button>
+          )}
           {user.hasAdminAccess && (
             // Admin isn't part of either storefront, so this is a plain
             // (non-market-prefixed) link.

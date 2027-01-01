@@ -4677,7 +4677,10 @@
       "salesReferral": "Sales Referral",
       "dig": "Gem Dig",
       "adminPortal": "Admin Portal",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "copyReferral": "Copy my referral link",
+      "referralCopied": "Link copied",
+      "copyReferralPrompt": "Your referral link:"
     },
     "overview": {
       "welcome": "Welcome back, {name}",
@@ -5233,7 +5236,12 @@
     "verified": "Verified Purchase",
     "redeeming": "Redeeming <b>{n}</b> rewards points",
     "havePoints": "You have {n} rewards points.",
-    "showMedia": "Show {kind, select, video {video} other {photo}} {n} of {total}"
+    "showMedia": "Show {kind, select, video {video} other {photo}} {n} of {total}",
+    "promoter": {
+      "copyItem": "Copy my referral link to this item",
+      "copied": "Link copied",
+      "copyPrompt": "Your referral link to this item:"
+    }
   },
   "chatWidget": {
     "title": "Chat",

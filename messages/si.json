@@ -4677,7 +4677,10 @@
       "salesReferral": "විකුණුම් යොමු කිරීම",
       "dig": "මැණික් හෑරීම",
       "adminPortal": "පරිපාලන ද්වාරය",
-      "signOut": "ඉවත් වන්න"
+      "signOut": "ඉවත් වන්න",
+      "copyReferral": "මගේ යොමු සබැඳිය පිටපත් කරන්න",
+      "referralCopied": "සබැඳිය පිටපත් කළා",
+      "copyReferralPrompt": "ඔබේ යොමු සබැඳිය:"
     },
     "overview": {
       "welcome": "නැවත සාදරයෙන් පිළිගනිමු, {name}",
@@ -5233,7 +5236,12 @@
     "verified": "තහවුරු කළ මිලදී ගැනීම",
     "redeeming": "ත්‍යාග ලකුණු <b>{n}</b> ක් භාවිත කරමින්",
     "havePoints": "ඔබට ත්‍යාග ලකුණු {n} ක් ඇත.",
-    "showMedia": "{kind, select, video {වීඩියෝව} other {ඡායාරූපය}} {total} න් {n} පෙන්වන්න"
+    "showMedia": "{kind, select, video {වීඩියෝව} other {ඡායාරූපය}} {total} න් {n} පෙන්වන්න",
+    "promoter": {
+      "copyItem": "මෙම අයිතමයට මගේ යොමු සබැඳිය පිටපත් කරන්න",
+      "copied": "සබැඳිය පිටපත් කළා",
+      "copyPrompt": "මෙම අයිතමයට ඔබේ යොමු සබැඳිය:"
+    }
   },
   "chatWidget": {
     "title": "කතාබස්",
