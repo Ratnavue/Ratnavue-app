@@ -2938,6 +2938,10 @@ model SalesReferralPromoter {
   // User.referralCode.
   token  String  @unique @default(cuid())
   active Boolean @default(true)
+  // Their share of each attributed sale's profit, in percent (0–100), set
+  // by an admin. Applies to sales paid from then on; each commission keeps
+  // the rate it was earned at (SalesReferralCommission.rate).
+  commissionRate Float @default(50)
 
   createdAt DateTime @default(now())
 
@@ -2962,7 +2966,9 @@ model SalesReferralCommission {
   // the order's *real* VAT/handling, not a fixed rate. See
   // computeSalesReferralCommission in lib/sales-referrals.ts.
   profit           Float
-  commissionAmount Float // profit * 0.5
+  // The promoter's rate when this sale was paid, in percent.
+  rate             Float @default(50)
+  commissionAmount Float // profit * rate / 100
 
   // order.paidAt + 30 days — see lib/sales-referrals.ts's
   // eligiblePayoutCommissions. Cashout-eligible once this passes.

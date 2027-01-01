@@ -4418,7 +4418,7 @@
     },
     "salesReferrals": {
       "title": "Indicações de venda",
-      "intro": "Designe usuários administradores ou da equipe existentes como promotores de vendas — eles recebem 50% do lucro de qualquer venda atribuída ao seu link em até 24 horas após um clique, resgatável 30 dias após a venda.",
+      "intro": "Designe usuários administradores ou da equipe existentes como promotores de vendas — eles recebem sua própria parte do lucro (definida abaixo para cada promotor) de qualquer venda atribuída ao seu link em até 24 horas após um clique, resgatável 30 dias após a venda.",
       "status": {
         "ELIGIBLE": "Disponível",
         "PENDING": "Pendente",
@@ -4453,7 +4453,12 @@
         "inactive": "Inativo",
         "deactivate": "Desativar",
         "reactivate": "Reativar",
-        "totals": "{currency}: {earned} ganhos · {pending} pendentes · {requested} solicitados · {paid} pagos"
+        "totals": "{currency}: {earned} ganhos · {pending} pendentes · {requested} solicitados · {paid} pagos",
+        "rate": "Parte do lucro",
+        "rateSave": "Salvar",
+        "rateSaving": "Salvando…",
+        "rateSaved": "Parte do lucro salva",
+        "rateHint": "A parte dele no lucro de cada venda. Vale para vendas pagas a partir de agora."
       },
       "detail": {
         "back": "Voltar para Indicações de venda",
@@ -4468,12 +4473,15 @@
         "colEligible": "Disponível em",
         "colStatus": "Status",
         "history": "Histórico de pagamentos",
-        "noPayouts": "Nenhum pedido de pagamento ainda."
+        "noPayouts": "Nenhum pedido de pagamento ainda.",
+        "rate": "Parte do lucro: {rate}%",
+        "colRate": "Taxa"
       },
       "errors": {
         "userNotFound": "Usuário não encontrado.",
         "noAdminAccess": "Este usuário não tem acesso ao portal de administração.",
-        "alreadyPromoter": "Este usuário já é promotor de vendas."
+        "alreadyPromoter": "Este usuário já é promotor de vendas.",
+        "invalidRate": "Digite uma parte entre 0 e 100%."
       }
     }
   },
@@ -4848,7 +4856,7 @@
     },
     "salesReferral": {
       "title": "Indicação de vendas",
-      "intro": "Compartilhe seu link em qualquer lugar — ele funciona em qualquer página e atribui a você tudo o que alguém comprar em até 24 horas após clicar. Você ganha 50% do lucro desse pedido (após custo, impostos e manuseio), resgatável quando a venda completar 30 dias.",
+      "intro": "Compartilhe seu link em qualquer lugar — ele funciona em qualquer página e atribui a você tudo o que alguém comprar em até 24 horas após clicar. Você ganha {rate}% do lucro desse pedido (após custo, impostos e manuseio), resgatável quando a venda completar 30 dias.",
       "deactivated": "Seu acesso de promotor está desativado por um administrador.",
       "totals": "{earned} ganhos no total, {pending} com menos de 30 dias, {requested} aguardando pagamento, {paid} já pagos",
       "nothingEligible": "Nada disponível para saque ainda.",

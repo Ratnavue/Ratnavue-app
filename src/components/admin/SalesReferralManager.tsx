@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { searchPromoterCandidates, createPromoter, togglePromoterActive } from "@/actions/sales-referrals";
+import { searchPromoterCandidates, createPromoter, togglePromoterActive, updatePromoterRate } from "@/actions/sales-referrals";
 import { useAdminAction } from "@/lib/hooks/useAdminAction";
-import { Input } from "@/components/ui/Field";
+import { Input, Label } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { CopyLinkButton } from "@/components/account/CopyLinkButton";
 
@@ -19,6 +19,8 @@ export interface PromoterSummary {
   active: boolean;
   link: string;
   salesCount: number;
+  /** Their share of each sale's profit, in percent. */
+  commissionRate: number;
   totals: { currency: string; earned: number; pending: number; requested: number; paid: number }[];
 }
 
@@ -108,6 +110,7 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
                   </Button>
                 </div>
               </div>
+              <PromoterRateEditor promoterId={p.id} rate={p.commissionRate} />
               <div className="mt-2"><CopyLinkButton value={p.link} /></div>
               {p.totals.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-4 text-xs text-charcoal/70">
@@ -122,6 +125,42 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
           ))}
         </ul>
       </div>
+    </div>
+  );
+}
+
+/** A promoter's profit share: a percent field that saves on its own. It
+ * applies to sales paid from now on; earlier commissions keep their rate. */
+function PromoterRateEditor({ promoterId, rate }: { promoterId: string; rate: number }) {
+  const t = useTranslations("admin.salesReferrals.manager");
+  const router = useRouter();
+  const { pending, error, run } = useAdminAction();
+  const [value, setValue] = useState(String(rate));
+  const parsed = Number(value);
+  const changed = value.trim() !== "" && parsed !== rate;
+
+  return (
+    <div className="mt-3">
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(() => updatePromoterRate(promoterId, parsed), () => router.refresh(), t("rateSaved"));
+        }}
+      >
+        <div>
+          <Label htmlFor={`rate-${promoterId}`}>{t("rate")}</Label>
+          <div className="flex items-center gap-1">
+            <Input id={`rate-${promoterId}`} type="number" min={0} max={100} step={0.5} value={value} onChange={(e) => setValue(e.target.value)} className="w-24" />
+            <span className="text-sm text-charcoal/60">%</span>
+          </div>
+        </div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending || !changed}>
+          {pending ? t("rateSaving") : t("rateSave")}
+        </Button>
+      </form>
+      <p className="mt-1 text-xs text-charcoal/55">{t("rateHint")}</p>
+      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
     </div>
   );
 }

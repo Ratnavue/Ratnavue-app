@@ -26,7 +26,7 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
     <div>
       <BackLink href="/admin/sales-referrals" label={t("detail.back")} />
       <h1 className="font-serif text-3xl text-charcoal">{promoter.user.name ?? promoter.user.email}</h1>
-      <p className="mt-1 text-sm text-charcoal/60">{promoter.user.email} · {promoter.active ? t("detail.active") : t("detail.inactive")}</p>
+      <p className="mt-1 text-sm text-charcoal/60">{promoter.user.email} · {promoter.active ? t("detail.active") : t("detail.inactive")} · {t("detail.rate", { rate: promoter.commissionRate })}</p>
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("detail.attributed")}</p>
@@ -39,6 +39,7 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
                 <th className="py-2 pr-3">{t("detail.colOrder")}</th>
                 <th className="py-2 pr-3">{t("detail.colPaid")}</th>
                 <th className="py-2 pr-3">{t("detail.colOrderTotal")}</th>
+                <th className="py-2 pr-3">{t("detail.colRate")}</th>
                 <th className="py-2 pr-3">{t("detail.colCommission")}</th>
                 <th className="py-2 pr-3">{t("detail.colEligible")}</th>
                 <th className="py-2">{t("detail.colStatus")}</th>
@@ -50,6 +51,7 @@ export default async function AdminSalesReferralDetailPage({ params }: { params:
                   <td className="py-2 pr-3 text-charcoal">{c.order.orderNumber}</td>
                   <td className="py-2 pr-3 text-charcoal/70">{c.order.paidAt ? new Date(c.order.paidAt).toLocaleDateString(locale) : "—"}</td>
                   <td className="py-2 pr-3 text-charcoal/70">{c.currency} {c.orderTotal.toFixed(2)}</td>
+                  <td className="py-2 pr-3 text-charcoal/70">{c.rate}%</td>
                   <td className="py-2 pr-3 text-charcoal">{c.currency} {c.commissionAmount.toFixed(2)}</td>
                   <td className="py-2 pr-3 text-charcoal/70">{new Date(c.eligibleAt).toLocaleDateString(locale)}</td>
                   <td className="py-2 text-charcoal/70">{t(`status.${c.payoutRequest?.status ?? (c.eligibleAt <= now ? "ELIGIBLE" : "PENDING")}`)}</td>

@@ -4418,7 +4418,7 @@
     },
     "salesReferrals": {
       "title": "Verkaufsempfehlungen",
-      "intro": "Ernennen Sie bestehende Admin-/Mitarbeiterkonten zu Verkaufsvermittlern — sie erhalten 50 % des Gewinns aus jedem Verkauf, der innerhalb von 24 Stunden nach einem Klick ihrem Link zugeordnet wird, auszahlbar 30 Tage nach dem Verkauf.",
+      "intro": "Ernennen Sie bestehende Admin-/Mitarbeiterkonten zu Verkaufsvermittlern — sie erhalten ihren eigenen Anteil am Gewinn (unten je Vermittler festgelegt) aus jedem Verkauf, der innerhalb von 24 Stunden nach einem Klick ihrem Link zugeordnet wird, auszahlbar 30 Tage nach dem Verkauf.",
       "status": {
         "ELIGIBLE": "Auszahlbar",
         "PENDING": "Ausstehend",
@@ -4453,7 +4453,12 @@
         "inactive": "Inaktiv",
         "deactivate": "Deaktivieren",
         "reactivate": "Reaktivieren",
-        "totals": "{currency}: {earned} verdient · {pending} ausstehend · {requested} angefordert · {paid} bezahlt"
+        "totals": "{currency}: {earned} verdient · {pending} ausstehend · {requested} angefordert · {paid} bezahlt",
+        "rate": "Gewinnanteil",
+        "rateSave": "Speichern",
+        "rateSaving": "Wird gespeichert…",
+        "rateSaved": "Gewinnanteil gespeichert",
+        "rateHint": "Sein Anteil am Gewinn jedes Verkaufs. Gilt für Verkäufe, die ab jetzt bezahlt werden."
       },
       "detail": {
         "back": "Zurück zu Verkaufsempfehlungen",
@@ -4468,12 +4473,15 @@
         "colEligible": "Auszahlbar ab",
         "colStatus": "Status",
         "history": "Auszahlungsverlauf",
-        "noPayouts": "Noch keine Auszahlungsanfragen."
+        "noPayouts": "Noch keine Auszahlungsanfragen.",
+        "rate": "Gewinnanteil: {rate} %",
+        "colRate": "Satz"
       },
       "errors": {
         "userNotFound": "Benutzer nicht gefunden.",
         "noAdminAccess": "Dieser Benutzer hat keinen Zugang zum Admin-Portal.",
-        "alreadyPromoter": "Dieser Benutzer ist bereits Verkaufsvermittler."
+        "alreadyPromoter": "Dieser Benutzer ist bereits Verkaufsvermittler.",
+        "invalidRate": "Geben Sie einen Anteil zwischen 0 und 100 % ein."
       }
     }
   },
@@ -4848,7 +4856,7 @@
     },
     "salesReferral": {
       "title": "Verkaufsempfehlung",
-      "intro": "Teilen Sie Ihren Link überall — er lässt sich an jede Seite anhängen und schreibt Ihnen alles zu, was jemand innerhalb von 24 Stunden nach dem Klick kauft. Sie erhalten 50 % des Gewinns dieser Bestellung (nach Kosten, MwSt. und Bearbeitung), auszahlbar, sobald ein Verkauf 30 Tage alt ist.",
+      "intro": "Teilen Sie Ihren Link überall — er lässt sich an jede Seite anhängen und schreibt Ihnen alles zu, was jemand innerhalb von 24 Stunden nach dem Klick kauft. Sie erhalten {rate} % des Gewinns dieser Bestellung (nach Kosten, MwSt. und Bearbeitung), auszahlbar, sobald ein Verkauf 30 Tage alt ist.",
       "deactivated": "Ihr Promoter-Zugang wurde derzeit von einem Administrator deaktiviert.",
       "totals": "{earned} insgesamt verdient, {pending} noch keine 30 Tage alt, {requested} wartet auf Auszahlung, {paid} bereits ausgezahlt",
       "nothingEligible": "Noch nichts zur Auszahlung berechtigt.",

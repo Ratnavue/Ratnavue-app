@@ -42,13 +42,14 @@ describe("admin pages in the admin's language", () => {
   it("shows sales-referral promoters and their totals in German", () => {
     render(
       <SalesReferralManager
-        promoters={[{ id: "p1", name: "Nimal", email: "n@example.com", active: false, link: "https://x/?ref=t", salesCount: 3, totals: [{ currency: "USD", earned: 120, pending: 30, requested: 40, paid: 50 }] }]}
+        promoters={[{ id: "p1", name: "Nimal", email: "n@example.com", active: false, link: "https://x/?ref=t", salesCount: 3, commissionRate: 30, totals: [{ currency: "USD", earned: 120, pending: 30, requested: 40, paid: 50 }] }]}
       />,
     );
     expect(screen.getByText("Vermittler ernennen")).toBeInTheDocument();
     expect(screen.getByText(/3 zugeordnete Verkäufe/)).toBeInTheDocument();
     expect(screen.getByText("USD: 120.00 verdient · 30.00 ausstehend · 40.00 angefordert · 50.00 bezahlt")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reaktivieren" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Gewinnanteil")).toHaveValue(30);
   });
 
   it("labels promoter candidates with their role in German", async () => {

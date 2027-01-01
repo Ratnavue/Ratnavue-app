@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { Prisma } from "@prisma/client";
 import { prismaMock } from "@/test/prisma-mock";
-import { searchPromoterCandidates, createPromoter, togglePromoterActive, resolvePayoutRequest, requestOwnPayout } from "@/actions/sales-referrals";
+import { searchPromoterCandidates, createPromoter, togglePromoterActive, resolvePayoutRequest, requestOwnPayout, updatePromoterRate } from "@/actions/sales-referrals";
 
 // Real messages, so the error text is what the admin or promoter reads.
 const intl = vi.hoisted(() => ({ locale: "en" }));
@@ -130,6 +130,27 @@ describe("resolvePayoutRequest", () => {
     expect(prismaMock.salesReferralPayoutRequest.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "PAID", paymentReference: "TXN-1" }) }),
     );
+  });
+});
+
+describe("updatePromoterRate", () => {
+  it("requires admin", async () => {
+    requireAdminMock.mockRejectedValueOnce(new Error("Unauthorized"));
+    await expect(updatePromoterRate("promo-1", 30)).rejects.toThrow();
+  });
+
+  it("saves a share between 0 and 100%", async () => {
+    prismaMock.salesReferralPromoter.update.mockResolvedValue({} as never);
+    expect(await updatePromoterRate("promo-1", 30)).toEqual({ ok: true });
+    expect(prismaMock.salesReferralPromoter.update).toHaveBeenCalledWith({ where: { id: "promo-1" }, data: { commissionRate: 30 } });
+  });
+
+  it("refuses a share outside 0–100% or not a number", async () => {
+    prismaMock.salesReferralPromoter.update.mockClear();
+    for (const rate of [-1, 101, Number.NaN]) {
+      expect(await updatePromoterRate("promo-1", rate)).toEqual({ ok: false, error: "Enter a share between 0 and 100%." });
+    }
+    expect(prismaMock.salesReferralPromoter.update).not.toHaveBeenCalled();
   });
 });
 

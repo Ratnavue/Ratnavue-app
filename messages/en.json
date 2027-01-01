@@ -4418,7 +4418,7 @@
     },
     "salesReferrals": {
       "title": "Sales Referrals",
-      "intro": "Designate existing admin/staff users as sales promoters — they earn 50% of the profit on any sale attributed to their link within 24 hours of a click, cashable out 30 days after the sale.",
+      "intro": "Designate existing admin/staff users as sales promoters — they earn their own share of the profit (set for each promoter below) on any sale attributed to their link within 24 hours of a click, cashable out 30 days after the sale.",
       "status": {
         "ELIGIBLE": "Eligible",
         "PENDING": "Pending",
@@ -4453,7 +4453,12 @@
         "inactive": "Inactive",
         "deactivate": "Deactivate",
         "reactivate": "Reactivate",
-        "totals": "{currency}: {earned} earned · {pending} pending · {requested} requested · {paid} paid"
+        "totals": "{currency}: {earned} earned · {pending} pending · {requested} requested · {paid} paid",
+        "rate": "Profit share",
+        "rateSave": "Save",
+        "rateSaving": "Saving…",
+        "rateSaved": "Profit share saved",
+        "rateHint": "Their share of each sale's profit. Applies to sales paid from now on."
       },
       "detail": {
         "back": "Back to Sales Referrals",
@@ -4468,12 +4473,15 @@
         "colEligible": "Eligible",
         "colStatus": "Status",
         "history": "Payout History",
-        "noPayouts": "No payout requests yet."
+        "noPayouts": "No payout requests yet.",
+        "rate": "Profit share: {rate}%",
+        "colRate": "Rate"
       },
       "errors": {
         "userNotFound": "User not found.",
         "noAdminAccess": "This user has no admin portal access.",
-        "alreadyPromoter": "This user is already a sales referral promoter."
+        "alreadyPromoter": "This user is already a sales referral promoter.",
+        "invalidRate": "Enter a share between 0 and 100%."
       }
     }
   },
@@ -4848,7 +4856,7 @@
     },
     "salesReferral": {
       "title": "Sales Referral",
-      "intro": "Share your link anywhere — it attaches to any page and attributes whatever someone buys within 24 hours of clicking it to you. You earn 50% of that order's profit (after cost, VAT, and handling), cashable out once a sale is 30 days old.",
+      "intro": "Share your link anywhere — it attaches to any page and attributes whatever someone buys within 24 hours of clicking it to you. You earn {rate}% of that order's profit (after cost, VAT, and handling), cashable out once a sale is 30 days old.",
       "deactivated": "Your promoter access is currently deactivated by an admin.",
       "totals": "{earned} earned total, {pending} not yet 30 days old, {requested} awaiting payout, {paid} already paid out",
       "nothingEligible": "Nothing eligible for payout yet.",

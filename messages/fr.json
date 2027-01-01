@@ -4418,7 +4418,7 @@
     },
     "salesReferrals": {
       "title": "Parrainages de vente",
-      "intro": "Désignez des utilisateurs admin ou membres du personnel existants comme promoteurs de vente : ils touchent 50 % du bénéfice de toute vente attribuée à leur lien dans les 24 heures suivant un clic, encaissable 30 jours après la vente.",
+      "intro": "Désignez des utilisateurs admin ou membres du personnel existants comme promoteurs de vente : ils touchent leur propre part du bénéfice (fixée ci-dessous pour chaque promoteur) de toute vente attribuée à leur lien dans les 24 heures suivant un clic, encaissable 30 jours après la vente.",
       "status": {
         "ELIGIBLE": "Disponible",
         "PENDING": "En attente",
@@ -4453,7 +4453,12 @@
         "inactive": "Inactif",
         "deactivate": "Désactiver",
         "reactivate": "Réactiver",
-        "totals": "{currency} : {earned} gagnés · {pending} en attente · {requested} demandés · {paid} payés"
+        "totals": "{currency} : {earned} gagnés · {pending} en attente · {requested} demandés · {paid} payés",
+        "rate": "Part du bénéfice",
+        "rateSave": "Enregistrer",
+        "rateSaving": "Enregistrement…",
+        "rateSaved": "Part du bénéfice enregistrée",
+        "rateHint": "Sa part du bénéfice de chaque vente. S’applique aux ventes payées à partir de maintenant."
       },
       "detail": {
         "back": "Retour aux parrainages de vente",
@@ -4468,12 +4473,15 @@
         "colEligible": "Disponible le",
         "colStatus": "Statut",
         "history": "Historique des versements",
-        "noPayouts": "Aucune demande de versement pour l’instant."
+        "noPayouts": "Aucune demande de versement pour l’instant.",
+        "rate": "Part du bénéfice : {rate} %",
+        "colRate": "Taux"
       },
       "errors": {
         "userNotFound": "Utilisateur introuvable.",
         "noAdminAccess": "Cet utilisateur n’a pas accès au portail d’administration.",
-        "alreadyPromoter": "Cet utilisateur est déjà promoteur de vente."
+        "alreadyPromoter": "Cet utilisateur est déjà promoteur de vente.",
+        "invalidRate": "Saisissez une part entre 0 et 100 %."
       }
     }
   },
@@ -4848,7 +4856,7 @@
     },
     "salesReferral": {
       "title": "Parrainage commercial",
-      "intro": "Partagez votre lien partout — il s'ajoute à n'importe quelle page et vous attribue tout ce qu'une personne achète dans les 24 heures suivant son clic. Vous gagnez 50 % du bénéfice de cette commande (après coûts, TVA et frais de traitement), encaissable une fois la vente vieille de 30 jours.",
+      "intro": "Partagez votre lien partout — il s'ajoute à n'importe quelle page et vous attribue tout ce qu'une personne achète dans les 24 heures suivant son clic. Vous gagnez {rate} % du bénéfice de cette commande (après coûts, TVA et frais de traitement), encaissable une fois la vente vieille de 30 jours.",
       "deactivated": "Votre accès de promoteur est actuellement désactivé par un administrateur.",
       "totals": "{earned} gagnés au total, {pending} de moins de 30 jours, {requested} en attente de versement, {paid} déjà versés",
       "nothingEligible": "Rien n'est encore éligible au versement.",

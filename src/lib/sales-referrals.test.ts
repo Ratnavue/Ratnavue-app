@@ -14,6 +14,14 @@ import {
 } from "@/lib/sales-referrals";
 
 describe("computeSalesReferralCommission", () => {
+  it("takes the promoter's rate as a percent of the profit, 50% by default", () => {
+    const order = { total: 200, taxAmount: 0, handlingFeeAmount: 0 };
+    const items = [{ quantity: 1, lineTotal: 200, gemstone: { costPrice: 100 }, jewelry: null, jewelryVariant: null }];
+    expect(computeSalesReferralCommission(order, items).commissionAmount).toBe(50);
+    expect(computeSalesReferralCommission(order, items, 30).commissionAmount).toBe(30);
+    expect(computeSalesReferralCommission(order, items, 0).commissionAmount).toBe(0);
+  });
+
   it("is 50% of (total - item cost - VAT - handling)", () => {
     // total 150, cost 50 (2 units @ 25 each), tax 18, handling 6.3
     const result = computeSalesReferralCommission(
@@ -96,7 +104,7 @@ describe("settleSalesReferralCommission", () => {
 
   it("creates a commission row with the computed amount and a 30-day eligibility date", async () => {
     const paidAt = new Date("2026-01-01T00:00:00Z");
-    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ active: true } as never);
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ active: true, commissionRate: 50 } as never);
     prismaMock.order.findUnique.mockResolvedValue({
       items: [{ quantity: 1, lineTotal: 100, gemstone: { costPrice: 20 }, jewelry: null, jewelryVariant: null }],
     } as never);
@@ -111,9 +119,24 @@ describe("settleSalesReferralCommission", () => {
         currency: "USD",
         orderTotal: 100,
         profit: 65, // 100 - 20 - 10 - 5
+        rate: 50,
         commissionAmount: 32.5,
         eligibleAt: new Date("2026-01-31T00:00:00Z"),
       },
+    });
+  });
+
+  it("uses the promoter's own profit share, and records it on the commission", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ active: true, commissionRate: 30 } as never);
+    prismaMock.order.findUnique.mockResolvedValue({
+      items: [{ quantity: 1, lineTotal: 100, gemstone: { costPrice: 20 }, jewelry: null, jewelryVariant: null }],
+    } as never);
+    prismaMock.salesReferralCommission.create.mockResolvedValue({} as never);
+
+    await settleSalesReferralCommission({ id: "o1", referredByPromoterId: "promo-1", currency: "USD", total: 100, taxAmount: 10, handlingFeeAmount: 5, paidAt: new Date() });
+
+    expect(prismaMock.salesReferralCommission.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ profit: 65, rate: 30, commissionAmount: 19.5 }),
     });
   });
 

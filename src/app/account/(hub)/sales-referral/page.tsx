@@ -41,7 +41,7 @@ export default async function SalesReferralPage() {
       <p className="text-xs uppercase tracking-widest text-gold-deep">{tAccount("kicker")}</p>
       <h1 className="mt-2 font-serif text-3xl text-charcoal">{t("title")}</h1>
       <p className="mt-2 text-sm text-charcoal/70">
-        {t("intro")}
+        {t("intro", { rate: promoter.commissionRate })}
       </p>
 
       <div className="mt-6">

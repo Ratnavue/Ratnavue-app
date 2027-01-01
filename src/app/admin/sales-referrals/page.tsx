@@ -41,6 +41,7 @@ export default async function AdminSalesReferralsPage() {
       active: p.active,
       link: `${appUrl}/?ref=${p.token}`,
       salesCount: p.commissions.length,
+      commissionRate: p.commissionRate,
       totals,
     };
   });

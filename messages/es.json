@@ -4418,7 +4418,7 @@
     },
     "salesReferrals": {
       "title": "Referidos de venta",
-      "intro": "Designe usuarios administradores o del personal existentes como promotores de ventas: ganan el 50 % del beneficio de cada venta atribuida a su enlace dentro de las 24 horas posteriores a un clic, cobrable 30 días después de la venta.",
+      "intro": "Designe usuarios administradores o del personal existentes como promotores de ventas: ganan su propio porcentaje del beneficio (fijado abajo para cada promotor) de cada venta atribuida a su enlace dentro de las 24 horas posteriores a un clic, cobrable 30 días después de la venta.",
       "status": {
         "ELIGIBLE": "Disponible",
         "PENDING": "Pendiente",
@@ -4453,7 +4453,12 @@
         "inactive": "Inactivo",
         "deactivate": "Desactivar",
         "reactivate": "Reactivar",
-        "totals": "{currency}: {earned} ganado · {pending} pendiente · {requested} solicitado · {paid} pagado"
+        "totals": "{currency}: {earned} ganado · {pending} pendiente · {requested} solicitado · {paid} pagado",
+        "rate": "Parte del beneficio",
+        "rateSave": "Guardar",
+        "rateSaving": "Guardando…",
+        "rateSaved": "Parte del beneficio guardada",
+        "rateHint": "Su parte del beneficio de cada venta. Se aplica a las ventas pagadas a partir de ahora."
       },
       "detail": {
         "back": "Volver a Referidos de venta",
@@ -4468,12 +4473,15 @@
         "colEligible": "Disponible",
         "colStatus": "Estado",
         "history": "Historial de pagos",
-        "noPayouts": "Aún no hay solicitudes de pago."
+        "noPayouts": "Aún no hay solicitudes de pago.",
+        "rate": "Parte del beneficio: {rate} %",
+        "colRate": "Porcentaje"
       },
       "errors": {
         "userNotFound": "Usuario no encontrado.",
         "noAdminAccess": "Este usuario no tiene acceso al portal de administración.",
-        "alreadyPromoter": "Este usuario ya es promotor de ventas."
+        "alreadyPromoter": "Este usuario ya es promotor de ventas.",
+        "invalidRate": "Introduzca un porcentaje entre 0 y 100 %."
       }
     }
   },
@@ -4848,7 +4856,7 @@
     },
     "salesReferral": {
       "title": "Referidos de ventas",
-      "intro": "Comparta su enlace en cualquier lugar — se añade a cualquier página y le atribuye a usted todo lo que alguien compre en las 24 horas siguientes a hacer clic. Gana el 50 % del beneficio de ese pedido (tras costes, IVA y gestión), cobrable cuando la venta tiene 30 días.",
+      "intro": "Comparta su enlace en cualquier lugar — se añade a cualquier página y le atribuye a usted todo lo que alguien compre en las 24 horas siguientes a hacer clic. Gana el {rate} % del beneficio de ese pedido (tras costes, IVA y gestión), cobrable cuando la venta tiene 30 días.",
       "deactivated": "Un administrador ha desactivado su acceso de promotor.",
       "totals": "{earned} ganado en total, {pending} con menos de 30 días, {requested} pendiente de pago, {paid} ya pagado",
       "nothingEligible": "Aún no hay nada disponible para cobrar.",

@@ -40,16 +40,19 @@ function totalItemCost(items: CommissionOrderItem[]): number {
   return cost;
 }
 
+export const DEFAULT_COMMISSION_RATE = 50;
+
 /** profit = total - item cost - the order's own real VAT - the order's
  * own real handling fee (never a fixed/guessed rate), floored at 0.
- * Commission is 50% of that. */
+ * Commission is the promoter's rate (percent) of that. */
 export function computeSalesReferralCommission(
   order: { total: number; taxAmount: number; handlingFeeAmount: number },
   items: CommissionOrderItem[],
+  ratePercent: number = DEFAULT_COMMISSION_RATE,
 ): { profit: number; commissionAmount: number } {
   const cost = totalItemCost(items);
   const profit = Math.max(0, order.total - cost - order.taxAmount - order.handlingFeeAmount);
-  return { profit, commissionAmount: profit * 0.5 };
+  return { profit, commissionAmount: (profit * ratePercent) / 100 };
 }
 
 /** Called once from finalizePaidOrder (lib/orders.ts), after the order's
@@ -69,7 +72,7 @@ export async function settleSalesReferralCommission(order: {
   paidAt: Date | null;
 }): Promise<void> {
   if (!order.referredByPromoterId) return;
-  const promoter = await prisma.salesReferralPromoter.findUnique({ where: { id: order.referredByPromoterId }, select: { active: true } });
+  const promoter = await prisma.salesReferralPromoter.findUnique({ where: { id: order.referredByPromoterId }, select: { active: true, commissionRate: true } });
   if (!promoter?.active) return;
 
   const full = await prisma.order.findUnique({
@@ -88,12 +91,13 @@ export async function settleSalesReferralCommission(order: {
   });
   if (!full) return;
 
-  const { profit, commissionAmount } = computeSalesReferralCommission(order, full.items);
+  const rate = promoter.commissionRate;
+  const { profit, commissionAmount } = computeSalesReferralCommission(order, full.items, rate);
   if (commissionAmount <= 0) return;
 
   const eligibleAt = new Date((order.paidAt ?? new Date()).getTime() + PAYOUT_ELIGIBLE_AFTER_DAYS * 24 * 60 * 60 * 1000);
   await prisma.salesReferralCommission.create({
-    data: { promoterId: order.referredByPromoterId, orderId: order.id, currency: order.currency, orderTotal: order.total, profit, commissionAmount, eligibleAt },
+    data: { promoterId: order.referredByPromoterId, orderId: order.id, currency: order.currency, orderTotal: order.total, profit, rate, commissionAmount, eligibleAt },
   });
 }
 
@@ -109,6 +113,16 @@ export async function designatePromoter(userId: string): Promise<{ ok: true } | 
     throw err;
   }
   return { ok: true };
+}
+
+/** Whether a profit share (percent) is one an admin may set. */
+export function isValidCommissionRate(rate: number): boolean {
+  return Number.isFinite(rate) && rate >= 0 && rate <= 100;
+}
+
+/** A promoter's profit share from now on; earlier commissions keep theirs. */
+export async function setPromoterCommissionRate(promoterId: string, rate: number): Promise<void> {
+  await prisma.salesReferralPromoter.update({ where: { id: promoterId }, data: { commissionRate: Math.round(rate * 100) / 100 } });
 }
 
 // Never a hard delete: SalesReferralCommission/SalesReferralPayoutRequest

@@ -6,7 +6,9 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireUser } from "@/lib/rbac";
 import {
   designatePromoter,
+  isValidCommissionRate,
   setPromoterActive,
+  setPromoterCommissionRate,
   requestSalesReferralPayout,
   resolveSalesReferralPayout,
 } from "@/lib/sales-referrals";
@@ -56,6 +58,20 @@ export async function togglePromoterActive(promoterId: string, active: boolean):
   await requireAdmin();
   await setPromoterActive(promoterId, active);
   revalidatePath("/admin/sales-referrals");
+  return { ok: true };
+}
+
+/** A promoter's profit share (percent), for sales paid from now on. */
+export async function updatePromoterRate(promoterId: string, rate: number): Promise<ActionResult> {
+  await requireAdmin();
+  if (!isValidCommissionRate(rate)) {
+    const t = await getTranslations("admin.salesReferrals.errors");
+    return { ok: false, error: t("invalidRate") };
+  }
+  await setPromoterCommissionRate(promoterId, rate);
+  revalidatePath("/admin/sales-referrals");
+  revalidatePath(`/admin/sales-referrals/${promoterId}`);
+  revalidatePath("/account/sales-referral");
   return { ok: true };
 }
 
