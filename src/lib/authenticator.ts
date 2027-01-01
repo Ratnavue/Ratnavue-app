@@ -14,10 +14,15 @@ import { prisma } from "@/lib/prisma";
 // A signed, short-lived cookie remembers whose code this browser is waiting
 // for, as for emailed codes (lib/email-codes.ts).
 //
-// The secret is stored encrypted (AES-256-GCM, a key derived from
-// AUTH_SECRET), so a copy of the database alone can't make codes. Changing
-// AUTH_SECRET makes stored secrets unreadable: those accounts would then
-// sign in with a backup code, or an admin turns the authenticator off.
+// The secret is stored encrypted (AES-256-GCM), and backup codes only as
+// keyed hashes, so a copy of the database alone can't make codes. The key is
+// TOTP_ENCRYPTION_KEY, its own setting, so changing AUTH_SECRET (which signs
+// sessions) never touches it. It can hold several keys, comma-separated,
+// newest first: new secrets are locked with the first, every key still
+// unlocks, and a secret locked with an older key is locked again with the
+// newest when its account signs in. To rotate, put a new key in front and
+// keep the old ones after it. Without the setting, AUTH_SECRET is the key,
+// and it stays in the list after one is set, so nothing set up before breaks.
 
 const STEP_SECONDS = 30;
 const DIGITS = 6;
@@ -28,6 +33,19 @@ export const BACKUP_CODE_COUNT = 10;
 
 function authSecret(): string {
   return process.env.AUTH_SECRET ?? "authenticator-dev-secret";
+}
+
+interface TotpKey {
+  /** Stored with each secret, so the right key is found without trying them all. */
+  id: string;
+  raw: string;
+}
+
+/** Newest first: TOTP_ENCRYPTION_KEY's keys, then AUTH_SECRET. */
+export function totpKeys(): TotpKey[] {
+  const listed = (process.env.TOTP_ENCRYPTION_KEY ?? "").split(",").map((k) => k.trim()).filter(Boolean);
+  const raws = [...new Set([...listed, authSecret()])];
+  return raws.map((raw) => ({ raw, id: createHash("sha256").update(`totp-key-id:${raw}`).digest("base64url").slice(0, 8) }));
 }
 
 // ---------- Base32 (RFC 4648), the form authenticator apps take secrets in ----------
@@ -116,24 +134,44 @@ export const groupSecret = (secret: string) => secret.replace(/(.{4})/g, "$1 ").
 
 // ---------- The secret at rest ----------
 
-const key = () => createHash("sha256").update(`totp-secret:${authSecret()}`).digest();
+const cipherKey = (k: TotpKey) => createHash("sha256").update(`totp-secret:${k.raw}`).digest();
 
+/** "keyId:iv.tag.data", locked with the newest key. */
 export function encryptSecret(secret: string): string {
+  const k = totpKeys()[0];
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", key(), iv);
+  const cipher = createCipheriv("aes-256-gcm", cipherKey(k), iv);
   const data = Buffer.concat([cipher.update(secret, "utf8"), cipher.final()]);
-  return [iv, cipher.getAuthTag(), data].map((b) => b.toString("base64url")).join(".");
+  return `${k.id}:${[iv, cipher.getAuthTag(), data].map((b) => b.toString("base64url")).join(".")}`;
 }
 
-export function decryptSecret(stored: string): string | null {
+function decryptWith(k: TotpKey, body: string): string | null {
   try {
-    const [iv, tag, data] = stored.split(".").map((p) => Buffer.from(p, "base64url"));
-    const decipher = createDecipheriv("aes-256-gcm", key(), iv);
+    const [iv, tag, data] = body.split(".").map((p) => Buffer.from(p, "base64url"));
+    const decipher = createDecipheriv("aes-256-gcm", cipherKey(k), iv);
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
   } catch {
     return null;
   }
+}
+
+/** The secret, and whether it was locked with an older key than the newest. */
+export function openSecret(stored: string): { secret: string; stale: boolean } | null {
+  const keys = totpKeys();
+  const colon = stored.indexOf(":");
+  const [id, body] = colon > 0 ? [stored.slice(0, colon), stored.slice(colon + 1)] : [null, stored];
+  // The named key first; every key otherwise (or if that one's gone).
+  const order = id ? [...keys.filter((k) => k.id === id), ...keys.filter((k) => k.id !== id)] : keys;
+  for (const k of order) {
+    const secret = decryptWith(k, body);
+    if (secret != null) return { secret, stale: k.id !== keys[0].id || id == null };
+  }
+  return null;
+}
+
+export function decryptSecret(stored: string): string | null {
+  return openSecret(stored)?.secret ?? null;
 }
 
 // ---------- Backup codes ----------
@@ -151,9 +189,16 @@ export function newBackupCodes(count = BACKUP_CODE_COUNT): string[] {
 
 const normalizeBackup = (code: string) => code.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+const backupHashWith = (k: TotpKey, userId: string, code: string) =>
+  createHmac("sha256", k.raw).update(`backup:${userId}:${normalizeBackup(code)}`).digest("base64url");
+
+/** Hashed with the newest key. */
 export function hashBackupCode(userId: string, code: string): string {
-  return createHmac("sha256", authSecret()).update(`backup:${userId}:${normalizeBackup(code)}`).digest("base64url");
+  return backupHashWith(totpKeys()[0], userId, code);
 }
+
+/** The code's hash under every key, newest first: codes made before a key change still match. */
+export const backupCodeHashes = (userId: string, code: string) => totpKeys().map((k) => backupHashWith(k, userId, code));
 
 export const looksLikeBackupCode = (code: string) => normalizeBackup(code).length === 8;
 
@@ -176,8 +221,8 @@ export async function consumeAuthenticatorCode(userId: string, code: string, at:
   if (!user?.totpEnabledAt || !user.totpSecret) return "off";
 
   if (looksLikeBackupCode(code)) {
-    const hash = hashBackupCode(userId, code);
-    if (!user.totpBackupCodes.includes(hash)) return "wrong";
+    const hash = backupCodeHashes(userId, code).find((h) => user.totpBackupCodes.includes(h));
+    if (!hash) return "wrong";
     // array_remove in the database, so two different backup codes used at
     // once can't each write back a list that still holds the other.
     const claimed = await prisma.$executeRaw`
@@ -186,13 +231,14 @@ export async function consumeAuthenticatorCode(userId: string, code: string, at:
     return claimed === 1 ? "backup" : "wrong";
   }
 
-  const secret = decryptSecret(user.totpSecret);
-  if (!secret) return "wrong";
-  const step = matchCode(secret, code, at, user.totpLastStep);
+  const opened = openSecret(user.totpSecret);
+  if (!opened) return "wrong";
+  const step = matchCode(opened.secret, code, at, user.totpLastStep);
   if (step == null) return "wrong";
   const claimed = await prisma.user.updateMany({
     where: { id: userId, OR: [{ totpLastStep: null }, { totpLastStep: { lt: step } }] },
-    data: { totpLastStep: step },
+    // Locked with an older key: lock it again with the newest while it's open.
+    data: { totpLastStep: step, ...(opened.stale ? { totpSecret: encryptSecret(opened.secret) } : {}) },
   });
   return claimed.count === 1 ? "ok" : "wrong";
 }

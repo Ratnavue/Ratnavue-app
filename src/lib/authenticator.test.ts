@@ -4,6 +4,7 @@ import { prismaMock } from "@/test/prisma-mock";
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 
 import {
+  backupCodeHashes,
   base32Decode,
   base32Encode,
   codeAt,
@@ -15,6 +16,7 @@ import {
   matchCode,
   newBackupCodes,
   newSecret,
+  openSecret,
   otpauthUrl,
   parseTotpPending,
   timeStep,
@@ -133,5 +135,79 @@ describe("consumeAuthenticatorCode", () => {
     prismaMock.user.findUnique.mockResolvedValue(on() as never);
     expect(await consumeAuthenticatorCode("u1", "000000", at)).toBe("wrong");
     expect(prismaMock.user.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("its own key, separate from AUTH_SECRET", () => {
+  const withEnv = async (env: { TOTP_ENCRYPTION_KEY?: string; AUTH_SECRET?: string }, run: () => void | Promise<void>) => {
+    const before = { TOTP_ENCRYPTION_KEY: process.env.TOTP_ENCRYPTION_KEY, AUTH_SECRET: process.env.AUTH_SECRET };
+    Object.assign(process.env, env);
+    for (const [k, v] of Object.entries(env)) if (v === undefined) delete process.env[k];
+    try {
+      await run();
+    } finally {
+      for (const [k, v] of Object.entries(before)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  };
+
+  it("keeps working when AUTH_SECRET changes", async () => {
+    let stored = "";
+    let backup = "";
+    await withEnv({ TOTP_ENCRYPTION_KEY: "totp-key-1", AUTH_SECRET: "auth-old" }, () => {
+      stored = encryptSecret(RFC_SECRET);
+      backup = hashBackupCode("u1", "abcd-efgh");
+    });
+    await withEnv({ TOTP_ENCRYPTION_KEY: "totp-key-1", AUTH_SECRET: "auth-new" }, () => {
+      expect(openSecret(stored)).toEqual({ secret: RFC_SECRET, stale: false });
+      expect(backupCodeHashes("u1", "abcd-efgh")).toContain(backup);
+    });
+  });
+
+  it("rotates: a new key in front still opens secrets and backup codes from the old one, which count as stale", async () => {
+    let stored = "";
+    let backup = "";
+    await withEnv({ TOTP_ENCRYPTION_KEY: "totp-key-1", AUTH_SECRET: "auth" }, () => {
+      stored = encryptSecret(RFC_SECRET);
+      backup = hashBackupCode("u1", "abcd-efgh");
+    });
+    await withEnv({ TOTP_ENCRYPTION_KEY: "totp-key-2, totp-key-1", AUTH_SECRET: "auth" }, () => {
+      expect(openSecret(stored)).toEqual({ secret: RFC_SECRET, stale: true });
+      expect(openSecret(encryptSecret(RFC_SECRET))).toEqual({ secret: RFC_SECRET, stale: false });
+      expect(backupCodeHashes("u1", "abcd-efgh")).toContain(backup);
+    });
+    await withEnv({ TOTP_ENCRYPTION_KEY: "totp-key-2", AUTH_SECRET: "auth" }, () => {
+      expect(openSecret(stored)).toBeNull(); // only once the old key is taken out
+    });
+  });
+
+  it("opens what was locked with AUTH_SECRET before the setting existed, as stale", async () => {
+    let stored = "";
+    await withEnv({ TOTP_ENCRYPTION_KEY: undefined, AUTH_SECRET: "auth" }, () => {
+      stored = encryptSecret(RFC_SECRET);
+    });
+    await withEnv({ TOTP_ENCRYPTION_KEY: "totp-key-1", AUTH_SECRET: "auth" }, () => {
+      expect(openSecret(stored)).toEqual({ secret: RFC_SECRET, stale: true });
+    });
+  });
+
+  it("locks a stale secret again with the newest key when its code is used", async () => {
+    const at = 1_234_567_890_000;
+    await withEnv({ TOTP_ENCRYPTION_KEY: "totp-key-2,totp-key-1", AUTH_SECRET: "auth" }, async () => {
+      const old = (() => {
+        const keep = process.env.TOTP_ENCRYPTION_KEY;
+        process.env.TOTP_ENCRYPTION_KEY = "totp-key-1";
+        const s = encryptSecret(RFC_SECRET);
+        process.env.TOTP_ENCRYPTION_KEY = keep;
+        return s;
+      })();
+      prismaMock.user.findUnique.mockResolvedValue({ totpSecret: old, totpEnabledAt: new Date(), totpLastStep: null, totpBackupCodes: [] } as never);
+      prismaMock.user.updateMany.mockResolvedValue({ count: 1 });
+      expect(await consumeAuthenticatorCode("u1", codeAt(RFC_SECRET, timeStep(at)), at)).toBe("ok");
+      const saved = (prismaMock.user.updateMany.mock.calls[0][0].data as { totpSecret: string }).totpSecret;
+      expect(openSecret(saved)).toEqual({ secret: RFC_SECRET, stale: false });
+    });
   });
 });
