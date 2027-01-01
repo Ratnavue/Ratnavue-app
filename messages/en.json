@@ -4473,7 +4473,9 @@
         "rateSave": "Save",
         "rateSaving": "Saving…",
         "rateSaved": "Profit share saved",
-        "rateHint": "Their share of each sale's profit. Applies to sales paid from now on."
+        "rateHint": "Their share of each sale's profit. Applies to sales paid from now on.",
+        "itemsOut": "{count, plural, one {# item out} other {# items out}}",
+        "overdueLists": "{count, plural, one {# list overdue} other {# lists overdue}}"
       },
       "detail": {
         "back": "Back to Sales Referrals",

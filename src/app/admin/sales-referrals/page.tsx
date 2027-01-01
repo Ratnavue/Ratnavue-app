@@ -13,6 +13,12 @@ export default async function AdminSalesReferralsPage() {
       include: {
         user: { select: { name: true, email: true } },
         commissions: { select: { currency: true, commissionAmount: true, eligibleAt: true, payoutRequestId: true, payoutRequest: { select: { status: true } } } },
+        // What they have out with them now (lib/promoter-memos.ts).
+        memos: {
+          where: { items: { some: { status: "OUT" } } },
+          select: { id: true, number: true, customerName: true, dueBack: true, items: { where: { status: "OUT" }, select: { label: true } } },
+          orderBy: { createdAt: "asc" },
+        },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -43,6 +49,14 @@ export default async function AdminSalesReferralsPage() {
       salesCount: p.commissions.length,
       commissionRate: p.commissionRate,
       totals,
+      itemsOut: p.memos.map((m) => ({
+        id: m.id,
+        number: m.number,
+        customerName: m.customerName,
+        dueBack: m.dueBack?.toISOString() ?? null,
+        overdue: m.dueBack != null && m.dueBack < now,
+        items: m.items.map((i) => i.label),
+      })),
     };
   });
 

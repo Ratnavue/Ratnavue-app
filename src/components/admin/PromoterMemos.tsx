@@ -51,7 +51,7 @@ export function PromoterMemos({ promoterId, memos }: { promoterId: string; memos
   const closed = memos.filter((m) => !m.items.some((i) => i.status === "OUT"));
 
   return (
-    <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
+    <div id="items-out" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("heading")}</p>
         {!adding && (

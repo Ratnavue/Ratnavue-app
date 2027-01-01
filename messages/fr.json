@@ -4473,7 +4473,9 @@
         "rateSave": "Enregistrer",
         "rateSaving": "Enregistrement…",
         "rateSaved": "Part du bénéfice enregistrée",
-        "rateHint": "Sa part du bénéfice de chaque vente. S’applique aux ventes payées à partir de maintenant."
+        "rateHint": "Sa part du bénéfice de chaque vente. S’applique aux ventes payées à partir de maintenant.",
+        "itemsOut": "{count, plural, one {# article sorti} other {# articles sortis}}",
+        "overdueLists": "{count, plural, one {# liste en retard} other {# listes en retard}}"
       },
       "detail": {
         "back": "Retour aux parrainages de vente",

@@ -42,7 +42,11 @@ describe("admin pages in the admin's language", () => {
   it("shows sales-referral promoters and their totals in German", () => {
     render(
       <SalesReferralManager
-        promoters={[{ id: "p1", name: "Nimal", email: "n@example.com", active: false, link: "https://x/?ref=t", salesCount: 3, commissionRate: 30, totals: [{ currency: "USD", earned: 120, pending: 30, requested: 40, paid: 50 }] }]}
+        promoters={[{ id: "p1", name: "Nimal", email: "n@example.com", active: false, link: "https://x/?ref=t", salesCount: 3, commissionRate: 30, totals: [{ currency: "USD", earned: 120, pending: 30, requested: 40, paid: 50 }],
+          itemsOut: [
+            { id: "m1", number: "OUT-2027-0001", customerName: "Sunil", dueBack: "2026-12-20T00:00:00Z", overdue: true, items: ["Blue Sapphire", "Ruby"] },
+            { id: "m2", number: "OUT-2027-0002", customerName: "Kamala", dueBack: null, overdue: false, items: ["Emerald"] },
+          ] }]}
       />,
     );
     expect(screen.getByText("Vermittler ernennen")).toBeInTheDocument();
@@ -50,6 +54,10 @@ describe("admin pages in the admin's language", () => {
     expect(screen.getByText("USD: 120.00 verdient · 30.00 ausstehend · 40.00 angefordert · 50.00 bezahlt")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reaktivieren" })).toBeInTheDocument();
     expect(screen.getByLabelText("Gewinnanteil")).toHaveValue(30);
+    expect(screen.getByRole("link", { name: "3 Artikel ausgegeben" })).toHaveAttribute("href", "/admin/sales-referrals/p1#items-out");
+    expect(screen.getByText("1 Liste überfällig")).toBeInTheDocument();
+    expect(screen.getByText(/OUT-2027-0001 · Sunil: Blue Sapphire, Ruby/)).toBeInTheDocument();
+    expect(screen.getByText(/überfällig seit 20\.12\.2026/)).toBeInTheDocument();
   });
 
   it("labels promoter candidates with their role in German", async () => {

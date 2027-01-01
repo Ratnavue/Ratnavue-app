@@ -4473,7 +4473,9 @@
         "rateSave": "Speichern",
         "rateSaving": "Wird gespeichert…",
         "rateSaved": "Gewinnanteil gespeichert",
-        "rateHint": "Sein Anteil am Gewinn jedes Verkaufs. Gilt für Verkäufe, die ab jetzt bezahlt werden."
+        "rateHint": "Sein Anteil am Gewinn jedes Verkaufs. Gilt für Verkäufe, die ab jetzt bezahlt werden.",
+        "itemsOut": "{count, plural, one {# Artikel ausgegeben} other {# Artikel ausgegeben}}",
+        "overdueLists": "{count, plural, one {# Liste überfällig} other {# Listen überfällig}}"
       },
       "detail": {
         "back": "Zurück zu Verkaufsempfehlungen",

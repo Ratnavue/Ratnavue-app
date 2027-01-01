@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { searchPromoterCandidates, createPromoter, togglePromoterActive, updatePromoterRate } from "@/actions/sales-referrals";
 import { useAdminAction } from "@/lib/hooks/useAdminAction";
 import { Input, Label } from "@/components/ui/Field";
@@ -22,12 +22,16 @@ export interface PromoterSummary {
   /** Their share of each sale's profit, in percent. */
   commissionRate: number;
   totals: { currency: string; earned: number; pending: number; requested: number; paid: number }[];
+  /** Each list of items out with them now, oldest first. */
+  itemsOut: { id: string; number: string; customerName: string; dueBack: string | null; overdue: boolean; items: string[] }[];
 }
 
 export function SalesReferralManager({ promoters }: { promoters: PromoterSummary[] }) {
   const router = useRouter();
   const { pending, error, run } = useAdminAction();
   const t = useTranslations("admin.salesReferrals.manager");
+  const tMemo = useTranslations("admin.salesReferrals.memo");
+  const locale = useLocale();
   const tSidebar = useTranslations("admin.sidebar");
   const roleLabel = (role: string) => (role === "ADMIN" ? tSidebar("roleAdmin") : role === "STAFF" ? tSidebar("roleStaff") : role);
   const [query, setQuery] = useState("");
@@ -104,6 +108,11 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
                   <p className="text-xs text-charcoal/55">{p.email} · {t("salesCount", { count: p.salesCount })}</p>
                 </div>
                 <div className="flex items-center gap-2">
+                  {p.itemsOut.some((m) => m.overdue) && (
+                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700">
+                      {t("overdueLists", { count: p.itemsOut.filter((m) => m.overdue).length })}
+                    </span>
+                  )}
                   {!p.active && <span className="rounded-full bg-charcoal/5 px-2 py-0.5 text-[11px] text-charcoal/50">{t("inactive")}</span>}
                   <Button type="button" size="sm" variant={p.active ? "outline" : "gold"} disabled={pending} onClick={() => handleToggle(p)}>
                     {p.active ? t("deactivate") : t("reactivate")}
@@ -119,6 +128,26 @@ export function SalesReferralManager({ promoters }: { promoters: PromoterSummary
                       {t("totals", { currency: tot.currency, earned: tot.earned.toFixed(2), pending: tot.pending.toFixed(2), requested: tot.requested.toFixed(2), paid: tot.paid.toFixed(2) })}
                     </span>
                   ))}
+                </div>
+              )}
+              {p.itemsOut.length > 0 && (
+                <div className="mt-3 rounded-md bg-ivory-soft px-3 py-2 text-xs text-charcoal/75">
+                  <Link href={`/admin/sales-referrals/${p.id}#items-out`} className="font-medium text-charcoal underline hover:text-gold-deep">
+                    {t("itemsOut", { count: p.itemsOut.reduce((n, m) => n + m.items.length, 0) })}
+                  </Link>
+                  <ul className="mt-1 space-y-0.5">
+                    {p.itemsOut.map((m) => (
+                      <li key={m.id}>
+                        {m.number} · {m.customerName}: {m.items.join(", ")}
+                        {m.dueBack && (
+                          <span className={m.overdue ? "font-medium text-red-700" : "text-charcoal/55"}>
+                            {" · "}
+                            {m.overdue ? tMemo("overdue", { date: new Date(m.dueBack).toLocaleDateString(locale) }) : tMemo("dueOn", { date: new Date(m.dueBack).toLocaleDateString(locale) })}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </li>
