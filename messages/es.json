@@ -5074,6 +5074,21 @@
           "PAID": "Pagado",
           "DENIED": "Rechazado"
         }
+      },
+      "earnings": {
+        "title": "Ganancias",
+        "intro": "Su comisión por mes en los últimos 12 meses, contada en el mes en que se pagó cada pedido.",
+        "none": "No hay ventas pagadas en los últimos 12 meses.",
+        "thisMonth": "Este mes",
+        "lastMonth": "Mes pasado: {amount}",
+        "total": "Últimos 12 meses",
+        "sales": "Ventas",
+        "average": "Promedio por venta",
+        "salesCount": "{count, plural, =0 {Sin ventas} one {# venta} other {# ventas}}",
+        "chartLabel": "Comisión en {currency} por mes en los últimos 12 meses. Mejor mes: {month}, {amount}.",
+        "showTable": "Ver como tabla",
+        "month": "Mes",
+        "commission": "Comisión"
       }
     },
     "password": {

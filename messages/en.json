@@ -5074,6 +5074,21 @@
           "PAID": "Paid",
           "DENIED": "Declined"
         }
+      },
+      "earnings": {
+        "title": "Earnings",
+        "intro": "Your commission per month over the last 12 months, counted in the month each order was paid.",
+        "none": "No paid sales in the last 12 months.",
+        "thisMonth": "This month",
+        "lastMonth": "Last month: {amount}",
+        "total": "Last 12 months",
+        "sales": "Sales",
+        "average": "Average per sale",
+        "salesCount": "{count, plural, =0 {No sales} one {# sale} other {# sales}}",
+        "chartLabel": "{currency} commission per month over the last 12 months. Best month: {month}, {amount}.",
+        "showTable": "Show as a table",
+        "month": "Month",
+        "commission": "Commission"
       }
     },
     "password": {

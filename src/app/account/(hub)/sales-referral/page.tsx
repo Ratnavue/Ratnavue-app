@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { summarizePromoterCommissions } from "@/lib/sales-referrals";
 import { CopyLinkButton } from "@/components/account/CopyLinkButton";
 import { RequestPayoutButton } from "@/components/account/RequestPayoutButton";
+import { PromoterEarningsChart } from "@/components/account/PromoterEarningsChart";
+import { monthlyEarnings } from "@/lib/promoter-earnings";
 import { formatPrice } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -45,6 +47,11 @@ export default async function SalesReferralPage() {
   const now = new Date();
 
   const totals = summarizePromoterCommissions(promoter.commissions, now);
+  // Commission by the month its order was paid (lib/promoter-earnings.ts).
+  const earnings = monthlyEarnings(
+    promoter.commissions.map((c) => ({ currency: c.currency, commissionAmount: c.commissionAmount, paidAt: c.order.paidAt ?? c.createdAt })),
+    now,
+  );
   const openMemos = promoter.memos.filter((m) => m.items.some((i) => i.status === "OUT"));
   const closedMemos = promoter.memos.filter((m) => !m.items.some((i) => i.status === "OUT"));
   const date = (d: Date) => d.toLocaleDateString(locale);
@@ -106,6 +113,22 @@ export default async function SalesReferralPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {promoter.commissions.length > 0 && (
+        <div id="earnings" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("earnings.title")}</p>
+          <p className="mt-1 text-sm text-charcoal/60">{t("earnings.intro")}</p>
+          {earnings.length === 0 ? (
+            <p className="mt-3 text-sm text-charcoal/55">{t("earnings.none")}</p>
+          ) : (
+            <div className="mt-4 space-y-8">
+              {earnings.map((e) => (
+                <PromoterEarningsChart key={e.currency} data={e} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 

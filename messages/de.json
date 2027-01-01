@@ -5074,6 +5074,21 @@
           "PAID": "Ausgezahlt",
           "DENIED": "Abgelehnt"
         }
+      },
+      "earnings": {
+        "title": "Einnahmen",
+        "intro": "Ihre Provision pro Monat in den letzten 12 Monaten, gezählt im Monat, in dem die Bestellung bezahlt wurde.",
+        "none": "Keine bezahlten Verkäufe in den letzten 12 Monaten.",
+        "thisMonth": "Dieser Monat",
+        "lastMonth": "Letzter Monat: {amount}",
+        "total": "Letzte 12 Monate",
+        "sales": "Verkäufe",
+        "average": "Durchschnitt pro Verkauf",
+        "salesCount": "{count, plural, =0 {Keine Verkäufe} one {# Verkauf} other {# Verkäufe}}",
+        "chartLabel": "{currency}-Provision pro Monat in den letzten 12 Monaten. Bester Monat: {month}, {amount}.",
+        "showTable": "Als Tabelle anzeigen",
+        "month": "Monat",
+        "commission": "Provision"
       }
     },
     "password": {

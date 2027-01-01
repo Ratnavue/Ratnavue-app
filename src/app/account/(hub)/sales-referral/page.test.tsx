@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { createTranslator } from "next-intl";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import de from "../../../../../messages/de.json";
 import { prismaMock } from "@/test/prisma-mock";
 
@@ -23,9 +23,49 @@ const memo = (over: Record<string, unknown>) => ({
   id: "m", number: "OUT-2027-0001", market: "lk", customerName: "Nimal", createdAt: new Date("2026-12-15"), dueBack: new Date("2026-12-20"), items: [], ...over,
 });
 
-function promoter(memos: unknown[], payoutRequests: unknown[] = []) {
-  return { id: "p1", token: "tok", active: true, commissionRate: 30, commissions: [], memos, payoutRequests };
+function promoter(memos: unknown[], payoutRequests: unknown[] = [], commissions: unknown[] = []) {
+  return { id: "p1", token: "tok", active: true, commissionRate: 30, commissions, memos, payoutRequests };
 }
+
+const commission = (id: string, amount: number, paidAt: string) => ({
+  id, currency: "LKR", commissionAmount: amount, createdAt: new Date(paidAt), eligibleAt: new Date(paidAt),
+  payoutRequestId: null, payoutRequest: null, order: { orderNumber: `ORD-${id}`, paidAt: new Date(paidAt) },
+});
+
+afterEach(() => vi.useRealTimers());
+
+describe("promoter account page: earnings (German)", () => {
+  it("shows this month against last month, the totals, and a bar per month with its tooltip", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-20T06:00:00Z"));
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([], [], [
+      commission("a", 200, "2027-01-10T06:00:00Z"),
+      commission("b", 100, "2027-01-15T06:00:00Z"),
+      commission("c", 100, "2026-12-05T06:00:00Z"),
+    ]) as never);
+
+    render(<NextIntlClientProvider locale="de" messages={de}>{await SalesReferralPage()}</NextIntlClientProvider>);
+
+    const e = de.account.salesReferral.earnings;
+    expect(screen.getByText(e.title)).toBeTruthy();
+    expect(screen.getByText(e.thisMonth)).toBeTruthy();
+    expect(screen.getByText("Letzter Monat: LKR 100.00")).toBeTruthy();
+    expect(screen.getByText("LKR 400.00")).toBeTruthy();
+    expect(screen.getByText("LKR 133.33")).toBeTruthy();
+
+    const bar = screen.getByRole("button", { name: "Januar 2027: LKR 300.00 · 2 Verkäufe" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.mouseEnter(bar);
+    expect(screen.getByRole("tooltip").textContent).toContain("2 Verkäufe");
+    expect(screen.getByRole("button", { name: "Juli 2026: LKR 0.00 · Keine Verkäufe" })).toBeTruthy();
+  });
+
+  it("leaves the section out for a promoter with no sales yet", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([]) as never);
+    render(await SalesReferralPage());
+    expect(screen.queryByText(de.account.salesReferral.earnings.title)).toBeNull();
+  });
+});
 
 describe("promoter account page: items out (German)", () => {
   it("lists what's with them, overdue, and keeps returned and sold lists as history", async () => {
