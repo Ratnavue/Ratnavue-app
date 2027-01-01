@@ -30,7 +30,7 @@ function parseItems(raw: FormDataEntryValue | null): MemoItemInput[] | null {
     const value = (v: unknown) => (v === "" || v == null ? null : Number(v));
     return list.map((i): MemoItemInput => {
       if (typeof i?.gemstoneId === "string") return { gemstoneId: i.gemstoneId, value: value(i.value) };
-      if (typeof i?.jewelryId === "string") return { jewelryId: i.jewelryId, value: value(i.value) };
+      if (typeof i?.jewelryId === "string") return { jewelryId: i.jewelryId, jewelryVariantId: typeof i.jewelryVariantId === "string" ? i.jewelryVariantId : null, value: value(i.value) };
       return { label: String(i?.label ?? "").slice(0, 200), description: i?.description ? String(i.description).slice(0, 500) : null, value: value(i?.value) };
     });
   } catch {

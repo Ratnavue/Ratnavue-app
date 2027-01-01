@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prismaMock } from "@/test/prisma-mock";
 
 vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/email")>()), sendEmail: vi.fn(), SUPPORT_EMAIL: "support@ratnavue.com" }));
-vi.mock("@/lib/orders", () => ({ createManualSaleOrder: vi.fn() }));
+vi.mock("@/lib/orders", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/orders")>()), createManualSaleOrder: vi.fn() }));
 
 import { sendEmail } from "@/lib/email";
 import { createManualSaleOrder } from "@/lib/orders";
@@ -67,6 +67,26 @@ describe("createPromoterMemo", () => {
     expect(calls[1].to).toEqual(["ishan@example.com"]);
   });
 
+  it("holds one unit of a jewelry option", async () => {
+    prismaMock.jewelryVariant.findUnique.mockResolvedValue({ id: "v1", label: "Size 7", quantity: 2, jewelry: { id: "j1", name: "Signet Ring", market: "lk" } } as never);
+    prismaMock.jewelryVariant.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([]);
+
+    expect(await createPromoterMemo({ ...base, items: [{ jewelryId: "j1", jewelryVariantId: "v1", value: 50000 }] })).toEqual({ ok: true, memoId: "memo-1" });
+    expect(prismaMock.jewelryVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v1", quantity: { gte: 1 } }, data: { quantity: { decrement: 1 }, reservedCount: { increment: 1 } } });
+    expect(prismaMock.jewelryPiece.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.promoterMemo.create.mock.calls[0][0].data.items).toEqual({
+      create: [{ jewelry: { connect: { id: "j1" } }, jewelryVariant: { connect: { id: "v1" } }, label: "Signet Ring — Size 7", value: 50000 }],
+    });
+  });
+
+  it("refuses an option that's sold out, or belongs to another piece", async () => {
+    prismaMock.jewelryVariant.findUnique.mockResolvedValueOnce({ id: "v1", label: "Size 7", quantity: 0, jewelry: { id: "j1", name: "Signet Ring", market: "lk" } } as never);
+    expect(await createPromoterMemo({ ...base, items: [{ jewelryId: "j1", jewelryVariantId: "v1" }] })).toEqual({ ok: false, error: "itemUnavailable" });
+    prismaMock.jewelryVariant.findUnique.mockResolvedValueOnce({ id: "v1", label: "Size 7", quantity: 1, jewelry: { id: "j2", name: "Other", market: "lk" } } as never);
+    expect(await createPromoterMemo({ ...base, items: [{ jewelryId: "j1", jewelryVariantId: "v1" }] })).toEqual({ ok: false, error: "itemNotFound" });
+  });
+
   it("emails only the promoter when the buyer gave no address", async () => {
     prismaMock.promoterMemo.findUniqueOrThrow.mockResolvedValue(storedMemo({ customerEmail: null, customerLocale: null }) as never);
     await createPromoterMemo({ ...base, customerEmail: "", items: [{ label: "Ring" }] });
@@ -108,6 +128,17 @@ describe("returnMemoItems", () => {
     expect(vi.mocked(sendEmail).mock.calls[0][0].to).toEqual(["ishan@example.com"]);
   });
 
+  it("gives a jewelry option's unit back, leaving the piece alone", async () => {
+    const item = { id: "i1", label: "Signet Ring — Size 7", description: null, value: 50000, status: "OUT", gemstoneId: null, jewelryId: "j1", jewelryVariantId: "v1" };
+    prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo({ items: [item] }) as never);
+    prismaMock.promoterMemoItem.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([]);
+    prismaMock.promoterMemo.findUniqueOrThrow.mockResolvedValue(storedMemo() as never);
+    expect(await returnMemoItems("memo-1", ["i1"])).toEqual({ ok: true });
+    expect(prismaMock.jewelryVariant.updateMany).toHaveBeenCalledWith({ where: { id: "v1", reservedCount: { gte: 1 } }, data: { reservedCount: { decrement: 1 }, quantity: { increment: 1 } } });
+    expect(prismaMock.jewelryPiece.updateMany).not.toHaveBeenCalled();
+  });
+
   it("does nothing twice on a double click", async () => {
     prismaMock.promoterMemo.findUnique.mockResolvedValue(storedMemo() as never);
     prismaMock.promoterMemoItem.updateMany.mockResolvedValue({ count: 0 });
@@ -123,7 +154,7 @@ describe("returnMemoItems", () => {
 });
 
 describe("sellMemoItem", () => {
-  const listed = { id: "i1", status: "OUT", gemstoneId: "g1", jewelryId: null, memo: storedMemo() };
+  const listed = { id: "i1", status: "OUT", gemstoneId: "g1", jewelryId: null, jewelryVariantId: null, memo: storedMemo() };
 
   it("sells a listed item through the manual sale, credited to the promoter", async () => {
     prismaMock.promoterMemoItem.findUnique.mockResolvedValue(listed as never);
@@ -132,11 +163,21 @@ describe("sellMemoItem", () => {
     expect(createManualSaleOrder).toHaveBeenCalledWith(expect.objectContaining({
       walkIn: { name: "Nimal", phone: "0771234567", email: "nimal@example.com", locale: "de" },
       market: "lk",
-      items: [{ gemstoneId: "g1", jewelryId: undefined, unitPrice: 240000 }],
+      items: [{ gemstoneId: "g1", jewelryId: undefined, jewelryVariantId: undefined, unitPrice: 240000 }],
       referredByPromoterId: "p1",
-      heldItems: { gemstoneIds: ["g1"], jewelryIds: [] },
+      heldItems: { gemstoneIds: ["g1"], jewelryIds: [], variantIds: [] },
     }));
     expect(prismaMock.promoterMemoItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: expect.objectContaining({ status: "SOLD", salePrice: 240000, orderId: "o1" }) });
+  });
+
+  it("sells a held jewelry option as that option", async () => {
+    prismaMock.promoterMemoItem.findUnique.mockResolvedValue({ ...listed, gemstoneId: null, jewelryId: "j1", jewelryVariantId: "v1" } as never);
+    vi.mocked(createManualSaleOrder).mockResolvedValue({ ok: true, orderId: "o2" } as never);
+    await sellMemoItem("i1", { price: 50000, paymentMethod: "CASH" });
+    expect(createManualSaleOrder).toHaveBeenCalledWith(expect.objectContaining({
+      items: [{ gemstoneId: undefined, jewelryId: "j1", jewelryVariantId: "v1", unitPrice: 50000 }],
+      heldItems: { gemstoneIds: [], jewelryIds: [], variantIds: ["v1"] },
+    }));
   });
 
   it("keeps the item out when the sale fails", async () => {

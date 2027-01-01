@@ -43,15 +43,19 @@ export async function syncVariantStatus(tx: Tx, variantIds: string[]): Promise<v
 
 /** Holds each line's units of its variant for an unpaid order. Throws
  * ITEM_UNAVAILABLE when any has none left, so the caller's transaction
- * rolls back. Lines without a variant are skipped. */
-export async function reserveVariantUnits(tx: Tx, orderId: string): Promise<void> {
+ * rolls back. Lines without a variant are skipped. A variant in
+ * `alreadyHeld` (a unit out with a promoter, now sold) isn't taken off
+ * the shelf again: the line takes over that held unit. */
+export async function reserveVariantUnits(tx: Tx, orderId: string, alreadyHeld: string[] = []): Promise<void> {
   const lines = await tx.orderItem.findMany({ where: { orderId, jewelryVariantId: { not: null } }, select: { id: true, jewelryVariantId: true, quantity: true } });
   for (const line of lines) {
     const n = unitsOf(line);
-    const res = await tx.jewelryVariant.updateMany({
-      where: { id: line.jewelryVariantId!, quantity: { gte: n } },
-      data: { quantity: { decrement: n }, reservedCount: { increment: n } },
-    });
+    const res = alreadyHeld.includes(line.jewelryVariantId!)
+      ? await tx.jewelryVariant.updateMany({ where: { id: line.jewelryVariantId!, reservedCount: { gte: n } }, data: { updatedAt: new Date() } })
+      : await tx.jewelryVariant.updateMany({
+          where: { id: line.jewelryVariantId!, quantity: { gte: n } },
+          data: { quantity: { decrement: n }, reservedCount: { increment: n } },
+        });
     if (res.count !== 1) throw new Error("ITEM_UNAVAILABLE");
     await tx.orderItem.update({ where: { id: line.id }, data: { variantHold: "RESERVED" } });
   }
@@ -97,4 +101,18 @@ export async function releaseVariantUnits(tx: Tx, lines: VariantLine[], from: Va
     released.push(line.jewelryVariantId);
   }
   await syncVariantStatus(tx, released);
+}
+
+/** One unit of a variant, taken out by a promoter (lib/promoter-memos.ts):
+ * on sale -> held. Throws ITEM_UNAVAILABLE when none is left. */
+export async function holdVariantUnit(tx: Tx, variantId: string): Promise<void> {
+  const res = await tx.jewelryVariant.updateMany({ where: { id: variantId, quantity: { gte: 1 } }, data: { quantity: { decrement: 1 }, reservedCount: { increment: 1 } } });
+  if (res.count !== 1) throw new Error("ITEM_UNAVAILABLE");
+  await syncVariantStatus(tx, [variantId]);
+}
+
+/** That unit back from the promoter: held -> on sale. */
+export async function releaseHeldVariantUnit(tx: Tx, variantId: string): Promise<void> {
+  await tx.jewelryVariant.updateMany({ where: { id: variantId, reservedCount: { gte: 1 } }, data: { reservedCount: { decrement: 1 }, quantity: { increment: 1 } } });
+  await syncVariantStatus(tx, [variantId]);
 }

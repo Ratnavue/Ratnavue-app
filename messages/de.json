@@ -4513,7 +4513,7 @@
         "items": "Artikel",
         "listed": "Gelistete Artikel",
         "searchPlaceholder": "Katalog nach Namen durchsuchen",
-        "variantsNote": "Hat Optionen: als nicht gelistet erfassen",
+        "pickOption": "Option wählen",
         "add": "Hinzufügen",
         "unlisted": "Nicht gelistet? Beschreiben Sie es:",
         "unlistedLabel": "Artikel",

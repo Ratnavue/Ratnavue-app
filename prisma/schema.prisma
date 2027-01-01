@@ -752,6 +752,7 @@ model JewelryVariant {
 
   retailCartItems RetailCartItem[]
   orderItems      OrderItem[]
+  promoterMemoItems PromoterMemoItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3762,6 +3763,9 @@ model PromoterMemoItem {
   gemstone   Gemstone?     @relation(fields: [gemstoneId], references: [id], onDelete: SetNull)
   jewelryId  String?
   jewelry    JewelryPiece? @relation(fields: [jewelryId], references: [id], onDelete: SetNull)
+  // A piece sold by option (a ring size): one unit of that option is held.
+  jewelryVariantId String?
+  jewelryVariant   JewelryVariant? @relation(fields: [jewelryVariantId], references: [id], onDelete: SetNull)
 
   label       String
   description String?
@@ -3778,4 +3782,5 @@ model PromoterMemoItem {
   @@index([memoId])
   @@index([gemstoneId])
   @@index([jewelryId])
+  @@index([jewelryVariantId])
 }

@@ -4513,7 +4513,7 @@
         "items": "Artículos",
         "listed": "Artículos publicados",
         "searchPlaceholder": "Buscar en el catálogo por nombre",
-        "variantsNote": "Tiene opciones: regístrelo como no publicado",
+        "pickOption": "Elija una opción",
         "add": "Añadir",
         "unlisted": "¿No está publicado? Descríbalo:",
         "unlistedLabel": "Artículo",

@@ -4,6 +4,7 @@ import { accountRecipients, sendEmail, SUPPORT_EMAIL } from "@/lib/email";
 import { memoEmail, type MemoEmailItem } from "@/lib/email-templates";
 import { emailTranslator } from "@/lib/email-i18n";
 import { createManualSaleOrder } from "@/lib/orders";
+import { holdVariantUnit, releaseHeldVariantUnit } from "@/lib/variant-stock";
 import type { Market } from "@/lib/market-shared";
 
 // Items a sales promoter takes outside to show a buyer — a "memo", in the
@@ -18,7 +19,7 @@ import type { Market } from "@/lib/market-shared";
 
 export type MemoItemInput =
   | { gemstoneId: string; value?: number | null }
-  | { jewelryId: string; value?: number | null }
+  | { jewelryId: string; jewelryVariantId?: string | null; value?: number | null }
   | { label: string; description?: string | null; value?: number | null };
 
 export interface CreateMemoInput {
@@ -69,6 +70,7 @@ export async function createPromoterMemo(input: CreateMemoInput): Promise<MemoRe
   const rows: Prisma.PromoterMemoItemCreateWithoutMemoInput[] = [];
   const gemIds: string[] = [];
   const pieceIds: string[] = [];
+  const variantIds: string[] = [];
   for (const item of input.items) {
     if ("gemstoneId" in item) {
       const gem = await prisma.gemstone.findUnique({ where: { id: item.gemstoneId }, select: { id: true, name: true, market: true, stockStatus: true } });
@@ -76,6 +78,13 @@ export async function createPromoterMemo(input: CreateMemoInput): Promise<MemoRe
       if (gem.stockStatus !== "AVAILABLE") return { ok: false, error: "itemUnavailable" };
       gemIds.push(gem.id);
       rows.push({ gemstone: { connect: { id: gem.id } }, label: gem.name, value: item.value ?? null });
+    } else if ("jewelryId" in item && item.jewelryVariantId) {
+      // One option of a piece (a ring size): one unit of it is held.
+      const variant = await prisma.jewelryVariant.findUnique({ where: { id: item.jewelryVariantId }, select: { id: true, label: true, quantity: true, jewelry: { select: { id: true, name: true, market: true } } } });
+      if (!variant || variant.jewelry.id !== item.jewelryId || variant.jewelry.market !== input.market) return { ok: false, error: "itemNotFound" };
+      if (variant.quantity < 1) return { ok: false, error: "itemUnavailable" };
+      variantIds.push(variant.id);
+      rows.push({ jewelry: { connect: { id: variant.jewelry.id } }, jewelryVariant: { connect: { id: variant.id } }, label: `${variant.jewelry.name} — ${variant.label}`, value: item.value ?? null });
     } else if ("jewelryId" in item) {
       const piece = await prisma.jewelryPiece.findUnique({ where: { id: item.jewelryId }, select: { id: true, name: true, market: true, stockStatus: true } });
       if (!piece || piece.market !== input.market) return { ok: false, error: "itemNotFound" };
@@ -103,6 +112,7 @@ export async function createPromoterMemo(input: CreateMemoInput): Promise<MemoRe
         const res = await tx.jewelryPiece.updateMany({ where: { id: { in: pieceIds }, stockStatus: "AVAILABLE" }, data: { stockStatus: "RESERVED" } });
         if (res.count !== pieceIds.length) throw new Error("ITEM_UNAVAILABLE");
       }
+      for (const id of variantIds) await holdVariantUnit(tx, id);
       const memo = await tx.promoterMemo.create({
         data: {
           number: await nextMemoNumber(now),
@@ -172,7 +182,9 @@ export async function returnMemoItems(memoId: string, itemIds: string[]): Promis
     const res = await tx.promoterMemoItem.updateMany({ where: { id: { in: items.map((i) => i.id) }, status: "OUT" }, data: { status: "RETURNED", resolvedAt: now } });
     if (res.count !== items.length) throw new Error("NOT_OUT");
     const gemIds = items.map((i) => i.gemstoneId).filter((id): id is string => id != null);
-    const pieceIds = items.map((i) => i.jewelryId).filter((id): id is string => id != null);
+    // A piece held whole goes back on sale; an option gives its unit back.
+    const pieceIds = items.filter((i) => i.jewelryVariantId == null).map((i) => i.jewelryId).filter((id): id is string => id != null);
+    for (const item of items) if (item.jewelryVariantId) await releaseHeldVariantUnit(tx, item.jewelryVariantId);
     if (gemIds.length > 0) await tx.gemstone.updateMany({ where: { id: { in: gemIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
     if (pieceIds.length > 0) await tx.jewelryPiece.updateMany({ where: { id: { in: pieceIds }, stockStatus: "RESERVED" }, data: { stockStatus: "AVAILABLE" } });
   }).catch((error) => {
@@ -227,13 +239,17 @@ export async function sellMemoItem(itemId: string, input: SellMemoItemInput): Pr
     const result = await createManualSaleOrder({
       walkIn: { name: memo.customerName, phone: memo.customerPhone ?? undefined, email: memo.customerEmail ?? undefined, locale: memo.customerLocale ?? undefined },
       market: memo.market as Market,
-      items: [{ gemstoneId: item.gemstoneId ?? undefined, jewelryId: item.jewelryId ?? undefined, unitPrice: input.price }],
+      items: [{ gemstoneId: item.gemstoneId ?? undefined, jewelryId: item.jewelryId ?? undefined, jewelryVariantId: item.jewelryVariantId ?? undefined, unitPrice: input.price }],
       paymentMethod: input.paymentMethod,
       paymentReference: input.paymentReference,
       receiptUrl: input.receiptUrl,
       recordedById: input.recordedById,
       referredByPromoterId: memo.promoterId,
-      heldItems: { gemstoneIds: item.gemstoneId ? [item.gemstoneId] : [], jewelryIds: item.jewelryId ? [item.jewelryId] : [] },
+      heldItems: {
+        gemstoneIds: item.gemstoneId ? [item.gemstoneId] : [],
+        jewelryIds: item.jewelryId && !item.jewelryVariantId ? [item.jewelryId] : [],
+        variantIds: item.jewelryVariantId ? [item.jewelryVariantId] : [],
+      },
     });
     if (!result.ok) return result;
     orderId = result.orderId;

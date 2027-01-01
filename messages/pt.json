@@ -4513,7 +4513,7 @@
         "items": "Itens",
         "listed": "Itens listados",
         "searchPlaceholder": "Pesquisar no catálogo pelo nome",
-        "variantsNote": "Tem opções: registre como não listado",
+        "pickOption": "Escolha uma opção",
         "add": "Adicionar",
         "unlisted": "Não listado? Descreva:",
         "unlistedLabel": "Item",

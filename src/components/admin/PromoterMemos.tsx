@@ -37,7 +37,7 @@ export interface MemoRow {
 }
 
 type DraftItem =
-  | { key: string; kind: "gemstone" | "jewelry"; id: string; label: string; value: string }
+  | { key: string; kind: "gemstone" | "jewelry"; id: string; variantId?: string; label: string; value: string }
   | { key: string; kind: "unlisted"; label: string; description: string; value: string };
 
 const currencyOf = (market: string) => (market === "lk" ? "LKR" : "USD");
@@ -109,9 +109,11 @@ function NewMemoForm({ promoterId, onDone }: { promoterId: string; onDone: () =>
 
   const visible = query.trim().length < 2 ? [] : results;
 
-  function addListed(r: CatalogSearchResult) {
-    const key = `${r.kind}:${r.id}`;
-    setItems((prev) => (prev.some((i) => i.key === key) ? prev : [...prev, { key, kind: r.kind, id: r.id, label: r.name, value: r.price != null ? String(r.price) : "" }]));
+  function addListed(r: CatalogSearchResult, variant?: CatalogSearchResult["variants"][number]) {
+    const key = variant ? `variant:${variant.id}` : `${r.kind}:${r.id}`;
+    const price = variant ? (variant.price ?? r.price) : r.price;
+    const label = variant ? `${r.name} — ${variant.label}` : r.name;
+    setItems((prev) => (prev.some((i) => i.key === key) ? prev : [...prev, { key, kind: r.kind, id: r.id, variantId: variant?.id, label, value: price != null ? String(price) : "" }]));
   }
 
   function addUnlisted() {
@@ -130,7 +132,7 @@ function NewMemoForm({ promoterId, onDone }: { promoterId: string; onDone: () =>
       "items",
       JSON.stringify(
         items.map((i) =>
-          i.kind === "unlisted" ? { label: i.label, description: i.description, value: i.value } : i.kind === "gemstone" ? { gemstoneId: i.id, value: i.value } : { jewelryId: i.id, value: i.value },
+          i.kind === "unlisted" ? { label: i.label, description: i.description, value: i.value } : i.kind === "gemstone" ? { gemstoneId: i.id, value: i.value } : { jewelryId: i.id, jewelryVariantId: i.variantId, value: i.value },
         ),
       ),
     );
@@ -191,14 +193,31 @@ function NewMemoForm({ promoterId, onDone }: { promoterId: string; onDone: () =>
         {visible.length > 0 && (
           <ul className="mt-2 divide-y divide-border-subtle rounded-lg border border-border-subtle">
             {visible.map((r) => (
-              <li key={`${r.kind}:${r.id}`} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span>{r.name}</span>
-                {r.variants.length > 0 ? (
-                  <span className="text-xs text-charcoal/50">{t("variantsNote")}</span>
-                ) : (
-                  <Button type="button" size="sm" variant="outline" onClick={() => addListed(r)}>
-                    {t("add")}
-                  </Button>
+              <li key={`${r.kind}:${r.id}`} className="px-3 py-2 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span>{r.name}</span>
+                  {r.variants.length > 0 ? (
+                    <span className="text-xs text-charcoal/50">{t("pickOption")}</span>
+                  ) : (
+                    <Button type="button" size="sm" variant="outline" onClick={() => addListed(r)}>
+                      {t("add")}
+                    </Button>
+                  )}
+                </div>
+                {r.variants.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {r.variants.map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        className="rounded-full border border-border-subtle px-3 py-1 text-xs text-charcoal/80 hover:border-gold"
+                        onClick={() => addListed(r, v)}
+                      >
+                        {v.label}
+                        {v.price != null && ` · ${formatPrice(v.price, currencyOf(market))}`}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </li>
             ))}

@@ -1273,6 +1273,26 @@ describe("createManualSaleOrder", () => {
     expect(prismaMock.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ referredByPromoterId: "promo-1" }) }));
   });
 
+  it("sells a jewelry option unit already held for this sale, without taking another off the shelf", async () => {
+    prismaMock.jewelryPiece.findUnique.mockResolvedValue({
+      id: "jew-1", name: "Signet Ring", market: "lk",
+      variants: [{ id: "variant-1", label: "Size 7", stockStatus: "RESERVED", reservedCount: 1 }],
+    } as never);
+    prismaMock.orderItem.findMany.mockResolvedValue([{ id: "line-1", jewelryVariantId: "variant-1", quantity: 1 }] as never);
+    prismaMock.jewelryVariant.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.jewelryVariant.findMany.mockResolvedValue([]);
+
+    const result = await createManualSaleOrder({
+      walkIn: {}, market: "lk", items: [{ jewelryId: "jew-1", jewelryVariantId: "variant-1", unitPrice: 50000 }], paymentMethod: "CASH",
+      heldItems: { variantIds: ["variant-1"] },
+    });
+
+    expect(result.ok).toBe(true);
+    const calls = prismaMock.jewelryVariant.updateMany.mock.calls.map((c) => c[0]);
+    expect(calls[0]).toEqual({ where: { id: "variant-1", reservedCount: { gte: 1 } }, data: { updatedAt: expect.any(Date) } });
+    expect(calls.some((c) => JSON.stringify(c.data).includes("\"quantity\":{\"decrement\""))).toBe(false);
+  });
+
   it("still refuses a held item that wasn't held for this sale", async () => {
     prismaMock.gemstone.findUnique.mockResolvedValue({ id: "gem-1", name: "Blue Sapphire", market: "lk", stockStatus: "RESERVED" } as never);
     const result = await createManualSaleOrder({ walkIn: {}, market: "lk", items: [{ gemstoneId: "gem-1", unitPrice: 100 }], paymentMethod: "CASH" });

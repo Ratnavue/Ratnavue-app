@@ -4513,7 +4513,7 @@
         "items": "Items",
         "listed": "Listed items",
         "searchPlaceholder": "Search the catalog by name",
-        "variantsNote": "Has options: record it as not listed",
+        "pickOption": "Choose an option",
         "add": "Add",
         "unlisted": "Not listed? Describe it:",
         "unlistedLabel": "Item",

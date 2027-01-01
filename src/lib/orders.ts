@@ -1060,7 +1060,7 @@ export async function createManualSaleOrder(input: {
   referredByPromoterId?: string;
   /** Items already held (RESERVED) for this sale — out with a promoter
    * (lib/promoter-memos.ts) — so they're sold rather than refused. */
-  heldItems?: { gemstoneIds?: string[]; jewelryIds?: string[] };
+  heldItems?: { gemstoneIds?: string[]; jewelryIds?: string[]; variantIds?: string[] };
 }): Promise<CreateManualSaleResult> {
   if (input.items.length === 0) return { ok: false, error: "Add at least one item." };
   if (input.items.some((i) => !(i.unitPrice >= 0))) {
@@ -1088,7 +1088,8 @@ export async function createManualSaleOrder(input: {
       if (item.jewelryVariantId) {
         const variant = piece.variants.find((v) => v.id === item.jewelryVariantId);
         if (!variant) return { ok: false, error: "That variant could not be found." };
-        if (variant.stockStatus !== "AVAILABLE") return { ok: false, error: `${piece.name} — ${variant.label} is no longer available.` };
+        const variantHeldForThis = variant.reservedCount > 0 && !!input.heldItems?.variantIds?.includes(variant.id);
+        if (variant.stockStatus !== "AVAILABLE" && !variantHeldForThis) return { ok: false, error: `${piece.name} — ${variant.label} is no longer available.` };
         resolved.push({ item, label: `${piece.name} — ${variant.label}` });
       } else {
         const heldForThis = piece.stockStatus === "RESERVED" && !!input.heldItems?.jewelryIds?.includes(piece.id);
@@ -1186,7 +1187,7 @@ export async function createManualSaleOrder(input: {
         const res = await tx.jewelryPiece.updateMany({ where: { id: { in: heldPieceIds }, stockStatus: { in: ["AVAILABLE", "RESERVED"] } }, data: { stockStatus: "RESERVED" } });
         if (res.count !== heldPieceIds.length) throw new Error("ITEM_UNAVAILABLE");
       }
-      if (variantIds.length > 0) await reserveVariantUnits(tx, order.id);
+      if (variantIds.length > 0) await reserveVariantUnits(tx, order.id, input.heldItems?.variantIds ?? []);
       return order;
     });
     orderId = created.id;
