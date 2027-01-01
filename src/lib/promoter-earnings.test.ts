@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { lastMonthKeys, monthKey, monthlyEarnings, niceTicks } from "./promoter-earnings";
+import { lastMonthKeys, monthKey, monthlyEarnings, monthlyVisits, niceTicks } from "./promoter-earnings";
 
 describe("monthKey", () => {
   it("uses Sri Lanka time, so a late-evening sale on the 31st stays in its month", () => {
@@ -48,5 +48,29 @@ describe("niceTicks", () => {
     expect(niceTicks(1234)).toEqual([0, 500, 1000, 1500]);
     expect(niceTicks(7.5)).toEqual([0, 2.5, 5, 7.5]);
     expect(niceTicks(0)).toEqual([0]);
+  });
+});
+
+describe("monthlyVisits", () => {
+  const now = new Date("2027-01-20T06:00:00Z");
+  const day = (d: string, visits: number) => ({ day: new Date(`${d}T00:00:00Z`), visits });
+  const sale = (at: string) => ({ paidAt: new Date(at) });
+
+  it("totals visits per month and the sales per visit in the months that had visits", () => {
+    const v = monthlyVisits(
+      [day("2027-01-02", 30), day("2027-01-19", 10), day("2026-12-31", 20), day("2025-12-01", 99)],
+      [sale("2027-01-10T06:00:00Z"), sale("2026-12-05T06:00:00Z"), sale("2026-03-05T06:00:00Z")],
+      now,
+    );
+    expect(v.months).toHaveLength(12);
+    expect(v.months[11]).toEqual({ key: "2027-01", visits: 40, sales: 1 });
+    expect(v.months[10]).toEqual({ key: "2026-12", visits: 20, sales: 1 });
+    // March had a sale but no counted visits, so it stays out of the rate.
+    expect(v).toMatchObject({ thisMonth: 40, lastMonth: 20, total: 60, sales: 2 });
+    expect(v.conversion).toBeCloseTo(2 / 60);
+  });
+
+  it("has no rate without visits", () => {
+    expect(monthlyVisits([], [sale("2027-01-10T06:00:00Z")], now)).toMatchObject({ total: 0, conversion: null });
   });
 });

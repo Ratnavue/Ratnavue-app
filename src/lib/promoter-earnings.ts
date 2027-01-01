@@ -91,3 +91,45 @@ export function niceTicks(max: number, count = 3): number[] {
   if (ticks[ticks.length - 1] < max) ticks.push(ticks[ticks.length - 1] + step);
   return ticks;
 }
+
+export interface MonthlyVisits {
+  /** Oldest first, one per month: link visits and the sales paid that month (all currencies). */
+  months: { key: string; visits: number; sales: number }[];
+  thisMonth: number;
+  lastMonth: number;
+  total: number;
+  /** Sales in the months that had visits. */
+  sales: number;
+  /** Those sales per visit, or null with no visits. Only months with visits
+   *  count, so sales from before visits were counted don't inflate it. */
+  conversion: number | null;
+}
+
+export function monthlyVisits(
+  days: { day: Date; visits: number }[],
+  sales: { paidAt: Date }[],
+  now: Date,
+  monthCount = 12,
+): MonthlyVisits {
+  const months = lastMonthKeys(now, monthCount).map((key) => ({ key, visits: 0, sales: 0 }));
+  const byKey = new Map(months.map((m) => [m.key, m]));
+  for (const d of days) {
+    const m = byKey.get(monthKey(d.day));
+    if (m) m.visits += d.visits;
+  }
+  for (const s of sales) {
+    const m = byKey.get(monthKey(s.paidAt));
+    if (m) m.sales += 1;
+  }
+  const visited = months.filter((m) => m.visits > 0);
+  const total = visited.reduce((sum, m) => sum + m.visits, 0);
+  const salesInVisited = visited.reduce((sum, m) => sum + m.sales, 0);
+  return {
+    months,
+    thisMonth: months[months.length - 1].visits,
+    lastMonth: months.length > 1 ? months[months.length - 2].visits : 0,
+    total,
+    sales: salesInVisited,
+    conversion: total > 0 ? salesInVisited / total : null,
+  };
+}

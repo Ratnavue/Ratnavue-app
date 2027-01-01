@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createTranslator, NextIntlClientProvider } from "next-intl";
 import de from "../../../../../messages/de.json";
@@ -33,6 +33,7 @@ const commission = (id: string, amount: number, paidAt: string) => ({
 });
 
 afterEach(() => vi.useRealTimers());
+beforeEach(() => prismaMock.salesReferralVisitDay.findMany.mockResolvedValue([]));
 
 describe("promoter account page: earnings (German)", () => {
   it("shows this month against last month, the totals, and a bar per month with its tooltip", async () => {
@@ -60,7 +61,26 @@ describe("promoter account page: earnings (German)", () => {
     expect(screen.getByRole("button", { name: "Juli 2026: LKR 0.00 · Keine Verkäufe" })).toBeTruthy();
   });
 
-  it("leaves the section out for a promoter with no sales yet", async () => {
+  it("shows link visits and sales per visit, even before the first sale", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-20T06:00:00Z"));
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([]) as never);
+    prismaMock.salesReferralVisitDay.findMany.mockResolvedValue([
+      { day: new Date("2027-01-03T00:00:00Z"), visits: 12 },
+      { day: new Date("2026-12-10T00:00:00Z"), visits: 5 },
+    ] as never);
+
+    render(<NextIntlClientProvider locale="de" messages={de}>{await SalesReferralPage()}</NextIntlClientProvider>);
+
+    const v = de.account.salesReferral.earnings.visits;
+    expect(screen.getByText(de.account.salesReferral.earnings.none)).toBeTruthy();
+    expect(screen.getByText(v.title)).toBeTruthy();
+    expect(screen.getByText("Letzter Monat: 5")).toBeTruthy();
+    expect(screen.getByText("0.0%")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Januar 2027: 12 Aufrufe · Keine Verkäufe" })).toBeTruthy();
+  });
+
+  it("leaves the section out for a promoter with no sales or visits yet", async () => {
     prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(promoter([]) as never);
     render(await SalesReferralPage());
     expect(screen.queryByText(de.account.salesReferral.earnings.title)).toBeNull();

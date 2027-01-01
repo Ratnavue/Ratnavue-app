@@ -5088,7 +5088,22 @@
         "chartLabel": "{currency}-Provision pro Monat in den letzten 12 Monaten. Bester Monat: {month}, {amount}.",
         "showTable": "Als Tabelle anzeigen",
         "month": "Monat",
-        "commission": "Provision"
+        "commission": "Provision",
+        "visits": {
+          "title": "Link-Aufrufe",
+          "intro": "Personen, die Ihren Link geöffnet haben, jede einmal pro Tag gezählt. Suchmaschinen und Ihre eigenen Klicks werden nicht gezählt.",
+          "thisMonth": "Aufrufe diesen Monat",
+          "lastMonth": "Letzter Monat: {count}",
+          "total": "Aufrufe, letzte 12 Monate",
+          "sales": "Verkäufe in diesen Monaten",
+          "conversion": "Verkäufe pro Aufruf",
+          "visitCount": "{count, plural, =0 {Keine Aufrufe} one {# Aufruf} other {# Aufrufe}}",
+          "salesCount": "{count, plural, =0 {Keine Verkäufe} one {# Verkauf} other {# Verkäufe}}",
+          "chartLabel": "Aufrufe Ihres Links pro Monat in den letzten 12 Monaten: insgesamt {total}.",
+          "showTable": "Als Tabelle anzeigen",
+          "month": "Monat",
+          "visitsColumn": "Aufrufe"
+        }
       }
     },
     "password": {

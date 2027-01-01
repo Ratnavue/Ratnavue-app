@@ -6,8 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { summarizePromoterCommissions } from "@/lib/sales-referrals";
 import { CopyLinkButton } from "@/components/account/CopyLinkButton";
 import { RequestPayoutButton } from "@/components/account/RequestPayoutButton";
-import { PromoterEarningsChart } from "@/components/account/PromoterEarningsChart";
-import { monthlyEarnings } from "@/lib/promoter-earnings";
+import { PromoterEarningsChart, PromoterVisitsChart } from "@/components/account/PromoterEarningsChart";
+import { lastMonthKeys, monthlyEarnings, monthlyVisits } from "@/lib/promoter-earnings";
 import { formatPrice } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,17 +41,23 @@ export default async function SalesReferralPage() {
   // showSalesReferral), but a direct visit otherwise has nothing to show.
   if (!promoter) notFound();
 
-  const [t, tAccount, locale] = await Promise.all([getTranslations("account.salesReferral"), getTranslations("account.rewards"), getLocale()]);
+  const now = new Date();
+  // Link visits (lib/referral-visits.ts), from the first day of the earliest month charted.
+  const since = new Date(`${lastMonthKeys(now, 12)[0]}-01T00:00:00Z`);
+  const [t, tAccount, locale, visitDays] = await Promise.all([
+    getTranslations("account.salesReferral"),
+    getTranslations("account.rewards"),
+    getLocale(),
+    prisma.salesReferralVisitDay.findMany({ where: { promoterId: promoter.id, day: { gte: since } }, select: { day: true, visits: true } }),
+  ]);
   const appUrl = process.env.AUTH_URL ?? "http://localhost:3000";
   const link = `${appUrl}/?ref=${promoter.token}`;
-  const now = new Date();
 
   const totals = summarizePromoterCommissions(promoter.commissions, now);
   // Commission by the month its order was paid (lib/promoter-earnings.ts).
-  const earnings = monthlyEarnings(
-    promoter.commissions.map((c) => ({ currency: c.currency, commissionAmount: c.commissionAmount, paidAt: c.order.paidAt ?? c.createdAt })),
-    now,
-  );
+  const paidCommissions = promoter.commissions.map((c) => ({ currency: c.currency, commissionAmount: c.commissionAmount, paidAt: c.order.paidAt ?? c.createdAt }));
+  const earnings = monthlyEarnings(paidCommissions, now);
+  const visits = monthlyVisits(visitDays, paidCommissions, now);
   const openMemos = promoter.memos.filter((m) => m.items.some((i) => i.status === "OUT"));
   const closedMemos = promoter.memos.filter((m) => !m.items.some((i) => i.status === "OUT"));
   const date = (d: Date) => d.toLocaleDateString(locale);
@@ -116,19 +122,17 @@ export default async function SalesReferralPage() {
         </div>
       )}
 
-      {promoter.commissions.length > 0 && (
+      {(promoter.commissions.length > 0 || visits.total > 0) && (
         <div id="earnings" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
           <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("earnings.title")}</p>
           <p className="mt-1 text-sm text-charcoal/60">{t("earnings.intro")}</p>
-          {earnings.length === 0 ? (
-            <p className="mt-3 text-sm text-charcoal/55">{t("earnings.none")}</p>
-          ) : (
-            <div className="mt-4 space-y-8">
-              {earnings.map((e) => (
-                <PromoterEarningsChart key={e.currency} data={e} />
-              ))}
-            </div>
-          )}
+          {earnings.length === 0 && <p className="mt-3 text-sm text-charcoal/55">{t("earnings.none")}</p>}
+          <div className="mt-4 space-y-8">
+            {earnings.map((e) => (
+              <PromoterEarningsChart key={e.currency} data={e} />
+            ))}
+            {visits.total > 0 && <PromoterVisitsChart data={visits} />}
+          </div>
         </div>
       )}
 

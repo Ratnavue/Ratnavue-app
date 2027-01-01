@@ -31,6 +31,7 @@ import { APP_PATH_HEADER, withMarket } from "@/lib/market-shared";
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, SITE_URL, siteNameFor } from "@/lib/seo";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { VisitTracker } from "@/components/analytics/VisitTracker";
+import { ReferralVisitBeacon } from "@/components/analytics/ReferralVisitBeacon";
 import { LiteModeProvider } from "@/components/providers/LiteModeProvider";
 import { LITE_COOKIE, parseLiteChoice } from "@/lib/lite-mode-shared";
 import { CONSENT_COOKIE, analyticsAllowed, parseConsent, shouldAskConsent } from "@/lib/consent-shared";
@@ -258,6 +259,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* Unique-visitor counting for admin → Analytics. Not for staff, and
             only with consent where that is needed (see countVisits above). */}
         {countVisits && <VisitTracker />}
+        {/* Visits to promoters' ?ref= links: a count only, so always on. */}
+        <ReferralVisitBeacon />
       </body>
     </html>
   );

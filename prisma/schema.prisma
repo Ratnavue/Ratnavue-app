@@ -2954,6 +2954,21 @@ model SalesReferralPromoter {
   commissions    SalesReferralCommission[]
   payoutRequests SalesReferralPayoutRequest[]
   memos          PromoterMemo[]
+  visitDays      SalesReferralVisitDay[]
+}
+
+// How many people opened a promoter's ?ref= link, per Sri Lanka day. Only a
+// count: no IP, cookie or visitor id is kept. Each visitor counts once a day
+// (a hashed rate-limit key in RateLimitBucket), crawlers and the promoter's
+// own clicks not at all. Written by /api/referral-visit, see
+// lib/referral-visits.ts.
+model SalesReferralVisitDay {
+  promoterId String
+  promoter   SalesReferralPromoter @relation(fields: [promoterId], references: [id], onDelete: Cascade)
+  day        DateTime              @db.Date
+  visits     Int                   @default(0)
+
+  @@id([promoterId, day])
 }
 
 // One row per attributed, PAID order — created once in finalizePaidOrder

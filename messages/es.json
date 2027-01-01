@@ -5088,7 +5088,22 @@
         "chartLabel": "Comisión en {currency} por mes en los últimos 12 meses. Mejor mes: {month}, {amount}.",
         "showTable": "Ver como tabla",
         "month": "Mes",
-        "commission": "Comisión"
+        "commission": "Comisión",
+        "visits": {
+          "title": "Visitas al enlace",
+          "intro": "Personas que abrieron su enlace, cada una contada una vez al día. No se cuentan los buscadores ni sus propios clics.",
+          "thisMonth": "Visitas este mes",
+          "lastMonth": "Mes pasado: {count}",
+          "total": "Visitas, últimos 12 meses",
+          "sales": "Ventas en esos meses",
+          "conversion": "Ventas por visita",
+          "visitCount": "{count, plural, =0 {Sin visitas} one {# visita} other {# visitas}}",
+          "salesCount": "{count, plural, =0 {Sin ventas} one {# venta} other {# ventas}}",
+          "chartLabel": "Visitas a su enlace por mes en los últimos 12 meses: {total} en total.",
+          "showTable": "Ver como tabla",
+          "month": "Mes",
+          "visitsColumn": "Visitas"
+        }
       }
     },
     "password": {
