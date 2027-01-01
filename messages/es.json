@@ -1583,7 +1583,8 @@
       "taxes": "Pagos de impuestos",
       "thank-you-cards": "Tarjetas de agradecimiento",
       "translations": "Traducciones",
-      "wholesale-applications": "Solicitudes mayoristas"
+      "wholesale-applications": "Solicitudes mayoristas",
+      "price-list": "Lista de precios"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -2923,6 +2924,21 @@
           "label": "Inteligencia de exportación",
           "short": "Exportación",
           "description": "Usar el panel de exportación y la verificación de beneficio, y mantener al día sus datos de aranceles, IVA, precios y fletes. Muestra los precios de coste de los artículos para la verificación de beneficio."
+        },
+        "promoterOrders": {
+          "label": "Sus propios pedidos como promotor",
+          "short": "Pedidos propios",
+          "description": "La página de pedidos, mostrando solo los pedidos atribuidos a esta persona como promotor de ventas. Si también tiene Pedidos, ve todos los pedidos."
+        },
+        "priceList": {
+          "label": "Lista de precios (solo lectura)",
+          "short": "Lista de precios",
+          "description": "Ver los anuncios activos de gemas y joyas de su tienda con precio de venta y de referencia. No se puede cambiar nada y nunca se muestran los costes."
+        },
+        "messages": {
+          "label": "Mensajes de clientes",
+          "short": "Mensajes",
+          "description": "Leer y responder chats de clientes desde la bandeja de mensajes, sin las páginas de presupuestos, búsquedas ni compradores externos."
         }
       },
       "emailLanguage": {
@@ -4569,6 +4585,23 @@
         },
         "reminded": "recordatorio enviado el {date}"
       }
+    },
+    "priceList": {
+      "title": "Lista de precios",
+      "intro": "Lo que está a la venta ahora y a qué precio. Solo lectura: los precios los cambia un administrador.",
+      "kind": {
+        "gems": "Gemas",
+        "jewelry": "Joyas"
+      },
+      "search": "Buscar por nombre o número de artículo",
+      "col": {
+        "item": "Artículo",
+        "retail": "Precio de venta",
+        "reference": "Precio de referencia",
+        "stock": "Existencias"
+      },
+      "empty": "No hay coincidencias.",
+      "optionSoldOut": "agotado"
     }
   },
   "chat": {

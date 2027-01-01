@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { hasStaffArea } from "@/lib/rbac";
 import { getUnreadCountsFor } from "@/lib/chat";
 import { Pagination } from "@/components/ui/Pagination";
 import { AdminMessagesInbox, type InboxRow } from "@/components/admin/AdminMessagesInbox";
@@ -184,7 +185,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
         </div>
       </div>
 
-      {session?.user && <AdminMessagesInbox rows={pageRows} currentAdminId={session.user.id} />}
+      {session?.user && <AdminMessagesInbox rows={pageRows} currentAdminId={session.user.id} canOpenRequests={hasStaffArea(session.user, "requests")} />}
 
       <Pagination currentPage={page} totalPages={totalPages} searchParams={sp} />
     </div>

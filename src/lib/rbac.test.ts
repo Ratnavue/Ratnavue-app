@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { requireStaffArea, hasStaffArea, marketFilterFor, requireMarketAccess } from "@/lib/rbac";
+import { requireStaffArea, hasStaffArea, marketFilterFor, requireMarketAccess, canAccessOrder, orderScopeFor } from "@/lib/rbac";
 import { auth } from "@/lib/auth";
 import { prismaMock } from "@/test/prisma-mock";
 
@@ -86,5 +86,38 @@ describe("requireMarketAccess", () => {
 
   it("rejects a plain CUSTOMER outright", async () => {
     await expect(requireMarketAccess({ role: "CUSTOMER", staffMarketScope: null }, "intl")).rejects.toThrow("FORBIDDEN");
+  });
+});
+
+describe("own promoter orders", () => {
+  const promoterStaff = { id: "u-ishan", role: "STAFF", staffMarketScope: "lk", staffPermissions: ["promoterOrders"] };
+
+  it("limits the order list to their own promoter sales, in their store", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ id: "p1" } as never);
+    expect(await orderScopeFor(promoterStaff)).toEqual({ market: "lk", referredByPromoterId: "p1" });
+    expect(await orderScopeFor({ ...promoterStaff, staffPermissions: ["orders", "promoterOrders"] })).toEqual({ market: "lk" });
+    expect(await orderScopeFor({ ...promoterStaff, staffPermissions: ["messages"] })).toBeNull();
+    expect(await orderScopeFor({ id: "a", role: "ADMIN", staffMarketScope: null })).toEqual({});
+  });
+
+  it("shows nothing to someone who isn't a promoter", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue(null);
+    expect(await orderScopeFor(promoterStaff)).toEqual({ market: "lk", referredByPromoterId: "__none__" });
+  });
+
+  it("opens only an order credited to them", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ id: "p1" } as never);
+    expect(await canAccessOrder(promoterStaff, { market: "lk", referredByPromoterId: "p1" })).toBe(true);
+    expect(await canAccessOrder(promoterStaff, { market: "lk", referredByPromoterId: "p2" })).toBe(false);
+    expect(await canAccessOrder(promoterStaff, { market: "lk", referredByPromoterId: null })).toBe(false);
+    expect(await canAccessOrder(promoterStaff, { market: "intl", referredByPromoterId: "p1" })).toBe(false);
+  });
+
+  it("looks an order up by id when only that is known", async () => {
+    prismaMock.salesReferralPromoter.findUnique.mockResolvedValue({ id: "p1" } as never);
+    prismaMock.order.findUnique.mockResolvedValue({ market: "lk", referredByPromoterId: "p1" } as never);
+    expect(await canAccessOrder(promoterStaff, "o1")).toBe(true);
+    prismaMock.order.findUnique.mockResolvedValue(null);
+    expect(await canAccessOrder(promoterStaff, "missing")).toBe(false);
   });
 });

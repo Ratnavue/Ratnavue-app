@@ -1,6 +1,8 @@
 import { auth } from "@/lib/auth";
 import { getAccountStanding } from "@/lib/account-standing";
 import { isUserDisabled } from "@/lib/user-status";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import type { StaffArea } from "@/lib/staff-permissions";
 
 export async function requireUser() {
@@ -74,4 +76,58 @@ export function marketFilterFor(user: { role: string; staffMarketScope: string |
 export async function getCurrentUser() {
   const session = await auth();
   return session?.user ?? null;
+}
+
+type OrderUser = { id?: string; role: string; staffMarketScope: string | null; staffPermissions?: string[] };
+
+/** True when this user may open the Orders page at all: an ADMIN, or STAFF
+ * with "orders" (every order in their store) or "promoterOrders" (only
+ * the orders credited to them as a sales promoter). */
+export function hasOrdersAccess(user: { role: string; staffPermissions?: string[] } | null | undefined): boolean {
+  return hasStaffArea(user, "orders") || hasStaffArea(user, "promoterOrders");
+}
+
+/** requireStaffArea for the Orders page: either orders area will do. Pair it
+ * with requireOrderAccess for the order being acted on. */
+export async function requireOrdersArea() {
+  const user = await requireUser();
+  if (!hasOrdersAccess(user)) throw new Error("FORBIDDEN");
+  return user;
+}
+
+/** The orders this person may see, as a filter for any order query: {} for
+ * an ADMIN, their store for STAFF with "orders", and their store AND their
+ * own promoter sales for STAFF with only "promoterOrders". Null: none. */
+export async function orderScopeFor(user: OrderUser): Promise<Prisma.OrderWhereInput | null> {
+  if (user.role === "ADMIN") return {};
+  if (user.role !== "STAFF") return null;
+  const market = marketFilterFor(user);
+  const inMarket = market ? { market } : {};
+  if (hasStaffArea(user, "orders")) return inMarket;
+  if (!hasStaffArea(user, "promoterOrders")) return null;
+  const promoter = user.id ? await prisma.salesReferralPromoter.findUnique({ where: { userId: user.id }, select: { id: true } }) : null;
+  // Not (or no longer) a promoter: nothing is theirs.
+  return { ...inMarket, referredByPromoterId: promoter?.id ?? "__none__" };
+}
+
+type OrderRef = { market: string; referredByPromoterId?: string | null };
+
+/** Non-throwing: may this person see and act on this order? Pass the order
+ * already loaded (its market and referredByPromoterId), or its id. The
+ * same rule as orderScopeFor, checked against one order. */
+export async function canAccessOrder(user: OrderUser, order: OrderRef | string): Promise<boolean> {
+  if (user.role === "ADMIN") return true;
+  if (user.role !== "STAFF") return false;
+  const ref = typeof order === "string" ? await prisma.order.findUnique({ where: { id: order }, select: { market: true, referredByPromoterId: true } }) : order;
+  if (!ref || !hasMarketAccess(user, ref.market)) return false;
+  if (hasStaffArea(user, "orders")) return true;
+  if (!hasStaffArea(user, "promoterOrders") || !ref.referredByPromoterId || !user.id) return false;
+  const promoter = await prisma.salesReferralPromoter.findUnique({ where: { userId: user.id }, select: { id: true } });
+  return promoter?.id === ref.referredByPromoterId;
+}
+
+/** Throws unless this person may act on this order (store, and for a
+ * promoter-only staff member, that it's one of their own sales). */
+export async function requireOrderAccess(user: OrderUser, order: OrderRef | string): Promise<void> {
+  if (!(await canAccessOrder(user, order))) throw new Error("FORBIDDEN");
 }

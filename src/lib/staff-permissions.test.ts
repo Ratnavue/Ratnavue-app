@@ -82,3 +82,30 @@ describe("staffCanAccessPath / firstStaffPath / nav", () => {
     expect(parseStaffPermissions(null)).toEqual([]);
   });
 });
+
+describe("promoter orders, price list and messages areas", () => {
+  it("opens the Orders page for own promoter orders, but not the manual sale", () => {
+    expect(staffCanAccessPath(["promoterOrders"], "/admin/orders")).toBe(true);
+    expect(staffCanAccessPath(["promoterOrders"], "/admin/orders/abc")).toBe(true);
+    expect(staffCanAccessPath(["promoterOrders"], "/admin/orders/manual/new")).toBe(false);
+    expect(staffNavLinks(["promoterOrders"]).map((l) => l.href)).toEqual(["/admin/orders"]);
+  });
+
+  it("opens the read-only price list and nothing of the catalog", () => {
+    expect(staffCanAccessPath(["priceList"], "/admin/price-list")).toBe(true);
+    expect(staffCanAccessPath(["priceList"], "/admin/gems")).toBe(false);
+    expect(staffCanAccessPath(["priceList"], "/admin/gems/abc")).toBe(false);
+  });
+
+  it("opens the messages inbox and support chats, not the request pages", () => {
+    expect(staffCanAccessPath(["messages"], "/admin/messages")).toBe(true);
+    expect(staffCanAccessPath(["messages"], "/admin/support/u1")).toBe(true);
+    expect(staffCanAccessPath(["messages"], "/admin/quotes")).toBe(false);
+    expect(staffCanAccessPath(["messages"], "/admin/external-buyers")).toBe(false);
+    expect(firstStaffPath(["messages"])).toBe("/admin/messages");
+  });
+
+  it("keeps the new areas when saved", () => {
+    expect(parseStaffPermissions(["promoterOrders", "priceList", "messages", "nope"])).toEqual(["promoterOrders", "priceList", "messages"]);
+  });
+});

@@ -31,6 +31,7 @@ const KEYWORDS: Record<string, string> = {
   "/admin/recycle-bin": "deleted restore trash",
   "/admin/media": "photos videos images uploads",
   "/admin/messages": "chat inbox",
+  "/admin/price-list": "prices retail reference view only",
   "/admin/quotes": "quotations custom price",
   "/admin/site-status": "maintenance offline",
   "/admin/thank-you-cards": "print card templates",

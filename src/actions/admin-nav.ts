@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { hasStaffArea, marketFilterFor, requireUser } from "@/lib/rbac";
+import { hasStaffArea, marketFilterFor, orderScopeFor, requireUser } from "@/lib/rbac";
 import { getAttention, navCounts } from "@/lib/admin-attention";
 import { parseItemNumber } from "@/lib/item-number";
 import { saleCode } from "@/lib/trade-shared";
@@ -48,6 +48,7 @@ export async function searchAdminRecordsAction(query: string): Promise<RecordHit
   const phone = digits.length >= 6 && /^[\d\s+()-]+$/.test(q) ? { contains: digits } : null;
   const saleNumber = /^(ps[\s-]*)?\d{1,6}$/i.test(q) ? Number(q.replace(/\D/g, "")) : null;
   const none = Promise.resolve([] as never[]);
+  const orderWhere = await orderScopeFor(user);
   const catalog = hasStaffArea(user, "catalog");
 
   const [gems, jewelry, orders, customers, manual, suppliers, buyers, sales] = await Promise.all([
@@ -57,8 +58,8 @@ export async function searchAdminRecordsAction(query: string): Promise<RecordHit
     catalog
       ? prisma.jewelryPiece.findMany({ where: { ...inMarket, OR: [{ name: contains }, ...(item?.kind === "jewelry" ? [{ itemNumber: item.itemNumber }] : [])] }, select: { id: true, name: true, itemNumber: true, stockStatus: true }, take: PER_KIND, orderBy: { updatedAt: "desc" } })
       : none,
-    hasStaffArea(user, "orders")
-      ? prisma.order.findMany({ where: { ...inMarket, OR: [{ orderNumber: contains }, { user: { email: contains } }] }, select: { id: true, orderNumber: true, status: true, user: { select: { email: true } } }, take: PER_KIND, orderBy: { createdAt: "desc" } })
+    orderWhere
+      ? prisma.order.findMany({ where: { ...orderWhere, OR: [{ orderNumber: contains }, { user: { email: contains } }] }, select: { id: true, orderNumber: true, status: true, user: { select: { email: true } } }, take: PER_KIND, orderBy: { createdAt: "desc" } })
       : none,
     isAdmin
       ? prisma.user.findMany({ where: { role: "CUSTOMER", OR: [{ name: contains }, { email: contains }, ...(phone ? [{ phone }] : [])] }, select: { id: true, name: true, email: true }, take: PER_KIND })

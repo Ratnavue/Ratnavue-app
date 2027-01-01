@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { hasMarketAccess, requireStaffArea } from "@/lib/rbac";
+import { canAccessOrder, requireOrdersArea } from "@/lib/rbac";
 
 export interface OrderPeekLine {
   label: string;
@@ -46,7 +46,7 @@ const FIRST_PHOTO = { where: { type: "IMAGE" as const }, orderBy: [{ isPrimary: 
  * doesn't exist or is in a store this person can't see.
  */
 export async function orderPeekAction(id: string): Promise<OrderPeek | null> {
-  const user = await requireStaffArea("orders");
+  const user = await requireOrdersArea();
   if (typeof id !== "string" || !id) return null;
   const o = await prisma.order.findUnique({
     where: { id },
@@ -60,7 +60,7 @@ export async function orderPeekAction(id: string): Promise<OrderPeek | null> {
       },
     },
   });
-  if (!o || !hasMarketAccess(user, o.market)) return null;
+  if (!o || !(await canAccessOrder(user, o))) return null;
 
   const money = [
     { key: "subtotal", amount: o.subtotal },

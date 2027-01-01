@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { canAccessOrder } from "@/lib/rbac";
 import Image from "next/image";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -66,10 +67,10 @@ export default async function AdminOrderDetailPage({ params }: PageProps<"/admin
   // action on this page) makes the same check again server-side; this is
   // just what decides whether the page renders at all.
   const isStaff = session?.user?.role === "STAFF";
-  if (isStaff) {
-    const scope = session!.user.staffMarketScope;
-    if (scope !== "both" && scope !== order.market) notFound();
-  }
+  // Their store, and for a staff member with only their own promoter
+  // orders, one credited to them (requireOrderAccess checks it again on
+  // every action).
+  if (isStaff && !(session?.user && (await canAccessOrder(session.user, order)))) notFound();
 
   // A walk-in sale has no account, so no chat thread either.
   const initialMessages = order.userId ? await pollChatMessages("order", id) : [];

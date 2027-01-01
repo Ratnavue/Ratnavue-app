@@ -42,7 +42,9 @@ function rowKey(r: Pick<InboxRow, "requestType" | "requestId">): string {
  * every reply requiring a full navigation to that request's own detail
  * page (still one click away via "Full page" for anything that needs
  * more, like changing a quote's status). */
-export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows: InboxRow[]; currentAdminId: string }) {
+/** `canOpenRequests`: false for staff with customer messages only, who can
+ * reply here but can't open the quote and sourcing pages themselves. */
+export function AdminMessagesInbox({ rows: initialRows, currentAdminId, canOpenRequests = true }: { rows: InboxRow[]; currentAdminId: string; canOpenRequests?: boolean }) {
   const t = useTranslations("admin.requests.messages");
   const locale = useLocale();
   const [rows, setRows] = useState(initialRows);
@@ -136,9 +138,11 @@ export function AdminMessagesInbox({ rows: initialRows, currentAdminId }: { rows
                 <p className="truncate text-sm font-medium text-charcoal">{selected.customerName}</p>
                 <p className="truncate text-xs text-charcoal/50">{selected.itemLabel}</p>
               </div>
-              <Link href={rowHref(selected)} className="shrink-0 text-xs text-gold hover:underline">
-                {t("fullPage")}
-              </Link>
+              {(canOpenRequests || selected.requestType === "general") && (
+                <Link href={rowHref(selected)} className="shrink-0 text-xs text-gold hover:underline">
+                  {t("fullPage")}
+                </Link>
+              )}
             </div>
             {panelMessages === null ? (
               <div className="rounded-b-xl border border-t-0 border-border-subtle bg-surface p-5">

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { canAccessOrder } from "@/lib/rbac";
 import { getMarket } from "@/lib/market";
 import {
   getChatContext,
@@ -21,7 +22,8 @@ export type ChatTag = { type: "gemstone" | "jewelry"; id: string } | { type: "ca
 /** True when this session may act on the "admin side" of a conversation —
  * a real ADMIN always. A STAFF user needs the matching area switched on:
  * "orders" for an order thread (and then only within their market scope,
- * since an order has a store), "requests" for quote, sourcing and general
+ * since an order has a store; "promoterOrders" for their own promoter
+ * sales only), "requests" or "messages" for quote, sourcing and general
  * support threads (which have no store, so no market check applies). */
 async function isChatAdminSide(user: { id: string; role: string; staffMarketScope: string | null; staffPermissions: string[] }, requestType: ChatRequestType, requestId: string): Promise<boolean> {
   // A "general" thread's requestId IS the customer's own userId (see
@@ -39,10 +41,10 @@ async function isChatAdminSide(user: { id: string; role: string; staffMarketScop
   if (requestType === "general" && requestId === user.id) return false;
   if (user.role === "ADMIN") return true;
   if (user.role !== "STAFF") return false;
-  if (requestType !== "order") return user.staffPermissions.includes("requests");
-  if (!user.staffPermissions.includes("orders")) return false;
-  const order = await prisma.order.findUnique({ where: { id: requestId }, select: { market: true } });
-  return !!order && (user.staffMarketScope === "both" || user.staffMarketScope === order.market);
+  // "messages" is the customer chats alone, without the request pages.
+  if (requestType !== "order") return user.staffPermissions.includes("requests") || user.staffPermissions.includes("messages");
+  // Their store, or only their own promoter sales (lib/rbac.ts).
+  return canAccessOrder(user, requestId);
 }
 
 function requestPaths(requestType: ChatRequestType, requestId: string): string[] {

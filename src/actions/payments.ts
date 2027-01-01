@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, requireStaffArea, requireMarketAccess } from "@/lib/rbac";
+import { requireAdmin, requireOrdersArea, requireOrderAccess } from "@/lib/rbac";
 import { RECORDABLE_METHODS, changeOrderStatus, deletePayment, movePayment, recordPayment, type PaymentResult } from "@/lib/payments";
 
 // The admin payments panel on an order (components/admin/OrderPaymentsPanel).
@@ -28,10 +28,10 @@ const recordSchema = z.object({
 });
 
 export async function recordOrderPaymentAction(orderId: string, formData: FormData): Promise<PaymentResult> {
-  const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
+  const user = await requireOrdersArea();
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, referredByPromoterId: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
 
   const parsed = recordSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the payment details." };

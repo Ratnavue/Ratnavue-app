@@ -1583,7 +1583,8 @@
       "taxes": "Paiements d'impôts",
       "thank-you-cards": "Cartes de remerciement",
       "translations": "Traductions",
-      "wholesale-applications": "Demandes de compte grossiste"
+      "wholesale-applications": "Demandes de compte grossiste",
+      "price-list": "Liste de prix"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -2923,6 +2924,21 @@
           "label": "Veille export",
           "short": "Export",
           "description": "Utiliser le tableau de bord export et le contrôle de marge, et tenir à jour ses données de droits, TVA, prix et tarifs. Affiche les prix de revient des articles pour le contrôle de marge."
+        },
+        "promoterOrders": {
+          "label": "Leurs propres commandes de promoteur",
+          "short": "Commandes propres",
+          "description": "La page Commandes, limitée aux commandes qui leur sont attribuées en tant que promoteur. Avec Commandes également activé, ils voient toutes les commandes."
+        },
+        "priceList": {
+          "label": "Liste de prix (lecture seule)",
+          "short": "Liste de prix",
+          "description": "Voir les annonces de pierres et de bijoux en ligne de leur boutique avec prix de vente et prix de référence. Rien ne peut être modifié et les coûts ne sont jamais affichés."
+        },
+        "messages": {
+          "label": "Messages clients",
+          "short": "Messages",
+          "description": "Lire et répondre aux discussions des clients depuis la boîte de réception, sans les pages de devis, de recherche ni d’acheteurs externes."
         }
       },
       "emailLanguage": {
@@ -4569,6 +4585,23 @@
         },
         "reminded": "rappel envoyé le {date}"
       }
+    },
+    "priceList": {
+      "title": "Liste de prix",
+      "intro": "Ce qui est en vente et à quel prix. Lecture seule : les prix sont modifiés par un administrateur.",
+      "kind": {
+        "gems": "Pierres",
+        "jewelry": "Bijoux"
+      },
+      "search": "Rechercher par nom ou numéro d’article",
+      "col": {
+        "item": "Article",
+        "retail": "Prix de vente",
+        "reference": "Prix de référence",
+        "stock": "Stock"
+      },
+      "empty": "Aucun résultat.",
+      "optionSoldOut": "épuisé"
     }
   },
   "chat": {

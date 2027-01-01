@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { requireAdmin, requireStaffArea, requireMarketAccess } from "@/lib/rbac";
+import { requireAdmin, requireOrdersArea, requireOrderAccess } from "@/lib/rbac";
 import {
   finalizePaidOrder, cancelPendingOrder, markOrderShipped, markOrderDelivered, submitOrderShippingDetails, revertOrderToUnpaid,
   confirmCodDepositReceived, collectCodPaymentAndDeliver, setCodDeliveryDetails, markOrderHandedOver,
@@ -25,10 +25,10 @@ function revalidateOrders() {
 // Only a still-pending bank-transfer order qualifies: a card order is
 // settled by PayHere itself, never by hand.
 export async function markOrderPaid(orderId: string): Promise<ActionResult> {
-  const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true, paymentMethod: true, needsShippingDetails: true, market: true } });
+  const user = await requireOrdersArea();
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true, paymentMethod: true, needsShippingDetails: true, market: true, referredByPromoterId: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
   if (order.paymentMethod !== "WIRE_TRANSFER") return { ok: false, error: "Only bank-transfer orders can be marked paid by hand." };
   if (order.status !== "PENDING_PAYMENT") return { ok: false, error: "This order isn't awaiting payment." };
   if (order.needsShippingDetails) return { ok: false, error: "The customer hasn't added shipping details for this order yet." };
@@ -61,10 +61,10 @@ export async function cancelOrderAsAdmin(orderId: string): Promise<ActionResult>
 // landed — see confirmCodDepositReceived's own doc comment for why this
 // never calls finalizePaidOrder (it's a partial payment).
 export async function confirmCodDepositReceivedByAdmin(orderId: string): Promise<ActionResult> {
-  const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
+  const user = await requireOrdersArea();
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, referredByPromoterId: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
 
   const result = await confirmCodDepositReceived(orderId);
   if (!result.ok) return { ok: false, error: result.error ?? "Couldn't confirm the deposit." };
@@ -77,10 +77,10 @@ export async function confirmCodDepositReceivedByAdmin(orderId: string): Promise
 // combined action rather than "mark paid" then separately "mark
 // delivered". Staff-scoped, same as confirming a wire transfer today.
 export async function markCodCollectedByAdmin(orderId: string): Promise<ActionResult> {
-  const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
+  const user = await requireOrdersArea();
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, referredByPromoterId: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
 
   const result = await collectCodPaymentAndDeliver(orderId);
   if (!result.ok) return { ok: false, error: result.error ?? "Couldn't record this order as collected." };
@@ -91,10 +91,10 @@ export async function markCodCollectedByAdmin(orderId: string): Promise<ActionRe
 // An admin recording/updating who's collecting the cash at the door for a
 // COD order, and the link the customer can track it with.
 export async function setCodDeliveryDetailsByAdmin(orderId: string, formData: FormData): Promise<ActionResult> {
-  const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
+  const user = await requireOrdersArea();
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, referredByPromoterId: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
 
   const parsed = codDeliveryDetailsSchema.safeParse({
     agentName: formData.get("agentName") ?? "",
@@ -114,7 +114,7 @@ export async function setCodDeliveryDetailsByAdmin(orderId: string, formData: Fo
 // own comment for the 17track registration and notification/email it
 // triggers).
 export async function markOrderShippedByAdmin(orderId: string, formData: FormData): Promise<ActionResult> {
-  const user = await requireStaffArea("orders");
+  const user = await requireOrdersArea();
   const result = await shipOne(user, orderId, {
     carrier: formData.get("carrier"),
     trackingNumber: formData.get("trackingNumber"),
@@ -124,13 +124,13 @@ export async function markOrderShippedByAdmin(orderId: string, formData: FormDat
   return result;
 }
 
-type OrdersUser = Awaited<ReturnType<typeof requireStaffArea>>;
+type OrdersUser = Awaited<ReturnType<typeof requireOrdersArea>>;
 
 /** One order to shipped, for the single and the bulk action: the caller has checked the area. */
 async function shipOne(user: OrdersUser, orderId: string, input: { carrier: unknown; trackingNumber: unknown; trackingUrl: unknown }): Promise<ActionResult> {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, referredByPromoterId: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
 
   const parsed = shipOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid shipping details." };
@@ -158,7 +158,7 @@ export interface BulkShipRow {
  * row doesn't stop the rest: the answer says how each one went.
  */
 export async function bulkShipOrdersAction(rows: BulkShipRow[]): Promise<{ orderId: string; ok: boolean; error?: string }[]> {
-  const user = await requireStaffArea("orders");
+  const user = await requireOrdersArea();
   if (!Array.isArray(rows) || rows.length === 0) return [];
   if (rows.length > 50) return rows.map((r) => ({ orderId: String(r?.orderId ?? ""), ok: false, error: "Ship at most 50 orders at a time." }));
   const results: { orderId: string; ok: boolean; error?: string }[] = [];
@@ -179,10 +179,10 @@ export async function bulkShipOrdersAction(rows: BulkShipRow[]): Promise<{ order
 // revertOrderToUnpaid's own doc comment for what this does and, just as
 // importantly, doesn't automatically undo.
 export async function revertOrderToUnpaidAction(orderId: string, formData: FormData): Promise<ActionResult> {
-  const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true } });
+  const user = await requireOrdersArea();
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, referredByPromoterId: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
 
   const reason = String(formData.get("reason") ?? "").trim();
   if (!reason) return { ok: false, error: "A reason is required." };
@@ -207,10 +207,10 @@ export async function markOrderDeliveredByAdmin(orderId: string): Promise<Action
 // A paid order handed to the buyer in person (a walk-in sale, a collection)
 // — done without shipping. Same people who may ship an order may do this.
 export async function markOrderHandedOverByAdmin(orderId: string): Promise<ActionResult> {
-  const user = await requireStaffArea("orders");
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, orderNumber: true } });
+  const user = await requireOrdersArea();
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { market: true, referredByPromoterId: true, orderNumber: true } });
   if (!order) return { ok: false, error: "Order not found." };
-  await requireMarketAccess(user, order.market);
+  await requireOrderAccess(user, order);
   const result = await markOrderHandedOver(orderId);
   if (!result.ok) return { ok: false, error: result.error ?? "Couldn't mark this order handed over." };
   await logActivity(user, `Marked order ${order.orderNumber} handed over (delivered in person)`, `/admin/orders/${orderId}`);

@@ -1583,7 +1583,8 @@
       "taxes": "Steuerzahlungen",
       "thank-you-cards": "Dankeskarten",
       "translations": "Übersetzungen",
-      "wholesale-applications": "Großhandelsanträge"
+      "wholesale-applications": "Großhandelsanträge",
+      "price-list": "Preisliste"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -2923,6 +2924,21 @@
           "label": "Export-Analyse",
           "short": "Export",
           "description": "Das Export-Dashboard und die Gewinnprüfung nutzen und deren Zoll-, MwSt.-, Preis- und Frachtdaten aktuell halten. Zeigt für die Gewinnprüfung die Einkaufspreise der Artikel."
+        },
+        "promoterOrders": {
+          "label": "Eigene Vermittler-Bestellungen",
+          "short": "Eigene Bestellungen",
+          "description": "Die Seite Bestellungen, nur mit den Bestellungen, die ihnen als Vermittler zugeordnet sind. Ist auch Bestellungen aktiviert, sehen sie alle Bestellungen."
+        },
+        "priceList": {
+          "label": "Preisliste (nur ansehen)",
+          "short": "Preisliste",
+          "description": "Die aktiven Edelstein- und Schmuckangebote ihres Shops mit Verkaufs- und Referenzpreis ansehen. Nichts kann geändert werden, Einkaufspreise werden nie angezeigt."
+        },
+        "messages": {
+          "label": "Kundennachrichten",
+          "short": "Nachrichten",
+          "description": "Kundenchats im Nachrichten-Posteingang lesen und beantworten, ohne die Seiten für Angebote, Beschaffung und externe Käufer."
         }
       },
       "emailLanguage": {
@@ -4569,6 +4585,23 @@
         },
         "reminded": "Erinnerung gesendet am {date}"
       }
+    },
+    "priceList": {
+      "title": "Preisliste",
+      "intro": "Was gerade zum Verkauf steht und zu welchem Preis. Nur zum Ansehen: Preise ändert ein Administrator.",
+      "kind": {
+        "gems": "Edelsteine",
+        "jewelry": "Schmuck"
+      },
+      "search": "Nach Name oder Artikelnummer suchen",
+      "col": {
+        "item": "Artikel",
+        "retail": "Verkaufspreis",
+        "reference": "Referenzpreis",
+        "stock": "Bestand"
+      },
+      "empty": "Keine Treffer.",
+      "optionSoldOut": "ausverkauft"
     }
   },
   "chat": {

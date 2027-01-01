@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { hasStaffArea, marketFilterFor } from "@/lib/rbac";
+import { hasStaffArea, orderScopeFor } from "@/lib/rbac";
 import { getAuctionDisplayState } from "@/lib/auctions";
 import type { getOwedRows } from "@/lib/trade-payments";
 import { todayInColombo } from "@/lib/trade-shared";
@@ -26,6 +26,8 @@ export interface Attention {
 }
 
 export interface AttentionUser {
+  /** Needed for a staff member who sees only their own promoter orders. */
+  id?: string;
   role: string;
   staffPermissions?: string[];
   staffMarketScope: string | null;
@@ -46,16 +48,18 @@ function daysAgo(n: number): Date {
  */
 export async function getAttention(user: AttentionUser, { owed = null }: { owed?: Awaited<ReturnType<typeof getOwedRows>> | null } = {}): Promise<Attention[]> {
   const isAdmin = user.role === "ADMIN";
-  const scoped = marketFilterFor(user);
-  const inMarket = scoped ? { market: scoped } : {};
   const requests = hasStaffArea(user, "requests");
-  const orders = hasStaffArea(user, "orders");
+  // Customer chats: the full requests area, or messages on their own.
+  const messages = requests || hasStaffArea(user, "messages");
+  // Which orders count: their store, or only their own promoter sales.
+  const orderWhere = await orderScopeFor(user);
+  const orders = orderWhere !== null;
   const none = <T,>(value: T) => Promise.resolve(value);
   const startOfToday = new Date(`${todayInColombo()}T00:00:00Z`);
 
   const [unread, buyerComments, reactions, toShip, refunds, awaitingPayment, quotes, sourcing, auctions, wholesale, reviews, stonesLate] = await Promise.all([
     // Conversations with a customer message the shop hasn't opened since.
-    requests
+    messages
       ? prisma.$queryRaw<{ n: bigint | number }[]>(Prisma.sql`
           SELECT COUNT(DISTINCT m."threadId") AS n
           FROM "ChatMessage" m JOIN "ChatThread" t ON t.id = m."threadId"
@@ -64,9 +68,9 @@ export async function getAttention(user: AttentionUser, { owed = null }: { owed?
     // External buyers' comments of the last month, to find those still waiting on a reply.
     requests ? prisma.externalComment.findMany({ where: { createdAt: { gte: daysAgo(30) } }, orderBy: { createdAt: "asc" }, select: { requestId: true, fromBuyer: true } }) : none([]),
     requests ? prisma.externalSubmission.findMany({ where: { buyerRespondedAt: { gte: daysAgo(7) }, buyerResponse: { not: null } }, select: { requestId: true } }) : none([]),
-    orders ? prisma.order.count({ where: { status: "PAID", ...inMarket } }) : none(0),
-    orders ? prisma.refundRequest.count({ where: { status: "REQUESTED", order: inMarket } }) : none(0),
-    orders ? prisma.order.count({ where: { status: "PENDING_PAYMENT", ...inMarket } }) : none(0),
+    orders ? prisma.order.count({ where: { status: "PAID", ...orderWhere } }) : none(0),
+    orders ? prisma.refundRequest.count({ where: { status: "REQUESTED", order: orderWhere ?? {} } }) : none(0),
+    orders ? prisma.order.count({ where: { status: "PENDING_PAYMENT", ...orderWhere } }) : none(0),
     requests ? prisma.quoteRequest.count({ where: { status: "SUBMITTED" } }) : none(0),
     requests ? prisma.sourcingRequest.count({ where: { status: "SUBMITTED" } }) : none(0),
     // Effective state is computed, not stored (lib/auctions.ts), so "awaiting confirmation" is counted here.

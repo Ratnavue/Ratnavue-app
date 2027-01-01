@@ -1583,7 +1583,8 @@
       "taxes": "Pagamentos de impostos",
       "thank-you-cards": "Cartões de agradecimento",
       "translations": "Traduções",
-      "wholesale-applications": "Pedidos de revenda"
+      "wholesale-applications": "Pedidos de revenda",
+      "price-list": "Lista de preços"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -2923,6 +2924,21 @@
           "label": "Inteligência de exportação",
           "short": "Exportação",
           "description": "Usar o painel de exportação e a verificação de lucro, e manter atualizados os dados de impostos, IVA, preços e fretes. Mostra os preços de custo dos itens para a verificação de lucro."
+        },
+        "promoterOrders": {
+          "label": "As suas próprias encomendas de promotor",
+          "short": "Encomendas próprias",
+          "description": "A página de encomendas, só com as encomendas atribuídas a esta pessoa como promotor de vendas. Com Encomendas também ativo, vê todas as encomendas."
+        },
+        "priceList": {
+          "label": "Lista de preços (só leitura)",
+          "short": "Lista de preços",
+          "description": "Ver os anúncios ativos de gemas e joias da sua loja com preço de venda e de referência. Nada pode ser alterado e os custos nunca são mostrados."
+        },
+        "messages": {
+          "label": "Mensagens de clientes",
+          "short": "Mensagens",
+          "description": "Ler e responder a conversas de clientes na caixa de mensagens, sem as páginas de orçamentos, pesquisa ou compradores externos."
         }
       },
       "emailLanguage": {
@@ -4569,6 +4585,23 @@
         },
         "reminded": "lembrete enviado a {date}"
       }
+    },
+    "priceList": {
+      "title": "Lista de preços",
+      "intro": "O que está à venda agora e a que preço. Só leitura: os preços são alterados por um administrador.",
+      "kind": {
+        "gems": "Gemas",
+        "jewelry": "Joias"
+      },
+      "search": "Pesquisar por nome ou número do artigo",
+      "col": {
+        "item": "Artigo",
+        "retail": "Preço de venda",
+        "reference": "Preço de referência",
+        "stock": "Stock"
+      },
+      "empty": "Sem resultados.",
+      "optionSoldOut": "esgotado"
     }
   },
   "chat": {

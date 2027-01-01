@@ -26,7 +26,7 @@ export const ADMIN_MENU: MenuGroup[] = [
     task("orders/manual/new", "manualSale", true), task("auctions/new", "newAuction", true),
   ]),
   group("catalog", [
-    page("gems"), page("jewelry"), page("collection-order"), page("media"), page("design-studio"),
+    page("gems"), page("jewelry"), page("price-list"), page("collection-order"), page("media"), page("design-studio"),
     group("masterData", ["minerals", "cuts", "clarity", "specialties", "treatments", "origins", "certification-labs"].map((p) => page(`master-data/${p}`))),
     task("gems/new", "addGem"), task("jewelry/new", "addJewelry"),
   ]),

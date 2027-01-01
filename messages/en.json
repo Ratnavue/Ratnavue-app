@@ -1583,7 +1583,8 @@
       "taxes": "Tax Payments",
       "thank-you-cards": "Thank-you Cards",
       "translations": "Translations",
-      "wholesale-applications": "Wholesale Applications"
+      "wholesale-applications": "Wholesale Applications",
+      "price-list": "Price List"
     },
     "sidebar": {
       "title": "Ratnavue Admin",
@@ -2923,6 +2924,21 @@
           "label": "Export intelligence",
           "short": "Export",
           "description": "Use the export dashboard and profit check, and keep its duty, VAT, price and fare data up to date. Shows item cost prices for the profit check."
+        },
+        "promoterOrders": {
+          "label": "Their own promoter orders",
+          "short": "Own orders",
+          "description": "The Orders page, showing only the orders credited to them as a sales promoter. With Orders on too, they see every order."
+        },
+        "priceList": {
+          "label": "Price list (view only)",
+          "short": "Price list",
+          "description": "See the live gem and jewelry listings of their store(s) with retail and reference prices. Nothing can be changed, and cost prices are never shown."
+        },
+        "messages": {
+          "label": "Customer messages",
+          "short": "Messages",
+          "description": "Read and reply to customer chats from the Messages inbox, without the quote, sourcing or external-buyer pages."
         }
       },
       "emailLanguage": {
@@ -4569,6 +4585,23 @@
         },
         "reminded": "reminder sent {date}"
       }
+    },
+    "priceList": {
+      "title": "Price list",
+      "intro": "What's on sale now and at what price. View only: prices are changed by an admin.",
+      "kind": {
+        "gems": "Gemstones",
+        "jewelry": "Jewelry"
+      },
+      "search": "Search by name or item number",
+      "col": {
+        "item": "Item",
+        "retail": "Retail price",
+        "reference": "Reference price",
+        "stock": "Stock"
+      },
+      "empty": "Nothing matches.",
+      "optionSoldOut": "sold out"
     }
   },
   "chat": {

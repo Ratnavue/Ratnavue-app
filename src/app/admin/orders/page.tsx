@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { sweepStaleCardOrders } from "@/lib/stale-card-orders";
 import { auth } from "@/lib/auth";
+import { orderScopeFor } from "@/lib/rbac";
 import { Badge } from "@/components/ui/Badge";
 import { Pagination } from "@/components/ui/Pagination";
 import { OrderActions } from "@/components/admin/OrderActions";
@@ -44,7 +45,11 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     market = (staffScope as "intl" | "lk" | undefined) ?? "intl";
   }
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  // Which orders they may see at all: for a staff member with only their
+  // own promoter orders, just the sales credited to them.
+  const scope = session?.user ? await orderScopeFor(session.user) : null;
   const where = {
+    ...(scope ?? { id: "__none__" }),
     ...(status ? { status: status as never } : {}),
     ...(market ? { market } : {}),
     ...(q ? { OR: [{ orderNumber: { contains: q, mode: "insensitive" as const } }, { user: { email: { contains: q, mode: "insensitive" as const } } }] } : {}),
