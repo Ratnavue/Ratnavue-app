@@ -4953,7 +4953,15 @@
         "intro": "Stücke, die Sie mitgenommen haben, um sie Käufern zu zeigen. Bitte bringen Sie alles zurück, was nicht verkauft wird.",
         "outOn": "Ausgegeben am {date}",
         "dueOn": "Rückgabe bis {date}",
-        "overdue": "überfällig seit {date}"
+        "overdue": "überfällig seit {date}",
+        "none": "Derzeit haben Sie keine Artikel bei sich.",
+        "history": "{count, plural, one {# frühere Liste (zurückgegeben oder verkauft)} other {# frühere Listen (zurückgegeben oder verkauft)}}",
+        "soldFor": "Verkauft für {price}",
+        "status": {
+          "OUT": "Bei Ihnen",
+          "RETURNED": "Zurückgegeben",
+          "SOLD": "Verkauft"
+        }
       }
     },
     "password": {

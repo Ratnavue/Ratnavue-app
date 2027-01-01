@@ -4953,7 +4953,15 @@
         "intro": "Pieces taken out to show buyers. Please bring back anything that doesn't sell.",
         "outOn": "Out {date}",
         "dueOn": "due back {date}",
-        "overdue": "overdue since {date}"
+        "overdue": "overdue since {date}",
+        "none": "Nothing is out with you right now.",
+        "history": "{count, plural, one {# earlier list (returned or sold)} other {# earlier lists (returned or sold)}}",
+        "soldFor": "Sold for {price}",
+        "status": {
+          "OUT": "With you",
+          "RETURNED": "Returned",
+          "SOLD": "Sold"
+        }
       }
     },
     "password": {

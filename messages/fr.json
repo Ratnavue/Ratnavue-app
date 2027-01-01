@@ -4953,7 +4953,15 @@
         "intro": "Pièces emportées pour les montrer à des acheteurs. Merci de rapporter ce qui ne se vend pas.",
         "outOn": "Sorti le {date}",
         "dueOn": "retour prévu le {date}",
-        "overdue": "en retard depuis le {date}"
+        "overdue": "en retard depuis le {date}",
+        "none": "Vous n’avez aucun article avec vous en ce moment.",
+        "history": "{count, plural, one {# liste précédente (rendue ou vendue)} other {# listes précédentes (rendues ou vendues)}}",
+        "soldFor": "Vendu pour {price}",
+        "status": {
+          "OUT": "Avec vous",
+          "RETURNED": "Rendu",
+          "SOLD": "Vendu"
+        }
       }
     },
     "password": {

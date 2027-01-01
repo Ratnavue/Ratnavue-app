@@ -4953,7 +4953,15 @@
         "intro": "Piezas que se llevó para mostrarlas a compradores. Devuelva lo que no se venda.",
         "outOn": "Salió el {date}",
         "dueOn": "devolver antes del {date}",
-        "overdue": "vencido desde el {date}"
+        "overdue": "vencido desde el {date}",
+        "none": "En este momento no tiene ningún artículo con usted.",
+        "history": "{count, plural, one {# lista anterior (devuelta o vendida)} other {# listas anteriores (devueltas o vendidas)}}",
+        "soldFor": "Vendido por {price}",
+        "status": {
+          "OUT": "Con usted",
+          "RETURNED": "Devuelto",
+          "SOLD": "Vendido"
+        }
       }
     },
     "password": {

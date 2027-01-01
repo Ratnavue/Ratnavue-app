@@ -24,7 +24,7 @@ export default async function AccountOverviewPage() {
 
   const userId = session.user.id;
   const market = await getMarket();
-  const [counts, user, recentOrders, conversations, general, sourcing, designs] = await Promise.all([
+  const [counts, user, recentOrders, conversations, general, sourcing, designs, promoter] = await Promise.all([
     getHubCounts(userId, market),
     // Not embedded in the session/JWT (only role is) — cheap enough to read
     // fresh here rather than plumb it through auth.ts for one banner.
@@ -34,12 +34,24 @@ export default async function AccountOverviewPage() {
     getGeneralThreadInfo(userId),
     prisma.sourcingRequest.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 3 }),
     prisma.quoteRequest.findMany({ where: { userId, ...DESIGN_QUOTE_WHERE }, orderBy: { createdAt: "desc" }, take: 3 }),
+    // A sales promoter: the items they have out with them now.
+    prisma.salesReferralPromoter.findUnique({
+      where: { userId },
+      select: {
+        memos: {
+          where: { items: { some: { status: "OUT" } } },
+          select: { id: true, number: true, customerName: true, dueBack: true, items: { where: { status: "OUT" }, select: { id: true, label: true } } },
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    }),
   ]);
 
   const [t, locale] = await Promise.all([getTranslations("account"), getLocale()]);
   const words = hubWords(t);
   const conversationRows = buildConversationRows(conversations, general, words).slice(0, 4);
   const firstName = session.user.name?.split(" ")[0];
+  const now = new Date();
 
   const tiles = [
     { href: "/account/orders?status=pending", label: t("overview.tiles.awaiting"), value: counts.ordersAwaitingPayment, icon: CreditCard, attention: counts.ordersAwaitingPayment > 0 },
@@ -77,6 +89,35 @@ export default async function AccountOverviewPage() {
           </Link>
         ))}
       </div>
+
+      {promoter && (
+        <SectionCard title={t("salesReferral.holding.title")} href="/account/sales-referral#items-out" hrefLabel={t("viewAll")}>
+          {promoter.memos.length === 0 ? (
+            <EmptyNote>{t("salesReferral.holding.none")}</EmptyNote>
+          ) : (
+            promoter.memos.map((m) => {
+              const overdue = m.dueBack != null && m.dueBack < now;
+              return (
+                <Link
+                  key={m.id}
+                  href="/account/sales-referral#items-out"
+                  className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-3 last:border-0 hover:bg-ivory-soft"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-charcoal">{m.items.map((i) => i.label).join(", ")}</span>
+                    <span className="text-xs text-charcoal/65">{m.number} · {m.customerName}</span>
+                  </span>
+                  {m.dueBack && (
+                    <span className={`shrink-0 text-xs ${overdue ? "font-medium text-red-700" : "text-charcoal/60"}`}>
+                      {overdue ? t("salesReferral.holding.overdue", { date: m.dueBack.toLocaleDateString(locale) }) : t("salesReferral.holding.dueOn", { date: m.dueBack.toLocaleDateString(locale) })}
+                    </span>
+                  )}
+                </Link>
+              );
+            })
+          )}
+        </SectionCard>
+      )}
 
       <SectionCard title={t("overview.recentOrders")} href="/account/orders" hrefLabel={t("viewAll")}>
         {recentOrders.length === 0 ? (

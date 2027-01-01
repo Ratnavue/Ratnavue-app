@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { summarizePromoterCommissions } from "@/lib/sales-referrals";
 import { CopyLinkButton } from "@/components/account/CopyLinkButton";
 import { RequestPayoutButton } from "@/components/account/RequestPayoutButton";
+import { formatPrice } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("account.salesReferral");
@@ -23,12 +24,9 @@ export default async function SalesReferralPage() {
         include: { order: { select: { orderNumber: true, paidAt: true } }, payoutRequest: { select: { status: true } } },
         orderBy: { createdAt: "desc" },
       },
-      // Items out with them now (lib/promoter-memos.ts), read-only here.
-      memos: {
-        where: { items: { some: { status: "OUT" } } },
-        include: { items: { where: { status: "OUT" } } },
-        orderBy: { createdAt: "desc" },
-      },
+      // Items taken out (lib/promoter-memos.ts), read-only here: what's
+      // with them now, and the latest that came back or sold.
+      memos: { include: { items: true }, orderBy: { createdAt: "desc" }, take: 40 },
     },
   });
   // No nav link points here unless this exists (AccountSidebar's
@@ -41,6 +39,37 @@ export default async function SalesReferralPage() {
   const now = new Date();
 
   const totals = summarizePromoterCommissions(promoter.commissions, now);
+  const openMemos = promoter.memos.filter((m) => m.items.some((i) => i.status === "OUT"));
+  const closedMemos = promoter.memos.filter((m) => !m.items.some((i) => i.status === "OUT"));
+  const date = (d: Date) => d.toLocaleDateString(locale);
+  const memoBlock = (m: (typeof promoter.memos)[number]) => {
+    const open = m.items.some((i) => i.status === "OUT");
+    const overdue = open && m.dueBack != null && m.dueBack < now;
+    const currency = m.market === "lk" ? "LKR" : "USD";
+    return (
+      <li key={m.id} className="rounded-lg border border-border-subtle p-3">
+        <p className="font-medium text-charcoal">{m.number} · {m.customerName}</p>
+        <p className={`text-xs ${overdue ? "font-medium text-red-700" : "text-charcoal/55"}`}>
+          {t("holding.outOn", { date: date(m.createdAt) })}
+          {open && m.dueBack && ` · ${overdue ? t("holding.overdue", { date: date(m.dueBack) }) : t("holding.dueOn", { date: date(m.dueBack) })}`}
+        </p>
+        <ul className="mt-2 space-y-1">
+          {m.items.map((i) => (
+            <li key={i.id} className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className={i.status === "OUT" ? "text-charcoal" : "text-charcoal/55"}>
+                {i.label}
+                {i.description ? ` — ${i.description}` : ""}
+                {i.value != null && <span className="text-charcoal/50"> · {formatPrice(i.value, currency)}</span>}
+              </span>
+              <span className={`text-xs ${i.status === "OUT" ? "font-medium text-gold-deep" : "text-charcoal/55"}`}>
+                {i.status === "SOLD" && i.salePrice != null ? t("holding.soldFor", { price: formatPrice(i.salePrice, currency) }) : t(`holding.status.${i.status}`)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </li>
+    );
+  };
 
   return (
     <div>
@@ -74,31 +103,21 @@ export default async function SalesReferralPage() {
         </div>
       )}
 
-      {promoter.memos.length > 0 && (
-        <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("holding.title")}</p>
-          <p className="mt-1 text-sm text-charcoal/60">{t("holding.intro")}</p>
-          <ul className="mt-3 space-y-3 text-sm text-charcoal/75">
-            {promoter.memos.map((m) => {
-              const overdue = m.dueBack != null && m.dueBack < now;
-              return (
-                <li key={m.id}>
-                  <p className="font-medium text-charcoal">{m.number} · {m.customerName}</p>
-                  <p className={`text-xs ${overdue ? "font-medium text-red-700" : "text-charcoal/55"}`}>
-                    {t("holding.outOn", { date: m.createdAt.toLocaleDateString(locale) })}
-                    {m.dueBack && ` · ${overdue ? t("holding.overdue", { date: m.dueBack.toLocaleDateString(locale) }) : t("holding.dueOn", { date: m.dueBack.toLocaleDateString(locale) })}`}
-                  </p>
-                  <ul className="mt-1 list-disc pl-5">
-                    {m.items.map((i) => (
-                      <li key={i.id}>{i.label}{i.description ? ` — ${i.description}` : ""}</li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+      <div id="items-out" className="mt-6 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-5">
+        <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("holding.title")}</p>
+        <p className="mt-1 text-sm text-charcoal/60">{t("holding.intro")}</p>
+        {openMemos.length === 0 ? (
+          <p className="mt-3 text-sm text-charcoal/55">{t("holding.none")}</p>
+        ) : (
+          <ul className="mt-3 space-y-3 text-sm text-charcoal/75">{openMemos.map(memoBlock)}</ul>
+        )}
+        {closedMemos.length > 0 && (
+          <details className="mt-4">
+            <summary className="cursor-pointer text-sm text-charcoal/70">{t("holding.history", { count: closedMemos.length })}</summary>
+            <ul className="mt-3 space-y-3 text-sm text-charcoal/75">{closedMemos.map(memoBlock)}</ul>
+          </details>
+        )}
+      </div>
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-charcoal/65">{t("attributed")}</p>
